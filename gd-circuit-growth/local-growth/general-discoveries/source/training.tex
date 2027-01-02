@@ -1,0 +1,161 @@
+\section{Applying the result to gradient descent}
+\label{sec:transfer}
+
+We detail the application of the empirical
+transfer proved in \cite{success,agg,positive}.
+It uses the bounds just established in place
+of the earlier sufficient spacing conditions.
+The exact bit centers of \cite{agg} are within
+inverse powers of $d$ of their embedded
+population parameters, with uniformly positive
+Hessian. For signs alone without a remainder use
+the centers themselves, with the extra
+outside block identified by independence.
+With the additional remainder use the same
+perturbation argument, omitting the Gaussian
+replacement if $q=0$. The old derivatives
+through order two in that case use only the
+fixed sign support and at most two more linear
+forms, so have bounded degree. The degree-$k$
+bit tensors agree in Hilbert--Schmidt norm
+up to inverse powers with the embedded
+polynomials \eqref{eq:poly}. These facts apply
+also to the stated high-degree remainder.
+
+\paragraph{To a threshold.}
+Use the independent retained trajectories
+of \cite{success,agg} with these exact bit
+centers, deleting the winner at each predicted
+crossing and holding the old field during
+the short delay. By Section~\ref{sec:equation}
+their projected equations satisfy the precision
+used in Section~\ref{sec:induct}. On these reference trajectories through
+removal, the displacement in $\sqrt d\,w$
+perpendicular to the signal space is smaller
+than every fixed inverse power of $N$.
+The comparison can first be stopped on
+violation of the prescribed displacement
+or integral bounds with slack. The estimates
+through the temporary stops and from there in
+the contracting neighborhoods improve the bounds.
+For the empirical comparison the envelope in
+scaled row coordinates is
+$h=C R(1+\max |y_i|)$ on the retained list.
+On unit neighborhoods the order-$j$ polynomial
+derivatives for $j\le2$ are $O(h^{k-j})$
+by the Wick and low jet estimates of \cite{agg}
+or the sign equations of \cite{success}.
+Thus $\int h^\nu\,\dif\tau=O(\log N)$ by
+\eqref{eq:budget}. The fitted differential,
+deletion and fast relaxation estimates give
+inverse-power accuracy in $d$ in the scaled
+input positions. The integrated differential
+loss is only a power of $N$. This use permits
+the polynomial mesh of schedules in
+Section~\ref{sec:equation}; the switches through
+the bounded number of transitions can be
+rounded in physical time, costing inverse
+powers of $d$ in $v$. No data-dependent
+selection is required in the concentration
+estimates.
+
+\paragraph{From a threshold to the next center.}
+The arriving angle converges to the specified
+maximum, with positive radial signal and negative
+definite spherical Hessian. The new readout
+at signal radius $x\sim R N^{A_0}/\sqrt d$
+is $x^k(c_k Q(e)/\sigma^2+o(1))$ in the chosen
+orientation by the fitted test. The entrance
+and capture comparison of \cite{agg} (or
+\cite{success} on signs) therefore applies.
+As in \cite[robustness of the calculation
+and actual training]{positive}, the survivor
+bounds used there can be enlarged to the
+logarithmic powers obtained here:
+\begin{enumerate}
+\item Before the record every other radius
+is below threshold by a power of $N$ by the
+integral and survivor argument of
+Section~\ref{sec:induct}. The winner cannot
+have made an earlier excursion up to threshold
+and returned: after the temporary stop it
+has positive radial speed, and beforehand
+it is well below threshold. The comparison
+up to crossing and the initial growing part
+bracket the actual crossing within
+$O(N^{-\nu A_0})$ of the retained trajectory's
+threshold time.
+\item During the transition all remaining
+radii stay within their bounds with slack
+by the velocity bound over the delay. The
+empirical fit treats the moving winner as
+external. The time to a small fixed radius,
+bounded-time continuation into the attracting
+ball and $O(\log d)$ relaxation give total
+$v$ duration $O(N^{-\nu A_0})$. The integrated
+excess movement in the retained list from
+this intervention is inverse polynomial in
+$d$ by the relaxation estimates there.
+The earlier neurons are allowed to change
+during this calculation.
+\item These are the bounds needed to restart
+the retained comparison. We do not use a
+small upper bound on the earlier seeds to
+infer another gain from the previous
+next-gain theorem. Instead each further
+crossing and completion is proved by the
+competition above.
+\end{enumerate}
+This proves the trajectory assertions by
+induction. The first part of the entrance
+already gives a fixed decrease of the projected
+loss at a sufficiently small fixed radius
+$s>0$: the gain in test square to leading
+order in $s$ is $\kappa Q(e)^2s^{2k}$, by
+readout damping and the Taylor expansion
+in \cite{success}. The joint projected
+gradient flow cannot lose this improvement.
+Thus for a nonzero leaf it suffices to use
+the comparison through this radius. No
+capture is needed for the gain.
+
+\paragraph{Stopping and the local comparison.}
+If $Q=0$, the exact current bit tensor may
+still differ from zero by an inverse power
+of $d$. On logarithmic neighborhoods of all
+sampled starts its polynomial and derivatives
+are then inverse-power small by Gaussian
+hypercontractivity and the tensor estimate.
+In the moment equation the low correction
+for the zero field is zero, regardless of
+the current law. The true correction is
+negligible by the same estimate as before.
+Hence the retained reference list stays
+within vanishing scaled displacements of
+its current positions throughout bounded
+further $v$ time. For the differential envelope
+use $C R$ independent of the actual radii:
+all polynomial derivatives involved are
+small. This gives a bounded integrated
+differential estimate. The empirical relaxation
+comparison persists with the old predictor
+and center. In particular a large survivor
+radius inherited from an earlier stage does
+not invalidate the zero-field conclusion.
+
+At each completion, the fitted old columns
+are uniformly independent after projection
+by the readout Hessian, the high residual is
+orthogonal to them by stationarity, and the
+retained weights are within
+$O(N^C/\sqrt d)$ of initialization.
+The local optimization theorem of \cite{stage}
+therefore applies. Its gain is bounded on
+both sides by positive multiples of the
+squared spectral norm of the actual projected
+residual tensor up to $o(1)$. This norm
+differs from $\max|Q|$ by $o(1)$ on using
+the diagonal norm, by the isometric embedding.
+Together with the gains and stopping result
+this proves Theorem~\ref{th:main}.
+\hfill$\square$

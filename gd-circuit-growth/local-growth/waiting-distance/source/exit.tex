@@ -1,0 +1,50 @@
+
+\section{Distance and gain along ordinary training}
+
+We now prove Theorem~\ref{th:gd}. All estimates are simultaneous during the indicated portions of the trajectory. We may pass to subsequences with $R$ tending to zero, a fixed positive value or infinity.
+
+\paragraph{While no neuron has arrived.}
+Time $\tau$ runs from $0$ to $W$. The $p$th root mean movement of the scaled bulk inputs is
+\[
+                         v_p\tau+o(\tau)+O(d^{-c})
+\]
+by \eqref{eq:path}. In physical $D_p$ units multiply this expression by $h\scrit$. The old parameters and all readouts together move $O(\rho)=o(s)$ uniformly. By \eqref{eq:increment}, the actual normalized gain at this time in either objective is
+\begin{equation}
+                  2v_2^2\tau/\kappa +o(\tau)+O(d^{-c}).
+                                                        \label{eq:waitgain}
+\end{equation}
+Indeed the scaled input changes are $O(\tau)+O(d^{-c})$ in $L^{2k}(\mavg)$. Use the linear score in \eqref{eq:jets} with \eqref{eq:path}. Higher score terms against the initial readouts, and the readout changes against themselves or the tests, cost $O(\tau^2)+O(d^{-c})$ by H\"older. The old and low costs are inverse powers in these units. This application of \eqref{eq:increment} uses bounded scaled $2k$th movement during the wait even when $R$ is large.
+
+If the first exit occurs before the record, its time $\tau'$ satisfies
+\[
+          v_p\tau'=a(1+o(1))+O(d^{-c}),\qquad \tau'\le W .
+\]
+Hence replacing $\tau'$ in \eqref{eq:waitgain} by $\min\{W,a/v_p\}$ costs $o(\power)$. Also $z_*=1-o(1)$, since $W$ is bounded below by an inverse logarithmic power. This proves \eqref{eq:gd} for such an exit. If no exit has occurred by the record, evaluating distance there gives
+\begin{equation}
+                      v_p W\le a(1+o(1)).              \label{eq:waitcap}
+\end{equation}
+Here we used $v_p$ bounded away from zero.
+
+\paragraph{While one neuron grows.}
+For the second case let $x$ be the radius of the growing signal after the record, starting at $N^{O(1)}/\sqrt d$. Follow it until $x=2s$ if necessary. Its time in $\tau$ units is $o(W)$ by the chosen threshold exponent. By the retained-list estimates in \cite[The trajectory from a completed fit]{critical}, the movement of all other input rows from the record, in scaled $L^{2k}(\mavg)$, is $o(W)$. Explicitly the independent retained paths continue in the old field with bounded fixed velocity moments over this shorter interval, with inverse-power tracking in scaled positions. A bounded deletion in \eqref{eq:path} costs inverse powers by the logarithmic maximum at the record. Thus their contribution to the distance in units of $s$ is
+\[
+                           v_p W/a+o(1).
+\]
+The old change in norm is bounded by
+$O(d^{-c}\rho+x^{2k-1}+d^{-c}x^k)$ by \cite[Training comparison]{agg}. The total readout length is $O(\rho+x^k)$ by the fitted list and the fast error estimate of \cite[Simultaneous growth and the test loss]{any}, whose additive error on the retained readouts is at most $O(d^{-c})(\rho+x^k)$. All these lengths are $o(s)$.
+
+The new hidden row contributes length $x+o(s)$ uniformly. Indeed its signal direction approaches the selected direction, its outside motion costs at most $C x^2+O(N^C/\sqrt d+d^{-0.46}x)$, and the scaled starting shifts were logarithmic. These estimates follow by integrating the entrance errors as in \cite{critical}. Consequently the distance reaches $s$ before $x=2s$, and at first exit
+\begin{equation}
+                    (x/s)^p=1-z_*^p+o(1).             \label{eq:exit}
+\end{equation}
+All these estimates are insensitive to step rounding since the step sizes under consideration give interpolation errors negligible on the indicated scales.
+
+For bounded $R$, compare the reference gains of the record and exit via \eqref{eq:reference}. On the retained list the scaled readouts change in root mean square by $o(W)$ by integrating the fitted polynomial as in \eqref{eq:path} and using the fast errors just given. The change in the average of the score on these rows is thus $o(W)$, using the bounded moments and the polynomial Lipschitz estimate in these norms. At the record the growing row still contributes only an inverse power. At exit, up to the same orientation sign for both, its normalized readout and $D(z_i)$ divided by $\sqrt m$ are each
+\[
+                         Q(e)x^k/\rho+o(R^k).
+\]
+For the readout use the damped equation of \cite[Entrance and stability]{agg}, already initialized with the limiting ratio at the record. For the polynomial use the top homogeneous part, the angular estimate and the fact that $s\sqrt d$ grows by a power. These are additive errors on the scale of the entire permitted radius, also when $x/s$ tends to zero. The old and low errors have squared costs $O(d^{-c})$ in normalized units throughout by the same proof as \cite{critical} since $s\lesssim\scrit$. Thus the gain since the record equals $Q(e)^2(x/\scrit)^{2k}+o(R^{2k})+o(W)$.
+
+For $R\to\infty$ one needs only precision $o(s^{2k})$ in physical mean squared error. The retained high output has norm $O(\rho)+O(d^{-c}x^k)=o(s^k)$. Its score against the projected reference residual is also $o(s^{2k})$, since the retained linear tests have list norm $O(\rho)$ as in \eqref{eq:reference}. The old changes cost $o(s^{2k})$ by the curvature expansion and $o(s^k)$ size. For the low squares the multiplier identity of \cite{critical} gives empirical error $o(s^k)$ using the same retained-list bound with the extra $O(d^{-c}x^k)$ term. Transfer to population uses the retained cross frame, the fixed label and center tests and the uniform single-row low comparison for the incoming neuron. The one-row signal score is $c_k Q(e)x^k+o(s^k)$ up to sign by the large-radius expansion above. Its readout is this value divided by $\sigma^2$ to the same accuracy, and the projected variance is $\sigma^2+o(1)$. Thus the same gain formula holds to error $o(R^{2k})$.
+
+Combining \eqref{eq:exit} with \eqref{eq:waitgain} at $W$ and \eqref{eq:waitcap} proves \eqref{eq:gd}. In particular this law uses displacement from the completed fit, accounting for all the motion before rapid growth begins.

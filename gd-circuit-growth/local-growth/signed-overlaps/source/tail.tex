@@ -1,0 +1,69 @@
+
+\section{Any power law for the third neuron's initial rank}
+\label{sec:tail}
+
+A neuron that spent too long moving in the wrong direction can be very late to the next discovery. This can affect much more than a few positions near the top of the initial ranking.
+
+\begin{theorem}\label{th:tail}
+Take three rules with $S_2>0$, $S_3<0$ and $\lambda_2 H_{12}^k+\lambda_3 H_{13}^k>0$. The limiting order of rules in Theorem~\ref{th:main} is $123$. Let $H_*$ be the limiting initial rank of the third neuron. For some $\chi>0$ determined by the teachers,
+\[
+                  \Pp(H_*\ge n)\sim \Gamma(2+\chi)n^{-\chi}
+                                      \qquad (n\to\infty),
+\]
+where $\Gamma(\cdot)$ is Euler's gamma function. For every $\chi>0$ and every allowed $k$ one can choose teachers giving that exponent. In particular the expected initial rank of the actual third record tends to infinity with dimension in examples with $\chi\le1$, even though training recovers all three rules with probability tending to one.
+\end{theorem}
+
+\begin{proof}
+Rank two reaches the positive endpoint $x_2=\xi_2^*$. For any later rank write $D=D_2(1+r)$ with $r>0$. Its position $x$ at that time satisfies
+\[
+       (1+r)A(x)=A(x_2),\qquad
+           A(x)=\int_0^x\frac{\dif z}{P_{\{2,3\}}(z)} .
+\]
+Here $A(x_2)$ is finite and $A$ strictly increases with strictly negative second derivative. Let $x_0$ be the first positive zero of $P_{\{3\}}$, or infinity if none. For $0\le x<x_0$ put
+\[
+           J(x)=\int_{\xi_3^*}^x\frac{\dif z}{-P_{\{3\}}(z)} .
+\]
+For $x\ge x_0$ the trajectory cannot reach the negative endpoint. Its next time is infinite. Otherwise its time is
+\[
+         \nu D_2 A(x_2)\,\frac{J(x)}{A(x)} .
+\]
+Thus the ranking relevant to the third record is a fixed function of the ratio $D/D_2$.
+
+There is a unique best $x_*\in(0,\min(x_0,x_2))$. Indeed $J'>0$, $J''>0$ there, so the numerator $J'A-JA'$ of the derivative of the ratio is strictly increasing. It is negative approaching zero, and positive near the right endpoint. If $x_2<x_0$ the latter follows from $A'\to0$ there. If $x_0\le x_2$, then $J'$ has a simple pole and $J$ grows logarithmically at $x_0$ since the zero of $P_{\{3\}}$ is simple. Put
+\[
+          r_*=\frac{A(x_2)}{A(x_*)}-1,\qquad \chi=1/r_* .
+\]
+On the finite part the time strictly decreases in $r$ up to $r_*$ and strictly increases thereafter. Any infinite times occur below $r_*$. Let $Z$ count the ranks $i\ge3$ with $D_i/D_2<1+r_*$. The winning rank is either the last on the left or the first on the right of $r_*$. Thus
+\begin{equation}
+                         2+Z\le H_*\le3+Z .
+                                                      \label{eq:bracket}
+\end{equation}
+
+The exponential arrival variables give $U=\log(\Gamma_2/\Gamma_1)$ standard exponential, independent of $\Gamma_2$ of gamma shape two and rate one. Conditional on these two variables the count $Z$ is Poisson with mean $\Gamma_2(e^{r_* U}-1)$ by independent subsequent arrivals. Integrating over $\Gamma_2$ gives
+\[
+             \Pp(Z=n\mid U)=(n+1)w^2(1-w)^n,\qquad w=e^{-r_* U}.
+\]
+Now $w$ has density $\chi w^{\chi-1}$ on $(0,1)$. Therefore
+\[
+          \Pp(Z=n)=\chi(n+1)\mathrm B(2+\chi,n+1)
+                         \sim \chi\Gamma(2+\chi)n^{-1-\chi}
+\]
+by the beta integral and gamma ratio asymptotics. Summing and applying \eqref{eq:bracket} proves the claim. For $\chi\le1$, convergence of the actual rank law implies divergence of its expectations by first truncating the rank at an arbitrary constant.
+
+\paragraph{Tuning the exponent.}
+Use $\lambda_3=1$, $S_3=-1$. Choose $\beta_1$ sufficiently large that
+\begin{equation}
+                        a-k b+(k-1)b^{k/p}>0 .
+                                                      \label{eq:plateau}
+\end{equation}
+This is possible. As $\beta_1\to\infty$, $A_k(\beta_1)$ tends to the absolute degree-$k$ Hermite coefficient of the sign function, nonzero by integrating the Gaussian density derivative on the positive half-line. Therefore $a\ge A_k(\beta_1)^2/\sum_{l\ge k} A_l(\beta_1)^2$ stays bounded below. Parseval for the derivative of $\phi(\beta_1 G)$ gives the sum over all odd $l$ of $l A_l(\beta_1)^2$ equal to $\beta_1^2\E\sech^4(\beta_1 G)$, of order $\beta_1$. Dropping finitely many terms costs $O(1)$, so $b\to0$. This proves \eqref{eq:plateau}. In \eqref{eq:P} for rule three, as $x\to+\infty$ its $X_3(x)$ tends to $1-b^{1/p}$, so \eqref{eq:plateau} is exactly the limiting positive value of $P_{\{3\}}$. In particular $0<x_0<\infty$.
+
+Fix $K>1$ and vary $s=S_2>0$, taking $\sig_2=s^{k/2}/\sqrt K$ and $H_{12}=s/\sig_2$. Thus $\lambda_2 H_{12}^k=K$ and $P_{\{2,3\}}(0)=(1-a)(K-1)>0$. The first strength can always be taken larger than both others by increasing its readout at fixed length. All strict hypotheses hold. For each finite choice these are fixed parameters before taking dimension to infinity.
+
+The best $x_*$ and $r_*$ depend continuously on $s$ by the strict derivative at the root, continuous dependence on compact intervals and continuity of $A(x_2)$. For the latter, rescale the integral to $[0,1]$ by $x_2$, using the uniform lower bound at zero for $P_{\{2,3\}}$. As $s\to\infty$, $x_2\to0$ and concavity gives
+\[
+       r_*\le(x_2-x_*)\frac{A'(x_*)}{A(x_*)}
+            =(x_2-x_*)\frac{J'(x_*)}{J(x_*)}\longrightarrow0.
+\]
+As $s\to0$, $x_2\to\infty$ while $x_*<x_0$ stays bounded. The value $A(x_*)$ is bounded above by the same lower bound on the denominator. But $A(x_2)\to\infty$. In fact on $[0,x_2/2]$ the contribution of rule two to $P_{\{2,3\}}$ is bounded uniformly, since $X_2(x)/s$ follows the unit-score equation at $s^{p-1}x$ and $\lambda_2 H_{12}^k=K$. The other contribution is bounded as well. Hence $r_*\to\infty$. Continuity gives every positive exponent.
+\end{proof}

@@ -1,0 +1,60 @@
+
+\section{What must be controlled between records?}
+\label{sec:field}
+
+Identify the teacher span isometrically with $\R^q$, using the positive Gram square root so that frame coordinates converge smoothly to the standard basis as $\rho\to0$. The frame in $\R^d$ has entries $O(d^{-\gamma})$. We use $u_j$ also for directions expressed in this frame. The following reduction and estimates are from \cite{agg,order,signed}. We state their precise role here so that the time and order calculation can be checked separately from the training comparison.
+
+\paragraph{The residual.}
+For a learned list $\I$ take its joint stationary fit near its teacher parameters in the Gaussian model on the frame, minimizing half the squared second norm of the residual after projection onto odd Hermite degrees at least $k$. Denote its unit directions and strengths by $\wh u_i,\wh\lambda_i$. The fits are smooth with positive Hessian for all small $\rho$ by continuation from orthogonality. In the full list the teachers are the fit itself. Use
+\begin{equation}
+       Q_\I(y)=\sum_j\lambda_j(u_j^\top y)^k-
+                        \sum_{i\in\I}\wh\lambda_i(\wh u_i^\top y)^k .
+                                                      \label{eq:Q}
+\end{equation}
+The active list $\A$ is the complement of $\I$. Consider the competition with one point $y$ per neuron starting at its initial projection of $\sqrt d\,w_h^0/R$ onto this frame. In a field $Q=Q_\I$ the corrected equations in \cite{agg} are
+\begin{equation}
+    Q_L=\exp(-\Delta/(4L))Q,\qquad
+    \left|\frac{\dif y}{\dif v}
+                -\frac{Q_L(y)\nabla Q_L(y)}{k\nu}\right|
+                      \le C L^{-2}(1+|y|)^{\nu+1}.
+                                                      \label{eq:race}
+\end{equation}
+Here $\Delta$ is the Euclidean Laplacian and the exponential is a finite sum. At the first radius $N^{A_0}/R$ remove the winner, let the rest continue for any delay between zero and $N^{-2}$, and then change to the new field. Use the maximizing axis approached by the winner to identify the newly learned rule. The tests below are uniform over the indicated errors and delays. In particular it suffices to analyze this competition. We specify the size estimates needed to transfer it to training in Section~\ref{sec:switch}.
+
+In the oblique basis write
+\[
+      y=\sum_i z_i u_i,\qquad t_j=u_j^\top y,\qquad
+      \nabla Q/k=\sum_i g_i u_i,\qquad
+      M=\sum_{j\in\A}|z_j|+\rho\sum_{i\in\I}|z_i| .
+\]
+Put $W=\sum_i|z_i|$, $m_{ij}=\rho H_{ij}z_i$. The signed expansions of \cite[the field after each fit]{signed} give
+\begin{align}
+ g_j&=\lambda_j\left[t_j^p-\sum_{i\in\I} b_i^*m_{ij}^p\right]
+                       +O(\rho^{p+1}W^p) \qquad(j\in\A),\label{eq:g}\\
+ Q&=\sum_{j\in\A}\lambda_j\left[t_j^k-\sum_{i\in\I}
+       \left(a_i^*m_{ij}^k+k b_i^*m_{ij}^p(t_j-m_{ij})\right)\right]
+                              +O(\rho M^k),            \label{eq:power}\\
+          \sum_{i\in\I}|g_i|&\lesssim\rho M^p,\qquad
+          \|\nabla^l Q\|\lesssim M^{k-l}\quad(0\le l\le k).
+                                                      \label{eq:old}
+\end{align}
+These include changes in earlier fitted neurons. In particular $\wh u_i-u_i=O(\rho^p)$ and $\wh\lambda_i-\lambda_i=O(\rho^k)$. All estimates are uniform over the finitely many lists.
+
+\paragraph{Points outside the axis neighborhoods.}
+At $\rho=0$ consider the homogeneous equation $\dot y=Q\nabla Q/(k\nu)$ for any schedule of removals no later than the respective $T_j$. Every starting point in the closed unit ball, except for the signed unit axes, stays bounded. To recall the disjoint energy argument of \cite{dense}, on the active set put
+\[
+     r^2=\sum_{j\in\A}y_j^2,\qquad
+       E=r^{2k-4}\sum_{j\in\A}(1-v\lambda_j^2)y_j^2,\qquad
+       K=\sum_{j\in\A}\lambda_j^2 y_j^2 .
+\]
+Weights are nonnegative by the deadline condition, so the energy drops weakly also at early removals. Between removals $Q=\sum_\A\lambda_j y_j^k$ and
+\[
+          E'\le r^{2k-4}K(E-1),\qquad
+                   (\log r)'\le r^{2k-4}K/\nu
+\]
+when $r>0$. For the first inequality differentiate using $(y_j^2)'=\lambda_j y_j^k Q/p$, then use $|y_j|^k\le r^{k-2}y_j^2$. In the weighted sum the average strength with weights $(1-v\lambda_j^2)y_j^2$ is at most that with weights $y_j^2$, by negative covariance. Finally $(\sum\lambda_j y_j^2)^2\le r^2K$. Off the signed unit axes $E<1$ after a short initial interval, since the power bound is strict when two coordinates are nonzero. Integrating the first inequality then bounds the integral of $r^{2k-4}K$, so active radii stay bounded. Removed coordinates are constant.
+
+By compactness and continuous dependence, the same boundedness holds outside fixed small neighborhoods of the signed unit axes for the corrected equations, with initial norm $1+o(1)$ or smaller, along any schedules tending to the indicated ones. We use this through fixed bounded horizons with finitely many switches. It also holds on partial horizons through the first pending deadline, up to a sufficiently small further interval if it is needed to locate a crossing. All initial norms satisfy the stated bound with high probability by the Gaussian tail. We can therefore focus on initial points in disjoint small neighborhoods of the signed axes.
+
+\paragraph{A source can be disabled.}
+For each potential source $j$ the field retains its local maximum near $u_j$ until the rule is learned. We will show that the earliest crossing from the $j$th neighborhoods alone would have limiting time $T_j$. If a different group learns $j$ strictly earlier on the limiting scale, these same neighborhoods never produce a source. Their subsequent influence must also be controlled, because training keeps every row that has yet to become a record.

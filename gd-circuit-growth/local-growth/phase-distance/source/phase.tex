@@ -1,0 +1,182 @@
+\section{Following an entire discovery}
+\label{sec:discovery}
+
+We prove Theorem~\ref{th:phase}. Use the
+comparisons with the fitted trajectory in
+\cite{success,agg,general,positive}; for
+orthogonal recovery use the individual
+arrival estimates of \cite{agg}. We give the
+details needed about distances, since an
+estimate on the largest movement alone is
+insufficient at $p=2\mu$.
+
+\paragraph{Starting point.}
+Take the completion times after the prescribed
+logarithmic relaxation, including the initial
+one, increasing the relaxation constant if
+necessary. As in \cite[comparison with successive
+discoveries]{distance}, the estimates give
+the fitted-state conditions here. More explicitly,
+use the exact bit centers of \cite{agg} in the
+case of diffuse directions. Their reference
+lists are prescribed for each of the finitely
+many states with uniformly positive Hessian.
+The fitted neurons are within inverse-power
+distance of these centers after relaxation,
+and the surviving rows are within
+$(\log d)^C/\sqrt d$ of initialization. Their
+readouts have norm at most
+$C(\log d)^C\sqrt{m/d^k}+O(d^{-c})$.
+On the retained list the empirical low
+coefficient matrix normalized at level $j$
+by constants times $\sqrt{d^j/m}$ has Gram
+bounded below by a fixed positive multiple
+of identity. The physical unnormalized matrix
+differs from the population matrix by an
+inverse power in operator norm in that
+comparison. Hence the latter has least
+singular value at least $c\sqrt{m/d^{k-2}}$.
+The low prediction agrees with $\low f$ to an
+inverse power by the low multiplier estimate,
+and the high output of the retained rows is
+inverse-power small by the high frame or
+Lemma~\ref{lem:weighted}. All these estimates
+apply before the choice among the indicated
+centers, with a sufficiently small exponent
+$\zeta$. The homogeneous polynomial at a bit
+center differs in tensor norm up to orientation
+from the corresponding embedded limiting form by
+an inverse power by \cite{agg}. In particular
+the spectral norm $\lambda$ is bounded below
+at nonzero fields.
+
+\paragraph{Movement of the surviving list.}
+Use $N=\log d$, $R=\sqrt{2\log m}$,
+$\nu=2k-2$. In coordinates $z_i=\sqrt d\,w_i$,
+let $z_i^0$ be the starts and $V$ the
+orthonormal frame of the finite signal space
+(including any individual signs). Up to a
+winner's removal the comparison of the cited
+papers gives
+\begin{equation}
+ |z_i-z_i^0|\le N^C .
+                                                     \label{eq:all}
+\end{equation}
+The same holds during the new fit on the
+other rows. Moreover if
+$|V^\top z_i^0|\le N^a$ for sufficiently
+small fixed $a>0$, then, uniformly through
+all these stages for that row,
+\begin{equation}
+                |z_i-z_i^0|
+       = O(N^{1-k+a(2k-1)})+o(1)=o(1).             \label{eq:typical}
+\end{equation}
+Indeed the independent equation in time
+$\tau=t/d^{k-1}$, up to integrated errors
+smaller than any required inverse logarithm,
+has polynomial velocity of degree at most
+$2k-1$ on the signal coordinates with bounded
+coefficients, and negligible normal displacement.
+The moment correction has coefficients
+$O(N^{1-k})$. On the specified rows the
+velocity bound integrated over total time
+$O(N^{1-k})$ gives \eqref{eq:typical} by
+continuation through displacement one. For
+orthogonal teachers the lower-precision error
+bounds in \cite{agg} also suffice: on these
+starts the scaled low regression is
+$O(N^{1-k})$ times a polynomial in the initial
+coordinates and displacement, and the Wick
+approximation error is inverse polynomial in
+$d$. The empirical comparison in scaled
+coordinates costs an inverse power on this
+list, including the integrated effect of the
+short transitions. These bounds include any
+delay before the next arrival. For a zero
+field the same argument applies throughout the
+further bounded horizon.
+
+The fraction of initial rows outside this
+condition is smaller than every fixed inverse
+power of $N$ with high probability by Gaussian
+tails. Consequently \eqref{eq:all} and
+\eqref{eq:typical} give
+\[
+       \sum_{\rm retained}|w_i-w_i^0|^{2\mu}
+          =d^{-\mu}\sum_{\rm retained}
+                       |z_i-z_i^0|^{2\mu}=o(1).
+\]
+All the larger norms in Theorem~\ref{th:phase}
+are smaller. The retained readout vector
+continues to have vanishing Euclidean norm
+through the early growing interval by the
+fast comparison, now with an additional
+inverse-power term multiplying the bounded
+load of the winner. This proves vanishing
+movement of the retained list, uniformly in
+the whole phase. During waiting the already
+fitted list stays close to its center, so the
+distance until the beginning of the new fit
+is $o(1)$.
+
+\paragraph{The growing neuron.}
+The entrance calculation of \cite{success,agg}
+gives, at signal radius $x$ small and fixed, a
+signal direction $e+O(x)+o(1)$ after simultaneous
+sign reversal if needed. The component outside
+the signal space differs from the corresponding
+start by $O(x^2)+o(1)$, and the readout is
+\[
+ x^k\left(c_k Q(e)/\sigma^2+O(x)+o(1)\right)
+\]
+in the same orientation. The old list changes
+by $O(x^{2k-1})+o(1)$. These are the estimates
+from the singular entrance with a strictly
+attracting angular direction. The scaled
+projection at the preceding fit corresponds
+to vanishing physical length. Thus the full
+$D_p$ distance is $x(1+O(x^2))+o(1)$, by
+orthogonality in the new row and the bounds
+just proved. The test squared loss decrease
+is
+\[
+                 \kappa Q(e)^2 x^{2k}
+                         +O(x^{2k+1})+o(1)
+\]
+by the projected loss calculation there:
+the new projected column tests against $A$
+as $c_k Q(e)x^k+O(x^{k+1})+o(1)$ and has
+squared norm $\sigma^2+O(x)+o(1)$.
+The old change costs only higher order by
+stationarity and the vanishing inner products
+of the old tangent with the unperturbed
+column. The low prediction error remains
+$o(1)$ in population by the fitted comparison.
+
+Training squared loss has the same decrease
+up to $o(1)$. Indeed the retained high output
+after population projection is small also in
+empirical norm as above, and projected pairings
+of the bounded number of old and new neurons
+transfer uniformly as in the proof of
+Lemma~\ref{lem:weighted}. The same net proof
+tests raw individual features against bounded
+labels. The low contribution transfers by
+the low Gram and coefficient bounds. These
+comparisons are uniform, including on the
+earlier waiting interval.
+
+Substituting $x=s$ in Theorem~\ref{th:static}
+now gives the ratios. For first exit, the
+estimates hold uniformly on compact small
+positive $x$ intervals by the entrance and
+trajectory comparisons. Before such an
+interval the winning displacement is at most
+$C x_{\rm left}+o(1)$ where $x_{\rm left}$
+is the lower endpoint, by the corresponding
+small-radius bounds. Thus first exit occurs
+at $x=s(1+O(s^2))+o(1)$ by bracketing, using
+linear interpolation (rounding costs $o(1)$).
+The zero-field assertion follows from the
+stationary comparison and movement bounds.
+\hfill$\square$

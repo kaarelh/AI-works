@@ -1,0 +1,133 @@
+\section{After a pure fit}
+\label{sec:pure}
+
+We now prove Theorem~\ref{th:restart}. We
+give the details of rejoining the retained-row
+comparison of \cite{general}. An interval of
+length about $d/\log d$ with a neuron of order
+one has intervened. In particular it would
+be insufficient to invoke a history condition
+requiring an integral of order at most
+$d^{0.02}$ on the squared readout of an
+unassigned neuron.
+
+\subsection{Reaching the new center}
+
+Denote the pure fit by $\Omega_*$ and embed
+it using $g',h$. The actual target differs
+from $f(g'^\top X)$ in second norm by
+$O(d^{-1/2})$ by smoothness. Thus
+\cite[from aggregate fits to actual bit
+centers]{agg} gives an exact bit center
+$\Omega_d$ with uniformly positive Hessian
+and vanishing displacement from the embedding.
+By uniqueness and permutation symmetry on
+the other bits, it lies in the same two-signal
+span. The same argument applies to each later
+center, allowing the corresponding number of
+old neurons. The estimate on the residual
+cubic tensor in that result also applies.
+There are only polynomially many possible
+embeddings indexed by $(i,\epsilon)$.
+
+Use Theorem~\ref{th:orbit} up to a fixed time
+past $t_\delta$ when the limiting neuron lies
+well within a small strongly convex ball
+about $\Omega_*$. In this ball move the reference
+to the exact bit center and use the positive
+Hessian of $J_d$. More precisely,
+\eqref{eq:actual} continues for a further
+$C\log d$ physical time. At entry the distance
+to the three-dimensional span in
+\eqref{eq:diff} is $o_{\Pp}(d^{-0.37})$ by
+the fixed-time proof, mapping the limiting
+trajectory onto that span only for the purpose
+of approximating the vector field. The normal
+component of the gradient on the span is
+$O(d^{-0.47})$ throughout the ball by the
+directional comparison there. Strong convexity
+gives contraction of the normal distance with
+this additional forcing, by comparing with the
+orthogonal projection onto the span. Contraction
+of full distance to the bit center with
+$O(d^{-0.91})$ forcing then gives
+\[
+       |\omega-\Omega_d|\le d^{-0.85},\qquad
+                  |\dot\omega|\le d^{-0.84}
+\]
+after sufficiently long logarithmic time.
+All estimates on the moving bulk used in
+\eqref{eq:actual} remain valid by continuation.
+
+For use in the fast relaxation at restart,
+write $b_{\rm bulk}$ for the other readouts,
+$T$ for their unprojected gates, and let
+$S_0=\sqrt{m/d}$. Here and below the comparison
+may be rounded to integer physical times.
+After a further sufficiently long logarithmic
+time
+\begin{align}
+ |b_{\rm bulk}|&\le d^{-0.47},&
+ |b_{\rm bulk}|_\infty&\le d^{-0.92},&
+ S_0|\E_n X(F-Y)|&\le d^{-0.46}.                 \label{eq:initial}
+\end{align}
+Indeed, use the moving-readout lemma of
+\cite{pick}. Relative to the current population
+optimum $b_*$ in the bulk, the driven readout
+error and $S_0$ times its linear projection
+error are both at most $d^{-1.1}$ after this
+additional time. In that proof the forcing is
+bounded by
+\[
+ d^{-0.49}|\dot\omega|+
+              d^{-1.22}|\dot Z_{\rm b}|_{\Fr}
+                           +d^{-1.46},
+\]
+where $Z_{\rm b}$ stacks the scaled bulk inputs.
+The speed bound used after \eqref{eq:actual}
+suffices, and both scalar damping rates have
+fixed positive lower bounds. The population
+fit has norm at most $d^{-0.49}$, maximum
+entry at most $d^{-0.94}$ and scaled linear
+fit error at most $d^{-0.49}$. Passing to
+empirical linear projection in \eqref{eq:initial}
+costs $o(d^{-0.46})$ by the uniform tests in
+\cite[using one training set]{pick}, also allowing
+an input linear form as one factor, and
+$|b_{\rm bulk}|_1\le\sqrt m |b_{\rm bulk}|$.
+
+\paragraph{A discrepancy accumulated during the fit.}
+As comparison list use the reduced path of
+\cite{first,agg} from initialization with
+$j_*$ omitted, keeping the original target
+through this restart time. In this path the
+bulk uses its fitted empirical readouts.
+At restart
+\begin{equation}\label{eq:change}
+      |Z_{\rm b}-Z_{\rm ref}|_{\Fr}\le d^{0.08},
+       \qquad
+      \max_j|Z_{{\rm b},j}-Z_{{\rm ref},j}|\le d^{-c}
+\end{equation}
+for a fixed $c>0$. To verify this, at the
+time when a small fixed signal first appeared
+the comparison already had inverse-power
+accuracy in Frobenius norm by \cite{pick}.
+The prolongation is $O(d/\log d)$ physical
+time, still in the extended interval there.
+The reference velocity per scaled row over
+this part is $\pl d^{-2}$, by the logarithmic
+radii and fitted bounds. Hence its whole
+movement costs $\pl d^{\zeta/2}$ in Frobenius
+norm. The actual bulk moves by at most
+$O(d^{0.075})$ in this norm by the argument
+of \cite{pick}. Its per-row movement is inverse
+polynomial. Indeed the row speed bound there
+is $d^{-1.15}+d^{0.03}\Lambda$ with integral
+of the readout lag $\Lambda$ at most $d^{-0.42}$
+over the long interval from the mixed fit.
+The logarithmic and bounded continuations have
+speed $O(d^{-0.40})$. This proves
+\eqref{eq:change}. In particular the first
+prediction assertion of Theorem~\ref{th:restart}
+already follows by \eqref{eq:initial}, the
+high frame and convergence of the old parameters.

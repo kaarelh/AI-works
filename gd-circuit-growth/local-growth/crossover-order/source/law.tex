@@ -1,0 +1,83 @@
+
+\section{A competition between two ways to learn a rule}
+\label{sec:law}
+
+The experiment starts with all rules active and no earlier competitors. Every rule $i$ still active at $T_i$ is learned at $T_i$. Call such a record a \emph{source} because its closest competitors can produce further records. A rule that arrives strictly before its own $T_i$ contributes no new competitors. At all times $\A$ denotes the rules still active. In particular, after a source $i$ every $j\in\A$ satisfies $j>i$.
+
+\paragraph{Scalar functions for source $i$.}
+We need two numbers determined by length $\beta_i$. With $G$ standard normal and $\mathrm{He}_l$ probabilists' Hermite polynomials use $A_l(\beta)=|\E\mathrm{He}_l(G)\phi(\beta G)|/\sqrt{l!}$. In sequence space on odd $l\ge k$ define
+\[
+ a_i^*=\left\|\proj_{\mathrm{span}\{(A_l(\beta_i))_l,(A_l'(\beta_i))_l\}}
+                     e_k\right\|^2,
+   \qquad b_i^*=\frac{k A_k(\beta_i)^2}{\sum_l l A_l(\beta_i)^2},
+\]
+where $e_k$ is the coordinate vector at degree $k$. Both numbers are strictly between zero and one by \cite{order}. They account for changes in the fit of the source itself.
+
+For $j>i$ define $X_{ij}(\xi)$ by
+\begin{equation}
+        X_{ij}(0)=0,\qquad X_{ij}'=(X_{ij}+S_{ij})^p-b_i^*S_{ij}^p .
+                                                       \label{eq:X}
+\end{equation}
+For $S_{ij}=0$ the solution vanishes identically. Otherwise $X_{ij}$ is strictly increasing and has just one finite endpoint
+\[
+       \xi_{ij}^*= S_{ij}^{1-p}
+                      \int_0^\infty\frac{\dif x}{(1+x)^p-b_i^*}.
+\]
+For positive score the solution diverges to positive infinity at this right endpoint. For negative score it diverges to negative infinity at this left endpoint, by reflection. In the other direction it approaches the equilibrium $X_{ij}+S_{ij}=(b_i^*)^{1/p} S_{ij}$. These assertions follow by separation of variables using that $p$ is even.
+
+For a current active list let $I_{i,\A}$ be the common open interval of the solutions $X_{ij}$, $j\in\A$. On that interval define
+\begin{equation}
+     P_{i,\A}(\xi)
+       =\sum_{j\in\A}\frac{\lambda_j}{\sig_j^k}
+          \left[(X_{ij}(\xi)+S_{ij})^k-a_i^*S_{ij}^k
+                                      -k b_i^*S_{ij}^p X_{ij}(\xi)\right].
+                                                        \label{eq:P}
+\end{equation}
+This is increasing, with derivative $k\sum_{j\in\A}(\lambda_j/\sig_j^k)(X_{ij}')^2$. At $x\in I_{i,\A}$ use the integral
+\begin{equation}
+     B_{i,\A}(x)
+       =\int_x^{x_*}\frac{\nu\,\dif\xi}{P_{i,\A}(\xi)} ,
+                                                        \label{eq:B}
+\end{equation}
+where $x_*$ is the endpoint in the direction of the sign of $P_{i,\A}(x)$. Use $B_{i,\A}=\infty$ when the sign is zero or that endpoint is infinite. In the latter case the polynomial expression \eqref{eq:P} is bounded toward that endpoint. Otherwise the integral is finite and strictly positive.
+
+\paragraph{The state after a source record.}
+Independently for each new source $i$, draw the partial sums $\Gamma_{i,n}$ of independent mean-one exponentials for $n\ge1$. For $n\ge2$ take a competing point of rank $n$ in that source's group and start it at coordinate $x=0$. Write
+\[
+                    D_{i,n}=p\log(\Gamma_{i,n}/\Gamma_{i,1}).
+\]
+Use the following rules until every rule has been learned.
+\begin{enumerate}
+\item A surviving point of source $i$ and rank $n$ moves according to
+\begin{equation}
+                    \frac{\dif x}{\dif v}
+                          =\frac{a^\nu P_{i,\A}(x)}{\nu D_{i,n}} .
+                                                        \label{eq:speed}
+\end{equation}
+It would arrive after $a^{-\nu}D_{i,n}B_{i,\A}(x)$ if no other event intervened. At $a=0$ it never arrives.
+\item Compare all such times to the time left until the earliest active deadline $T_j$. Advance all survivors to the first event. If a point arrives first, remove it and learn the rule whose endpoint it reaches. If the deadline comes first, learn rule $j$ and start its group as described above.
+\item Remove the newly learned rule from $\A$. Retain every surviving coordinate. Only the learned rule's summand is deleted from each expression \eqref{eq:P}. The domains may enlarge.
+\end{enumerate}
+
+\begin{lemma}\label{lem:unique}
+Under the conditions of Theorem~\ref{th:main} all event times in the experiment are strictly separated almost surely. Only finitely many ranks need be considered almost surely. With one sign per row, ranks through $q$ suffice in every group.
+\end{lemma}
+\begin{proof}[Proof for one sign per row and finiteness for either case]
+At $a=0$ there are only deadlines. Otherwise $D_{i,n}$ tends to infinity as $n\to\infty$ almost surely for its given $i$. Since all functions \eqref{eq:P} are bounded in a fixed interval around zero, sufficiently late ranks never leave this interval by $T_q$, uniformly in switches. They cannot arrive. Each stage has a pending deadline so a minimum is attained.
+
+With one sign per row, reflect both axes in \eqref{eq:X} and the moving point in \eqref{eq:speed} for negative rows. Unless all remaining scores for a group vanish, $P_{i,\A}>0$ in the reflected coordinates on the interval from zero to the right endpoint, by $a_i^*,b_i^*<1$. The reached endpoint belongs to the largest remaining absolute score. In each group smaller $D$ means faster motion and hence a coordinate at least as large. Thus each finite arrival time is strictly increasing as a function of $D$ at fixed earlier durations, since $B_{i,\A}$ decreases with $x$. The surviving domain in $D$ extends to infinity by comparison. Ranks within a group always arrive in order.
+
+To check ties between groups and with deadlines, prescribe the earlier winners first. Their times can be computed using just their variables and the fixed deadlines. Any finite list of $D$'s has a density, by the exponential construction. With the earlier winning variables and all but one of two prospective next winners' variables fixed, equality can hold for at most one value of the last variable whenever its time is finite. The same reasoning applies to a specified deadline. Restricting to the prescribed earlier choices preserves the null sets. The deadlines themselves are distinct. Since at most $q-1$ records follow the first, there are enough ranks in each group. Section~\ref{sec:ties} proves the remaining uniqueness claim.
+\end{proof}
+
+\paragraph{Three rules.}
+Suppose $|S_{13}|>|S_{12}|$ in the case of one sign per row. After the first record at $T_1$, either the second rank from source one learns rule three or $T_2$ is reached first. Since $D_{1,2}$ is exponential of mean $p$,
+\[
+       \Pp(132)=1-\exp\left(
+            -\frac{a^\nu(T_2-T_1)}{p\,B_{1,\{2,3\}}(0)}
+                         \right).
+\]
+This is the limiting probability of learning the weakest rule before the second strongest. For example, take $k=3$, $\beta_1=1$, strengths $(1,0.8,0.5)$ and $(H_{12},H_{13})=(0.5,2)$. The scores are $0.4$ and $1$. Numerically the probability is about $1-\exp(-0.07395\,a^4)$, giving $7.1\%$ at $a=1$ and $69.4\%$ at $a=2$. The accompanying code computes the constant from \eqref{eq:B}. With more rules, several independent groups can compete and the effect is generally not given by a single exponential.
+
+\paragraph{Why this scale?}
+Just after a source record, the largest surviving projections along its direction are of order $L^{1/\nu}$ in the coordinates used below. Thus their overlaps with later rules are of order $\rho L^{1/\nu}$. At \eqref{eq:a} these overlaps can be order one while the projections from initialization that determine the ordinary times $T_j$ are also of order one. The two mechanisms must then be compared on the same time axis.

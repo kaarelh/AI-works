@@ -1,0 +1,94 @@
+\section{The sample exponents are sharp for the Hessian}
+\label{sec:barrier}
+
+The powers in Theorem~\ref{th:empirical} cannot
+be reduced in general even for fixed-width tanh
+networks with bounded parameters and the zero target.
+We mean uniform convergence of the projected Hessian
+in operator norm. A guarantee needed only at the
+states reached by a particular algorithm may be easier.
+
+\paragraph{Higher levels.}
+Take $k\ge5$ and $n=o(d^{k-2})$. Let $\mathcal P$
+be the orthogonal projection in $\R^n$ onto the
+orthogonal complement of the evaluations of the
+lower odd levels. For $l=k-2,k$ write
+\[
+ K_l=\binom{d}{l}^{-1}\sum_{|S|=l} z_S z_S^\top,\qquad
+          z_S=(\chi_S(X_1),\ldots,\chi_S(X_n))^\top ,
+\]
+where $X_i$ here denotes a whole example. Each
+diagonal entry of $K_l$ is one. Independence of
+examples and orthogonality of characters give
+\[
+             \E\|K_l-I\|_{\HS}^2=n(n-1)/\binom d l=o(n).
+\]
+Since $\mathcal P K_{k-2}=0$, the expected rank
+of $\mathcal P$ is $o(n)$. For each fixed $k$-set
+$S$, input permutation symmetry therefore gives
+\[
+    \frac1n\E|\mathcal P z_S|^2
+       =\frac1n\E\tr(\mathcal P K_k)=o(1)
+\]
+by Cauchy--Schwarz on $K_k-I$.
+Now use one feature $\phi(t\sum_{j\in S}X_j)$
+with small fixed $t>0$, $\phi=\tanh$. Its top
+coefficient on $S$ is nonzero by Taylor expansion,
+as $\phi^{(k)}(0)\ne0$. For example all odd
+Taylor coefficients are nonzero with alternating
+sign by $\phi'=1-\phi^2$ and induction. All
+other terms lie in the lower odd levels.
+The empirical Hessian entry in the readout is
+therefore $o(1)$ in probability, whereas the
+population entry is a positive constant.
+
+\paragraph{The linear correction.}
+Take $k=3$ and $d^{1+\gamma}\le n\le d^{3/2-\gamma}$
+for fixed $0<\gamma<1/4$. In this case a nearly
+isolated large test on one training example can
+distort a second derivative. Let $u=X_1/\sqrt d$
+be the unit vector of the first example, and
+write $Z=u^\top X$. Use two neurons of readout
+one with weights $u$ and $u/\sqrt d$. For variation
+of the second hidden row along $u$ the output and
+its derivatives are
+\[
+  h=\phi(Z)+\phi(Z/\sqrt d),\qquad
+  h'= Z\phi'(Z/\sqrt d),\qquad h''= Z^2\phi''(Z/\sqrt d).
+\]
+The directional empirical Hessian entry is
+\[
+ \min_\lambda\Emp(h'-\lambda^\top X)^2+
+            \Emp h h''-\widehat v^\top\Emp X h'',
+    \qquad \widehat v=(\Emp XX^\top)^{-1}\Emp X h.
+\]
+The first two terms are bounded with high
+probability by boundedness of $h$, the derivatives
+of $\phi$ and the empirical input covariance.
+The vector $\widehat v$ has length $O(1)$ and
+$\widehat v^\top u$ tends in probability to
+$\E G\tanh G>0$ for a standard Gaussian $G$.
+Indeed the empirical covariance converges to
+identity by matrix Bernstein. Conditional on
+the first example, $\Emp Xh$ differs from its
+fresh-example mean by $o(1)$ in Euclidean norm
+by the second moment bound $O(d/n)$ on the
+remaining average and the first term of size
+$O(\sqrt d/n)$. Use the central limit theorem
+for $Z$ and bounded second moments for the
+population projection on $u$.
+
+The contribution of the remaining examples to
+$\Emp X h''$ is bounded in probability by the
+same second moment argument, using the bounded
+fourth moment of a fresh $Z$ and the bounded
+population coefficient norm. But the contribution
+of the first example to the last Hessian term is
+\[
+                -\phi''(1)\frac{d^{3/2}}{n}
+                                      \widehat v^\top u .
+\]
+It diverges to positive infinity in probability,
+whereas the population Hessian stays bounded.
+This proves failure of uniform convergence at
+exponents arbitrarily close to $3/2$ from below.

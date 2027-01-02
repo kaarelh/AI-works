@@ -1,0 +1,121 @@
+\section{The three coefficients}
+
+Write $\He_j$ for probabilists' Hermite
+polynomials and $H_j=\He_j/\sqrt{j!}$. Define
+\begin{align*}
+ F_j(s,b)&=\E\phi^{(j)}(b+\sqrt s Z),\\
+ K(s,b)&=1-F_1(s,b)-F_0(s,b)^2-sF_1(s,b)^2 .
+\end{align*}
+At $s=u^2+r^2>0$ the latter is the squared
+norm of the projected gate in \eqref{eq:loss}.
+Indeed $\phi^2=1-\phi'$ and its three linear
+coefficients have squared sum
+$F_0^2+sF_1^2$ by symmetry and integration
+by parts. In particular $K>0$ by strict
+nonlinearity.
+
+First work with polynomial labels, and
+approximate by bounded labels only at the end.
+For $j\in\Ii$ let
+\[
+    \psi_j(r)=\frac{F_j(r^2,0)}{\sqrt{j!\,K(r^2,0)}},
+       \quad \beta_j=-\frac{\psi'_j(1)}{j\psi_j(1)},
+       \qquad
+     (d_3,d_{15},d_{19})=
+       (\beta_{19}-\beta_{15},\beta_3-\beta_{19},
+                                  \beta_{15}-\beta_3).
+\]
+Use
+\[
+ v_j=\frac{d_j/j}{\sum_{\ell\in\Ii}d_\ell/\ell},
+   \qquad c_j=\frac{v_j}{\psi_j(1)},\qquad
+ f(G)=\omega \sum_{j\in\Ii} c_j\rho^{19-j}H_j(G).
+\]
+The two small positive constants will be
+chosen in the order $\rho$, then $\omega$.
+These coefficients are from \cite{mixed}, which
+proves $v_3,v_{15}>0$, $v_{19}<0$, and the
+Gaussian curvature bounds below. All three
+$F_j(1,0)$ are negative, so $c_3<0,c_{19}>0$
+and $\lambda>0$.
+
+\paragraph{Eliminating the readout.}
+Write $y=u/\rho$, $a=\omega\rho^{19}A$,
+$s=r^2+\rho^2 y^2$. Subtract the loss of the
+zero predictor and divide by $\omega^2\rho^{38}$.
+Integration by parts in $G$ gives exactly
+\begin{equation}\label{eq:profile}
+ E_\rho(A,y,r,b)=\tfrac12 K(s,b)A^2-A D_\rho,
+ \quad D_\rho=\sum_{j\in\Ii}
+                 \frac{c_j}{\sqrt{j!}} y^j F_j(s,b).
+\end{equation}
+The minimizing readout is $D_\rho/K$, giving
+the profiled energy
+\[
+    -\tfrac12 S_\rho^2,\qquad
+      S_\rho=\frac{D_\rho}{\sqrt K} .
+\]
+Near all slow paths used below $S_\rho$ is
+positive. We can use ascent of $S_\rho$ instead
+of descent of the profiled energy, since this
+only changes time by a positive factor. In
+time $\omega^2\rho^{38}t$ the original training
+flow of \eqref{eq:loss} is gradient descent
+on $E_\rho$ with diagonal mobility
+\begin{equation}\label{eq:mobility}
+       \operatorname{diag}\big((\omega\rho^{19})^{-2},
+                                    \rho^{-2},1,1\big)
+\end{equation}
+in $(A,y,r,b)$, meaning each negative partial
+derivative is multiplied by the indicated entry.
+
+At $\rho=0,b=0$,
+$S_0(y,r,0)=\sum_j c_j y^j\psi_j(r)$
+has value one at $(1,1)$, zero gradient and
+negative definite Hessian by the curvature
+certificate of \cite{mixed}. Also
+\[
+       y^{-2}\partial_y S_0(y,1,0)
+      =3 v_3(1-y^{16})+15v_{15}(y^{12}-y^{16})>0
+                   \qquad(0<y<1).
+\]
+Consequently, with $b=0$ the first entrance
+is captured by the nearby mixed fit for all
+sufficiently small $\rho$ and $0<\omega\le1$.
+This uses the joint gradient comparison of
+\cite{mixed}. We spell out its application.
+The expansion there in $\rho$ holds directly
+from \eqref{eq:profile} with two derivatives
+on bounded sets near $r=1$. At $y=0$ the
+error in $D_\rho$ is $O(\rho^2 y^5)$ through
+the small-signal interval, since $s$ changes
+by $\rho^2 y^2$. In time $\omega^2\rho^{36}t$
+the readout equation is
+$\omega^2\rho^{36}\dot A=D_\rho-KA$.
+Up to $y=1-\delta$ for any small fixed
+$\delta>0$, the comparison in \cite{mixed}
+uses $A\asymp y^3$, $\dot y\asymp y^5$,
+$|\dot r|\lesssim\rho^2 y^6$.
+Thus $r=1+O(\rho^2)$, the fast variable at
+that section is $D_\rho/K+O(\omega^2\rho^{36})$
+after its initial transient, and the trajectory
+enters a strongly convex ball about the nearby
+minimum of $E_\rho$ at $b=0$. Its trapping
+follows by strict separation in energy from
+the boundary. These estimates apply equally
+to our polynomial, since it has the stated
+expansion and the proof uses only the Gaussian
+fitting objective. All constants can be taken
+uniform down to $\omega=0$ in the estimates
+for $\omega>0$.
+
+The rest of the proof concerns the trajectory
+leaving this mixed fit. It has three parts.
+Initially the fast variables are close to
+their minimizing values. The preferred
+$y$ then grows without bound in the limiting
+problem at $\rho=0$. At positive $\rho$ the
+signal $u=\rho y$ can reach a fixed positive
+size. After that the term of degree 19
+alone determines enough of the direction of
+motion to prove convergence to the pure fit.

@@ -1,0 +1,151 @@
+\section{The two polynomial tables}
+
+\subsection{Small noise concentration}
+
+In this calculation $x=b^2$, $s=r^2=1-\sigma x$,
+$0\le x\le0.19$, $0\le\sigma\le3/2$. The
+code uses $t=5x$ and $v=2\sigma/3$.
+At $h=1$ the Fourier moments $B_{j,0}(1)$
+are exactly $F_j(1,0)$. The heat equation
+$\partial_s F_j=F_{j+2}/2$ gives for odd $j$
+and $u=0,1$ the expansion
+\begin{equation}\label{eq:pow}
+ \frac{F_{j-u}(s,b)}{b^u}
+  =\sum_{n\ge0} F_{j+2n}(1,0)x^n
+        \sum_{a=0}^n
+             \frac{(-\sigma/2)^a}{a!\,(2(n-a)+u)!}.
+\end{equation}
+Use the continuous extension at $b=0$.
+The series follows also by expanding the
+Gaussian factor and sine or cosine in Fourier
+inversion. Absolute convergence follows from
+$|\sigma x|<1$ and the Gaussian decay.
+
+For each of $F_0/b,F_1,F_2/b,F_3$ and each
+of $J_j,\partial_x J_j,\partial_s J_j$ with
+$j=3,15,19$, store the constant term and
+the polynomial through $n=73$ of the difference
+from that constant divided by $x$, as powers
+of $t,v$. For the derivative entries use
+$F_{j+1}/(2b F_j(1,0))$ and
+$F_{j+2}/(2F_j(1,0))$. One last-place unit
+added to each side of the quotient's constant
+coefficient covers its discarded tail.
+Here is the bound used in \texttt{tables.py}.
+Before dividing by $x$ or by any fixed
+normalizing constant, the absolute $n$th term
+of \eqref{eq:pow} is bounded by
+\[
+      \sqrt{(j+2n)!}\,\frac{(0.15)^n}{n!}\,2^{2\sqrt n}
+                     \qquad (x\le0.2).
+\]
+Indeed $|F_l(1,0)|\le\sqrt{l!}$ by integration
+by parts. Use $x\le0.2$, $\sigma/2\le3/4$,
+and $\cosh(\sqrt{4n/3})\le 2^{2\sqrt n}$
+to sum the absolute values. The successive
+ratio of these bounds is below $1/2$ starting
+at $n=74$, since $j\le21$. For the quotient
+by $x$ replace $0.2^n$ in the bound by
+$0.2^{n-1}$, costing a factor five.
+The code thus checks ten times the first
+bound, rounded up and divided by the absolute
+normalizing constant, against $2^{-44}$.
+
+The program \texttt{check.cc} tests the strip
+by evaluating these polynomials with Horner's
+rule. It excludes boxes with $J_{19}<0$
+and otherwise verifies $J_3,J_{15}>0$ and
+the stated bounds at any zeros of $J_{19}$.
+The top $x=0.19$ is tested separately.
+The coefficients $v_j$ use the Fourier
+moments at $h=1$ and
+\[
+ \beta_j=-\frac1j
+       \left(\frac{F_{j+2}}{F_j}-\frac{K_s}{K}\right)
+                                         \quad(s=1,b=0).
+\]
+They agree with those in \cite{mixed}.
+
+For \eqref{eq:strip2} all calculations keep
+a value at the origin and the difference
+quotient in $x$ at fixed $\sigma$, as well
+as the current value. Use the product rule
+for divided differences. For the root in
+\eqref{eq:T} use bisection on $[0,3]$ keeping
+the bounds given by the interval coefficients.
+Its divided difference is obtained by
+subtracting the equation at $x=0,T=1$ and
+factoring $T-1$:
+\[
+   \frac{T-1}{x}=
+     \frac{-\sum_j j v_j (J_j-1)/x}
+     {3v_3J_3(T^3+T^2+T+1)+15v_{15}J_{15}} .
+\]
+Both $E_s,E_x$ vanish at zero by stationarity
+and equality of the two partial derivatives
+there. Thus this computation tests exactly the
+ratios in \eqref{eq:strip2}, without dividing
+an interval by one containing zero. The
+two boundary tests fix $\sigma=0,3/2$.
+The remaining test on the rectangle uses
+bisection in $x,v$, restricting the conclusions
+to $J_{19}\ge0$ throughout.
+
+\subsection{The high-degree term}
+
+Here $x=b/l$ and $h=1/l$ as in
+Lemma~\ref{lem:pure}. We enclose $D_j(x,h)$
+and its derivatives through order two for
+$j=0,1,19$, scaling the last function by
+$10^{-8}$. For a derivative of order $a$ in
+$x$ and $r$ in $h$, use a center $h_0$ from
+the Fourier table with $|h-h_0|\le1/40$.
+Use the coefficients
+\[
+   \frac{(m+r)!}{m!\,p!\,40^m}\, B_{j+a+p,m+r}(h_0)
+\]
+of $[40(h-h_0)]^m x^p$ for $0\le m<16$,
+$0\le p<50$. The discarded tail is added
+to the constant coefficient before interval
+evaluation. In detail a bound on the absolute
+mixed derivative of orders $k$ in $x$ and
+$t$ in $h$ of $D_0$ for $k+t\ge1$ is
+\[
+                B(k,t)=2^{1-t}t!\,(k+t-2)!! .
+\]
+Here $(-1)!!=0!!=1$. Use \eqref{eq:four}
+with the additional oscillatory factor and
+the bound $2^{1-t}t!$ for the absolute
+$t$th moment of the logistic variable.
+Taylor's theorem first in $h$ and then in $x$
+for each retained coefficient gives, before
+the $10^{-8}$ scaling where used,
+\[
+    \frac{B(j+a,r+16)}{16!\,40^{16}}
+       +\sum_{m=0}^{15}
+           \frac{B(j+a+50,r+m)}{50!\,m!\,40^m}
+\]
+as a bound on the error, since $|x|\le1$.
+
+The interval program translates each resulting
+polynomial in $x$ to a center of its initial
+subinterval of length $1/20$, using the
+binomial expansion by successive multiplication.
+It then bisects boxes until the tests pass.
+For $T=D_{19}/10^8$ the signs of the first
+partials of $P_*$ use $2K_*T_i-T(K_*)_i$.
+The entries of its Hessian, multiplied by
+$4K_*^{5/2}$, are
+\[
+  4K_*^2 T_{ij}
+   -2K_*\big((K_*)_iT_j+(K_*)_jT_i+(K_*)_{ij}T\big)
+   +3(K_*)_i(K_*)_jT .
+\]
+Subscripts here indicate partial derivatives.
+For the stationary point test, use the strict
+sign of a first partial or negative definiteness
+via the first diagonal and determinant. The
+right edge and the negative sign on the left
+edge are checked separately. Together these
+finite tests prove all the inequalities used
+in Lemmas~\ref{lem:release} and \ref{lem:pure}.

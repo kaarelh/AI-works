@@ -1,0 +1,99 @@
+\section{Why signs allow more stable fits}
+\label{sec:sharp}
+
+The additional columns in the packing proof have
+a concrete interpretation on signs. A pair of
+neurons can use a single irrelevant bit as two
+opposite biases, with no effect of the bit on the
+final output. It matters that the two biases have
+fixed absolute value.
+
+\begin{proposition}\label{prop:lower}
+For every positive integer $s$ and every $d\ge6s$
+there is a target valued in $[-1,1]$ on $5s$
+signs with at least
+\[
+                     (d-5s)(d-5s-1)\cdots(d-6s+1)
+\]
+distinct zero-loss fits by $2s$ tanh neurons.
+They are distinct even up to permutations and
+the joint hidden-row and readout sign symmetry.
+Their Hessians are uniformly positive definite
+for fixed $s$, both with and without fitting the
+linear level separately.
+\end{proposition}
+
+\begin{proof}
+Partition the first $5s$ inputs into labeled groups
+of five, with sign vectors $X^{(j)}$. Put
+\[
+      u=(\log 2,\log 3,\log 4,\log 5,\log 6),\qquad
+             t=\log 7,\quad \phi=\tanh .
+\]
+Choose any injection of the $s$ groups into the
+remaining input indices and use $Z_j$ for the
+sign assigned to group $j$. The prediction
+\[
+  \frac1{2s}\sum_{j=1}^s\left(
+       \phi(u^\top X^{(j)}+t Z_j)
+                 +\phi(u^\top X^{(j)}-t Z_j)\right)
+\]
+is independent of the assignment and equals the
+target, defined by taking all $Z_j=1$ in the display.
+The row supports identify the assignment.
+
+At a zero-loss fit the Hessian is the Gram matrix of
+the derivatives of the prediction, after the chosen
+projection. We check linear independence after
+removing degree one, which suffices also without
+that removal. On one group let $x$ run through the
+$64$ sign vectors on the six inputs and
+$h_\pm=\phi(u^\top x_{1:5}\pm t x_6)$,
+$p_\pm=1-h_\pm^2$. The columns
+\[
+       x_i\ (1\le i\le6),\quad h_\pm,\quad
+                  x_i p_\pm\ (1\le i\le6)
+\]
+are linearly independent, as are the three columns
+$1,p_+,p_-$. An exact arithmetic check is short.
+Form the two Gram matrices by summation over $x$
+without averaging. Their determinants modulo
+$1009$ are $326$ and $586$ respectively. To reproduce
+the check use $h_\pm=(b_\pm-1)/(b_\pm+1)$ with
+$b_\pm=7^{\pm2x_6}\prod_{i=1}^5(i+1)^{2x_i}$
+and do row reduction in the prime field.
+All denominators are invertible. The companion
+script prints both residues.
+
+The first list proves independence of the
+within-group derivatives after projection. A
+derivative in a coordinate outside that group
+is proportional after projection to its sign
+times $p_\pm-\E p_\pm$. These two columns are
+independent by the second list. All their
+characters use at least two bits of their own
+group and exactly one external bit. They are
+therefore orthogonal to the within-group columns
+and to the derivatives for different groups
+or different external bits. Thus the Hessian
+splits into copies of fixed positive definite
+blocks, including the readout scaling by $1/(2s)$
+on hidden derivatives. This proves the uniform gap.
+\end{proof}
+
+\paragraph{A support observation.}
+If the part of $f$ relevant to the loss is
+supported on a specified bit set $I$, all but
+$B^C$ outside columns must in fact be zero at
+a stationary point of the stated gap. Flipping
+one outside sign of the weights preserves the
+loss function and transforms stationary points
+into stationary points. A nonzero column must
+then have norm at least $\Delta/2$ by the separation
+argument, proving the bound. For odd networks
+one may ignore the even part of the target here.
+On Gaussians one can rotate the outside coordinates
+continuously, so for at least two outside coordinates
+every such column vanishes. Indeed a nonzero outside
+matrix would give a nonconstant arc of stationary
+points by rotations in a suitable two-plane.

@@ -1,0 +1,197 @@
+\section{Following a single rule}\label{sec:capture}
+
+We give the facts about a single rule, including
+uniformity for arbitrarily small positive readout
+strength. Throughout estimates as $\delta\to0$,
+constants can depend on the fixed bounds and $k$
+in Theorem~\ref{th:main}. The empirical training
+limit comes only after fixing an instance meeting
+the resulting threshold. Write $g=c\phi(\beta e^\top X)$
+for one rule and $Q$ for its polynomial. Uniformly,
+with $S$ a standard normal,
+\begin{equation}\label{eq:one}
+ \frac{Q(y)}{c}=a_\beta(e^\top y)^k+O(\delta),\qquad
+          a_\beta=\frac{\beta^k|\E\phi^{(k)}(\beta S)|}{k!}>0 .
+\end{equation}
+The approximation holds through all derivatives
+on the unit ball in operator norm. In detail, the
+coefficient in $Q/c$ on $k$ distinct indices $D$ is
+\begin{equation}\label{eq:coeff}
+             (k!a_\beta+O(\delta))\prod_{i\in D}e_i .
+\end{equation}
+Apply a centered difference in each of the signs,
+replace the resulting uniforms by signs at cost
+$O(\delta)$ in the averaged derivative and then
+the signs by Gaussians at cost $O(\sum|e_i|^3)$.
+The sign and strict positivity follow from the
+Fourier formula of \cite{diffuse}. Summing against
+a unit vector costs at most $(\sum|e_i y_i|)^k$,
+and repeated indices in the power cost $O(\delta^2)$
+by $\sum e_i^2 y_i^2\le\delta^2$. Polarize to get
+the derivative estimates. Thus $\lambda/c$ is
+bounded above and away from zero, and there is a
+unique positive maximum at $\theta_0=e+O(\delta)$
+with spherical Hessian of $Q/c$ uniformly negative.
+Indeed these facts follow by the fixed gap outside
+a small cap and strict concavity inside it of the
+leading form in \eqref{eq:one}.
+
+\paragraph{The isolated fit.}
+Adjoin an independent standard normal $G$,
+and use $P$ to remove all odd total degrees
+below $k$ in Walsh--Hermite products.
+Write $p$ for a weight on the rule's signs
+and $G$, and define
+\[
+ H_p=P\phi(p^\top(X,G)),\quad H_\beta=P\phi(\beta e^\top X),
+ \quad T=\ip{H_\beta}{H_p},\; D=\|H_p\|_2^2,\;
+               J(b,p)=\tfrac12\|H_\beta-bH_p\|_2^2 .
+\]
+For readout $a=cb$ and time scaled by $c^2$,
+Euclidean gradient flow for the actual projected
+loss is
+\begin{equation}\label{eq:profile}
+        c^2\dot b=T-bD,\qquad
+              \dot p=b\nabla T-\tfrac12 b^2\nabla D .
+\end{equation}
+The limiting equation at $c=0$ sets $b=T/D$,
+giving gradient flow of the profiled loss $\min_b J$.
+
+In the Gaussian comparison replace $e^\top X$ by
+$S$ independent of $G$ and use just the plane
+of those two inputs. For any fixed $c>0$,
+from a strictly positive readout and positive
+coordinate in the $S$ direction with
+$J<\|H_\beta\|_2^2/2$, the flow converges to
+$(b,p)=(1,(\beta,0))$ by the Gaussian recovery
+lemma in \cite{diffuse}. The same holds at
+$c=0$ with profiled readout. Indeed put
+$\rho=|p|$, $z=p_S/\rho$ and $q_*=T/\sqrt D$.
+The profiled velocity is $q_*\nabla q_*$.
+For $z>0$, $q_*,\partial_z q_*$ are positive
+by the Hermite formula there, so $z$ cannot
+decrease. The same proof gives
+$\partial_\rho q_*>0$ at small radii uniformly
+for $z$ bounded away from zero. At large radii
+$D'\gtrsim\rho^{-2}$, $T_\rho=O(\rho^{-3})$
+and $T$ stays bounded below by the positive
+profiled gain and the positive limit of $D$,
+so the radial derivative is negative. The
+trajectory stays compact. Its limit points
+are stationary by loss decrease and uniform
+continuity of the velocity. They must have
+$z=1$, and $\partial_\rho q_*(\rho,1)$ has
+the sign of $\beta-\rho$ by the monotone
+Hermite ratios of \cite{diffuse}.
+
+Two other estimates from \cite[section on
+attraction for sign inputs]{diffuse} will be
+used. On bounded balls in the plane of the
+teacher direction and the extra Gaussian,
+$T,D$ and their gradients converge uniformly
+to their Gaussian counterparts, with gradient
+errors in Euclidean norm including all normal
+directions. At the normalized teacher the Hessian
+of $J$ has a fixed positive lower bound, and
+so does the Hessian on a fixed small ball around
+it. Both statements concern the normalized
+functions, independent of $c$. In brief, compare
+the noise-correlated pairings of the two features
+by replacing signs with Gaussians through order
+three. The total error through two derivatives
+in arbitrary unit directions on the plane or
+normal to it is bounded by a constant times
+\[
+       \sum_i (b_i^4+b_i^3 t_i+b_i^2 t_i^2)=O(\delta^2),
+\]
+where $b_i$ sums the absolute sign coefficients
+at position $i$ and $t_i$ sums the absolute
+derivative directions there. Interpolation near
+zero correlation then compares the first $k$
+coefficients being removed. The Gaussian Hessian
+has positive aligned block and identical positive
+orthogonal blocks. Uniform third derivatives
+of $J$ on bounded balls follow from subgaussian
+moments. Entry in a sufficiently small concentric
+ball thus forces convergence under
+\eqref{eq:profile} by loss decrease and strong
+convexity, with $c^{-2}\ge C^{-2}$.
+
+\paragraph{Entrance from the seed.}
+For clarity we detail the extension of the
+small-readout argument in \cite{shared}. Write
+$p=e_G+x\theta$ near the unit Gaussian direction,
+$|\theta|=1$, $b=x^k A$, $M=T/x^k$ and
+\[
+        L_1=\nabla_\theta M-\tfrac12 A\nabla_\theta D,
+                          \qquad V=\theta^\top L_1 .
+\]
+The angular gradients here use ambient variations
+at fixed $x$. In the clock $\log x$,
+\[
+ \theta'=L_1/V-\theta,\quad
+ A'=c^{-2}x^{2-2k}(M-AD)/(A V)-kA,\qquad
+                         \dot x=x^{2k-1}A V.
+\]
+Taylor expansion gives
+$M=\gamma_k Q(\theta)/c+O(x)$, $D=\sigma^2+O(x)$
+through two angular derivatives, using zero
+padding in $Q$ on $G$. This uses the absence
+of target levels below $k$ after projection.
+At a seed radius $x_0$ take $\theta=\theta_0$
+padded by zero and $A=A_0=\gamma_k\lambda/(c\sigma^2)$,
+as in the capture test of \cite{degrees}.
+
+On a fixed small cap with $A_0/2\le A\le3A_0/2$,
+$V$ has uniform upper and strictly positive lower
+bounds. The leading angular field
+$\nabla Q/(kQ)-\theta$ has uniformly negative
+symmetric derivative there by \eqref{eq:one}
+and the corresponding property at the peak of
+a rank-one power. Hence $|\theta-\theta_0|\lesssim x$,
+and $M/D=A_0+O(x)$ gives inward amplitude derivatives
+at both bounds even for arbitrarily small $c$.
+These estimates give continuation to a fixed
+small $x_1>x_0$. At its crossing the distance
+of the angle from the teacher--Gaussian plane
+is $o(1)$ as $\delta\to0$. Indeed on that plane
+the normal component of the angular field tends
+to zero uniformly. For $x\ge u>0$ this follows
+from the pairing comparison, and for $x<u$
+it follows up to $O(u)$ by \eqref{eq:one}
+and the Taylor expansion. Compare to the field
+at the orthogonal projection with $A$ held fixed.
+The negative symmetric derivative damps the
+normal distance, initially $O(\delta)$. At
+$x_1$ one also has
+\[
+       \tfrac12\|H_\beta\|_2^2-J
+                    =x_1^{2k} A(M-AD/2)\gtrsim x_1^{2k},
+                  \qquad p^\top(e,0)\ge x_1/2 .
+\]
+
+As $\delta\to0$, take subsequences of $c,\beta$
+and the plane coordinates and amplitude there.
+On every fixed additional time interval the
+hidden trajectory converges to the Gaussian
+one with those limiting data. For a positive
+limit of $c$ this is Gronwall using the pairing
+comparison and uniform local Lipschitz bounds.
+If $c\to0$, on a fixed tube about the profiled
+solution $D\ge a_0>0$, so $b$ stays bounded
+there and $T/D$ has bounded time derivative.
+From the crossing, $|b-T/D|\lesssim e^{-a_0 t/c^2}+c^2$.
+Its integral vanishes in the limit. Gronwall
+for the hidden profiled field proves the convergence,
+excluding tube exit, and gives readout convergence
+at every fixed positive time. The Gaussian solution
+enters a strictly smaller ball than needed for
+capture, so the same holds for sufficiently small
+$\delta$ uniformly by subsequences. This applies
+also to the limiting entrance required by
+\cite{degrees}: the bounds through $x_1$ hold
+for arbitrarily small seeds, and the change to
+measuring radius only on the signs is harmless
+since that radius is $x(1+O(x^2))$ with strictly
+positive derivative there by the angular equation.
+Thus the single-rule capture test holds.

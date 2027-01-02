@@ -1,0 +1,220 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A criterion for successive discoveries in gradient descent},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{A criterion for successive discoveries in gradient descent}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\sph}{\mathbb S}
+\newcommand{\Reg}{\mathcal R}
+\newcommand{\HH}{H_N}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Zc}{\mathcal Z}
+\begin{abstract}
+We give a procedure for predicting a sequence
+of feature discoveries in a wide tanh network.
+Training uses ordinary gradient descent, Gaussian
+fan-in initialization and one fixed training set.
+At each stable fit the degree-$k$ correlations
+of the residual decide whether another constant
+improvement is possible, both by training and
+by local optimization, in a width regime indexed
+by the odd integer $k$. Under conditions on the
+population fits and their correlation polynomials,
+we prove the recursion for any fixed number of
+stages. It requires no spacing, arrival direction
+or waiting time assumptions. An earlier near miss
+can grow quickly, or the next winner can come
+from a different part of the initial distribution.
+The proof controls both possibilities by combining
+volume estimates near the extreme initial weights
+with a deterministic argument for the more
+densely sampled region.
+\end{abstract}
+
+\section{The successive discovery problem}
+
+Suppose a neuron in a wide network moves a large
+distance to learn a feature. Can further training
+learn another? A natural proposal is to fit the
+earlier neurons, compute the residual, and apply
+the criterion for a first discovery to this new
+target. Two difficulties arise. First, the
+remaining neurons have already moved. Replacing
+them by a fresh Gaussian sample can predict the
+wrong next feature and the wrong time. Second,
+a new neuron changes the best setting of the old
+ones. The best approximation by just one more
+neuron with the others kept fixed can give the
+wrong residual at the next stage.
+
+We prove a version of the proposal that keeps
+the positions of the remaining neurons and
+allows simultaneous refitting of the earlier
+ones. The conditions involve a fixed-dimensional
+population objective and homogeneous polynomials.
+They do not involve a calculation with the
+training sample. In particular there is no
+need to assume in advance that the winners
+arrive one at a time, that earlier near misses
+trigger every later discovery, or that the
+angular flow from an exactly limiting direction
+always converges to a local maximum.
+The proof extends the empirical comparisons
+of \cite{success,agg,any} and the volume
+estimates for positively correlated rules in
+\cite{positive}. A numerical time constant or
+order law can require more information; for
+some regimes see \cite{law,odd}.
+
+\subsection{Training and targets}
+
+Let $X$ be uniform on $\{\pm1\}^d$, $Y$ uniformly
+bounded and $f(X)=\E[Y\mid X]$. Draw one training set
+of $n$ iid pairs independently of initialization. From independent entries
+\[
+     F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+     \phi=\tanh,\quad w_i^0\sim N(0,I_d/d),
+           \quad a_i^0\sim N(0,1/m),
+\]
+update all entries simultaneously by gradient
+descent on half the mean squared error on this
+same sample at each step. Fix odd $k\ge3$ and
+take
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\qquad
+ 0<\alpha\le1/100,\quad
+ n\ge d^{k+\epsilon},\quad\epsilon>0,\qquad
+ 0<\eta\le d^{-200k},\quad n,\eta^{-1}\le d^{O(1)}
+\]
+with fixed exponents and a single step size
+$\eta$. Write $t$ for update count times $\eta$.
+Use
+\[
+ N=\log d,\quad R=\sqrt{2\log m},\quad \nu=2k-2,
+ \quad \tau=t/d^{k-1},\quad v=k\nu\kappa R^\nu\tau .
+\]
+Here $\kappa=c_k^2/\sigma^2$,
+$c_k=|\E\phi^{(k)}(G)|>0$ for a standard normal
+$G$, and $\sigma^2$ is the squared error of
+approximating $\phi(G)$ by its projection onto
+polynomials of degree below $k$.
+
+Take a fixed number $p$ of distinguished bits
+and $q$ orthonormal linear combinations of
+the remaining bits with maximum entry at most
+$d^{-\gamma}$ for fixed $\gamma>0$. Either
+number can be zero, $b=p+q\ge1$. Write $V$
+for the matrix of these $b$ columns including
+the coordinate vectors for the distinguished
+bits. The learner is given none of this
+information. Write $B_d=V^\top X$. Its limiting
+law $B$ consists of independent signs and
+standard normals.
+
+In either law let $\Pi$ project onto the odd
+degrees below $k$ and $P$ onto the odd degrees
+at least $k$, using the Walsh or Walsh--Hermite
+basis. Use second norm for functions.
+Assume
+\[
+                 Pf=P h(B_d)
+\]
+for a fixed bounded $h$ smooth with bounded
+derivatives through $k+6$ in real arguments.
+Every fixed Boolean truth table has this
+representation, subject to the separate
+dynamical tests below. The same proof permits signs of
+polynomials and the more general approximation
+and high-degree remainder conditions of
+\cite{agg}. The even and lower parts are free
+within the label bound.
+
+\input{main}
+\input{equation}
+\input{angular}
+\input{density}
+\input{acceleration}
+\input{rare}
+\input{induct}
+\input{training}
+\input{examples}
+\input{refs}
+\end{document}

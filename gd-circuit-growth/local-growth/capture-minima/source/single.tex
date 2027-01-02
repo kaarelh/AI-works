@@ -1,0 +1,227 @@
+
+\section{The first neuron}\label{sec:single}
+
+For a single neuron we can also analyze finite
+stationary points with a nonzero noise weight. A
+point has \emph{strict gain} if
+$\cJ<\|F\|_2^2/2$.
+
+\begin{theorem}\label{th:first}
+Suppose $s=1$, with $k=3$, $p\ge7$, or with $k=5$,
+$p\ge21$. For almost every label, every finite
+stationary point with strict gain is a stable fit
+or a strict saddle. All such points with $r\ne0$
+are strict saddles. Every bounded negative gradient
+trajectory achieving strict gain converges to one
+of these stationary points.
+\end{theorem}
+
+\subsection{A derivative test after Gaussian smoothing}
+
+Write $h_r(t)=\E\sech^2(t+rG)$. On $n$ supported
+signs, $h_r(w^\top X)$ has a nonzero coefficient
+of degree at least two if $n\ge2$, and one of degree
+at least four if $n\ge5$. Here $r$ is any real number,
+including zero.
+
+For a useful shape property, $\cosh t$ has Euler
+product
+\[
+            \prod_{m=0}^\infty
+              \left(1+\frac{4 t^2}{(2m+1)^2\pi^2}\right).
+\]
+Thus $\sech^2 t=\E\exp(-U t^2)$ where $U$ is a sum
+of independent shape-two gamma variables with scales
+$4/((2m+1)^2\pi^2)$. It is positive and finite almost
+surely since the sum of means is finite. Integration
+in $G$ gives
+\[
+     h_r(\sqrt z)=\E\left[
+        \frac{\exp(-Uz/(1+2r^2 U))}{\sqrt{1+2r^2 U}}
+                        \right]\qquad(z\ge0).
+\]
+In particular the function of $z$ is strictly decreasing
+and strictly convex. This proves the first claim since
+$(w^\top X)^2$ is nonconstant on two or more supported
+coordinates.
+
+Suppose now $n\ge5$ and the degree is at most two.
+Choose two supported weights $b,c>0$ after reorienting
+the bits. The mixed difference
+\[
+ B_r(t)=h_r(t+b+c)+h_r(t-b-c)
+                  -h_r(t+b-c)-h_r(t-b+c)
+\]
+is constant as $t$ ranges over signed sums of the
+other weights. For $u=\cosh(2t)$, $A=\cosh(2(b+c))$
+and $B=\cosh(2(b-c))$, one has $A>B>0$ and
+\[
+          B_0(t)=4(A-B)
+          \frac{u^3-(AB+2)u-(A+B)}{(u+A)^2(u+B)^2}.
+\]
+Every horizontal level gives at most two positive
+roots in $u$ by Descartes' rule \cite{odd}. Indeed
+after subtracting a positive multiple of the
+denominator from the numerator the leading and
+last three coefficients are negative. After adding
+a positive multiple the first three are positive.
+Thus $B_0(t)-c_*$ has at most four distinct real
+zeros for any constant $c_*$.
+
+Gaussian smoothing cannot increase this upper bound.
+For $r\ne0$, a zero at $t$ of $B_r-c_*$ implies
+\[
+    \int_{\R}(B_0(x)-c_*) e^{-x^2/(2r^2)} e^{tx/r^2}
+                                                    \,\dif x=0 .
+\]
+If $B_0-c_*$ has $j\le4$ sign changes, $j+1$ distinct
+such zeros would give a contradiction. Take a nonzero
+linear combination of the $j+1$ exponentials in $x$
+vanishing at every sign change. A nontrivial sum
+of $j+1$ distinct real exponentials has at most
+$j$ real zeros counted with multiplicity, by dividing
+by the first exponential, differentiating and using
+Rolle's theorem inductively. Thus the combination has
+exactly the prescribed simple zeros and its sign
+can be chosen to agree almost everywhere with
+$B_0-c_*$. This contradicts the integral identities.
+
+For $n\ge6$ there are at least five distinct sums
+of the remaining weights by changing their signs
+in the increasing direction, contradicting this
+bound. At $n=5$ any three remaining weights must
+have equal magnitudes. Otherwise two unequal ones
+give four distinct sums, and adding the third with
+either sign gives at least five. Varying the selected
+pair shows all five magnitudes equal. In that case
+a symmetric even function of degree at most two is
+affine in the square of the sign sum, contradicting
+strict convexity at its three possible squares.
+This proves the smoothed derivative test.
+
+\subsection{The mixed stationary points}
+
+Work on $r\ne0$. The objective of one neuron is
+real analytic on this open set. Indeed, conditioning
+on $X$, change variables to $z=w^\top X+rG$ in
+all required moments. The translated Gaussian
+densities with nonzero variance and all polynomial
+factors extend holomorphically on small complex
+parameter neighborhoods with Gaussian domination.
+The local-section argument \eqref{eq:section}
+therefore applies here, with
+$\pr_{\cV}\Phi_*=\E_G P\Phi$.
+
+Take a positive semidefinite stationary point
+with strict gain and $r\ne0$. The readout is
+nonzero. The weight $w$ has support at least $k$,
+since otherwise the projected conditional mean is
+zero and no strict gain is possible. The directions
+$\dot w_i=r$ in Theorem~\ref{th:heat} belong to
+the Hessian kernel for every $i$. At almost every
+label, \eqref{eq:section} now gives
+\[
+                     P[X_i h_r(w^\top X)]=0
+                                      \qquad(1\le i\le p)
+\]
+on the bits, since $ar\ne0$. This forces all
+coefficients of $h_r(w^\top X)$ at levels at least
+$k-1$ to vanish. For a $(k-1)$-set toggle any bit
+outside it. At higher even degrees any toggle
+suffices. This contradicts the smoothed derivative
+test for both degrees. Thus all mixed stationary
+points with strict gain are strict saddles.
+
+\subsection{Critical points on the bits}
+
+We strengthen the pure stationary calculation to
+nonsingularity also at saddles in this one-neuron
+setting. Let $n$ be the support size of $w$ at
+a stationary point with strict gain and $r=0$.
+Again $a\ne0$ and $n\ge k$. When $n\ge 3k-4$
+the bit-model derivative has full column rank
+without any genericity hypothesis. Indeed in the
+cleared kernel equation of Section~\ref{sec:generic}
+the three distinct exponents $0,\pm2w$ differ on
+$n\ge2(k-1)+(k-2)$ positions. The coefficient
+polynomials have degree at most $k-2$, so each
+vanishes separately, giving trivial kernel.
+
+For smaller supports, each of the $p-n$ unused
+bits supplies an independent derivative orthogonal
+to the internal columns, by the derivative test
+just proved at zero smoothing. The readout column
+is nonzero. Hence the total rank is at least
+$p-n+1$. If this exceeds $n+1$, the number of
+free parameters at fixed support, stationarity
+is impossible for almost every label. To justify
+this dimension argument choose independent columns
+in a neighborhood and solve their stationarity
+equations for the same number of label coordinates
+using a nonzero minor. The resulting smooth map to
+labels has domain dimension strictly smaller than
+$\dim\cV$, and countably many such neighborhoods
+suffice. For $k=5$ we have $n\le10$ here, and
+$p\ge21$ suffices. For $k=3$ the argument covers
+$n=3$.
+
+In the remaining case $k=3$, $n=4$, the internal
+derivative has rank at least four. To see this
+write a kernel relation on the four supported
+signs as
+\[
+   b\tanh(w^\top X)+(U^\top X)\sech^2(w^\top X)=v^\top X .
+\]
+Absorb the nonzero readout into $U$. On multiplying
+by $1+\cosh(2w^\top X)$, compare the four triple
+coefficients. With $t_i=\tanh(2w_i)$ they give
+\[
+            b=\sum_i v_i t_i+
+                       \sum_{i\in T}v_i(1/t_i-t_i)
+                                        \qquad (|T|=3).
+\]
+Thus all $v_i(1/t_i-t_i)$ are equal, determining
+$v,b$ up to one scalar, and the linear coefficients
+determine $U$. The kernel has dimension at most
+one. The total rank is now at least $p$, exceeding
+five and again excluding this support generically.
+
+We conclude that at almost every label the
+bit-model derivative has full rank at every such
+stationary point. Section~\ref{sec:generic} gives a
+nonsingular bit Hessian without the need for a sign
+assumption on it. The noise Hessian is scalar in
+this case. At fixed $a,w$ and $r=0$ it equals
+\[
+   a^2\|P[G\phi'(w^\top X)]\|_2^2+
+          a\langle P\Phi-F,\phi''(w^\top X)\rangle .
+\]
+The first term is strictly positive by the derivative
+test. The label satisfying stationarity has the
+form $F=P\Phi+Z$ with $Z$ orthogonal to all derivative
+columns on the bits. On this affine space the noise
+Hessian is affine in $Z$ and nonzero at $Z=0$,
+so the zero set has measure zero there. Use local
+smooth bases of the orthogonal complement, parameterizing
+all such labels by $(a,w,Z)$ in total dimension
+$\dim\cV$. Fubini gives a null set of exceptional
+parameters, and its image is null by local Lipschitz
+continuity and equality of dimensions. Thus at
+almost every label all the pure stationary points
+with strict gain are nondegenerate in the full space.
+
+\subsection{Limits of bounded paths}
+
+For a bounded negative gradient trajectory of strict
+gain from some time on, every accumulation point
+is stationary by energy decrease and uniform
+continuity of the gradient along the bounded
+trajectory. The accumulation set is compact and
+connected as the intersection of the nested closures
+of its tails. If it meets $r=0$, it contains an
+isolated stationary point by the preceding paragraph
+and must be a singleton. Otherwise $|r|$ is bounded
+away from zero eventually and the ordinary analytic
+gradient convergence theorem \cite{loja} gives a
+single limit. This proves Theorem~\ref{th:first}.
+\hfill$\square$

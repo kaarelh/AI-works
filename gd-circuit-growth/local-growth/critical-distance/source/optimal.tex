@@ -1,0 +1,74 @@
+
+\section{Attaining the bound and characterizing all optimizers}
+
+Fix the minimizing pair from \eqref{eq:dual}. For every move with nonnegative gain, apply \eqref{eq:constraint} in the finite sum version of \eqref{eq:weakdual}:
+\begin{align}
+  \mavg\big[2\xi_i D(z_i)-\xi_i^2\big]
+  &=\mavg\big[B_l(z_i)^2-(\xi_i-B_l(z_i))^2\big]+o(1)
+                                                        \notag\\
+  &\le\mavg L_{\gamma,l}(G_i)+\gamma\mavg|z_i-G_i|^{2k}
+                                                        +o(1)\notag\\
+  &\le\Phi(r)+o(1).                                  \label{eq:upper}
+\end{align}
+Use $|z_i-G_i|\le |t_i|$ and the law of large numbers for the fixed potential with polynomial growth. Equation \eqref{eq:loss} gives the upper bound on the optimal gain.
+
+\subsection{Construction on the actual input bits}
+
+It remains to satisfy the low fit in its entire dimension, much larger than the number of entries of $M$. Fix $0<\omega<1$. Reserve the first $\lfloor\omega m\rfloor$ indices, skipping any old neurons. Keep the old parameters unchanged. On the unreserved bulk use
+\[
+      w_i'=\frac{g_i+V(Z_r(G_i)-G_i)}{\sqrt d},
+      \qquad
+      a_i'=\frac{c_k}{\sigma^2 b} C_r(G_i).
+\]
+On the reserve set $w_i'=w_i^0$ and initially set the readouts to zero. The $2k$th power cost of the bulk input changes is
+$\scrit^{2k}\big((1-\omega)r^{2k}+o(1)\big)$ by \eqref{eq:normal}, \eqref{eq:init} and the law of large numbers. The proposed readouts have Euclidean norm $O(\rho)=o(\scrit)$.
+
+For $j<k$ odd we claim that at one unreserved row
+\begin{equation}
+       \left|\E_{g_i} C_r(G_i)\pi_j h_{w_i'}\right|
+                              = o(d^{-j/2}).           \label{eq:lowmean}
+\end{equation}
+To check this, take any deterministic coefficient vector $v$ of unit norm on the $j$-sets. Uniformly in the choice of this deterministic test,
+\[
+   d^{j/2}\ip v{\pi_j h_{w_i'}}
+    =\mu_j \sum_{|S|=j} v_S
+           \prod_{a\in S}(g_i+V(Z_r(G_i)-G_i))_a
+          +o_{L^2}(1).
+\]
+This is the population random row approximation used in \eqref{eq:lowtest}, now with the test having coefficients $v$. The shift is bounded by $C(1+|G_i|)$, so the logarithmic-neighborhood derivative estimates of \cite{tensor} suffice. Their failure probability can be chosen arbitrarily small polynomially, and the complement to logarithmically bounded $|G_i|$ costs less than any inverse power. Polynomial norm bounds and Gaussian moments then suffice for the stated second norm error. No simultaneous approximation of all coefficient vectors is needed in this expectation.
+
+Conditional on $G_i$, the vector in the product is $VZ_r(G_i)+g^\perp$, where $g^\perp$ is independent Gaussian with covariance $I-VV^\top$. At any $z$,
+\[
+ \E_{g^\perp}\exp\big(t^\top(Vz+g^\perp)-|t|^2/2\big)
+          =\exp\big((V^\top t)^\top z-|V^\top t|^2/2\big).
+\]
+Compare the square-free $t_S$ coefficient. On the left it is the expectation of the ordinary product. On the right it belongs to the span of $M(z)$, since no distinguished coordinate can appear twice when the indices in $S$ are distinct. Taking $z=Z_r(G_i)$, multiplication by $C_r(G_i)$ and averaging give zero by \eqref{eq:normal}. This proves \eqref{eq:lowmean} by duality.
+
+Before omitting any old indices, the norm fluctuations of the corresponding average of low vectors are $O_{\Pp}(m^{-1/2})$ by independence and bounded second moments. Removing boundedly many indices costs only $\poly/m$, uniformly by the polynomial envelope on $C_r$. Consequently the low output $F_{\rm active}$ on the unreserved bulk satisfies
+\[
+      \sqrt{d^j/m}\,|\pi_j F_{\rm active}|=o(\rho)
+\]
+with probability tending to one. Indeed the mean gives $o(\rho)$ by \eqref{eq:lowmean}, and the fluctuation divided by $\rho$ costs $O_{\Pp}(\sqrt{d^j/m})$. The low target and old output after the same normalization are $O(\sqrt{d^{k-2}/m})=o(\rho)$.
+
+The map from reserve readouts to the entire list of low coefficients scaled by $\sqrt{d^j/m}$ has a bounded right inverse, with constant depending on $\omega$. This is the initial low frame of \cite{sample} on a fixed fraction of the independent rows. Directly, its squared singular values concentrate between positive constants by matrix Chernoff, since the expected scaled Gram is diagonal, comparable to $\omega I$ by the one-row variance calculation there, and each summand has norm $O(d^{k-2}/m)$. Deleting a bounded number of rows preserves this property. Thus we can correct the \emph{population} low error exactly by reserve readouts of norm $o(\rho)$.
+
+For the sample objective the same construction gives low error $o(\rho)$. The fixed centered label has empirical low projection $o(\rho)$. The old change costs $o(\rho)$ by \eqref{eq:old}. The population high projections of the bulk columns at these positions have empirical low cross operator $o(1)$ by \cite[Events for one reused sample]{sample}, since all scaled movements from initialization are logarithmically bounded with high probability. Pairing with readouts of norm $O(\rho)$ gives the claim.
+
+The squared readout change summed over the bulk is $O(\rho^2)$, so the triangle inequality in \eqref{eq:metric} and the reserved slack give feasibility. The normalized score in \eqref{eq:loss} tends to $(1-\omega)\Phi(r)$ by \eqref{eq:normal}, and the low and old costs are negligible. Letting $\omega$ decrease to zero gives the lower bound, at each fixed accuracy first taking a fixed reserve fraction. This proves \eqref{eq:opt}.
+
+\subsection{The cost of a nearly optimal move}
+
+Every nearly optimal sequence now has
+\begin{align}
+   \mavg(\xi_i-B_l(z_i))^2&=o(1),\qquad
+   \mavg|z_i-G_i|^{2k}=r^{2k}+o(1),\notag\\
+   \mavg\big[L_{\gamma,l}(G_i)-B_l(z_i)^2+
+                               \gamma|z_i-G_i|^{2k}\big]&=o(1).
+                                                        \label{eq:gap}
+\end{align}
+Indeed each loss in \eqref{eq:upper} is nonnegative up to $o(1)$ and $\gamma>0$. The unused part of the input budget in directions orthogonal to $V$ is $o(1)$ in these units by the second assertion, since
+$|t|^{2k}\ge|V^\top t|^{2k}+|(I-VV^\top)t|^{2k}$.
+
+We explain why \eqref{eq:gap} implies $\mavg|z_i-Z_r(G_i)|^{2k}=o(1)$. For any $\epsilon>0$, the infimum of the pointwise gap outside the $\epsilon$-ball about $Z_r(G)$ is strictly positive almost surely by uniqueness and coercivity. Applying the law of large numbers to its sublevel indicators at small positive rational levels, and then sending the levels to zero, shows the fraction of rows outside that ball tends to zero. Moreover for some fixed $C,c>0$ the gap is at least $c|z|^{2k}$ whenever $|z|\ge C(1+|G|)$, by $\gamma>\lambda^2$. Hence the contribution to the moment on those rows vanishes by \eqref{eq:gap}. On the other rows and for the maximizers themselves use the integrable Gaussian envelope $C'(1+|G_i|)^{2k}$ with truncation. This proves the claim, and also uniform smallness of the contribution from any $o(m)$ indices. All laws of large numbers here can be taken on common events tending to probability one by diagonalizing over countably many fixed tolerances.
+
+By continuity of a polynomial of degree $k$ from $L^{2k}$ to $L^2$, \eqref{eq:gap} gives the readout assertion in \eqref{eq:rigid}. The vanishing initial shifts in \eqref{eq:init} give its input assertion. The remaining budget claims follow from \eqref{eq:normal} and the integrable moment argument. This proves Theorem~\ref{th:opt}.

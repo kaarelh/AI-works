@@ -1,0 +1,193 @@
+\section{Local optimization at every stage}\label{sec:local}
+
+At a time between discoveries as in
+Theorem~\ref{th:diffuse}, let $\widehat w$ be the
+current hidden rows and $\widehat F$ the current score.
+Define the class of alternatives
+\[
+ \mathcal N_t(r)=\left\{G_{a,u}=\sum_i a_i\phi(u_i^\top X):
+                   \max_i|u_i-\widehat w_i|\le r\right\}.
+\]
+Every readout is free, including those of previously
+learned gates. This is a population optimization, which
+can use full knowledge of the regression function. Put
+\[
+ \begin{split}
+   D_t(r)&=\|f-\widehat F\|_2^2-
+               \inf_{G\in\mathcal N_t(r)}\|f-G\|_2^2,\\
+   H_t(r)&=\sup_{G_{a,u}\in\mathcal N_t(r),\ |a|\le1}
+                                           |\ip{R_A}{G_{a,u}}| .
+ \end{split}
+\]
+Use the ideal stage residual $R_A=f-F_A$ in the second
+definition. A raw correlation with the exact residual of
+a fitted finite network can depend on small fitting errors
+amplified by the size of the feature bank. In the first
+definition the baseline is the actual prediction.
+
+\begin{theorem}[Gain and next discovery]\label{th:local}
+Under the hypotheses of Theorem~\ref{th:general}, put
+$r_*=m^{-1/6}$ and $\lambda_A=\max_{j\notin A}\lambda_j$,
+or zero for the full set. Uniformly between discovery
+intervals after the initial transient and through time
+$d^2$, for every deterministic $0\le u\le1$,
+\begin{align*}
+ H_t(ur_*)&=c_3 u^3\lambda_A+\oc(1),\\
+ c u^6\lambda_A^2-\oc(1)&\le D_t(ur_*)\le
+                            C' u^6\lambda_A^2+\oc(1)
+\end{align*}
+for positive constants that can depend on the fixed
+instance. If $A$ is a proper prefix, the absolute time
+of the next discovery is
+\[
+         (1+\oc(1))\,t_0\,\frac{c_3^2}{H_t(r_*)^2}.
+\]
+In particular no radius $o(r_*)$ permits a constant
+improvement. At $r_*$ one can make such an improvement
+exactly on the stages with another discovery ahead.
+\end{theorem}
+
+This is an equivalence for the existence of the next
+gain. The neuron that actually learns the next rule
+leaves the local ball. When the leading times tie,
+the formula for the absolute time need not resolve
+the additional wait from the current stage.
+
+\begin{proof}
+We give details on the use of the local approximation
+argument \cite{local} with adaptively selected rows
+and changing centers. Call the rows for the already
+fitted gates the \emph{old rows}, and all others the
+\emph{bulk}. The dynamical assertions imply the bulk
+centers differ from the original ones by $o(r_*)$
+in maximum row length. The old centers differ from
+their oriented teacher weights by $o(1)$.
+All errors below can be used simultaneously over
+the finitely many subsets $A$.
+
+For any fixed finite linear combination $U$ of
+characters of degree at least three the single-row
+estimate of \cite[section on the uniform correlation
+estimate]{local} gives
+\begin{equation}\label{eq:row}
+ \ip{U}{\phi((w_i^0+h)^\top X)}=c_3 Q[U](h)+e_i(h),
+ \qquad \sum_i\sup_{|h|\le 2 r_*}|e_i(h)|^2=\oc(1).
+\end{equation}
+Indeed the proof there uses Taylor expansion to order
+three, with zero mean derivative tensors of orders
+zero to two and a deterministic cubic as the third-order
+mean. Their centered squared Frobenius bounds in order
+$j$ are $O(d^{j-3})$ for $j<3$ and $O(d^{-1})$ for
+$j=3$. Multiplying each by $m(2 r_*)^{2j}$ gives $o(1)$,
+as does the squared remainder times $m$. This allows
+the constant factor two in the radius. Even characters
+pair to zero. We apply this estimate to $R_A$ and the
+old projected neurons. The slight dependence on $d$
+in $R_A$ is harmless by linearity on a fixed list.
+
+The cubic of $R_A$ differs by $O(1/L)$ on the sphere
+from $Q_A$. Equation~\eqref{eq:row} bounds the bulk
+correlation by $(c_3 u^3 \lambda_A+\oc(1))$ times
+its readout length, by Cauchy--Schwarz and
+$\sqrt m r_*^3=1$. Every old neuron contributes only
+$o(1)$ times its absolute readout since its exact
+feature is orthogonal to $R_A$. Conversely, move
+every current bulk row by $u r_*$ toward the same unit
+maximizer of $Q_A$ and use equal positive bulk readouts
+of joint length one. Replacing the centers by the
+original rows in the leading cubic costs $o(1)$ by
+multilinearity. Deleting a bounded number of rows
+does not change the leading value. This proves the
+formula for $H_t$.
+
+For a proposed alternative $G$ set $H=G-F_A$.
+Let $b$ be the bulk readout and $a$ the old readout,
+orienting each old row by its teacher. Write $a^0$
+here for the corresponding list of target readouts
+$c_j(1+\xi_j/L)$. We claim
+\begin{equation}\label{eq:read}
+              |b|+|a-a^0|\le C_1\|H\|_2+\oc(1)
+\end{equation}
+uniformly over alternatives. Indeed the readout bound in
+\cite[section on high degrees and the size of the
+readout]{tensor} implies that $|b|$ is at most a
+constant times the distance of the bulk score to any
+polynomial of the fixed maximum degree needed to express
+$F_A$ and the exact old neurons. It applies with
+movement $2r_*\le d^{-1/4}$ and polynomial width, by
+setting the omitted readouts to zero. Replacing each
+old feature by its exact version therefore gives
+\[
+                   |b|\lesssim\|H\|_2+o(1)|a|.
+\]
+The projected old neurons have pairwise orthogonal
+supports in the character basis and fixed positive
+norms. Testing $H$ against these and using
+\eqref{eq:row} for the bulk gives
+$|a-a^0|\lesssim\|H\|_2+O(1)|b|+o(1)|a|$.
+Absorbing the last terms proves \eqref{eq:read}.
+It follows that the gain
+\[
+        2\ip{R_A}{H}-\|H\|_2^2+\oc(1)
+\]
+is at most $C'u^6\lambda_A^2+\oc(1)$ by maximizing
+a quadratic in $\|H\|_2$.
+
+For the lower bound we may pass to subsequences where
+$u$ has a limit. At zero limit or zero $\lambda_A$
+use the original predictor. Otherwise the current
+bulk ball contains the ball of radius $u r_*/2$
+around each corresponding initial row. The independent
+row construction in \cite[section on actual squared
+loss]{local} fits the needed linear correction and adds a new
+score of bounded second norm with correlation at least
+$c'u^3\lambda_A$ with $R_A$, up to $o(1)$. To see that
+it survives adaptive deletions, construct it first on
+all original rows. Half the bank fits the correction $\Pi(f-\sum_{j\in A}g_{jd})$
+by averaging features weighted by the inverse covariance
+on degree one. That inverse has norm $O(d)$, so each
+coefficient in the average is $O(d/m)$. On the other
+half, four groups use fixed interpolation weights of
+order $m^{-1/2}$ and shifts of different lengths along
+the maximizing direction. Their mean cancels the first
+three Taylor orders $0,1,2$, while \eqref{eq:row}
+gives the desired correlation from order three. The
+centered score has bounded norm with high probability
+by the covariance estimate in that proof. Thus deleting
+any $q$ terms changes the score by $o(1)$. Use the
+actual old neurons with their target readouts, so that
+together with the linear fit they give $F_A+\oc(1)$
+in second norm. Finally scale the new score by a
+sufficiently small constant times $u^3\lambda_A$ with
+the appropriate sign. This gives the claimed lower
+bound. Between the stages only the finitely many
+choices of the prefix and the uniform movement bounds
+entered the comparison. The time statement follows
+from Theorem~\ref{th:general}.
+\end{proof}
+
+\paragraph{An equivalent statistic using the actual residual.}
+One can also extract the timing statistic without
+knowing $A$, by taking differences inside the local
+ball. Fix four distinct numbers $s_b\in[-1,1]$ and
+weights $u_b$ such that $\sum_b u_b s_b^j=\one_{j=3}$
+for $0\le j\le3$. Consider
+\[
+ H_t^\Delta=\sup_{|a|\le1,\ \max_i|h_i|\le r_*}
+ \left|\left\langle f-\widehat F,\,
+     \sum_b u_b G_{a,\widehat w+s_b h}\right\rangle\right| .
+\]
+Then $H_t^\Delta=c_3\lambda_A+\oc(1)$ uniformly on
+the same stages. Indeed the combination on one row
+has second norm $O(r_*^3)$ by Taylor's formula
+through order two, the bounded third derivative of
+tanh and the sixth moment bound for linear forms.
+Thus its full score has bounded second norm and the
+old rows have negligible contribution. Replacing
+$f-\widehat F$ by $R_A$ now costs $o(1)$. On a bulk row
+the combined leading term in \eqref{eq:row} is exactly
+$c_3 Q[R_A](h_i)$ since the common displacement from
+initialization cancels out of the cubic. Maximizing
+as above proves the assertion. This is a population
+quantity. Computing its supremum efficiently from data
+is a separate question.

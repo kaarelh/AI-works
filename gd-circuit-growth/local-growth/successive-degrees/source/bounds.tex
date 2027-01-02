@@ -1,0 +1,283 @@
+\section{Justification of the empirical estimates}
+\label{sec:bounds}
+
+We give the details extending the frame estimates of
+\cite{sample,first} and the old-parameter argument
+in \cite{next}. The number of input coordinates and
+the number of low degrees affect different estimates.
+
+\paragraph{Tests in the comparison span.}
+Let $\mathcal S$ be the span of $I$, all initial
+$B_*$ rows and all initial shell rows. On bounded
+sets within $2d^{-0.44}$ of $\mathcal S$, put
+$D_w=P_n\phi(w^\top X)$. With $H$ the interior
+stack, we have
+\begin{align}
+     \|H D_w^{(j)}\|&\lesssim d^{-0.44}
+                      &&(0\le j\le2),\notag\\
+     \max_i\|\ip{H_i}{D_w^{(j)}}_n\|
+                         &\lesssim d^{-0.88}
+                      &&(0\le j\le1).             \label{eq:tube}
+\end{align}
+Here derivatives are physical and the norms
+test arbitrary unit directions. An individual
+test row may instead be a shell row within $3K$
+in scaled norm of its original value if omitted
+from the span. One may leave a first scaled
+derivative on that row as well.
+
+Indeed at the initial interior rows, condition
+on the sample and the prescribed indices spanning
+the space, including their input values. Mesh its
+bounded part at inverse-polynomial precision. The
+total log cardinality, even taking all choices of
+$O(d^{\chi_0})$ indices, is $O(d^{\chi_0}N)$.
+Physical derivatives on a mesh point require
+$O(d^j)$ tests with factors of at most $j$ bits.
+Use distinct Walsh monomials here. In an
+order-two test on unit directions $u,v$ the
+diagonal coefficient is $u^\top v$ and the
+off-diagonal coefficients $u_i v_j+u_j v_i$
+for $i<j$ have bounded Euclidean norm.
+The distinct-test stack has bounded norm by the empirical
+Walsh frame through degree two and boundedness
+of the derivatives of $\phi$. In the Gaussian
+held-out test of \cite[events for one reused
+sample]{sample} use moment order a power of two
+near $d^{2\chi_0}$. Each of finitely many
+Gaussian moment steps costs at most $C d^{2\chi_0}$.
+The final derivative bound still comes from the
+input kernel power $O(1/n)$ on the diagonal and
+the small off-diagonal powers as in that proof.
+Thus for $\chi_0$ sufficiently small the single
+test norm, even with any of the fixed orders of
+scaled derivatives, costs $d^{C_k\chi_0}/b$
+with tails $\exp(-c d^{2\chi_0})$ after enlarging
+the constant. For the stack of $O(d^j)$ test
+values the vector bound gains $O(d^{j/2})$.
+The second moment in each unit direction for
+the vector of order-zero row tests is $O(1/b^2)$
+before this loss, by the empirical covariance
+bound in \cite{sample}. Truncate at the vector
+bound and use matrix Bernstein on the independent
+outer products to obtain stack norm at most
+$C d^{C'_k\chi_0}(\sqrt m+d^{j/2})/b$.
+Restricting to the actual interior only decreases
+the norm. The empirical Gram estimate on all
+degrees through $k$ bounds fixed directional
+derivatives through order $k$ in physical units.
+This fills the meshes. Moving the interior list
+by logarithmic scaled amounts costs $\pl d^{-0.48}$
+in the stack by the positive-order derivative
+frame of \cite{sample}. For an individual moved
+test row expand in scaled coordinates through
+order $k-1$, bounding the remainder by
+$O((3K)^k/b)$ and leaving a derivative free if
+needed. The same estimates for $j=1,2$ on the
+span are at most $O(d^{-0.97}),O(d^{-0.47})$.
+Expansion in $w$ from the span, through first
+order with a bounded second-order remainder
+for the individual tests, proves \eqref{eq:tube}.
+
+\paragraph{Sample to population for bounded parameters.}
+The population low coefficient vector of a
+bounded feature or its first two physical
+directional derivatives differs from its empirical
+one by $O(d^{-0.48})$ uniformly. For a fixed
+feature and fixed directions the vector of
+products with $\chi$ has second moment of squared
+norm $O(d^{k-2})$ in the sense
+$\E|Z|^2\lesssim d^{k-2}$, and norm bounded
+by $C d^{(k-2)/2+1}$. Bernstein for vectors and
+a mesh with log size $O(dN)$ thus cost
+\[
+   \pl d^{(k-2)/2}\sqrt{d/n}
+             +d^{(k-2)/2+2}/n
+\]
+up to logarithms. The empirical low Gram error
+is $\pl d^{-1-\epsilon/2}$. The same net for
+unprojected pairings with total derivative order
+at most two costs $\pl\sqrt{d/n}$ by subexponential
+moments of products of linear forms. This includes
+pairings with the bounded response and prescribed
+old functions. All nets can be filled by bounded
+or polynomial derivative estimates on the sample.
+Thus projected pairings through two derivatives
+have error $O(d^{-0.48})$. At a fixed center, for
+the old gradient, the error improves to
+$\pl d^{-1-\epsilon/2}+\widetilde O(\sqrt{d/n})$.
+In fact the low coefficient of a fixed bounded
+label or old feature has error $\pl d^{-1-\epsilon/2}$
+by the same vector bound without a net.
+In pairing with its low polynomial use the
+unprojected derivative estimate, truncating the
+fixed polynomial at a sufficiently high logarithmic
+power by hypercontractivity. Equivalently
+subtract the true low polynomial of the label
+before testing, leaving its empirical coefficient
+of this smaller size. These bounds justify the
+old center estimates for arbitrary low target parts.
+
+\paragraph{Frames, fit and independent tests.}
+Use the full logarithmic-displacement frame of
+\cite{sample}. Restriction preserves the high
+bounds and the empirical low-coefficient stack
+error. The refinement for low stacks uses uniform
+$o(1)$ scaled movement on typical rows with
+$|z_i^0|\le N^{1/8}$ and logarithmic bounds on all
+others. This holds in the independent comparison,
+and still holds in the rowwise continuation with
+uniform $o(1)$ errors. In starting that continuation
+one may use, for example, the provisional error
+$N^{-1}$. The exceptional initial weighted stacks
+have norm smaller than any inverse logarithm
+by the tail and matrix Chernoff argument there.
+On the typical rows weight the derivative stack
+by $1+|z_i^0|^k$ as in that argument. Thus the
+weighted bound and the low Gram refinement hold
+with the same constants up to fixed factors.
+Removal of the exceptional lists of size
+$O(d^{\chi_0})$ costs $O(d^{\chi_0}/M)$ on the low
+Gram since each row norm is $O(M^{-1/2})$.
+
+The added old Hessian block in \eqref{eq:fit}
+includes the residual second derivative and is
+positive uniformly near the center by the
+preceding estimates. The term involving the
+interior fit is small there since
+$\sqrt m/b\le C d^{-0.495}$ and the multiplier
+costs $O(|p_0|/(b\sqrt M))$. The mixed high block
+at the center has norm $O(d^{-0.44})$ by
+\eqref{eq:tube}, in fact $O(d^{-0.47})$ on the
+span. The mixed low block costs $O(M^{-1/2})$.
+The same sharper high bound holds within
+$O(d^{-0.96})$ of the center by bounded derivatives.
+The linearization in the three variables has
+bounded inverse: eliminate the positive readout
+and old blocks together and use $L^\top L$ close
+to identity in the remaining Schur complement,
+with $J_0$ positive. One obtains the local fit by
+first solving for $U,p_0$ at $V=0$, then solving
+the old equation by its positive profiled Hessian
+on the indicated small ball. The initial old
+gradient in scaled units costs
+\[
+      \pl b d^{-1}+d^{-0.47}|U|+M^{-1/2}|p_0| ,
+\]
+so the displacement is strictly within
+$b d^{-0.96}$, and the same bounds hold for the
+joint fit. This also follows by integration of
+the inverse derivative on the old forcing segment.
+
+For more detail on the reduced comparison, shift
+$p_0$ by $p_\tau=c_k\sqrt m\,\ell$ as in
+\cite[shifting the fitted variable]{first}. The
+jet estimates there apply to $Y_0$ after subtracting
+its population low polynomial. Indeed its value
+and derivative tests through the needed fixed
+orders at logarithmic scaled displacements give
+$c_k Q$ to inverse powers. The deterministic
+low polynomial term from $p_\tau$ gives
+$c_k\mathfrak m^\top\ell$ with the same precision.
+The centering of the low fit at the trial values
+$(c_k S/\sigma^2,0,p_\tau)$ uses
+$\E\mathfrak m S=0$ in the full Gaussian law.
+The low target costs $O(b/\sqrt M)\lesssim
+\sqrt m\,d^{-\alpha}$, and deleting the shell
+and $B_*$ costs $\pl d^{\chi_0}/\sqrt M$.
+The empirical centering estimate in \cite{first}
+uses only the independent law, its moment estimates
+and the typical displacements just given. The
+old equation has error $o(\sqrt m)$ by a power.
+The trial residuals are therefore at most
+$\sqrt m\, d^{-c}$ in norm.
+
+The mean and individual path estimates of
+\cite{first} now give \eqref{eq:fitbd}. We trace
+the added terms. In the mean estimate, $T(V)$
+and the low contribution $C(V)$ have norms
+$O(|V|)$ and $O(M^{-1/2}|V|)$ respectively,
+both smaller than $\sqrt m$ by a power. In the
+differential equations the old right hand
+side contains
+\[
+       -T'(V)^*(\delta H)^\top U .
+\]
+Its norm is at most $\pl d^{-0.48}|\delta Z|$ by
+the derivative stack. The other right sides
+are the fitted row derivatives tested on
+$\delta Z_i$, the term $-H(\delta H)^\top U$
+and $-(\delta L)^\top U$. They cost at most
+$C h_0^{k-1}|\delta Z|$ by the weighted stack
+and the row tests, provisionally within one
+of their approximations. This proves the fitted
+differential bound. For the velocity use also
+the product of the fitted coefficient and the
+second derivative, bounded by $C h_0^{2k-2}$.
+The tests of $\delta V$ use the same first
+derivative stack. Higher orders in the short
+segment and Taylor estimates of \cite{first}
+need only logarithmic bounds.
+Gronwall costs a bounded factor on the interior
+since $\int h_0^{2k-2}\dif\tau=O(1)$.
+Thus the displacement in list norm from the
+independent paths and the shifted multiplier
+$|p_0-p_\tau|$ are at most $\sqrt m d^{-c}$.
+
+Deleting one more row costs $\pl d^{-0.47}$ in
+the retained fit and velocity at fixed positions:
+use the high Gram column without its diagonal,
+the low row and the individual old derivative
+test in \eqref{eq:tube}. The differential bound
+therefore gives inverse-power tracking between
+reduced lists with one omission. Test this omitted
+fit at the held-out Gaussian row, conditioning
+on the sample. The high prediction
+$H^\top U+T(V)$ has norm $\pl\sqrt m$ and the
+shifted multiplier norm is at most $\sqrt m d^{-c}$.
+The held-out estimates in \cite{sample} multiply
+these by $\poly/b$ and $\poly/\sqrt m$ respectively
+through all needed fixed derivative orders. The
+restored self term in the equation for the
+coefficient is $(\sigma^2+O(d^{-0.48}))U_i$,
+and costs $O(d^{-1/2}|U_i|)$ in the positive
+derivative tests. This improves the provisional
+errors in the velocity calculation to inverse
+powers, exactly as in the omission argument of
+\cite{first}. Gronwall row by row gives the
+asserted inverse-power accuracy. To initialize
+one can absorb the individual coefficient in
+the restored equation as in that proof, since
+the diagonal is bounded below.
+
+For a shell row there is no self term on
+restoration. For the omission tests define
+membership of the other rows by the cutoff on
+their own initial coordinates, before testing the
+omitted row, and use stopping conditions on
+those retained rows alone. This keeps the test
+independent under the conditioning just used.
+Time grids, the bounded list $B_*$, switches and
+additional omission are a polynomial family.
+The held-out bounds hold on polynomial meshes,
+using the fit differential for interpolation.
+For the shell, Taylor-expand the high tests
+through order $k-1$ in scaled displacements
+$3K$, and the low tests through order $k-2$.
+Directional remainder coefficients are at most
+$\pl\sqrt m/b$ and
+$\pl d^{-(k-1)/2}\sqrt{m/M}\pl d^{-1/2}$
+by the empirical moment bound through order
+$2k$. The label remainder at this precision
+uses the centered test estimate of \cite{first}
+for a growing row, or its uniform derivative
+error integrated from initialization. In
+population the relevant expansion starts at
+degree $k$ by support and projection, with
+inverse-power errors from the diffuse outside
+coordinates as also proved in
+Section~\ref{sec:project}. All fixed powers of
+$K$ are absorbed by taking $\rho$ sufficiently
+small. Short Frobenius changes are controlled
+by the fitted differential. This proves
+\eqref{eq:test} and completes the fit comparison.

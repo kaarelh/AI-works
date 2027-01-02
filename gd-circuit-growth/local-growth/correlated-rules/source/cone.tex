@@ -1,0 +1,161 @@
+\section{A region of positive progress}
+\label{sec:cone}
+
+Assume at least one rule remains. Write
+$y=\sum_i z_i u_i$, $t_i=u_i^\top y$.
+Write $g_i$ for the coefficients of
+$\nabla Q_{\old}(y)/k$ in that same basis.
+The $g_i$ are not the partial derivatives in
+the $z$ variables because the basis is oblique.
+Define
+\[
+  U=\sum_{j\in\actv} z_j,\quad
+  O=\sum_{i\in\old}|z_i|,\quad
+  B_-=\sum_{i\in\old}(-z_i)_+,\quad
+  M=U+\rho O .
+\]
+Suppose $z_j\ge0$ for $j\in\actv$ and
+$B_-\le C_0\rho(U+O)$. We first fix a small
+constant bound on $B_-/(U+O)$, then take $C_0$
+large and $\rho$ sufficiently small that the
+stronger bound implies it. Constants below for
+gradient estimates need only the small constant
+bound.
+
+\begin{lemma}\label{lem:cone}
+There are $c,C>0$ such that throughout this region
+\begin{align}
+     c M^k\le Q_{\old}(y)&\le C M^k,\qquad
+       \sum_{i\in\old}|g_i|\le C\rho M^{k-1},
+                                                       \label{eq:c1}\\
+   g_j&=\lambda_j\left[t_j^{k-1}-
+       \rho^{k-1}\sum_{i\in\old} b_i^* H_{ij}^{k-1}z_i^{k-1}
+                 \right]+O(\rho M^{k-1}),
+                       \qquad j\in\actv,               \label{eq:c2}\\
+   \sum_{j\in\actv}g_j&\ge c M^{k-1}.
+                                                       \label{eq:c3}
+\end{align}
+At an active face $z_j=0$ we have $g_j>0$
+for $y\ne0$.
+\end{lemma}
+\begin{proof}
+Use $W=U+O$. We have $t_i=z_i+O(\rho W)$
+for old indices and $|t_j|\lesssim M$ on
+active ones. All coefficients of the fitted
+directions in the old positions differ from
+their original coefficients by $O(\rho^k)$
+by \eqref{eq:udir}. Their active coefficients
+are as displayed there up to $O(\rho^k)$.
+Consequently
+\[
+     |\widehat u_i^\top y-t_i|
+                     \lesssim \rho^{k-1}M .
+\]
+In the gradient this costs
+$O(\rho^{k-1}M W^{k-2})$ on old positions,
+and changes in strength and basis coefficients
+there cost $O(\rho^k W^{k-1})$. Both are
+$O(\rho M^{k-1})$. On active positions expand
+only the fitted terms, replacing their powers
+by $z_i^{k-1}$ at cost $O(\rho^k W^{k-1})$
+including the coefficient factor. This gives
+\eqref{eq:c2}.
+
+Put $m_j=\rho\sum_{i\in\old}H_{ij} (z_i)_+$.
+Since all $H_{ij}$ are bounded above and below
+by positive constants, $t_j$ is at least
+$z_j+m_j+c_1\rho(U-z_j)-C\rho B_-$ for a fixed
+$c_1>0$. By taking the bound on $B_-/W$
+sufficiently small, the negative contribution
+has arbitrarily small size relative to
+$z_j+\rho W$. The same applies to the negative
+old coordinates in the subtracted sum in
+\eqref{eq:c2}, after taking its $(k-1)$st
+root. The positive old contribution there
+is at most $(\max b_i^*)m_j^{k-1}$. It follows
+that the bracket in \eqref{eq:c2} is at least
+$c(z_j+\rho W)^{k-1}$. Summation and small
+$\rho$ give \eqref{eq:c3}. At a face this
+argument needs an error estimate relative to
+$(\rho W)^{k-1}$ even when $M$ is larger.
+The coefficient expansion above gives exactly
+$O(\rho^k W^{k-1})$ at every active index,
+as required.
+
+To verify the value assertion, expand
+\eqref{eq:res} as
+\begin{align*}
+ Q_{\old}(y)=\sum_{j\in\actv}\lambda_j
+ \left[t_j^k
+  -\sum_{i\in\old}a_i^*(\rho H_{ij} z_i)^k
+  -k\sum_{i\in\old} b_i^*(\rho H_{ij} z_i)^{k-1}
+                     (t_j-\rho H_{ij} z_i)\right]
+                    +O(\rho M^k).
+\end{align*}
+Here the $O(\rho^k)$ vector error in
+\eqref{eq:udir} must be handled with care:
+a component parallel to the original $u_i$
+has size $O(\rho^{2k-2})$ by unit normalization,
+but a component along a \emph{different} old
+direction can matter when $M$ is small.
+We justify the required bound on these
+components next.
+In inner products with old directions the error in \eqref{eq:udir} improves
+to $O(\rho^{k+1})$. To verify this, reevaluate
+the angular linearization in Lemma~\ref{lem:shift}.
+Quadratic remainders and radial couplings cost
+$O(\rho^{2k-2})$. In any angular Hessian term
+from distinct directions the potential larger
+contribution comes from differentiating
+the correlation twice in the outer function:
+it is $O(\rho^{k-2})$ times the two first
+variations of the correlation. When acting
+on the angular displacement of a recovered
+rule, its inner product with any \emph{other
+recovered} direction is $O(\rho^k)$ by
+\eqref{eq:udir}. This handles all off-diagonal
+blocks. For a missing rule the diagonal
+Hessian correction can instead give
+$O(\rho^{2k-3})$ along that missing direction.
+In an inner product with any old direction
+this gains a factor $O(\rho)$, since its
+projection onto the tangent space is
+$u_j-\rho H_{ij}u_i$. Thus the error in
+\eqref{eq:udir} is $O(\rho^{k+1})$ in inner
+products with old directions and $O(\rho^k)$
+in norm, which are the bounds needed here.
+The terms with only one derivative of the
+outer function cost $O(\rho^{k-1})$ times
+the displacement. The angular diagonal inverse
+of the single-rule Gram is scalar. This proves
+the stated inner-product refinement without
+requiring the stronger norm estimate in the
+missing directions.
+
+Accordingly the angular displacement error
+tested on $y$ costs $O(\rho^k M)$. Multiplying
+by $W^{k-1}$ gives $O(\rho M^k)$. In its leading
+term replacing old $t_i$ by $z_i$ costs at most
+$C\rho^k W^{k-1}M$. The quadratic cost in
+the expansion of the power is
+$O(\rho^{2k-2}M^2 W^{k-2})$; the error in
+\eqref{eq:lambda} costs $O(\rho^{k+1}W^k)$.
+These are all within the claimed remainder.
+
+For nonnegative old coordinates put
+$m_{ij}=\rho H_{ij}z_i$ and
+$t_j=s_j+\sum_i m_{ij}$, $s_j\ge z_j$.
+In the multinomial expansion the subtractions
+in the value formula remove a fraction $a_i^*$
+of pure $m_{ij}^k$ terms and a fraction $b_i^*$
+of terms with exactly $k-1$ copies of $m_{ij}$.
+No term is counted twice because $k\ge3$.
+Thus the bracket is at least a fixed positive
+fraction of $t_j^k$. Summing gives a lower
+bound by a positive multiple of $M^k$.
+Changing the negative old coordinates from
+zero to their actual values costs at most
+$C\rho B_- M^{k-1}$, absorbed for the small
+fraction chosen above. The upper bound follows
+by the same formula and the triangle inequality.
+\end{proof}

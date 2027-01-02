@@ -1,0 +1,104 @@
+
+\section{The loss barrier}
+\label{sec:barrier}
+
+We now show that no loss-decreasing motion of the three neurons can escape through a zero overlap with the missing teacher. Two neurons may share the first rule in any proportion. The argument must handle the resulting degeneracy in their individual parameters.
+
+Fix $\delta>0$ small compared with the radius $s$ of Lemma~\ref{lem:entry}. Choose $h_2<0$ sufficiently close to zero depending on $\delta$, then $\rho$ sufficiently small. Use the normalized parameters $(\alpha,R,v)$ of Section~\ref{sec:score} for each neuron. Consider the region specified by the following inequalities.
+\begin{enumerate}
+\item All three amplitudes are positive and every unit input direction has $t=v^\top u_3<0$.
+\item Neuron two is in a sufficiently small open ball of normalized parameters about teacher two. Its unit direction is within $\delta/8$ of $u_2$.
+\item Both neurons one and three satisfy $x_1=v^\top u_1>\delta$.
+\end{enumerate}
+Choose the ball in the second condition with radius below $\delta/8$, fixed independently of $\rho$. We use its closure for boundary tests. At a vanishing input or readout take limiting normalized parameters with amplitude zero. This is valid along subsequences of a finite continuous path in the original parameters. For compactness as $\rho\to0$ we allow $R=0,\infty$ in normalized features.
+
+The point of Lemma~\ref{lem:entry} is in the region. We prove that on its boundary
+\begin{equation}
+                      \Lo(F)>\Lo(F_*)-\tfrac12 g_0\rho^{10}.
+                                                         \label{eq:bar}
+\end{equation}
+Work throughout on the closure and with $\Lo(F)\le\Lo(F_*)$. All estimates by subsequences below are as $\rho\downarrow0$ with $\delta,h_2$ fixed. Constants in the final comparison with $g_0$ will be independent of those two choices.
+
+\subsection{Which neurons can reach the boundary?}
+
+Let $F_0$ be the first two true summands of $f$ and $f_3$ the third. Every neuron in the region pairs nonpositively with $f_3$ by the signs and odd degrees. Moreover $\ip{F_0}{f_3}=O(\rho^5)$. Since $\Lo(F_*)\le\Lo(F_0)$ by local minimality in a fixed convex neighborhood, expanding the square gives
+\begin{equation}
+               \norm{F-F_0}_2^2
+                        \le 2\ip{f_3}{F-F_0}\le C\rho^5 .
+                                                        \label{eq:oldclose}
+\end{equation}
+In particular all parameters admit subsequences converging in the compactified normalized description. For the amplitudes of neurons one and three use the fifth tensor tested against $u_1^{\otimes5}$, since both directional projections are at least $\delta$ and neuron two is bounded.
+
+In the limit, neuron two must give teacher two exactly, and every positive-amplitude member of the other pair must have the first teacher's direction and length. Their amplitudes sum to $C_1$. To verify the direction claim, take a limiting frame where $u_i$ become the first three standard basis vectors. At most five distinct lines occur among the three neurons and two teachers in \eqref{eq:oldclose}. Fifth tensor powers of representatives of distinct lines in such a list are independent. Indeed for each one use a product of linear forms vanishing separately on the others and nonzero on that one, increasing the degree to five with further copies of a nonvanishing form. The signs and directional constraints exclude cancellation of opposite representatives. In particular neuron two is the only possible representative of the second line. For the lengths, features at distinct positive finite lengths on one axis are independent even modulo polynomials of degree below five, and also when including the two limiting features. At infinity in length one has a projected sign function, excluded by its jump in the scalar argument. At zero in length one has a degree-five polynomial, excluded by growth. The remaining combination of tanh functions could only equal a constant by boundedness, then zero by oddness. Their distinct exponential rates toward one at positive infinity give independence successively. The two axes are independent and the features centered. This proves the claim and excludes reaching the boundary of the chosen ball for neuron two.
+
+For a quantitative transverse estimate let
+\[
+       \ell(v)=u_1^\top v+(\delta/2)u_2^\top v .
+\]
+It is at least $c\delta$ on all three directions for small $\delta,\rho$. Let $P_\perp$ project perpendicular to the first two true directions. The homogeneous polynomial $\ell(v)^3|P_\perp v|^2$ is a bounded test of the fifth tensor. It vanishes on the old teachers, so \eqref{eq:oldclose} gives
+\[
+               \sum_j\alpha_j |P_\perp v_j|^2\lesssim_\delta \rho^{5/2}.
+\]
+Every neuron whose amplitude has positive limit therefore has perpendicular component $o(\rho)$. Since its in-plane direction tends to the corresponding teacher, its dot product with $u_3$ equals $\rho h_i+o(\rho)$ for that teacher $i$, strictly negative because $h_i<0$.
+
+It follows that if boundary points violating \eqref{eq:bar} existed along $\rho\downarrow0$, after a subsequence just one of the pair could be responsible. This neuron has vanishing limiting amplitude $\alpha$. The others converge to the first two teachers. Zero amplitude at a boundary point itself is impossible under the strict improvement in question, by local minimality of $F_*$. Denote the extra neuron by $\alpha\Phi(R,v)$ and its two remaining partners by the old pair, relabeling the first and third if needed. The only remaining boundaries are
+\[
+                   t=0,\ x_1\ge\delta,\qquad
+                    \text{or}\qquad x_1=\delta,\ t\le0 .
+\]
+
+\subsection{Cost of moving the old pair}
+
+Put $m_0=\norm{F-F_*}_2$, $d_0=\sqrt{1-(v^\top\wh u_1)^2}$. All constants in the next three estimates can be taken independent of $\delta,h_2$ for sufficiently small $\rho$ depending on those choices. First,
+\begin{equation}
+                       m_0\ge c\delta^3\alpha d_0^2 .
+                                                       \label{eq:distance}
+\end{equation}
+Indeed choose a bounded linear form $l_1$ equal to one on $\wh u_1$ and zero on $\wh u_2$, with coefficient vector in their span. Its coefficient vector differs from $u_1$ by $O(\rho)$, so $l_1(v)\ge\delta/2$. Test the fifth tensor against
+\[
+                \ell(v)\,l_1(v)^2 \left| (I-\wh u_1\wh u_1^\top)v\right|^2.
+\]
+The test vanishes at both fitted directions and is nonnegative on every current one. It picks up at least the right side of \eqref{eq:distance} from the extra neuron. Its coefficient norm is bounded uniformly.
+
+Let $Z$ now denote the displacement of the old pair from the stationary fit in normalized parameters. Let $D_v$ be the sum of their direction displacements in norm. Then
+\begin{equation}
+                 |Z|\lesssim m_0+\alpha,\qquad
+                     D_v\lesssim m_0+\alpha d_0 .
+                                                       \label{eq:oldmove}
+\end{equation}
+For the first bound use injectivity with uniform lower singular value of the old output differential near the teachers, by the positive tangent matrices at orthogonality. The extra feature has norm at most three. For the second, also use $l_2$ defined by interchanging the two roles in $l_1$. For each $i$ test the fifth tensor against the vector polynomial
+\[
+                 l_i(v)^4 (I-\wh u_i\wh u_i^\top)v .
+\]
+The corresponding old term controls its own directional displacement since its amplitude is bounded below. The other old term costs $O(D_v^4)$ because its fitted direction annihilates $l_i$. For $i=1$ the extra term costs $O(\alpha d_0)$, and for $i=2$ it costs $O(\alpha d_0^4)$ since $l_2(\wh u_1)=0$. Absorb the fourth powers using convergence of the old pair.
+
+Write $F_{\rm pair}=F-\alpha\Phi(R,v)$. Stationarity and the residual structure give
+\begin{equation}
+       |\ip{\RP}{F_{\rm pair}-F_*}|
+         \lesssim (\rho+D_v)^3 D_v^2+\rho^5 |Z|^2 .
+                                                       \label{eq:hessian}
+\end{equation}
+Here are details of the needed second derivative estimate. For a single old feature near its fitted parameters, allow direction displacement at most $C D_v$ along a smooth local parameter segment. In its pairing with $f_3$, two angular derivatives are $O((\rho+D_v)^3)$, one angular and one radial derivative are $O((\rho+D_v)^4)$, and two radial derivatives are $O((\rho+D_v)^5)$, by the fifth and higher powers of the dot product. Readout derivatives count as radial. In the remaining residual $F_0-F_*$ the norm is $O(\rho^4)$, enough for the first two bounds. For two radial derivatives the directional shift terms of order $\rho^4$ in \eqref{eq:dir} have an additional factor $O(\rho+D_v)$ in the tested dot product because the signal along $u_3$ is that small. All radial shifts cost $O(\rho^5)$ by \eqref{eq:rad}. Derivative bounds on the coefficient sequences hold uniformly at the bounded positive old lengths. The first derivatives at the center vanish. Taylor's formula and the geometric mean bound for the mixed term now give \eqref{eq:hessian}, absorbing $D_v^5|Z|^2$ into the first term.
+
+At either remaining boundary $d_0\gtrsim\rho$. Indeed $x_1=\delta$ gives $d_0\ge1/2$ for small $\delta$, and at $t=0$ the fitted first direction has dot product $\rho h_1+O(\rho^4)$ with $u_3$. Thus \eqref{eq:hessian} is $o(m_0^2)$ along these subsequences. For the algebra, \eqref{eq:distance} gives $\alpha^2 d_0^4\lesssim_\delta m_0^2$. By \eqref{eq:oldmove} the terms to check besides $o(m_0^2)$ are bounded by constants times
+\[
+                 \rho^3\alpha^2 d_0^2+\alpha^5 d_0^5+\rho^5\alpha^2 .
+\]
+Dividing by $\alpha^2 d_0^4$ makes each tend to zero, since $\alpha\to0$ and $d_0\gtrsim\rho$.
+
+\subsection{Excluding escape}
+
+Expanding about the stationary fit, we have therefore shown
+\[
+            \Lo(F)-\Lo(F_*)\ge
+                   \tfrac14 m_0^2-\alpha H(R,v)
+\]
+on the two remaining boundaries along the proposed subsequence. At $t=0$ the right side is positive by Lemma~\ref{lem:boundary}. At $x_1=\delta$ it is at least
+\[
+           c\delta^6\alpha^2-C\alpha\rho^5\delta^5
+                          \ \ge\ -C'\rho^{10}\delta^4 ,
+\]
+using $d_0\ge1/2$. The last constant is independent of $\delta,h_2$. Choose $\delta$ small enough that $C'\delta^4<g_0/2$, then choose $|h_2|$ as in Lemma~\ref{lem:boundary}, then take $\rho$ sufficiently small. This contradiction proves \eqref{eq:bar}.
+
+In the closed sign region the learner has nonpositive degree-five pairing along $u_3$, whereas the target has pairing $C_3+O(\rho^5)$. This gives the asserted norm gap. Every path to an exact fit must leave the region and cross the boundary, costing at least $g_0\rho^{10}/2$ in loss from the entry point. Gradient flow cannot do so. Solutions exist for all positive time since bounded loss bounds readout speeds and input speeds grow at most linearly in the readouts. The same entry estimates and boundary separation pass to the limiting entrance by the convergence in \cite{agg}. This proves Theorem~\ref{th:main}.
+\hfill$\square$

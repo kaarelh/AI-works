@@ -1,0 +1,298 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How a shared direction determines the order of learning},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{How a shared direction determines the order of learning}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\Prj}{\operatorname{pr}}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\actv}{\mathcal A}
+\newcommand{\old}{\mathcal S}
+\newcommand{\degk}{\mathcal D}
+\newcommand{\height}{\Lambda}
+\newcommand{\Dg}{\Delta_{\rm g}}
+\begin{abstract}
+Consider a teacher that sums a fixed number of
+tanh rules on dense directions. A much wider
+one-hidden-layer network is given only examples
+of this sum. We prove that ordinary gradient
+descent recovers the rules one by one when the
+directions have small positive correlations
+approximately explained by a single shared
+direction. At each fixed odd degree $k\ge3$
+there is a width regime with the following order
+law. The strongest degree-$k$ rule arrives first.
+The others arrive in decreasing order of strength
+times shared loading to the power $k-2$.
+This allows any order after the first rule.
+All arrivals have the same leading time.
+The correlations are fixed as input dimension
+increases. The proof controls the changes in
+earlier fitted neurons, which affect the residual
+at the same order as the connections that drive
+the next discovery.
+\end{abstract}
+
+\section{What decides which feature comes next?}
+
+For a sum of orthogonal rules with sufficiently
+spread-out weights, the successive discovery
+times in a wide tanh learner are determined by
+the strengths of the individual rules
+\cite{agg}. We study a different situation:
+each rule uses a small amount of a common
+input. A neuron that almost won the first
+competition already has an advantage on some
+later rules. Here this changes even the leading
+time scale of the gaps. It also makes the
+optimal direction of the current residual an
+unreliable predictor of the next direction
+chosen by training.
+
+Our result allows a whole neighborhood of
+correlation matrices around the shared-direction
+model. A related mechanism for sparse five-bit
+rules with connections vanishing as the dimension
+increases is studied in \cite{cascade}. For fixed
+nonzero correlations an analysis of just one
+runner-up would miss trajectories that come close
+to winning several times. We give a forward
+invariant region for every sequence of waiting
+times. It controls all the near misses that can
+become winners.
+
+\paragraph{Data and network.}
+Let $X$ be uniform on $\{\pm1\}^d$ and
+$Y$ uniformly bounded with
+\[
+       \E[Y\mid X]=f(X)
+           =\sum_{i=1}^q c_i\phi(\beta_i u_i^\top X),
+        \qquad \phi=\tanh,\qquad c_i,\beta_i>0.
+\]
+Here $q\ge2$ and the parameters $c_i,\beta_i$
+are fixed. Each $u_i$ is a unit vector with
+$\|u_i\|_\infty\le d^{-\gamma}$ for some
+$\gamma>0$. Their Gram matrix is fixed.
+The learner is
+\[
+       F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),
+       \qquad w_i^0\sim N(0,I_d/d),\qquad
+                a_i^0\sim N(0,1/m)
+\]
+with independent initialization. Take one
+independent sample of $n$ iid pairs. Update
+all entries simultaneously by gradient descent
+on half the sample mean squared error using a
+common step $\eta$ and the same sample at
+every step. For a fixed odd $k\ge3$ take
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\quad
+ 0<\alpha\le1/100,\qquad n\ge d^{k+\epsilon},
+ \quad \epsilon>0,\quad 0<\eta\le d^{-200k},
+                   \quad n,\eta^{-1}\le d^{O(1)}
+\]
+with fixed exponents. Write $G$ for a standard
+normal and use the strengths
+\[
+        \lambda_i=\frac{c_i\beta_i^k
+                    |\E\phi^{(k)}(\beta_i G)|}{k!}.
+\]
+These are the coefficients of the degree-$k$
+polynomial governing growth of a small alignment.
+Let $L=\log m$, $R=\sqrt{2L}$, $\nu=2k-2$ and
+\[
+  v=2k(k-1)\kappa(R^2/d)^{k-1}t,\qquad
+  \kappa=\frac{(\E\phi^{(k)}(G))^2}{\sigma^2},
+\]
+where $t$ is the number of steps times $\eta$
+and $\sigma^2$ is the squared distance of
+$\phi(G)$ from polynomials of degree below $k$.
+
+\paragraph{Correlations.}
+Specify positive numbers $h_1,\ldots,h_q$.
+Assume after indexing that
+\begin{equation}
+ \lambda_1>\max_{i\ge2}\lambda_i,\qquad
+       \lambda_2 h_2^{k-2}>\cdots>\lambda_q h_q^{k-2}.
+                                                       \label{eq:order}
+\end{equation}
+For small fixed $\rho>0$ suppose
+\begin{equation}
+     u_i^\top u_j=\rho H_{ij},\qquad
+   |H_{ij}-h_i h_j|\le \delta\quad (i\ne j).
+                                                       \label{eq:gram}
+\end{equation}
+The central example is
+$u_i=\sqrt{1-\rho h_i^2}\,e_i+\sqrt\rho\, h_i e_0$
+with orthonormal spread-out $e_0,\ldots,e_q$.
+All admissible matrices are positive definite
+for small $\rho$ and can be realized on
+spread-out directions, for instance with a
+fixed number of disjoint normalized block sums.
+
+A more general condition lets different earlier
+rules have unrelated overlap profiles. Write
+$u_i^\top u_j=\rho H_{ij}$ as above and assume
+that all off-diagonal entries of $H$ are positive.
+Order first by largest strength, then impose
+\begin{equation}
+  \lambda_j^{1/(k-2)}H_{ij}>
+  \lambda_l^{1/(k-2)}H_{il}
+                    \qquad (i<j<l).                 \label{eq:rows}
+\end{equation}
+This says each earlier rule ranks the teachers
+after it in the indicated order. For three
+rules it merely requires that the first one
+give a strict ranking to the other two. For
+\eqref{eq:gram} it follows from \eqref{eq:order}
+and sufficiently small $\delta$. One can also
+read the condition as requiring strict
+comparisons only between consecutive later
+indices, by transitivity.
+
+\begin{theorem}\label{th:main}
+Under \eqref{eq:order} there are $\delta_0,\rho_0>0$
+such that for \eqref{eq:gram} with
+$\delta\le\delta_0$, $0<\rho\le\rho_0$,
+the following hold in probability as $d\to\infty$.
+\begin{enumerate}
+\item There are $q$ successive records,
+one for each teacher in order $1,\ldots,q$.
+A record is the first remaining neuron's
+crossing of input projection norm
+$(\log d)^{A_0}/\sqrt d$ on the teacher span
+for sufficiently large fixed $A_0$, removing
+recorded neurons from the count only.
+At record $j$ the oriented direction of that
+projection is within $O(\rho)+o_{\Pp}(1)$ of
+$u_j$. After the associated fit the first $j$
+recorded neurons match their teachers up to
+$O(\rho^{k-1})+o_{\Pp}(1)$ in input and readout
+norm, allowing simultaneous sign changes.
+\item Write
+\[
+   \lambda=\max_{|y|=1}\sum_i\lambda_i
+                  (u_i^\top y)^k,\qquad T=\lambda^{-2}.
+\]
+All record times $V_j$ in $v$ units satisfy
+$V_j=T+O_{\Pp}(\log L/L)$. The gaps
+$L(V_{j+1}-V_j)$ converge jointly in law
+to finite strictly positive random variables.
+\item At each fixed $v>T$ the test error
+$\E_X(F(X)-f(X))^2$ tends to zero. The
+$q$ recorded neurons recover the teacher
+parameters up to $o_{\Pp}(1)$ there.
+At each fixed $0<v<T$ the prediction agrees
+in second norm up to $o_{\Pp}(1)$ with the
+projection of $f$ on the odd Walsh levels
+below $k$. After each completed fit before
+the last, both further gradient descent and
+a local optimizer moving each current input row
+at most $m^{-1/(2k)}$ and freely refitting
+readouts can achieve a constant drop in test
+mean squared error. After the last neither can.
+\end{enumerate}
+The same conclusions hold if instead one assumes
+$\lambda_1>\max_{i>1}\lambda_i$ and \eqref{eq:rows}
+with any fixed positive off-diagonal $H$ and
+sufficiently small $\rho>0$. The latter bound
+on $\rho$ can be uniform on compact subsets
+of these strict conditions.
+\end{theorem}
+
+The constants in the probability estimates
+are for fixed correlations. They can deteriorate
+as $\rho$ tends to zero. In particular the
+gap assertion does not apply at orthogonality.
+The fitting and record convention is that of
+\cite{agg}, where a completed fit includes
+relaxation in the attracting ball. The delays
+between records and completions are $O(N^{-2})$
+in $v$, $N=\log d$, negligible for the gap law.
+The conclusions also identify a deterministic
+stopping time for vanishing test error.
+
+\input{fit}
+\input{cone}
+\input{order}
+\input{finish}
+\input{refs}
+\end{document}

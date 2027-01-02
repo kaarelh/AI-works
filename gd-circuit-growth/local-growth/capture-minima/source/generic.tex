@@ -1,0 +1,173 @@
+
+\section{Generic strict local minima}\label{sec:generic}
+
+Here and below \emph{almost every} refers to Lebesgue
+measure on $\cV$. This applies for instance when the
+real label means have a joint density. It need not
+apply to discrete truth tables.
+
+\begin{theorem}\label{th:generic}
+Suppose $p>s((k-1)3^s-1)$. For almost every $F$,
+every strict local minimum of $\cJ$ is a stable
+fit, under the following proviso for $k\ge7$.
+Require that at each fitted row the function
+$\phi'(w_j^\top X)$ has a nonzero Walsh coefficient
+of order at least $k-1$. This proviso holds whenever
+the row has at least $3k-7$ nonzero entries.
+For $k=3,5$ no extra proviso is needed.
+
+The result holds also at any local minimum with
+nonzero readouts and linearly independent projected
+features, under the same proviso. Alternatively in
+any dimension it suffices to check full column rank
+of the bit-model derivative at that minimum.
+\end{theorem}
+
+\subsection{A local section at a stationary point}
+
+For an objective of the form
+\[
+     \tfrac12\|\Phi_*(\theta)-F\|_2^2
+\]
+with $F$ restricted to the linear subspace $\cV$,
+write $J_*=\dif_\theta(\pr_{\cV}\Phi_*)$ and $H$
+for the parameter Hessian of the objective. At
+almost every label, every stationary point in a
+region where the objective is real analytic in
+$(\theta,F)$ admits a smooth local choice $\theta(F)$
+of stationary points through it. Indeed stratify
+the stationary set into countably many smooth
+manifolds by real analytic stratification \cite{bm}
+and apply Sard's theorem to the projection onto $F$
+on each stratum. Away from the resulting null set
+the projection is a submersion, giving the local
+section. One can refine this stratification by any
+fixed finite list of analytic equalities so that
+all those holding at the point persist on its section.
+
+At such a point differentiation gives
+\begin{equation}\label{eq:section}
+             H\,\dif\theta=J_*^\top,\qquad
+                    \ker H\subset\ker J_* .
+\end{equation}
+In particular if $J_*$ has full column rank the
+Hessian is nonsingular. For positive semidefinite
+$H$ we also have
+\begin{equation}\label{eq:image}
+            \im(\dif\theta)+\ker J_*=
+                                      \text{parameter space}.
+\end{equation}
+In fact if $J_*\,\dif\theta\,v=0$, then
+$z=\dif\theta\,v$ has $z^\top H z=\langle J_* z,v\rangle=0$,
+so $Hz=0$ and $J_*^\top v=0$. Thus
+$\rank(J_*\,\dif\theta)\ge\rank J_*$, proving
+\eqref{eq:image}. This argument does not assume
+an invertible Hessian.
+
+\subsection{Application on the sign cube}
+
+By Theorem~\ref{th:heat} we can work at $r=0$.
+Use \eqref{eq:section} on the objective on the bits,
+real analytic everywhere. Here
+$J_*=\dif_{a,w}(P\Phi(X,0))$. Refine the
+stratification by all relations
+\[
+                  \sum_{j=1}^s c_j w_{ji}=0,\qquad
+                          c_j\in\{-2,-1,0,1,2\}
+\]
+for each input coordinate $i$. We explain how the
+rank proof of \cite[section on the one-neuron test]{odd}
+applies with \eqref{eq:image} instead of positive
+definiteness. Its only inputs from stability are
+nonzero readouts, independence of the projected
+features, persistent relations along a stationary
+branch, and the spanning assertion \eqref{eq:image}.
+For clarity we give the reduction.
+
+Set $M=(k-1)3^s-1$. From the exponent vectors
+$2\sum_j\alpha_j w_j$, $\alpha_j\in\{-1,0,1\}$,
+restrict to a nonempty coordinate set $T$ where
+distinct restrictions differ in at least $M$
+coordinates. Use the deletion procedure in
+\cite{generic,odd}. Remove the positions of any
+nonzero difference with support less than $M$
+until none remain. Each deletion lowers the
+rank of the remaining weight matrix, so $p>sM$
+suffices. For a kernel vector consisting of readout
+changes $b_j$ and weight changes $U_j$ one has
+\[
+ \sum_j b_j\phi(w_j^\top X)+
+              \sum_j a_j(U_j^\top X)\phi'(w_j^\top X)
+                                    =V(X)
+\]
+for a polynomial $V$ of degree at most $k-2$.
+Clearing $\prod_j(1+\cosh(2w_j^\top X))$ and
+grouping equal restricted exponents gives
+separately vanishing polynomial coefficients after
+fixing $X_{T^c}$, by the exponential interpolation
+in \cite{odd}. It annihilates competitors using
+$k-1$ distinct coordinates per competitor while
+reserving $k-2$ coordinates for the polynomial.
+Extracting the coefficient of $X_i$ alone in
+the $T$ variables gives for every $i\in T$
+\[
+       \sum_j a_j U_{ji}\phi'(w_j^\top X)
+                            =V_i(X_{T^c}),
+             \qquad X_T\in\R^T,\quad \deg V_i\le k-3 .
+\]
+Here $X_{T^c}$ still ranges over signs. As in
+\cite{generic}, poles on a generic real line
+continued to complex arguments show that within
+each class of equal nonzero tail weights up to
+orientation, the coefficients sum to zero separately
+for every common oriented shift from $X_{T^c}$.
+Indeed the largest absolute slope has the nearest
+poles and different oriented shifts put them at
+different real parts. The rows with zero tail alone
+give $V_i$.
+
+For a zero-tail row the $i$th weight derivative
+in the fitted section is zero by persistence.
+Thus \eqref{eq:image} allows arbitrary kernel
+changes on that column of the zero-tail rows,
+contradicting the stated derivative test since
+each $a_j\ne0$. Within a nonzero class, variation
+of column $i$ along the section has at most one
+dimension by the same persistence. The projection
+of the kernel onto this column in that class must
+therefore have codimension at most one, so the
+separate sums force all shifts in the class to
+coincide for every sign pattern. This would give
+identical full rows up to sign, forbidden by
+independence. Every class is therefore a singleton
+and $U_{ji}=0$ on $T$. Now \eqref{eq:image} gives
+onto variation of each such column. Persistence
+excludes any equality of two different exponents
+there. In the cleared equation the coefficient of
+each exponent, up to a nonzero scalar, is
+\[
+      \alpha^\top b+2\sum_{j:\alpha_j=0} a_j U_j^\top X
+                                                 -V(X).
+\]
+Taking all $\alpha_j$ nonzero and then exactly one
+zero gives $b=0$, $V=0$, $U=0$.
+Thus $J_*$ has full rank and \eqref{eq:section}
+gives positive definiteness. Theorem~\ref{th:heat}
+extends it to the additional Gaussian.
+
+For the automatic derivative cases we use the
+calculation in \cite[section on the automatic
+one-neuron test]{odd}. With $k=3$ the only
+failure would have support at most one. With
+$k=5$ a nonzero projected feature needs at least
+five supported coordinates, and the next subsection
+proves the test at every such weight, even with
+Gaussian smoothing. For $n\ge3k-7$ supported entries
+the identity
+\[
+             \phi'(w^\top X)(1+\cosh(2w^\top X))=2
+\]
+rules out degree at most $k-3$ for $\phi'$ by the
+same interpolation with three exponents, reserving
+$k-3$ coordinates and using $k-2$ for each competitor.
+This proves Theorem~\ref{th:generic}.\hfill$\square$

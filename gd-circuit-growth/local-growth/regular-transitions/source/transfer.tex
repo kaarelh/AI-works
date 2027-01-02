@@ -1,0 +1,432 @@
+\section{Comparison with empirical gradient descent}
+\label{sec:transfer}
+
+We prove Theorem~\ref{th:transfer}. The empirical
+estimates needed here are the small-row and joint
+motion estimates in \cite{seq,clean,next}. To specify
+the scope of these inputs, we give the comparison,
+including the changes for general residuals, varying
+centers and nonisolated arrivals. We use $b=d^{3/2}$,
+$\tau=t/d^2$, $M=m/d$, and $\pl$ to allow fixed powers
+of $\log d$. Inverse powers $d^{-c}$ may decrease.
+The proof is by induction over successful arrivals.
+
+\subsection{The retained rows}
+
+The reference for an individual retained row is
+$R y_i$ on $I$ in scaled coordinates
+$Z_i=\sqrt d\,w_i$, and its initial scaled
+coordinates elsewhere. At a crossing remove the
+winner from the retained list, use it as a separate
+growing row and change the old fit only at the end
+of the delay. In \eqref{eq:correct} use precisely the
+chosen switches, including the delay. The competition
+can be run up to each crossing without knowing
+the future switches.
+
+Here are the profile estimates we use from
+\cite[proof of the small-row comparison]{next} and
+\cite[reduced paths and tracking]{seq}. In this
+application the entire retained list plays the role
+of the interior. No shell is set aside. At fixed
+retained inputs use the local fit of scaled readouts
+$U_i=b a_i$, scaled old displacement
+$V_o=b(\Omega-\Omega_*)$ and scaled multiplier
+$p_0$ near the current center. It solves empirical
+stationarity in readouts and all old parameters.
+The multiplier of the linear part for an actual
+prediction is
+\[
+    p_{\rm lin}=b B\,\Emp X(F-Y),\qquad
+       B^2=m\,\E_{w^0}(\E_X X_1\phi((w^0)^\top X))^2
+                 \asymp M .
+\]
+The fit omits the separate growing row and uses
+the same normalization. Use the reduced empirical
+input flow, meaning the input velocities after
+substitution of these fitted variables. This flow
+is in $\tau$ time. The full-batch calculation has
+the following bounds.
+\begin{enumerate}
+\item Along the reduced flow the maximum over rows
+of Euclidean distance in scaled coordinates from
+their respective references is at most $d^{-c}$.
+The fit satisfies
+\[
+  |U|+|p_0|\pl\sqrt m,\qquad |V_o|\le d^{0.54},\qquad
+  U_i=c_3 S(R y_i)/\sigma^2+O(d^{-c}).
+\]
+The population and empirical high feature matrices,
+after projecting off the bits, have row Gram matrices
+within $O(d^{-0.48})$ of $\sigma^2{\rm Id}$.
+The empirical and population linear coefficient
+stacks differ by $O(d^{-0.48})$ in operator norm.
+These fit estimates hold also at inverse-power
+Frobenius distances from the reduced path, with
+possibly smaller error savings.
+\item Where no row is growing and initial or restart
+relaxation is complete, the actual input list is
+within $d^{-c}$ in scaled Frobenius norm of the
+reduced path, and the fast errors
+\[
+      E_b=b a_{\rm retained}-U,\quad
+      E_p=p_{\rm lin}-p_0,\quad
+      E_o=b(\Omega_{\rm actual}-\Omega_*)-V_o
+\]
+are at most $d^{-c}$ in Euclidean norm. These
+statements give the prediction conclusions there.
+Indeed the high output of the retained rows has
+norm $\pl\sqrt m/b=o(1)$ and the empirical input
+Gram matrix is close to identity. Thus the multiplier
+bound, the coefficient stack estimate and the fixed
+number of old rows give the linear component $\Pi f$
+to vanishing test error.
+\end{enumerate}
+
+We verify the use of these results. The small-row
+fit in \cite{next} uses the label
+$Y-\Psi(\Omega_*)$, which is bounded and has
+exactly the stated nonlinear odd component $A$.
+The old Hessian in the fit includes the second
+derivative paired with this residual. At its
+population center this term is included in the
+assumed positivity, and its empirical perturbation
+has norm $\pl\sqrt{d/n}$ by the net estimate of
+\cite{clean}. The independent-row label tests of
+\cite{first} use the current polynomial and only
+uniform bounds on its coefficients and support size.
+The low correction uses $\E z S(z)=0$ under the full
+Gaussian evolution, and the weighted linear derivative
+estimate uses negligible displacements of typical
+Gaussian starts as proved after \eqref{eq:correct}.
+All the remaining initial tests and feature stack
+estimates of \cite{sample} apply at logarithmic
+powers of scaled displacement.
+
+There is a difference in the envelope compared with
+a bounded interior in \cite{next}. Here take
+$h_0=C R(1+\max |y_i|)$ for retained rows. The
+bounds on the first three derivatives and value of
+$S$ on their unit neighborhoods are $C h_0^{3-j}$
+for orders $0\le j\le3$. For the alternative condition in
+Section~\ref{sec:procedure} use its $h_0$ instead.
+The fit differential has
+norm $O(h_0^2)$ and the reduced velocity differential
+has norm $O(h_0^4)$, as in the reduced-path proof
+of \cite{seq} and the varying-envelope argument of
+\cite{relay}. For the latter estimate the second derivative
+is multiplied by the fitted coefficient, of size
+at most $C(1+|S|)$, so the stated weighted Hessian
+condition suffices as in \cite{overlap}. Higher
+derivatives need only logarithmic bounds.
+These are the only bounds entering
+the Gronwall exponents. By \eqref{eq:env} or its alternative,
+$\int h_0^4\,\dif\tau=O(\log L)$, so the loss is
+at most a fixed power of $L$. On a zero-field
+extension to $\tau=1$ the corresponding bounds use
+a constant. As in \cite{seq}, one first compares
+in root mean square across rows, then tests each
+index by omission, with a cost $\pl d^{-0.48}$
+in the retained fit and restricted velocity for
+one omitted row. This gives the maximum-row estimate,
+not a small Frobenius error from the Gaussian list.
+Omission also applies to a winner immediately after
+its removal, since its fitted readout before deletion
+is of logarithmic size in scaled units and its old
+derivative tests at the center cost $O(d^{-0.88})$
+by the individual tube estimate in \cite{next}.
+Lists can be restricted at the crossings with no
+jump of the retained input coordinates. For the
+probability estimates one can use integer times
+for the switch, and a fine polynomial grid for
+omission times or round them to the nearest physical
+unit. The latter change costs an inverse power in
+the restricted path by the velocity bound. All
+choices of finitely many indices, stages and these
+times form a polynomial family. The omission tests
+are on independent initial rows before selection.
+This is why a single training set and adaptive choices
+are allowed.
+
+Finally the initial relaxation in \cite{seq} uses
+only the bounded response and the same small-row
+hypotheses. It gives part 2 at time $C\log d$
+for $C$ sufficiently large, with no large input
+movements during this relaxation. The fast damping
+and integrated velocity estimates in \cite{next}
+give part 2 until growth, or after a restart as
+specified below. All steps are for the interpolated
+trajectory. The descent length bound and polynomial
+derivative estimates in \cite{next} make its velocity
+errors smaller than $d^{-80}$ in the scaled equations.
+
+\subsection{The winner and the old fit}
+
+At removal, the passage to a fit omitting the winner
+costs an inverse power in all three fast errors.
+By part 1, the fresh row enters at
+$x_0=(K+O(d^{-c}))/\sqrt d$. Its oriented direction
+has the required limit, $h$ is as in
+Section~\ref{sec:entrance} since the linear correction
+is negligible at that radius, and its outside part
+is within $d^{-1/2-c}$ of its initial value. The
+latter has norm $1+o(1)$ and maximum coordinate
+$\pl d^{-1/2}$ uniformly over initial indices.
+Use the translated old parameters
+$\Omega_{\rm actual}-V_o/b$ in \eqref{eq:err}.
+In these variables the old entry error is at
+most $d^{-c}/b$. Translation is important because
+the empirical equilibrium need not be as close
+to the true center as this last bound.
+
+We detail how \eqref{eq:err} follows from the
+joint motion comparison in \cite{next,clean}.
+Stop provisionally at the bounds on speed,
+amplitude, old distance and direction in
+Section~\ref{sec:entrance}, with fixed slack.
+Use a $d^{-0.44}$ tube about the span of $I$
+and the initial outside direction of this one
+row. Its displacement is $O(x)$, and the old
+translated distance and velocity are bounded by
+$C(x^3+d^{-c}/b)$ using \eqref{eq:D} and the
+velocity equations. The estimates for physical
+speed can be started at removal from the equations
+there. The fresh input velocity is bounded. We use
+a nondecreasing bound $J_*=C(\sqrt d\,x)^3$ on
+the scaled external readout, its derivative, its
+product with the fresh input speed, and the
+scaled old distance and speed. Through growth
+the two retained fast estimates are
+\begin{equation}
+  |E_b|+|E_p|\lesssim d^{-c}+d^{-0.44} J_*,
+  \qquad |E_b|_\infty\lesssim d^{-c}+d^{-0.88}J_* .
+                                                       \label{eq:fast}
+\end{equation}
+They follow by damping with the growing-row load
+as in \cite[completion of the empirical comparison]{next}.
+The same estimates with $J_*=C b$ apply on a
+bounded-parameter connection and its logarithmic
+relaxation. For the retained input velocity the
+extra integrated cost in $\tau$ time is bounded
+up to logarithms by
+\[
+ \int_{K/2}^{C\sqrt d}
+       (d^{-0.44}y^3+d^{-1.32} y^6)y^{-5}\,
+         \dif y+d^{-2}(d^{-0.44}b+d^{-1.32}b^2)
+\]
+in addition to inverse-power initial errors. This
+is inverse polynomial. Here $\dot x\asymp x^5$
+during growth. The Gronwall estimate above thus
+retains the scaled Frobenius tracking of the
+reduced path throughout the delay.
+
+For the single growing row the physical comparison
+of \cite{next} applies with $X_*=p_i=x$ in its
+notation. Its estimates before the moving cutoff
+use only the lower bound $y\ge K/2$, which makes
+$L^3/y^2=o(1)$ even at our logarithmic threshold.
+In detail, testing the fitted high part and low
+multiplier at the omitted initial row through
+orders two and one, respectively, gives the errors
+\[
+         O(d^{-c}(1+y^2)+d^{-0.48}y^3)
+\]
+in the scaled value, and with one lower power
+of $y$ in the scaled gradient. The Taylor remainders
+use the third and second derivative bounds in
+\cite{next}. The deterministic low term costs
+$O(L+y)$ and $O(1)$ respectively. The centered
+sample-label test is controlled by \cite{first}.
+For the deviations \eqref{eq:fast} the physical
+test errors are bounded by
+$C(d^{-0.44}|E_b|+M^{-1/2}|E_p|)/b$
+in value and first derivative. The changes of
+the old parameters are tested after subtracting
+their empirical stationarity equations, as in
+\cite{clean}. Their translation costs
+$O(|V_o|\,|E_o|/b^2)$ in the cross tests and
+$|\dot V_o|/b\le d^{-0.15}/b$ in old velocity.
+This gives the readout and weight bounds of
+\eqref{eq:err} and a translated old error at most
+$C(d^{-0.78}x^3+d^{-c}/b)$ before replacing signs
+by Gaussians. For instance a test error
+$d^{-0.88}x^3$ in a fresh physical derivative
+is multiplied by $O(x^3)$ in the input velocity.
+The projected comparison through two derivatives
+in \cite{next} changes pairings by $O(d^{-0.88})$
+in the tube, with the signal and its gradient
+gaining factors $x^3$ and $x^2$ by expansion on
+$I$. This gives \eqref{eq:err}. No estimate here
+uses a nondegenerate peak.
+
+Section~\ref{sec:entrance} now improves the provisional
+bounds, including the tube, and gives the required
+exit at $x=s$. Through any further fixed bounded
+flow segment the same subtracted equations have
+physical errors $O(d^{-0.78})$ for all these
+parameters, using \eqref{eq:fast} with $J_*=C b$.
+For example the retained high term with fitted
+readouts costs $\pl d^{-0.44}\sqrt m/b$ by the
+tube test, and the fast errors cost $O(d^{-0.88})$.
+Thus ordinary finite-time continuity puts the
+trajectory in the desired strongly convex ball.
+The perpendicular component remains $o(d^{-0.44})$
+since the Gaussian field preserves the span.
+We can continue for $C\log d$ physical time in
+the ball. Use strong convexity at the actual
+dimension-dependent center and compare the normal
+component to projection onto the span, using the
+same damping there. The new list reaches distance
+$O(d^{-0.78})$ of its center, with room for replacing
+translated by actual old parameters. All bounds
+hold with slack by continuation.
+
+\subsection{Restart and observations}
+
+Switch at the next integer physical time and include
+the new row among the old ones. By continuity of
+the linear prediction and the fit bounds, the
+restart satisfies
+\[
+ |E_o|\le d^{0.74},\qquad |E_b|+|E_p|\le d^{1.08},
+          \qquad |E_b|_\infty\le d^{0.70}.
+\]
+Indeed the scaled old displacement is
+$O(d^{0.72})$ and the fit translation is at most
+$d^{0.54}$. For the other errors use \eqref{eq:fast}
+and the fit jumps $\pl\sqrt m$ in norm and
+$\pl 1$ per readout. The damping inequalities
+in \cite[proof of the small-row comparison]{next}
+apply. In particular the old forcing after scaling
+is bounded by
+$C(d^{-0.44}|E_b|+M^{-1/2}|E_p|+d^{-0.15})$
+apart from its own damping. Thus the old list
+stays within $o(d^{-0.44})$ of the center, and
+all three fast errors are inverse polynomial after
+a further $C\log d$ time. The integrated input
+velocity cost of this restart is inverse polynomial
+by the same inequalities. A bounded number of such
+steps preserves all inverse-power conclusions.
+The elapsed time from removal to the switch plus
+this extra relaxation is
+$O(R^4 K^{-4}+(\log d)/t_0)=o(L^{-2})$ in $v$.
+At a switch the remaining points have norm
+$o(K/R)$, so by the fifth-power velocity bound
+none can cross in the additional logarithmic
+relaxation.
+
+For precision on the records, the corrected radial
+derivative for a point of radius $r$ is bounded
+below by $-C L^{-6}r$, by completing the square in
+$(Q-l^\top y)(3Q-l^\top y)$. A competitor small
+at removal therefore could not have been near
+threshold earlier. For the winner the direction
+near threshold has cubic bounded away from zero.
+Backwards from removal to radius $K/(2R)$ this
+also follows by continuity on a fixed short log-radius
+interval about the limiting critical direction,
+using \eqref{eq:bare} and the linear correction.
+The time on this portion is $O(R^4 K^{-4})$ in $v$.
+On the actual path the established speed from entry
+to $2K/\sqrt d$ gives the other side of the bracket.
+Initial scaled norms on $I$ are $O(R)$, and outside
+movements near entry are $o(K/\sqrt d)$, by
+Section~\ref{sec:entrance}. This proves both versions
+of the record claim, including directions by using
+arbitrarily small fixed log-radius brackets about
+entry.
+
+Finally, the trajectory up to each completed
+fit satisfies the regular-history bounds of
+\cite{next}. Use the bounded connection and first
+relaxation as the short transition. The growth
+integrals for the winner are bounded by
+$C\int_{x_0}^s x^{-2}\dif x$ and
+$C\int_{x_0}^s x\,\dif x$. For every retained
+row, \eqref{eq:fast} and the subtracted readout
+equation give a bound on
+$|a_i|+|\dot a_i|+|a_i|\,|\dot w_i|$ of
+$\pl b^{-1}+O(d^{-0.44}x^3)$ during growth,
+and $\pl b^{-1}$ between episodes after relaxation.
+Logarithmic intervals of bounded velocity are
+harmless in both integrals. Allow the final quiet
+interval of \cite{next} by increasing the restart
+relaxation time. Its theorem therefore proves
+part 3. To allow the converging lists and targets
+in that application, all bounds there are uniform
+over bounded coefficients with the specified
+Hessian gap, with one point requiring care:
+the angular argument for a \emph{new} gain uses
+an analytic gradient inequality near zero.
+We address this point next.
+
+\subsection{How much drift in the residual is harmless?}
+
+We prove the assertion following \eqref{eq:small-drift},
+which includes part 3. The local optimization comparison
+in \cite{static} uses the current coefficients and
+gives upper and lower bounds by constant multiples
+of $\max_{\sph}|Q|^2$ up to vanishing error.
+For training, use the small-row comparison of
+\cite{next} with its own larger threshold
+$\widehat K=d^\rho$, $\rho>0$ sufficiently small.
+Its interior argument passes by compactness to
+the limiting polynomials, including on the history.
+It therefore produces a hit within bounded additional
+$v$ time if $Q_\infty\ne0$. In the small outer shell
+used there the actual $y_i$ satisfy
+\[
+ y_i'=(Q(y_i)-l^\top y_i)(\nabla Q(y_i)-l)/12+e_i,
+ \qquad |l|\lesssim L^{-3},\qquad
+        \int |e_i|\,\dif v\le d^{-c}.
+\]
+All the profile estimates giving this use uniform
+bounds, and $H$ is at most a fixed power of $L$.
+If $Q_\infty=0$, no radius can double from $H$ on
+a bounded additional $v$ interval: up to $2H$ the
+speed is at most
+$C H(H^2\|Q\|+L^{-3})^2+|e_i|$. The same interior
+and prediction estimates apply. For $Q=0$ exactly
+the zero-field extension in \cite{next} applies.
+
+Suppose now $Q_\infty\ne0$. Write $q=|Q(\theta)|$
+and $g=|\nabla_{\sph}Q(\theta)|$. For each fixed
+small $\xi>0$, \eqref{eq:small-drift} and the analytic
+gradient inequality for $Q_\infty$ at level zero give
+\[
+       g\ge c_0 q^{1-\beta}
+           \quad\text{for}\quad
+     \xi/(2H^2)\le q\le4a
+\]
+for fixed sufficiently small $a,\beta>0$,
+$0<\beta<1/2$. Indeed both the value and gradient
+errors are $o(H^{-2})$.
+
+Consider any shell radius reaching
+$\widehat K^{1/2}/R$ by the first hit of
+$\widehat K/R$. After the last passage of $H$
+before this, it must have $q\ge\xi/H^2$ somewhere
+before $2H$. Otherwise its log speed before
+doubling is at most $C(\xi+L^{-3})^2+|e_i|/H$,
+impossible for $\xi$ chosen sufficiently small in
+terms of the bounded time horizon. For $r=|y_i|\ge H$
+the correction in the angular and radial factors
+is $O(L^{-3}/r^2)$, negligible compared to $q,g$
+throughout the displayed band. Hence
+\[
+        q'\ge c r^4 q g^2-C |e_i|/r,\qquad
+      (\log r)'\le C(q^{2\beta})'+C(1+H^2)|e_i|
+\]
+there. The integrated errors are $o(H^{-2})$.
+Thus $q$ cannot drop below the band and the log
+growth while inside is bounded. It must exceed
+$4a$, or have already exceeded it. From then on
+it stays above $3a$ by the same band estimate,
+and the positive radial speed up to an integrable
+error keeps $r$ large. This is exactly the launch
+condition in \cite{next}. Its simultaneous growth
+argument uses the lower bound and the gradient
+bound on the fixed band $[2a,3a]$, so applies
+unchanged. This proves \eqref{eq:small-drift} and
+completes the proof of Theorem~\ref{th:transfer}.
+\hfill$\square$

@@ -1,0 +1,153 @@
+\subsection{The continuation}
+
+Define two orthogonal unit vectors and four
+observable parameters by
+\[
+       h=\epsilon d_i,\qquad
+       g'=\frac{g-d_i/\sqrt d}{\sqrt{1-1/d}},\qquad
+       w=u g'+b h+r z,\quad
+       r\ge0,\quad |z|=1,\quad z\perp g',h.
+\]
+Thus $u$ now measures the signal from the
+other $d-1$ bits. The limiting fitting problem
+for these parameters is
+\begin{equation}\label{eq:J}
+       \JJ(a,u,b,r)=
+   \tfrac12\|P(f(G)-a\phi(uG+bB+rZ))\|_2^2 .
+\end{equation}
+Use negative gradient flow in the four original
+parameters, with $s=(b^2+r^2)^{1/2}$ and $q=b/s$
+as auxiliary variables.
+
+\begin{theorem}\label{th:orbit}
+There is a unique trajectory of this flow, up to
+time translation, with $q>0$, $r>0$ tending in
+backward time to the mixed fit at $q=0$.
+It satisfies $\dot q\sim\alpha_* q^3$ there.
+Write $\Gamma_\delta(t)$ for the trajectory timed
+to have its first $q=\delta$ at $t=0$.
+
+For each fixed sufficiently small $\delta$ the
+training parameters $(a,u,b,r)$ at $t_\delta+t$
+converge in probability to $\Gamma_\delta(t)$,
+uniformly on bounded intervals of real $t$.
+Test loss converges to $\JJ(\Gamma_\delta(t))$.
+At any such fixed $t$ both local optimization
+and further training achieve a constant gain
+with probability tending to one. The training
+gain here takes bounded additional physical time.
+\end{theorem}
+
+We call a stationary point with $r=0$ and
+positive definite Hessian in all four variables
+a \emph{pure fit}. It may have $b\ne0$.
+In particular all diffuse noise has been removed
+but the selected bit may be used.
+
+\begin{theorem}\label{th:generic}
+Add to any fixed label an independent series of
+small, bounded, smooth odd perturbations as
+specified in Section~\ref{sec:generic}. Almost
+surely whenever the mixed fit assumption holds,
+every finite accumulation point of the forward
+trajectory in Theorem~\ref{th:orbit} is a strict
+saddle (has a negative Hessian eigenvalue) or
+a pure fit. In the latter case the trajectory
+converges to that fit and its residual has
+nonzero cubic coefficient on $G^3-3G$.
+\end{theorem}
+
+\subsection{Further discoveries after a pure fit}
+
+For a list of neurons on $(G,B)$ with parameters
+$\Omega$ and output $\Psi(\Omega)$ use the loss
+$\tfrac12\|P(f(G)-\Psi(\Omega))\|_2^2$.
+A center is stationary with positive definite
+Hessian including the option of weights on
+a further independent standard normal $Z$,
+at those weights zero. Write
+\begin{equation}\label{eq:Q}
+ A=P(f(G)-\Psi(\Omega)),\qquad
+ Q(y,z')=-\tfrac16\E[A(y G+z'B)^3]
+                   =A_3 y^3+A_2 y^2 z' .
+\end{equation}
+The letters $A_3,A_2$ denote real coefficients.
+In particular $A_3=-\E[A(G^3-3G)]/6$.
+Use $L=\log d$, $R=\sqrt{2\log m}$ and the
+scaled time
+\[
+                v_{\rm time}=
+           12(c_3^2/\sigma^2) R^4 t/d^2 .
+\]
+At a nonzero $Q$, a record is the first
+remaining neuron reaching projection radius
+$R L^{A_0}/\sqrt d$ onto $\operatorname{span}(g',h)$,
+where $A_0$ is sufficiently large and fixed.
+Recorded neurons are removed only from the
+count. The first growing neuron $j_*$ has
+already been recorded for this purpose.
+
+The additional fitting test for continuing a
+record is the one in \cite{general}. At each
+positive spherical local maximum $e_+$ of $Q$,
+add a neuron with readout $x_0^3c_3Q(e_+)/\sigma^2$,
+weight $x_0 e_+$ on $(G,B)$ and weight one on
+$Z$. Use negative gradient flow of the projected
+loss in all parameters, giving the old neurons
+weights on $Z$ as well. Take the entrance limit
+as $x_0\downarrow0$ at sufficiently small fixed
+signal radius. Require the flow to converge to
+a center with weights on $Z$ zero. Use that
+center for the next stage, branching by the
+maximum reached. Stop at $Q=0$ or after a fixed
+number of stages.
+
+\begin{theorem}\label{th:restart}
+Suppose the trajectory of Theorem~\ref{th:orbit}
+converges to a pure fit. No random perturbations
+of the label are required.
+Use this fit as the first center. At this
+center, and recursively through any fixed
+number of stages with the stated additional
+fitting tests, the following hold with probability
+tending to one.
+\begin{enumerate}
+\item At completion the predictor agrees up
+to $o(1)$ with
+\[
+     \Pi f(g^\top X)+P[\Psi(\Omega)(g'^\top X,h^\top X)]
+\]
+in second norm on the cube. At a zero polynomial
+this prediction persists in bounded further
+scaled time.
+\item At a nonzero polynomial a record occurs
+in bounded further scaled time, with direction
+up to orientation within $o(1)$ of a positive
+local maximum. The competition in \cite{general}
+on the two projected coordinates predicts the
+index and maximum exactly as described in
+Section~\ref{sec:resume}.
+\item At each completion the local optimization
+gain is bounded below by a positive constant
+exactly when the current polynomial is nonzero.
+This is also equivalent to a constant training
+gain in bounded further scaled time. For this
+gain at the last center no further fitting
+test is needed.
+\end{enumerate}
+\end{theorem}
+
+All probability statements apply jointly over
+the finite tree, with no conditioning on rare
+branches. Completion of the first center is
+after $C\log d$ physical time from $t_\delta$
+for sufficiently large fixed $C$. The later
+completions are as in \cite{general}. Theorem~\ref{th:restart} assumes recapture by a pure fit.
+Whenever the first pure fit has $b\ne0$,
+its $A_2$ is nonzero by the $BG^2$ test
+of Section~\ref{sec:entry}, using $u$ in
+place of $r$. This gives a further discovery
+without any genericity assumption.
+We do not prove that recapture occurs for the labels
+in \cite{mixed}. Theorem~\ref{th:orbit} applies
+to those labels without this additional test.

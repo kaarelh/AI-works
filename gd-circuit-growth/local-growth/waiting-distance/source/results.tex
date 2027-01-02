@@ -1,0 +1,79 @@
+
+\section{Results}\label{sec:results}
+
+\begin{theorem}[Cost of waiting]\label{th:gd}
+For every sequence of distances and exponents as specified above, let
+\[
+               z_*=\min\{1,v_p W/a\}.
+\]
+Then with probability tending to one
+\begin{equation}
+ \mathcal B=
+ \frac{2v_2^2}{\kappa}\min\{W,a/v_p\}
+       +Q(e)^2 R^{2k}(1-z_*^p)^{2k/p}+o(\power).
+                                                     \label{eq:gd}
+\end{equation}
+\end{theorem}
+
+The first term is the gain from the movement of many waiting neurons, the second from the single growing neuron. The fraction of the budget in $p$th powers spent on the wait is $z_*^p+o(1)$ whenever the second term is on the scale of the error denominator $\power$.
+
+For comparison define the following function on $u>0$, using the Gaussian optimization of \cite{critical} with $u$ equal to the radius raised to power $2k$:
+\begin{align}
+ J(u)&=\min_{\gamma>\lambda^2,\,l}
+  \left\{\gamma u+\E L_{\gamma,l}(G)\right\}-\E D(G)^2 ,
+                                  \qquad J(0)=0,\notag\\
+ L_{\gamma,l}(g)&=\max_z\left[
+                 (D(z)-l^\top M(z))^2-\gamma|z-g|^{2k}\right].
+                                                       \label{eq:J}
+\end{align}
+
+\begin{theorem}[Optimal spending]\label{th:opt}
+The following estimates hold with probability tending to one. Write $\qdual=p/(p-1)$.
+\begin{enumerate}
+\item If $R\to0$, then
+\begin{equation}
+ \mathcal O=\max_{0\le x\le1}
+  \left\{\frac{2v_{\qdual}}{\kappa}a(1-x^p)^{1/p}
+                           +\lambda^2 R^{2k}x^{2k}\right\}
+                              +o(\power).               \label{eq:small}
+\end{equation}
+\item If $R\to r\in(0,\infty)$ and $h\to H\in[1,\infty)$, then
+\begin{equation}
+ \mathcal O=
+ \max_{0\le u\le(r/H)^{2k}}\left\{
+       J(u)+\lambda^2(r^{2k}-H^{2k}u)\right\}+o(1).
+                                                        \label{eq:critical}
+\end{equation}
+The first part can be achieved by a change on a positive fraction of the neurons, the second with one additional hidden row and adjustments to the readouts. For $H=1$ all the budget goes to the first part. For $H>1$ take
+\[
+              u=\min\{(r/H)^{2k},u_H\},\qquad
+                        J'(u_H)=\lambda^2 H^{2k}.
+\]
+There is exactly one such $u_H>0$.
+\item If $R\to r\in(0,\infty)$ and $h\to\infty$, or if $R\to\infty$, then
+\[
+                        \mathcal O=(\lambda^2+o(1))R^{2k}.
+\]
+\end{enumerate}
+In every case $\mathcal O\asymp\power$. Thus the additive errors in \eqref{eq:gd} and in the optimum estimates suffice to determine the fraction of the possible gain achieved by training up to $o(1)$.
+\end{theorem}
+
+\paragraph{Why two changes in behavior?}
+Fix $R=1$, assume the incoming direction maximizes $|Q|$ and suppose $W$ is of order $N^{1-k}$, as at the first nonzero field. For $h\to\infty$ the optimal strategy gets its leading gain from one neuron. Training also gets this gain if $hW\to0$, but gets a vanishing fraction if $hW\to\infty$, since the exit then occurs during the wait. When $h$ becomes bounded the local optimizer can gain strictly more, even though the wait costs a vanishing fraction of the budget. Indeed $J(u)\sim(2v_{2k/(2k-1)}/\kappa)u^{1/(2k)}$ at zero by \cite{critical}. Thus the maximum in \eqref{eq:critical} strictly exceeds $\lambda^2$ for every finite $H$. In particular
+\[
+\begin{array}{c|c}
+ \text{range} & \text{fraction achieved by training, up to }o(1)\\ \hline
+ h\gg N^{k-1} & 0\\
+ 1\ll h\ll N^{k-1} & 1\\
+ h=1 & \lambda^2/J(1)<1
+\end{array}
+\]
+where $\ll$ here means a vanishing ratio. Since $\log h=(1/p-1/(2k))\log m$, the two changes occur for $2k-p$ of order $\log\log d/\log d$ and $1/\log d$, respectively. No training parameter changes in this comparison.
+
+\paragraph{Smaller radii.}
+At $p=2k$ and $R\to0$ the fraction equals
+\[
+        \frac{v_2^2}{v_{2k}v_{2k/(2k-1)}}
+                 \min\{1,v_{2k} W/R\}+o(1).
+\]
+The first factor is strictly below one by H\"older's inequality: the length of the nonconstant polynomial velocity is not almost surely constant. Even during the wait the ordinary gradient need not have the best direction for this norm. At $p<2k$ the condition $hR^{2k-1}\asymp1$ in \eqref{eq:small} marks the competition between spending on the best linear change and spending on one neuron. For fixed $p<2k$ that competition is below the range of radii considered here. For $p=2$ the smaller scale is analyzed in \cite{tangent}.

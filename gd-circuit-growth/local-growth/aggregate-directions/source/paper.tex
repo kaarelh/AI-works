@@ -1,0 +1,217 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Successive feature learning from bits and weighted sums},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{Successive feature learning from bits and weighted sums}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\Gm}{\mathsf G}
+\newcommand{\HS}{\rm HS}
+\newcommand{\Dg}{\Delta_{\rm g}}
+\newcommand{\Cal}{\mathcal}
+\newcommand{\Wik}{\mathcal W}
+\newcommand{\sph}{\mathbb S}
+\begin{abstract}
+A single input to a small teacher network may
+already depend on every bit given to a learner.
+We analyze ordinary gradient descent in a
+one-hidden-layer tanh network trained on targets
+that use a fixed number of such linear combinations
+and a fixed number of individual bits. We give
+a recursion for successive discoveries, a test
+for when further training can improve as judged
+by a local optimizer, and an exact recovery
+theorem for sums of orthogonal dense tanh rules.
+The recursion includes a Hermite correction that
+can affect the order of arrival. It allows an
+unknown input subspace, non-smooth Boolean targets,
+one fixed training set and simultaneous movement
+of all earlier neurons.
+\end{abstract}
+
+\section{The comparison problem}
+
+Suppose inputs are independent signs, but
+a teacher uses some nearly Gaussian linear
+combinations of them. Replacing those combinations
+by independent normal inputs gives a small
+population calculation. We show when it describes
+a sequence of improvements by gradient descent in
+a network given the signs themselves. Two issues
+are important. The initial directions of the
+neurons most likely to grow next can depend on
+all earlier stages. Also the degree-$k$ polynomial
+governing the earliest growth is observed through
+its Gaussian chaos of order $k$. The distinction
+changes the order probabilities at a tie.
+
+\paragraph{Training.}
+Let $X$ be uniform on $\{\pm1\}^d$ and $Y$
+uniformly bounded, $f=\E[Y\mid X]$. Use one
+independent sample of $n$ iid pairs for every
+step of gradient descent on half mean squared
+error, updating all entries with a common step
+size $\eta$. The network and independent
+initialization are
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+ \phi=\tanh,\qquad a_i^0\sim N(0,1/m),\qquad
+ w_i^0\sim N(0,I_d/d).
+\]
+Take a fixed odd $k\ge3$ and
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\quad 0<\alpha\le1/100,
+ \quad n\ge d^{k+\epsilon},\quad \epsilon>0,\qquad
+ 0<\eta\le d^{-200k},\quad n,\eta^{-1}\le d^{O(1)}
+\]
+with fixed exponents. Use physical time $t$
+equal to step count times $\eta$, and
+\[
+    L=\log m,\quad R=\sqrt{2L},\quad N=\log d,\quad
+    \nu=2k-2,\quad v=2k(k-1)\kappa(R^2/d)^{k-1}t .
+\]
+Here $c_k=|\E\phi^{(k)}(G)|>0$ for standard
+normal $G$, and $\kappa=c_k^2/\sigma^2$ where
+$\sigma^2$ is the squared error of the best
+degree-$<k$ approximation of $\phi(G)$ by
+polynomials \cite{first}.
+
+\paragraph{The target.}
+Let $V_d$ be an isometry into $\R^d$. Its first
+$p$ columns are distinct coordinate vectors.
+The other $q$ have all entries bounded by
+$d^{-\gamma}$, $\gamma>0$ fixed. Both counts
+are fixed, $q\ge1$, and $p$ can be zero. Put
+$B_d=V_d^\top X$; its limiting law $B$ consists
+of $p$ independent signs and an independent
+standard Gaussian $q$-vector. The learner has
+no access to $V_d$. In either law $P$ denotes
+projection onto odd degrees at least $k$,
+using Walsh or Walsh--Hermite polynomials,
+respectively. Write $\Pi$ for the complementary
+odd levels. Require
+\begin{equation}
+              P f=P h(B_d)+P r_d,\qquad
+       \|\Pi_{[k,d^\delta]}r_d\|_2\le d^{-c},
+                   \qquad \|r_d\|_2=O(1) ,          \label{eq:label}
+\end{equation}
+with fixed $\delta,c>0$, using the indicated
+\emph{odd} degrees. Thus the even and lower
+components are unrestricted within the label
+bound. We allow any fixed bounded $h$ with
+bounded continuous derivatives through $k+6$
+in the real variables. We also allow signs of
+fixed polynomials in $B_d$, with either convention
+at zero. More generally, for every sufficiently
+small fixed $\xi>0$ we may use smooth approximants
+with these derivative and value bounds at most
+$d^\xi$ and second norm error $O(d^{-c_\xi})$
+for some $c_\xi>0$ under both $B_d$ and $B$.
+All function norms are population second norms
+unless specified.
+
+\paragraph{Population states.}
+Use a fixed finite list of centers, each a finite
+list of neuron parameters $\Omega_*$ on $B$.
+Let $\Psi$ denote the sum of their outputs.
+Centers are stationary points of
+$\tfrac12\|P(h-\Psi(\Omega))\|_2^2$ with positive
+definite Hessian, also allowing one extra
+independent Gaussian input at zero weights.
+Start with the empty center. Set
+\begin{align}
+   A&=P(h-\Psi(\Omega_*)),\qquad
+     Q(y)=\frac{(-1)^{(k-1)/2}}{k!}\E A(B)(y^\top B)^k,
+                                                      \label{eq:poly}\\
+   F_*&=\Pi f+P\Psi(\Omega_*)(B_d) . \notag
+\end{align}
+The last term means apply the actual bit projector
+to the evaluated network. The polynomial is
+square-free on sign coordinates. For example a
+Gaussian cube in \eqref{eq:poly} has coefficient
+given up to sign by the correlation with
+$G^3-3G$ divided by six.
+
+\input{main}
+\input{approx}
+\input{training}
+\input{recovery}
+\input{refs}
+\end{document}

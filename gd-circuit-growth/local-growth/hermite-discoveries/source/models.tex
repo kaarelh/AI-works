@@ -1,0 +1,96 @@
+
+\section{Residuals after fitting tanh features}
+
+The ray test involves entries and directions determined
+by the same labels that determine the new field. We
+next show how this dependence can be handled for
+an entire class of fits, even in very low dimension.
+
+Let $X$ have $p$ independent uniform sign coordinates
+and $G$ be an independent standard Gaussian vector
+in $\R^b$. Write $\chi_S=\prod_{i\in S}X_i$ and
+$H_\alpha(G)=\prod_j\mathrm{He}_{\alpha_j}(G_j)/
+\sqrt{\alpha!}$ with $\alpha!=\prod_j\alpha_j!$.
+The degree of $\chi_S H_\alpha$ is $|S|+|\alpha|$.
+In $L^2(X,G)$ let $\cV$ be the closed span of all
+odd degrees at least $k$ and let $P$ be its orthogonal
+projection. Write $\sigma_k=(-1)^{(k-1)/2}$ and
+\[
+ \cC(F)(x,g)=\sigma_k\!\sum_{|S|+|\alpha|=k}
+     \langle F,\chi_S H_\alpha\rangle
+            \frac{x_S g^\alpha}{\sqrt{\alpha!}},
+       \qquad x_S=\prod_{i\in S} x_i .
+\]
+The mixed polynomial space $\cD$ is the span of these
+monomials. For a list $\omega=((a_j,w_j,u_j))_{j=1}^s$
+with $w_j\in\R^p$, $u_j\in\R^b$ let
+\[
+ \phi=\tanh,\qquad z_j=w_j^\top X+u_j^\top G,\qquad
+ \Psi(\omega)=P\sum_j a_j\phi(z_j),\qquad
+ J_F(\omega)=\tfrac12\|\Psi(\omega)-F\|_2^2 .
+\]
+A stable fit is a stationary point of $J_F$ with
+positive definite Hessian in all its parameters.
+At any such fit the projected gates are linearly
+independent and all readouts are nonzero, by the
+readout and weight diagonal blocks.
+
+\paragraph{Label distribution.}
+Take $F=Pf$ with
+\begin{equation}\label{eq:random}
+               f=f_0+\sum_{n=1}^\infty c_n U_n\psi_n .
+\end{equation}
+Here $f_0$ and the $\psi_n$ are bounded smooth
+functions with bounded derivatives of every order,
+the $\psi_n$ have dense linear span in $L^2(X,G)$,
+the independent $U_n\in[-1,1]$ have densities and
+$c_n>0$ satisfy $\sum_n c_n\|\psi_n\|_{C^r}<\infty$
+for every fixed $r$. For example one can use products
+of sign characters with a countable dense family
+of smooth functions of compact support in Gaussian
+$L^2$. All perturbations can be made arbitrarily
+small in any fixed finite list of these norms.
+
+\paragraph{One-neuron test.}
+When $k\ge7$, consider only fits for which each row
+with $u_j=0$ has $\phi'(w_j^\top X)$ of Walsh degree
+at least $k-1$. By \cite{odd} the test holds whenever
+the support of each such row has size at least $3k-7$.
+It always holds at $k=3,5$ for stable fits. In fact,
+zero aggregate weight and support below $k$ give a
+zero projected gate, and the derivative test already
+holds at support $k$ for these two degrees \cite{heat}.
+
+\begin{theorem}\label{th:models}
+Assume $b\ge1$, $p\ge0$ and use \eqref{eq:random}.
+With probability one in the label, the following
+statements hold simultaneously for every finite
+list of stable fits with $s\ge1$ satisfying the
+one-neuron test.
+\begin{enumerate}
+\item $Q=\cC(F)$ has a unique positive maximizer
+$e$ with negative definite spherical Hessian.
+For each fit $D_\omega=\cC(F-\Psi(\omega))$ one
+has $D_\omega(e)\ne0$, and all nonzero spherical
+critical values of $D_\omega$ occur at nondegenerate
+points.
+\item The ray test in Theorem~\ref{th:law} holds
+for all finite ordered lists of those residuals.
+In that test almost every endpoint has nonzero
+value of the next field and converges in angle to
+a strict local maximum of its absolute value.
+\item Every fitted aggregate weight $u_j$ is nonzero,
+and in each fit no two coincide up to sign. The
+derivative of the fitted output has full column
+rank even after removing any fixed finite set of
+Walsh--Hermite degrees.
+\end{enumerate}
+Consequently Theorem~\ref{th:law} applies for any
+fixed finite tree of these fits, with every requested
+arrival finite, for almost every such label.
+\end{theorem}
+
+No independence of the residuals is assumed. The
+proof proceeds by varying the last residual jointly
+with the initial direction, then propagating along
+the motions arising from the intervening fits.

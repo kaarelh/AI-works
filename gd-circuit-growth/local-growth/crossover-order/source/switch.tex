@@ -1,0 +1,88 @@
+
+\section{Following all the groups through training}
+\label{sec:switch}
+
+\subsection{Motion after a source}
+
+Consider a source $i$ of rank-one time tending to $T_i$. All remaining rules have index greater than $i$. Orient each retained trajectory by its initial sign toward $u_i$. This preserves \eqref{eq:race} since $Q_L$ is odd. On a coupling realizing the finite-rank limits write
+\[
+     \omega_h=z_h/L^{1/\nu}\quad(h\in\I),\qquad
+                Z_j=\sig_j z_j\quad(j\in\A)
+\]
+where these $Z_j$ now denote moving coordinates. For rank $n$ set $D=D_{i,n}$ and $c=a D^{-1/\nu}$. By \eqref{eq:initial}, $\omega_i\to D^{-1/\nu}$, all other old coordinates tend to zero and all active coordinates tend to zero.
+
+On bounded sets of these scaled variables the polynomial vector fields converge. Indeed the correction and error in \eqref{eq:race} cost at most
+\[
+           C[L^{-1}(1+|y|)^{\nu-1}
+                           +L^{-2}(1+|y|)^{\nu+1}]=o(1)
+\]
+in the original velocity there. The old coordinates are constant in the limit by \eqref{eq:old}. Since $\rho W$ stays bounded, the errors in \eqref{eq:g} and \eqref{eq:power} vanish. Insert the given limiting old coordinates. The resulting limiting equations are
+\begin{align*}
+      \dot Z_j&=\frac{\Pset(Z)}{\nu}
+                      \left[(Z_j+cS_{ij})^p-b_i^*(cS_{ij})^p\right],\\
+      \Pset(Z)&=\sum_{j\in\A}\frac{\lambda_j}{\sig_j^k}
+         \left[(Z_j+cS_{ij})^k-a_i^*(cS_{ij})^k
+                                  -k b_i^*(cS_{ij})^p Z_j\right].
+\end{align*}
+Here we used $\lambda_j\sig_j^{1-p}=1$. The limiting solution is exactly
+\[
+                            Z_j=c X_{ij}(x)
+\]
+with $x$ evolving by \eqref{eq:speed}, since $c^\nu=a^\nu/D$. At $a=0$ the solution is identically zero. Every switch with bounded active coordinates adds a zero old coordinate in the limit. The substitution thus remains valid without resetting $x$. The convergence follows by continuous dependence on every compact interval before the next arrival, allowing the vanishing delays in \eqref{eq:race}.
+
+\paragraph{From divergence to crossing.}
+Suppose such a surviving neuron gives the first limiting arrival at a stage. Exactly one coordinate $Z_j$ diverges, by the distinct endpoint locations. The other active coordinates stay bounded. Approximate the path up to $|Z_j|=K$ for large fixed $K$. Then continue until $|z_j|=T L^{1/\nu}$ for fixed $T$ chosen large before $K$. With provisional bounds with slack on the other active coordinates and the old coordinates $\omega_h$, equations \eqref{eq:g}--\eqref{eq:old} give
+\[
+    \frac{Q}{\lambda_j z_j^k}=1+O_T(1/K+\rho),\qquad
+    \frac{g_j}{\lambda_j z_j^p}=1+O_T(1/K+\rho),\qquad
+           |g_l|\lesssim_T1\quad(l\ne j,\ l\in\A).
+\]
+Indeed $M\lesssim_T |z_j|$, $t_j-z_j=O_T(1)$ and $\rho W=O_T(1)$. The absolute velocity errors are still $o(1)$. Therefore
+\begin{align*}
+       \frac{\dif |Z_j|}{\dif v}&\asymp |Z_j|^{\nu+1},&
+     \left|\frac{\dif Z_l}{\dif Z_j}\right|&\lesssim_T |Z_j|^{-p},&
+     \left|\frac{\dif\omega_h}{\dif Z_j}\right|
+               &\lesssim_T L^{-1/\nu}\left(\rho+o(1)|Z_j|^{-1-\nu}\right).
+\end{align*}
+Integration costs $O_T(K^{1-p})$ in the other active coordinates and $o(1)$ in the old coordinates, closing both bounds. The time cost is $O(K^{-\nu})$. At this stop, choosing $T$ large using the bound on the old coordinates places the direction in the attracting cap of the corresponding signed $u_j$. Angular contraction in log radius and positive radial speed comparable to $|y|^{\nu+1}$ give the desired crossing, in additional time $O(1/L)$ with direction tending to that signed axis. The same contraction applies to the final approach of a source winner.
+
+An arrival strictly before $T_j$ does not generate a new group. The other finitely many competing paths have bounded active coordinates through a neighborhood of this arrival. Indeed their limiting arrivals in the same field are later by Lemma~\ref{lem:unique}. The initial neighborhoods for rule $j$ are disabled as in Section~\ref{sec:ranks}. Thus none of these paths has an active component on $j$ of order $L^{1/\nu}$ to carry forward at the switch.
+
+\subsection{Why schedules from the competition itself are allowed}
+
+Work first with bounded rectangles in the point processes of Lemma~\ref{lem:spacing}, with finitely many ranks, and with gaps between distinct competing times in the limiting comparisons bounded below by a positive constant. Use also positive lower bounds and finite upper bounds on the relevant $D$'s and a fixed bound on the finite number of points retained. These restrictions can be relaxed with arbitrarily small exceptional probability, by the tail bounds, the densities of the spacings and Lemma~\ref{lem:unique}. We can couple the processes on the bounded rectangles to converge pointwise off the null sets of ties and boundary points.
+
+Induct on the records. At any stage consider the earliest active deadline $T_j$. Until that deadline, every earlier removal converges to a time strictly below $T_j$, and the inductively obtained limiting schedule depends only on the limiting processes of earlier sources. In particular it is independent of the $j$th process. Whether a new deadline is reached compares deterministic times with the arrival times of the \emph{earlier} groups. For the actual competition use the test in Section~\ref{sec:fresh} with its actual past switches, continuing the present field. The earliest crossing from the $j$th neighborhoods tends to $T_j$. The other active neighborhoods have later deadlines, and the boundedness argument of Section~\ref{sec:field} applies off the neighborhoods. For a partial schedule one need only test through the earlier of the next group arrival and $T_j$, with a small additional time. Boundedness off the neighborhoods follows by extending the limiting schedule with removals at all remaining deadlines.
+
+If a group arrives first, the preceding divergence argument gives the next record. Update all survivors and disable the neighborhood learned early. If $T_j$ wins, the same independence gives \eqref{eq:gaps} for the new source, because the expansion \eqref{eq:bias} is uniform over the actual schedules and its limiting tilt depends continuously on the limiting past. Only the common center can have changed by more than the spacing scale. Rank gaps are almost surely strict, and the scale $1/L$ dominates the allowed switch delays. Thus the new limiting $D$'s have exactly the independent law used in Section~\ref{sec:law}. All previously active groups have bounded active coordinates through this switch. This closes the induction, beginning with the empty schedule.
+
+More explicitly, one can start with the unrestricted independent Poisson processes, choose the finite truncations and gap bounds on events of probability arbitrarily close to one, and then apply the convergence on those events. Initial neighborhoods can be chosen small enough for the tail argument after fixing the macroscopic separations. The comparison outside those neighborhoods is uniform by compactness. The tail bounds in Section~\ref{sec:ranks} keep the omitted ranks from changing the limiting choices. This proves the asserted order and time law for \eqref{eq:race}, uniformly over its allowed errors.
+
+\subsection{Transfer to the actual updates}
+
+We give details of the size estimates, because a large projection on an already learned direction can persist for a macroscopic time here. Up through all records, on events of arbitrarily high probability,
+\begin{equation}
+      \int (1+\max M)^\nu\,\dif v=O(\log L),
+                  \qquad
+      \int (1+\max |y|)^\nu\,\dif v=O(L).
+                                                     \label{eq:integral}
+\end{equation}
+The maxima use points still in the competition. In initial neighborhoods with the rule active, radial speed is comparable to $r^{\nu+1}$. Up to the next record the maximum of these radii to power $\nu$ is bounded by a constant times the reciprocal of the remaining time, capped at a fixed power of $L$. This costs $O(\log L)$ in either integral. Through the delay all such nonwinning radii are $O(L^{1/\nu})$. After removal, $M$ is bounded away from the final growth intervals by the tail control and the limiting equations. From $K$ to $T L^{1/\nu}$ on the arriving point $M\lesssim_T |Z_j|$ and the lower speed gives cost $O(\log L)$ in the first integral. In the final angular cap use the radial estimate again. Everywhere except in such caps the full radius is $O(L^{1/\nu})$ or is governed by the initial neighborhood estimate. This proves both bounds on bounded horizons. Every winner approaches a strict local maximum up to sign, with radial speed comparability through the threshold, and all nonwinners at each crossing are $O(L^{1/\nu})$ in radius.
+
+These are the estimates used in \cite[transfer to gradient descent]{signed}. We specify why that comparison also works here.
+\begin{enumerate}
+\item The Gaussian fits are the same smooth families with uniformly positive curvature, including the independent nuisance coordinate of the entrance comparison. The bit centers and their residual tensors are within inverse powers of $d$ of the Gaussian embeddings by \cite{agg,signed}, using diffuseness of the frame and uniform bounds on the derivatives of the target. The estimates are for the current Gram matrix at each $d$.
+\item In the independent trajectory comparison of \cite{agg,any,succ} write $z_*=\sqrt d\,w_h$, $u_*=(z_*-\sqrt d\,w_h^0)/R$. The moving low polynomial correction after scaling out $R^k$ has derivatives of orders $l=0,1,2$ bounded by $C N^{-k}(1+|u_*|)^{k-2-l}$, up to inverse powers of $d$, as in \cite{signed}. While the perpendicular displacement in $u_*$ is at most one, $|u_*|\lesssim1+|y|$. Thus the projected velocity obeys \eqref{eq:race}. The perpendicular speed is bounded by $C N^{-k}(1+|y|)^{\nu-1}$ up to inverse powers of $d$. The second bound of \eqref{eq:integral} keeps the perpendicular displacement $o(1)$, closing the estimate.
+\item The differential estimate for empirical tracking uses
+\[
+                        h_0=CR(1+\max M).
+\]
+Indeed on unit neighborhoods in $z_*$, derivatives through order $l=2$ of the polynomial used for tracking are $O(h_0^{k-l})$, by \eqref{eq:old} applied also to the higher derivatives in the Laplacian terms. In the scaled coordinates the low correction and its derivatives are bounded for $|y|=O(L^{1/\nu})$, and when larger radii occur $M$ is comparable to $|y|$ in the active caps. Thus the integral of $h_0^\nu$ in units $\eta\,(\text{step number})/d^{k-1}$ is $O(\log N)$ by the first bound of \eqref{eq:integral}. The resulting Gronwall factor costs only a power of $N$, preserving the inverse-power tracking through each record as in \cite{signed}. Using the full radius for this estimate could lose that precision.
+\item The crossing direction, speed and gap estimates above allow bracketing the empirical crossings within $o(N^{-2})$ in $v$ and using the entrance comparison of \cite{agg}. Each reached maximum has height and angular curvature gap bounded below. At zero correlation the old list stays fixed during the entrance, and the incoming isolated rule reaches an attracting ball of the new fit by \cite{dense}. As in \cite{signed}, uniform entrance estimates at small radius and continuous dependence beyond that radius transfer this to $\rho\to0$. Capture, contraction and relaxation allow the next switch within the stated delay. This step uses only the local entrance and the separation at the crossing. All records here are separated on the $v$ scale in the limit.
+\end{enumerate}
+
+The fitted parameters therefore agree with their teacher sublists up to $o_{\Pp}(1)$, and the prediction formula follows from the low-degree comparison of \cite{agg}. The final bit residual is zero and the persistence estimate of \cite{any,agg} applies on every further fixed horizon.
+
+\paragraph{Local changes.}
+At any completed fit the undiscovered input rows are within a logarithmic power times $d^{-1/2}$ of initialization. The finite-difference construction of \cite[local optimization]{signed} applies verbatim. It uses disjoint initial groups shifted along individual teacher directions by at most $m^{-1/(2k)}/2$, deleting the finitely many discovered rows from the groups. Free readouts recover the required low-degree corrections up to vanishing second norm. For any remaining $j$, the construction also gives a bounded-norm approximation to the degree-$k$ monomial $(u_j^\top X)^k$ with vanishing error in correlation against the deterministic residual. This correlation has absolute value $k!\lambda_j+o(1)$ by limiting orthogonality and diffuseness. A small multiple of that score gives a constant decrease in test error. Continued gradient descent reaches vanishing error against $f$, so it too makes a constant gain. At the full fit there is no constant gain left. This proves Theorem~\ref{th:main}.
+\hfill$\square$

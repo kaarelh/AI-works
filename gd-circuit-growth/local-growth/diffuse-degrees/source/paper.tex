@@ -1,0 +1,282 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning several hidden tanh rules at any fixed odd degree},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{Learning several hidden tanh rules at any fixed odd degree}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\sph}{\mathbb S}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\calJ}{\mathcal J}
+\newcommand{\ep}{\varepsilon}
+\begin{abstract}
+Fix an odd degree $k\ge3$. A tanh network of
+width slightly above $d^{k-1}$ learns a sum of
+a fixed number of hidden tanh neurons from examples
+on $d$ independent uniform signs. Every weight
+and readout is trained, using a single step size,
+a single training set and ordinary Gaussian fan-in
+initialization. Each teacher direction must have
+small maximum coordinate and we allow up to $k-3$
+shared bits per pair of teachers. The supports
+are fixed before the high-dimensional limit.
+One learner neuron recovers each teacher. The
+order is by the sizes of their degree-$k$ correlation
+polynomials, with an explicit law for tied strengths.
+In this range of overlaps the discovery times have
+the same limiting fluctuations as separate races
+for each teacher. We also give a result for disjoint
+supports under a test on each individual rule.
+The proof uses a Gaussian recovery theorem after
+removing all lower odd degrees.
+\end{abstract}
+
+\section{Learning several hidden rules}
+
+For a wide network on uniform signs, fitting the
+low-degree components of a target can be followed
+by a much slower process of learning individual
+features. This raises two questions. Can a neuron
+learning one rule destabilize a rule already
+learned? Can a neuron seeking a mixture of rules
+reach a large size before any neuron seeking a
+single rule? We give conditions that preclude
+both effects for ordinary tanh networks.
+
+Let $X$ be uniform on $\{-1,1\}^d$, $Y$ uniformly
+bounded, $f=\E[Y\mid X]$ and $k\ge3$ a fixed odd
+integer. Write $\Pi$ for projection on the odd
+Walsh characters below degree $k$ and $P=1-\Pi$.
+Suppose
+\begin{equation}
+ f=\ell(X)+\sum_{j=1}^q g_j(X),\qquad
+ g_j=c_j\phi(\beta_j e_j^\top X),\quad
+ \phi=\tanh,\qquad \Pi\ell=\ell .                     \label{eq:teacher}
+\end{equation}
+Here $e_j$ are unit directions on hidden supports
+$I_j$ with
+\[
+            |I_i\cap I_j|\le k-3\quad(i\ne j).
+\]
+We take the number $q$, supports, directions and
+positive strengths fixed as $d\to\infty$.
+The positions are unknown and can vary with $d$.
+Signs may be absorbed in the directions.
+Take $c_j,\beta_j$ in any fixed compact subinterval
+of $(0,\infty)$. An example of $Y$ when $\ell=0$
+and $\sum c_j\le1$ is a sign of conditional mean
+$f$. We also allow real deterministic outputs.
+
+Train $F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X)$
+by simultaneous full-batch gradient descent
+on the average half squared loss over one set
+of $n$ iid examples. All initial entries are
+independent of one another and the examples,
+with $a_i^0\sim N(0,1/m)$ and $w_i^0\sim N(0,I_d/d)$.
+Use one step size $\eta$ in every entry and let
+$t$ be the number of steps times $\eta$. Assume
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\quad
+ 0<\alpha\le0.01,\quad n\ge d^{k+\epsilon},
+ \quad\epsilon>0,\quad
+ 0<\eta\le d^{-200k},\quad n,\eta^{-1}\le d^{O(1)}
+\]
+for fixed exponents. Thus even the permitted
+sample size can be polynomially smaller than the
+number of parameters. Put
+\begin{align*}
+ Q_j(y)&=(-1)^{(k-1)/2}\!
+      \sum_{S\subseteq I_j,\ |S|=k}
+          \E[g_j(X)\chi_S(X)]\prod_{i\in S}y_i,\quad
+           \chi_S(X)=\prod_{i\in S} X_i,\\
+ \lambda_j&=\max_{|y|=1}Q_j(y),\qquad T_j=\lambda_j^{-2}.
+\end{align*}
+Let $\sigma^2$ be the residual variance of
+$\phi(G)$ after regressing on polynomials of
+degree less than $k$ for a standard normal $G$.
+Set
+\[
+ L=\log m,\quad R=\sqrt{2L},\quad
+ c_k=|\E\phi^{(k)}(G)|,\quad \kappa=c_k^2/\sigma^2,
+ \quad t_0=\frac{(d/R^2)^{k-1}}{2k(k-1)\kappa},
+                    \qquad v=t/t_0 .
+\]
+
+\begin{theorem}[Successive recovery]\label{th:main}
+For every fixed $k,q$ and the indicated compact
+bounds on the teacher parameters there is a
+$\delta_0>0$ such that the following holds
+whenever
+\[
+                  \max_{j}\|e_j\|_\infty\le\delta_0 .
+\]
+All strengths $\lambda_j$ are positive. With
+probability tending to one, one learner neuron
+per rule is discovered, with distinct indices,
+at times $V_j=T_j+o(1)$ in $v$ units. More
+precisely, use the first crossing of
+$\sqrt d\,|(w_i)_I|=K$ among neurons not yet
+recorded, for $I=\bigcup I_j$, $K=(\log d)^{A_0}$ and
+a sufficiently large fixed $A_0$. The crossing
+direction on $I$ agrees to $o(1)$, up to sign,
+with the unique maximizing direction $\theta_j$
+of $Q_j$. After each discovery and outside
+intervals of radius $O(L^{-2})$ about the
+discovery times, the learned parameters agree
+to $o(1)$ with their respective teachers, up
+to simultaneous sign reversals. In test second
+norm
+\begin{equation}
+        F=\Pi f+\sum_{j:V_j<v}P g_j+o(1)
+                                                  \label{eq:curve}
+\end{equation}
+after $C\log d$ initial physical time and outside
+the same intervals, through $t=d^{k-1}$.
+In particular the conditional mean is learned
+to vanishing mean squared error.
+\end{theorem}
+
+The proof also gives an order law with no
+free choice of tie breaking. On the sphere
+of the $s_j=|I_j|$ coordinates of rule $j$,
+let $\mathcal B_j(\theta)$ be the explosion
+time from $\theta$ of
+\[
+   \frac{\dif y}{\dif v}=\frac{1}{2k(k-1)}
+                            Q_j(y)\nabla Q_j(y).
+\]
+At $\theta_j$ let $M_j$ be the Hessian of this
+time restricted to the sphere. We prove positivity
+below. Define
+\[
+      W_j=\frac{(2(k-1)T_j)^{(s_j-1)/2}}
+                         {\sqrt\pi\sqrt{\det M_j}} .
+\]
+\begin{theorem}[Fluctuations and ties]\label{th:times}
+Jointly over the rules,
+\begin{equation}
+       \frac{L(V_j-T_j)}{(k-1)T_j}
+             -\frac12\log L
+            \quad\Longrightarrow\quad
+                       \log(E_j/W_j)
+                                                       \label{eq:law}
+\end{equation}
+for independent rate-one exponentials $E_j$.
+Thus among rules of equal strength the first
+is selected with probability proportional to
+$W_j$, and the same rule of selection applies
+after each deletion from the tie.
+\end{theorem}
+
+\paragraph{Examples.}
+At $k=5$, take any fixed number of rules on
+sufficiently large blocks, normalized sums of
+signs with arbitrary coordinate flips. Each
+pair of blocks can share two inputs. At $k=7$
+four shared inputs are allowed. Every stage
+then lowers the limiting error by $\|P g_j\|_2^2$.
+After any completed stage with some rules still
+unlearned, both continued training and an optimizer
+moving the input rows by at most $m^{-1/(2k)}$
+can obtain a constant gain by the equivalence of
+\cite{degrees}. At the end neither can.
+
+The allowance of $k-3$ shared positions makes
+a difference in the calculation. Every monomial
+of another rule then uses at least three positions
+outside a given block. Thus the other rule does
+not even change the angular Hessian at that
+block's maximizing direction. At degree three
+we obtain disjoint rules. With one shared bit
+at degree three, a different analysis gives
+nontrivial history effects \cite{shared,history}.
+We use the empirical recursion theorem in
+\cite{degrees}. The main tasks here are to
+establish the required finite-dimensional
+attraction and to prove that the proposed
+competitions have the stated winners.
+
+\input{gaussian}
+\input{capture}
+\input{clock}
+\input{mixture}
+\input{trajectory}
+\input{refs}
+\end{document}

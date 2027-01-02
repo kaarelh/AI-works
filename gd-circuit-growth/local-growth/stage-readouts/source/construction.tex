@@ -1,0 +1,139 @@
+\section{Attaining the optimum}
+\label{sec:construct}
+
+We finish the proof of Theorem~\ref{th:fixed}. Fix a
+state and $b$ with $\rho(b)\ge d^{-c_0}$ on the uniform
+events above. Take the optimizer $\mu_*$ in
+\eqref{eq:pres}. Choose $a$ in the free case so
+\[
+   \high f-Ua-s H b-L M_k\mu_*
+                         =A-\remov(s H b+L M_k\mu_*).
+\]
+Such $a$ has $|a|\le d^{o(1)}$ by the singular value
+bound. In the fixed case take $a$ as given. Keep the
+old positions at their current values, with actual
+output $F_o$. Thus the same equality with $\high F_o$
+in place of $Ua$ holds up to inverse powers in either
+case. All auxiliary random choices below are made
+conditional on the entire state and initial bank.
+
+\paragraph{A correction for the mean.}
+Let
+\[
+       Z_{\rm av}(y)=\Ega Z(g/\sqrt d+R y)
+\]
+with an independent standard Gaussian $g$. We use
+the correction of \cite[section on constructing a
+matching network]{static}. It gives a signed measure
+$\mu'$ of distance at most $C_k R^2\|\mu_*\|_{\TV}$
+in total variation from $\mu_*$ with
+\begin{equation}\label{eq:adjust}
+   M_k\mu'=M_k\mu_*,\qquad
+ \left\|s\sqrt m\,\low\int Z_{\rm av}(y)\,\dif\mu'(y)\right\|_2
+                                                  \le d^{-c}.
+\end{equation}
+For clarity, the factor $s$ enters this correction
+only through $s\sqrt m R^k=d^{o(1)}$. Indeed take
+the Taylor polynomial through order $k$ in $R$ and
+divide each low level $l$ by $c_l R^l$. Its leading
+term is $M_l$, with additional terms
+\[
+       \frac{c_j R^{j-l}}{j!\,c_l}
+                   \int\Pi_l(y^\top X)^j\,\dif\mu(y),
+                       \qquad l<j\le k,\quad j\text{ odd}.
+\]
+In the norm on level $l$ defined by minimum variation
+to synthesize it with $M_l$, the additional terms in
+total cost $O(R^2)\|\mu\|_{\TV}$. This uses the
+repeated-index and polarization estimate of \cite{static}.
+Explicitly, group the factors in the power by equality
+of coordinates. The even-sized groups sum at bounded
+absolute cost by $|y|\le1$. The $l$ odd groups give a
+product of unit-bounded linear forms projected onto
+level $l$, of bounded cost by polarization. Interpolating
+at finitely many scalar multiples of each atom isolates
+any one moment while leaving all others through $k$
+unchanged at zero. Thus we can kill the current
+scaled low errors by adding a measure of at most a
+constant times their total cost and with zero $M_k$.
+New errors have cost smaller by a factor $O(R^2)$.
+Iterate $k$ times, starting with vanishing leading
+moments, and restore the factors $s\sqrt m\,c_l R^l$.
+The Taylor remainder also has inverse-power size by
+bounded moments of linear forms since
+$s\sqrt m R^{k+1}\le d^{-c}$.
+
+\paragraph{The main rows.}
+Let $D$ be the bulk indices outside $J$ and put
+$t=m^{-1/2}\sum_{i\in D}|b_i|$.
+By \eqref{eq:reserve},
+$t\ge\rho(b)-d^{-\xi/2+o(1)}>0$ for $c_0<\xi/3$.
+Scale down $\mu'$ if needed so its total variation
+is at most $t$, calling the new measure $\mu''$.
+The change is at most $d^{-\xi/2+o(1)}+O(R^2)\rho(b)$
+in variation. Thus $M_k\mu''=M_k\mu_*+O_{L^2}(d^{-c})$
+and the low bound in \eqref{eq:adjust} persists.
+
+Reflect the negative part of $\mu''$ through the
+origin to turn it into an additional positive part,
+and fill the mass to $t$ at zero. Divide by $t$ to
+obtain a probability $\nu$. This preserves integrals
+of odd functions up to the normalization. In particular
+it works for every $p_l$ and $Z_{\rm av}$ used here.
+Draw independently $Y_i'\sim\nu$ and shift the rows
+in $D$ by $R y_i$ relative to initialization, where
+$y_i=\sign(b_i)Y_i'$ (choose either sign at zero).
+Denote their contribution by $F_D$, and write
+$\E'$ for expectation in the auxiliary randomness.
+The expected high moment in \eqref{eq:decb} from
+these rows is precisely $M_k\mu''$.
+
+For every low $B$, \eqref{eq:manyvar} gives
+\begin{equation}\label{eq:mainlow}
+ \left|\ip{B}{\E' F_D-
+      s\sqrt m\int Z_{\rm av}(y)\,\dif\mu''(y)}\right|
+       \le s\sqrt m\,d^{-\gamma+o(1)} D_R(B).
+\end{equation}
+Indeed the difference pairs via
+$W_B(g_i,R\sign(b_i)y)-\Ega W_B(g,R\sign(b_i)y)$
+integrated against the same $\nu$, with weights
+$s b_i$. Split the signs and use Cauchy--Schwarz
+in the rows separately for each $y$. The uniformity
+in $y$ and $B$ is crucial because $\nu$, the signs
+and the magnitudes are all allowed to depend on the
+initial bank.
+
+\paragraph{Completing the fit.}
+Take $T=\low(f-F_o-\E' F_D)$. By \eqref{eq:adjust}
+and \eqref{eq:mainlow} this satisfies \eqref{eq:cover}.
+Thus add independent reserve shifts with expected
+low output $T$. This makes the expected error on the
+low levels exactly zero. The reserve contributes at
+most $d^{-\xi/2+o(1)}$ to the variation in the high
+moment by \eqref{eq:reserve}. Its original random
+part is already included in $s H b$. Consequently
+by \eqref{eq:decb}
+\[
+    \high(f-\E'F)
+           =A-\remov(s H b+L M_k\mu_*)+O_{L^2}(d^{-c}).
+\]
+Finally, isotropy and the Lipschitz bound give
+\[
+       \E'\|F-\E'F\|_2^2\le s^2 |b|^2 R^2\le d^{-c}.
+\]
+Use independence and compare each shifted row with
+its value at initialization, which is fixed here.
+Some deterministic choice attains at most the expected
+squared error. The even error is unchanged, proving
+the matching upper bound. This also completes
+Theorem~\ref{th:sample}. \hfill$\square$
+
+\paragraph{Scope.}
+The common-multiplier law concerns the best local fit.
+The multiplier can be large, and the construction
+moves many hidden rows in coordinated directions.
+Gradient descent in the examples can realize its own
+improvement by a very different path. The formulas
+do not assert that it minimizes either local objective,
+or that the order and timing of future discoveries
+can be read off from those objectives.

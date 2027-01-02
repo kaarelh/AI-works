@@ -1,0 +1,168 @@
+\section{Constructing a matching network}
+\label{sec:realize}
+
+We first construct a bulk with all $m$ rows available,
+using known initial positions. Only at the end do we
+delete the indices of the old neurons. This avoids
+assuming that the old set is independent of the bank.
+In the following construction use $R=r(1-d^{-c})$
+with a sufficiently small positive exponent to allow
+recentering at the actual bulk rows.
+
+\paragraph{Choosing the old readouts.}
+Continue to use the optimizer $\mu_*$ and test $V$
+of the preceding section. For free old readouts
+choose $a$ so that
+\[
+                  \high f-Ua-LM_k\mu_*=V .
+\]
+This equation is soluble by the definition of $\remov$.
+For fixed old readouts the same equation holds with
+$a=a^0$, up to inverse-power error if perturbed.
+Use the exact template in this construction. The bound
+on the least singular value gives $|a|\le d^{o(1)}$.
+
+\paragraph{Cancelling the lower-order terms.}
+For a measure $\mu$, consider
+\[
+       \sqrt m\,\int \E_w Z(w+R v)\,\dif\mu(v),
+                         \qquad w\sim N(0,I_d/d).
+\]
+At each input $w^\top X$ is exactly standard Gaussian.
+Expanding through order $k$ in $R$, the projection onto
+each odd level $l\le k$, divided by $\sqrt m R^l c_l$,
+has polynomial part
+\[
+  B_l(\mu)=M_l\mu+
+       \sum_{\substack{l<j\le k\\ j\text{ odd}}}
+          \frac{c_j R^{j-l}}{c_l j!}
+                 \int\Pi_l (v^\top X)^j\,\dif\mu(v).
+\]
+In particular $B_k=M_k$. For $l<k$ the $[l]$ norm
+of $B_l-M_l$ on any measure is at most $C_k R^2$
+times its total variation by \eqref{eq:repeat}.
+The unnormalized remainder in second norm is
+$O(\sqrt m R^{k+1}\|\mu\|_{\TV})$.
+
+Start with $\mu_*$ and successively add corrections.
+If the current measure is $\mu$, choose $\tau$ with
+$M_l\tau=-B_l(\mu)$ on lower odd levels and $M_k\tau=0$,
+of total variation at most a constant times the sum
+of the $[l]$ norms of these lower errors. This is
+possible by the interpolation observation in
+Section~\ref{sec:moments}. The new lower errors are
+$B_l(\tau)-M_l\tau$, smaller in summed norm by a
+factor at most $C_k' R^2$. Initially the errors are
+$O(R^2\|\mu_*\|_{\TV})$. After $k$ such steps we
+obtain $\mu'$ with $M_k\mu'=M_k\mu_*$ and
+$\|\mu'-\mu_*\|_{\TV}\le C_k'' R^2\|\mu_*\|_{\TV}$.
+Even after multiplying back by $\sqrt m R^l c_l$
+the remaining lower errors have inverse-power size,
+since $\sqrt m R^k=d^{o(1)}$. We conclude
+\begin{equation}\label{eq:avg}
+       \left\|\sqrt m\int \E_w Z(w+R v)\,\dif\mu'(v)
+                     - L M_k\mu_*\right\|_2\le d^{-c}.
+\end{equation}
+These corrections address the lower Fourier levels
+of powers with repeated coordinates. A condition on
+the square-free moments alone would not justify
+\eqref{eq:avg} without this step.
+
+\paragraph{Assigning neurons to the measure.}
+Reserve $N=\lfloor m d^{-\delta/8}\rfloor$ initial
+rows and put $M=m-N$. Write $t=\|\mu'\|_{\TV}$.
+For $t>0$ assign each of the $M$ other rows a signed
+weight $\pm t\sqrt m/M$ and a shift $R y_i$.
+The choices can be made deterministically so that
+$\nu_b=m^{-1/2}\sum b_i\delta_{y_i}$ on these $M$
+rows satisfies
+\[
+ \|M_k(\nu_b-\mu')\|_2\le C t/\sqrt M,\qquad
+ \left\|\int\E_w Z(w+R v)\,\dif(\nu_b-\mu')(v)\right\|_2
+                                      \le C R t/\sqrt M .
+\]
+Indeed sample the locations and signs from the
+normalized variation measure with its associated signs.
+Apply the second moment bound for independent averages
+to the pair of functions
+$(p_k(v),R^{-1}\E_w Z(w+R v))$, uniformly bounded in
+second norm by isotropy, Lipschitz continuity and
+$\E_w Z(w)=0$. Fix one successful choice, independently
+of the actual rows. For $t=0$ use zero readout.
+
+Call this partial score $F_1$. Its expected lower
+component has inverse-power norm by \eqref{eq:avg}.
+The actual lower component has norm at most $d^{o(1)}$
+simultaneously for all template lists with probability
+tending to one. Indeed the expected squared fluctuation
+is at most $m t^2/M$ and changing a single row changes
+its norm by at most $2t\sqrt m/M$. The bounded differences
+inequality permits a union bound over the lists.
+Its high part satisfies
+\[
+   \high F_1=Hb+L M_k\mu_*+O_{L^2}(d^{-c}),\qquad
+              |b|^2=\frac mM t^2\le\|\mu_*\|_{\TV}^2+d^{-c},
+\]
+by \eqref{eq:dec}. Here $b$ is padded by zeros.
+Lemma~\ref{lem:gram} now gives
+\[
+       \|\high f-Ua-\high F_1\|_2^2
+             \le \|V\|_2^2+\sigma^2\|\mu_*\|_{\TV}^2+d^{-c}
+\]
+since $V$ belongs to the deterministic list of tests.
+
+\paragraph{Using the reserve.}
+It remains to fit
+$T=\low(f-F_1-\sum_j a_j Z(v_j))$, of norm at most
+$d^{o(1)}$. Conditional on the nonreserved initial
+rows these targets are fixed. The operator
+$K=\E Z(w)\otimes Z(w)$ has eigenvalues comparable
+to $d^{-l}$ on each odd level $l<k$, as in the
+proof of Lemma~\ref{lem:gram}. Use unshifted reserve
+positions and readouts
+\[
+             b_i'=N^{-1}\ip{K^{-1}T}{Z(w_i^0)}
+\]
+with the inverse restricted to these levels.
+Their score has expectation $T$. Uniformly over
+the allowed lists the errors have second norm
+at most $d^{-c}$ with high probability. Here are
+the concentration details. By the moment proof
+of \eqref{eq:rf}, $N|b_i'|$ is bounded by
+$D=d^{(k-2)/2+o(1)}$ except with probability small
+enough for the union bound over all rows and lists
+and smaller than any prescribed inverse power.
+Truncation at this bound costs a negligible bias
+by the deterministic bound $N|b_i'|\le d^{k-2+o(1)}$.
+For the truncated score the expected norm of the centered
+sum is at most $D/\sqrt N$, and changing any row
+costs at most $2D/N$. Apply bounded differences and
+a union bound, using $D/\sqrt N\le d^{-c}$.
+Moreover $D/N\le d^{-c}/\sqrt m$. All these choices
+work for the possibly random collection of conditional
+targets, since the estimates are uniform in their norm
+bound and the reserve is independent.
+
+\paragraph{Returning to the trained centers.}
+Now remove the $q$ designated old slots from this
+construction. They cost at most $q d^{o(1)}/\sqrt m$
+in second norm since each readout has magnitude
+at most $d^{o(1)}/\sqrt m$. The old neurons can be
+used at their trained hidden positions, changing
+the ideal contribution by an inverse power.
+The remaining shifts from the actual bulk centers are
+admissible by the choice of $R$. This proves the upper
+bound in Theorem~\ref{th:main}. For the joint Euclidean
+bound on each bulk row and readout one can decrease
+$R$ by a further inverse-power fraction to accommodate
+the readout change since $d^{o(1)}/\sqrt m\le d^{-c}r$.
+
+When only $o(1)$ accuracy of the old centers is assumed,
+under the fixed bounds specified after Theorem~\ref{th:sample},
+the change in \eqref{eq:shift} and in the constructed score
+is $o(1)$ times the Euclidean readout length. The absorption
+in \eqref{eq:coerce} then uses a fixed constant.
+The lower moments still have inverse-power error for
+bounded scores by \eqref{eq:decolow}, since the whole
+old part has bounded norm. The same proof gives $o(1)$
+error in the optimization value.

@@ -1,0 +1,184 @@
+
+\section{Preserving the fitted neurons}\label{sec:construction}
+
+All choices below are fixed before taking $d$ large.
+Start with groups $A,B,C$ of five signs and write $S_j$
+here for the sum of the signs in group $j$. Write
+$E_k(x)$ for the elementary symmetric polynomial of
+degree $k$ and $e_j$ for the constant positive unit
+vector on group $j$. Put $h_0=\log 2$ and choose
+\[
+ g_j=c_j\phi(w_j^\top X_j),\qquad
+ c_A=1/3,\qquad c_C=1/5,\qquad 0<c_B<c_C .
+\]
+We will take $c_B$ rational and arbitrarily small.
+On $B,C$ all five weights are $h_0$. On $A$ use weights
+$(h_0,h_0,h_0,h',h')$ where $h'$ is the logarithm of
+a positive rational arbitrarily close to $2$.
+Set $Q_j=Q_{g_j}$. On $B,C$ one has
+\[
+  Q_j(y)=\lambda_j E_3(y_j)/E_3(e_j),
+  \qquad \lambda_j=c_j b(h_0) E_3(e_j)>0 ,
+\]
+where, with $\phi=\tanh$,
+$16b(s)=2\phi(s)+\phi(3s)-\phi(5s)$ by sign enumeration.
+The unique positive maximum of this cubic on the unit
+sphere is at $e_j$. Indeed the elementary symmetric
+mean inequality on absolute values and Cauchy--Schwarz
+require equal magnitudes on the group for equality,
+then all triple products must be positive. The Euclidean
+Hessian at that point is strictly negative on the
+internal tangent space since its diagonal is zero
+and off-diagonal entries are equal and positive.
+
+Thus for $h'$ close enough, $Q_A$ has a unique positive
+maximizer $v_A$ of value $\lambda_A>\lambda_C$ with
+the same strict internal Hessian property. The maximizer
+has the form
+\[
+                 v_A\ \propto\ (1,1,1,z,z),\qquad z\to1 .
+\]
+This follows by the implicit function theorem, compactness
+and the symmetry within the two subgroups. Put
+$v_j=e_j$ for $j=B,C$.
+
+\subsection{Orthogonal changes to the target}
+
+For a gate include the projected readout and input
+derivatives
+\[
+             P\phi(w_j^\top X_j),\qquad
+               P[X_i\phi'(w_j^\top X_j)]\quad(1\le i\le d)
+\]
+as tests. We want to change the cubic without changing
+the stationary fits of these gates. Our perturbations
+are orthogonal to all the tests. For $A$ we need the
+following extra freedom.
+
+\begin{lemma}\label{lem:null}
+One can choose $h'$ as above so that a rational, odd,
+projected function $R_A$ of the first group, invariant
+within the subgroups, is orthogonal to all tests and
+satisfies $Q_{R_A}(v_A)\ne0$.
+\end{lemma}
+\begin{proof}
+Use the four orthogonal Walsh sums $K_{ab}$, summing
+all products of $a$ signs from the first three and $b$
+from the last two, in order
+$(3,0),(2,1),(1,2),(3,2)$. Write $s,r$ for the sums
+of these three and two signs. Form the $3\times4$ matrix
+$J$ with the expectations of these Walsh sums times
+\[
+             \phi(h_0s+h'r),\quad
+             s\phi'(h_0s+h'r),\quad r\phi'(h_0s+h'r)
+\]
+as rows. Its entries are rational functions of
+$t=\exp(2h')$. Take $u_j=(-1)^j\det J_{\widehat j}$,
+$j=0,1,2,3$, deleting column $j$. Then $R_A$ with these
+four coefficients lies in the kernel, which by symmetry
+gives orthogonality to the internal tests. External
+tests and tests on other groups vanish by independence
+and orthogonality to linear functions.
+
+Write $A(z)=J_{00}+J_{01}z+J_{02}z^2$. Stationarity
+along the two-subgroup circle gives
+\[
+             p(z)=(3+2z^2)A'(z)-6zA(z)=0 .
+\]
+The extra requirement is $q(z)=u_0+6u_1z+3u_2z^2\ne0$.
+The resultant of $p,q$ is a nonzero rational function
+of $t$. For reproducibility, at $t=9$ counting the $32$
+patterns and reducing modulo $101$ gives
+\[
+ J=\begin{pmatrix}
+ 9&12&81&97\\68&52&92&61\\60&56&37&60
+ \end{pmatrix},
+ \qquad u=(92,10,48,98).
+\]
+One uses $\phi=(4^s9^r-1)/(4^s9^r+1)$. The descending
+coefficients of $p,q$ are $(40,53,28,36)$ and $(43,60,92)$,
+with Sylvester determinant $95$ in this field.
+Avoiding finitely many values of $t$ proves the claim.
+\end{proof}
+
+Let
+\[
+ m_j(X_j)=v_j^\top X_j,\qquad
+ U_j(X_j)=\frac{E_2(X_j)}{E_2(v_j)}+a_j E_4(X_j)
+\]
+where $a_j$ makes $\E U_j\phi'(w_j^\top X_j)=0$.
+This is possible near equal weights by the exact count
+\[
+ \E[X_1X_2X_3X_4\phi'(h_0\sum_{i=1}^5 X_i)]
+                           =12230514/177555625 .
+\]
+For $j=B,C$ set
+\[
+ W_j=-U_A m_j,\qquad T_j=-m_A U_j .
+\]
+They have no linear term. The only potentially nonzero
+test of $W_j$ is an external derivative at $A$ with its
+external bit in $j$, and it vanishes by the choice of
+$U_A$. The same reasoning works for $T_j$. Thus all
+our changes are orthogonal. For $y=(u,y_B,y_C)$
+write $t_j=e_j^\top y_j$ and $H_j(y_j)=E_2(y_j)/E_2(v_j)$.
+Then
+\[
+ Q_{W_j}(y)=H_A(u)t_j,\qquad
+ Q_{T_j}(y)=(v_A^\top u)H_j(y_j).
+\]
+
+Choose $0<b<\sqrt3$ and a small fixed $\delta>0$.
+Our real target, with $\rho$ still to be chosen, is
+\begin{equation}\label{eq:label}
+ f=\sum_j g_j +\delta\left(\frac{W_B}{\lambda_B}+
+                    \frac{W_C}{\lambda_C}\right)
+           +b\sqrt\delta(T_B-T_C)+\rho R_A .
+\end{equation}
+There is room for small perturbations within $|f|<1$.
+We first fix $c_B$, then choose $h'$ sufficiently close
+to $h_0$, then $\delta$ sufficiently small depending on
+the preceding choices. Constants in dynamical estimates
+can depend on these fixed parameters.
+
+\subsection{All partial fits stay stationary}
+
+For any subset of gates the projected loss
+$\frac12\|P(f-\sum_{j\ \mathrm{selected}}g_j)\|_2^2$,
+viewed as a function of the selected neuron parameters,
+is stationary at their displayed values. This follows
+from test orthogonality and the absence of terms below
+degree three in any omitted projected gate. Moreover
+its Hessian is bounded below by a positive multiple of
+the identity, uniformly in $d$, for all sufficiently
+small perturbations in \eqref{eq:label}. These claims
+remain valid with an extra independent standard normal
+input, included in the linear projection.
+
+Here are details. At equal weights with no perturbation
+the Hessian is the derivative Gram matrix. Indeed any
+second derivative of a selected gate uses at most two
+outside factors, and mixed derivatives of the prediction
+between gates vanish. Derivatives from distinct gates
+are orthogonal since each projected derivative has at
+least two bits in its own group and at most one factor
+outside. Within a gate, external derivatives have the
+form $X_i(\phi'(h_0 S_j)-\E\phi'(h_0 S_j))$. They are
+mutually orthogonal, have positive common norm and are
+orthogonal to internal derivatives. For the internal
+columns, the readout and common-weight derivatives are
+independent because the ratio of fifth to negative
+third coefficients is $4(1-(1+\tanh^2 s)^{-2})$
+with positive derivative at $h_0$ \cite{five}.
+Weight differences are independent on the sum-zero
+subspace since their Gram matrix has constant diagonal
+and constant off-diagonal and a single difference
+has positive norm. Indeed $(X_1-X_2)\phi'(h_0 S_j)$
+is not linear, as seen with $X_1=-X_2$. This proves
+the lower bound. The Hessian changes continuously in
+operator norm uniformly in $d$ by bounded derivatives
+of $\phi$ and bounded fourth moments of unit linear
+forms. This gives the claim for nearby weights and
+small perturbations. In particular each selected gate
+gives exactly $\|Pg_j\|_2^2$ improvement over the
+previous projected prediction.

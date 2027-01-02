@@ -1,0 +1,119 @@
+
+\section{Information available at a settled state}\label{sec:plateau}
+
+We collect the estimates on the actual path needed for the proof. Our dynamical input is the comparison in \cite[Before a new neuron grows, The competition in bounded regions]{unrestricted} and its underlying fitted equations \cite[The field for the remaining neurons through Empirical movement before the next arrival]{succ}. We give the details of the consequences needed here, in particular the sizes of gradients and changes in the fast variables. All $o(1)$ bounds are simultaneous. The exponent $c$ in inverse powers $d^{-c}$ may decrease from line to line. A factor $\poly$ is absorbed by $d^{o(1)}$.
+
+Write $Z_i=\sqrt d\,w_i$, $g_i=\sqrt d\,w_i^0$, and let $\chi$ list the low Walsh characters in $\Pi$. Define
+\begin{align*}
+ \Gamma&=\Emp\chi\chi^\top,\quad \pi_n h=\Gamma^{-1}\Emp\chi h,\quad
+ \pi h=\E\chi h,\quad P_n h=h-\chi^\top\pi_n h,\\
+ B^2&=m\,\E_{g_i}\pi h_{w_i^0}(\pi h_{w_i^0})^\top,\qquad
+ M=m/d^{k-2},\\
+ H_i&=P_n h_{w_i},\qquad L_i=B^{-1}\pi_n h_{w_i},\qquad
+ \wa H_i=P h_{w_i},\qquad \wa L_i=B^{-1}\pi h_{w_i}.
+\end{align*}
+Stack these as rows on the bulk. Superscript $0$ means evaluation at initialization. Use empirical inner products for $H$ and population ones for $\wa H$. The diagonal entries of $B$ on level $j$ are $\asymp\sqrt{m/d^j}$, and $\Gamma=I+o(1)$ in operator norm. The empirical Gram bound on all Walsh degrees through $k$ gives $\Emp|u^\top X|^{2k}\lesssim |u|^{2k}$, by expansion and the population moment bound \cite{sample}.
+
+\begin{lemma}[Settled path]\label{lem:path}
+The following hold at regular observations and continue to hold for physical time $C s/p$ afterward for any fixed $C$. In this interval refer to the same center and assignments. Use $a$ for the bulk readouts.
+\begin{enumerate}
+\item The bulk has $\max_i|Z_i-g_i|\le d^{o(1)}$, $\max_i |a_i|\le d^{o(1)}/b$. For each fixed $l>0$,
+$m^{-1}\sum_i |Z_i-g_i|^l=o(1)$. The old parameters lie within $O(d^{-0.96})$ of $\Omega_*$. We have
+\[
+ \|F-F_*\|_2+\|F-F_*\|_{2,n}\le \rho\,d^{o(1)} .
+\]
+\item In operator norm,
+\begin{align*}
+ &HH^\top=\sigma^2 I+o(1),\quad
+  \wa H\wa H^\top=\sigma^2 I+o(1),\quad
+  \|H\Dx\Psi(\Omega)\|=o(1),\\
+ &L^\top L=I+o(1),\qquad
+       \|L-\wa L^0\|+\|\wa L-\wa L^0\|=o(1).
+\end{align*}
+Here $H\Dx\Psi$ lists empirical pairings with the old physical derivatives. The first derivative stacks in $Z$, with \emph{all} derivative coordinates flattened, have norm at most $d^{-0.47}$ for $H,\wa H$ and $d^{o(1)}$ for $L,\wa L$.
+\item At zero, with physical perturbations and the residual held fixed,
+\begin{equation}
+  \|\Dx^j T_i(0)\|\le d^{-(k-j)/2+o(1)}
+       \quad(1\le j<k),\qquad
+  \Dx^k T_i(0)[u^k]/k!=c_k Q(u)+o(1)|u|^k .         \label{eq:Tder}
+\end{equation}
+Write $G_i=a_i\nabla T_i(0)$ for the input part of the negative training gradient for half squared loss. Then
+\begin{align}
+ &\left|G-\frac{\kappa p}{\sqrt m}
+       \big(Q(g_i)\nabla Q(g_i)\big)_i\right|=o(p),\qquad
+ |G|=pg+o(p),\qquad
+ \max_i |G_i|\le d^{o(1)}p/\sqrt m,\notag\\
+ &\left|\nabla_{a,\Omega}\tfrac12\Emp(Y-F)^2\right|=o(p).    \label{eq:grad}
+\end{align}
+Use Euclidean norms on entire parameter lists.
+\item From observation to any time during this continuation,
+\begin{equation}
+ |\Delta a|+|\Delta\Omega|+|\pi_n\Delta F|
+       \le d^{o(1)}\sqrt d\,s/b .                       \label{eq:fastdelta}
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{Reduction and time scales.}
+We recall quantitative details of the cited comparison. In the bulk it separates an outer list of at most $d^\delta$ rows for an arbitrarily small fixed $\delta>0$ and calls the remainder the interior. Choose $\delta$ much smaller than $\alpha$ and $1/2-\beta$. The estimates apply through observation and until a scaled outer displacement reaches a sufficiently small fixed power $d^\gamma$, $\delta\ll\gamma$, or a bounded further $v$ horizon. In particular the compactness argument of \cite{unrestricted} gives the bounded interior comparison needed there. On the outer list the equation for $(Z_i-g_i)/\sqrt{2\log m}$ in $v$ time has polynomial velocity in this displacement with coefficients $d^{o(1)}$ and an error with integral at most $d^{-c}$. Over $Cs/p$ physical time we have
+\[
+     \Delta v\lesssim \poly\,d^{-(k-2+\alpha)/2-\beta}.
+\]
+Starting at $d^{o(1)}$ displacement this cannot reach the stopping power, by integration up to twice one plus the starting bound. Thus all scaled displacements on the outer list remain $d^{o(1)}$.
+
+On the interior the scaled path tracks, to inverse powers rowwise, independent Gaussian starts evolved for a prescribed schedule in time $\tau=t/D$ by the corrected polynomial field of \cite{unrestricted}. With
+\[
+  \mathfrak m_S(z)=(-1)^{(|S|-1)/2}\prod_{j\in S}z_j
+      \quad (S\text{ in }\chi),\qquad
+  S_0(z)=Q(z)-\ell^\top\mathfrak m(z),
+\]
+this field is $\kappa S_0\nabla S_0$ with a logarithmic cutoff for computing the moments, and $\ell$ is the population least squares coefficient regressing $Q$ onto $\mathfrak m$ under the evolved law. In particular $|\ell|\lesssim(\log d)^{1-k}$, and all fixed moments of the independent displacement divided by $(\log d)^{1-k}$ are bounded. These are uniform empirical moment bounds as well. Indeed for each deterministic schedule on the polynomial grids of the comparison, take a high fixed even moment of the centered average of the corresponding absolute powers. By independence it is $O(m^{-l/2})$ at even moment $l$, since every surviving term repeats its indices. Choose $l$ sufficiently large, then interpolate on the tracked interior, using the polynomial precision grids there. In this interpolation the interior scaled derivatives of the field are at most $O((\log d)^{k-1})$, with total time $O((\log d)^{1-k})$. The outer list with $d^{o(1)}$ displacements changes these averages negligibly.
+
+\textbf{Fit and derivatives.}
+Use the fitted interior readouts $U$, old displacement $V$ (both in units multiplied by $b$) and multiplier $p_0$ in \cite{succ}, evaluated at the interior inputs. They have norm $\le \sqrt m\,d^{o(1)}$ and their differential has norm $d^{o(1)}$ on the tracked path in scaled coordinates. The actual multiplier is
+$p_{\rm lin}=bB\Emp\chi(F-Y)$.
+By the quiet interval, the exponentially weighted load in the fast-variable comparison at observation is $\le d^{\delta+o(1)}$. This also follows at $t_{\rm in}$ from the all-row relaxation with the outer list deleted. Consequently
+\[
+ |ba_{\rm int}-U|+|p_{\rm lin}-p_0|\le d^{-c},
+ \qquad |b(\Omega-\Omega_*)-V|\le d^{\delta+o(1)} .
+\]
+The same estimates persist while the outer $b j_i$ are $d^{o(1)}$. To check the continuation, the outer readout formula gives $b|a_i|\le d^{o(1)}$ and the scaled test for its derivative has size $\le d^{o(1)}$ plus $O(d^{-0.82})$ times the smoothed load, by \cite[Before a new neuron grows]{unrestricted}. Also $|\dot w_i|\lesssim |a_i|$ by loss descent and the empirical covariance bound, up to negligible interpolation errors. Stopping temporarily at $b j_i=d^{2\delta}$ gives load $\le d^{3\delta+o(1)}$ and improves $b j_i$ to $d^{o(1)}$. This proves the assertion. The readout equation for the interior errors before subtracting $\dot U$ has right hand side bounded by the two inverse-power errors above times bounded frame norms, plus $O(d^{-0.36})$ times the load including the old error. Similarly the scaled old gradient is at most a constant times the load and the fit errors. Thus the final gradient in \eqref{eq:grad} is $O(d^{\delta+o(1)}/b)=o(p)$, including the outer list.
+
+More precisely the test and readout comparisons give
+\begin{align}
+   ba_i&=c_k S_0(Z_i)/\sigma^2+O(d^{-c}),\notag\\
+   b d^{-j/2}\Dx^j T_i(0)&=c_k\Dx^j S_0(Z_i)+O(d^{-c})
+                                      \qquad(1\le j\le k) .       \label{eq:jet}
+\end{align}
+For clarity we justify the derivative orders and the use of the actual residual here.
+At the fitted variables the test of a variable row $h=h_{Z/\sqrt d}$, in scaled units and before the outer list, is
+\[
+  b\Emp (P_n h)(Y-\Psi(\Omega_*))
+    -\Emp (P_n h)\left(H_{\rm int}^\top U
+          +bP_n[\Psi(\Omega_*+V/b)-\Psi(\Omega_*)]\right)
+    -(B^{-1}\pi_n h)^\top p_0 .
+\]
+For the first term minus the deterministic multiplier part with $p_\tau=c_k\sqrt m\,\ell$ use the derivative estimate in \cite[Fitting the low modes on one sample]{first}, applied to $Y-\Psi(\Omega_*)$. It gives $c_k S_0$ and its derivatives at initialization with inverse-power error. In the comparison omitting the test row in \cite[Justification of the empirical estimates]{succ}, the high prediction has norm $\le\sqrt m\,d^{o(1)}$ and the shifted multiplier has norm $\le\sqrt m\,d^{-c}$. The held-out estimates of \cite{sample} multiply these by $\poly/b$ and $\poly/\sqrt m$ at initialization for each fixed order of scaled derivatives. The omitted and restored fits differ on retained indices by inverse powers. The restored self contribution costs $O(d^{-1/2}|U_i|)$ for positive-order derivatives. For the readout itself one keeps the diagonal $\sigma^2+o(1)$ as in the cited comparison.
+
+For displacements $d^{o(1)}$ the same derivative estimates follow by Taylor expansion. Indeed the high prediction test at total derivative order $k$ costs $\sqrt m\,d^{o(1)}/b$ by the empirical $2k$ moment on unit forms. For either multiplier the test at total order $k-1$ costs at most
+$d^{-(k-1)/2+o(1)}\sqrt{m/M}$, and order $k$ costs still less. The centered label term at order $k$ varies by $d^{-1/2+o(1)}$ on these segments. Subtract its population low polynomial exactly, use the logarithmic sample maximum of the remaining fixed label by hypercontractivity, and use $k+1\le 2k$ for the unprojected variation. The residual empirical low coefficient of this fixed centered label is inverse polynomial, so even bounding its order-$k$ contribution at both endpoints suffices. This proves the required tests through order $k$. Passing from the fitted to the actual scaled residual costs inverse powers on positive-order derivatives by the two fast error bounds, the outer size and the $O(d^{-j/2})$ scaled directional feature norm. Here the low error uses $B^{-1}$ and the bounded inverse of $\Gamma$. This proves \eqref{eq:jet}.
+
+The polynomial derivatives at initialization have bounded moments of all fixed orders in Hilbert--Schmidt norm, by the bounded coefficient norm and Gaussian hypercontractivity. This holds with an extra $O((\log d)^{1-k})$ factor for $\ell^\top\mathfrak m$, uniformly on the deterministic grids as above. Taylor expansion and the displacement moments thus give
+\[
+ \frac1m\sum_i
+    |S_0(Z_i)\nabla S_0(Z_i)-Q(g_i)\nabla Q(g_i)|^2=o(1),
+\]
+by Cauchy--Schwarz. Maximum norms are $d^{o(1)}$. The law of large numbers applies to the initial squared norms for each prescribed center, with a bounded number of possible deletions. This proves \eqref{eq:Tder} and \eqref{eq:grad}.
+
+\textbf{Frames and changes.}
+The frame assertions on the interior are the estimates of \cite{sample,succ,unrestricted}. For the comparison with $\wa L^0$, the initial derivative stacks on the exceptional set of large Gaussian polynomial derivatives are smaller than any inverse logarithm, while displacement on the typical set is uniformly $o(1)$ \cite[Fitting the low modes on one sample]{first}. Expand in these shifts as in the low Gram estimate there. The empirical stack correction is inverse polynomial. Adding back the outer list preserves the low bounds because each row costs $O(M^{-1/2})$. For the high bounds apply the full initial frame and move those extra rows individually at cost $d^{-1/2+\delta/2+o(1)}$ in stack norm by the single-row scaled derivative estimates of \cite{sample}, also for changes of the derivative stack. For mixed old tests use the fixed-center stack comparison in \cite{unrestricted} and continuity. These arguments give item 2.
+
+The high prediction error now follows from $|a|\le \rho d^{o(1)}$ and the old displacement. For the low part use
+\[
+       \pi_n F=\pi_n Y+\Gamma^{-1}B^{-1}p_{\rm lin}/b .
+\]
+Here $|\pi_n Y-\pi f|\le d^{-1+o(1)}$ and the multiplier term is $\le d^{-1+o(1)}$. The bulk coefficient transfer from $\pi_n$ to $\pi$ costs at most $d^{-0.47}|a|$ by the high and low cross frame \cite{sample}, including the same small outer movements. At the old center the transfer costs $d^{-1+o(1)}$ by the fixed-feature estimate, and the old displacement costs $O(d^{-0.96})$ in both norms.
+
+Finally \eqref{eq:grad} gives an integrated scaled input speed $O(\sqrt d\,s)$ on the entire continuation. Integrate the fitted differential bound on the interior and use the fast errors at both endpoints. Changes on the outer readouts in scaled units cost at most $d^{\delta/2+o(1)}$. Since $d^\delta\ll\sqrt d\,s$, the low identity then gives \eqref{eq:fastdelta}. This proves the lemma.
+\end{proof}

@@ -1,0 +1,120 @@
+\section{The time between discoveries}
+
+Even if all inputs have the same role in
+the teacher, one of them may acquire a special
+role in gradient descent. In the model below,
+a learned neuron can give one randomly chosen
+bit a constant weight. This happens over a
+time interval of order $d/\log d$, where $d$
+is the input dimension \cite{pick}. We identify
+the fluctuations of this time and show how they
+relate to the arrival times of the first and
+second neurons.
+
+\subsection{Setting}
+
+Use $X$ uniform on $\{\pm1\}^d$, $g=d^{-1/2}{\bf1}$
+and a bounded response of conditional mean
+$f(g^\top X)$ for fixed odd smooth bounded $f$
+with bounded derivatives. Train
+\[
+ F(X)=\sum_{j=1}^m a_j\phi(w_j^\top X),\qquad
+ \phi=\tanh,\quad w_j^0\sim N(0,I_d/d),\quad
+ a_j^0\sim N(0,1/m)
+\]
+from independent entries by simultaneous
+gradient descent in all parameters. Use half
+the mean squared error on a single independent
+sample of $n$ iid pairs at every update, with
+common step size $\eta$. Take
+\[
+       m=\lceil d^{2+\zeta}\rceil,\quad
+       0<\zeta\le10^{-4},\quad n\ge d^6,\quad
+      0<\eta\le d^{-600},\qquad
+                 n,\eta^{-1}\le d^{O(1)}
+\]
+for fixed exponents. Use linear interpolation
+in physical time, equal to step count times
+$\eta$.
+
+Here is the mixed fit assumption of \cite{pick}.
+For independent standard normals $G,Z$ let $P$
+project off linear functions in the odd subspace.
+Write
+\[
+ \theta=(a,u,r),\qquad
+ R_\theta=P(f(G)-a\phi(uG+rZ)),\qquad
+      J(\theta)=\tfrac12\E R_\theta^2 ,
+\]
+and put
+\[
+ c_3=|\E\phi'''(G)|,\qquad \sigma^2=\E(P\phi(G))^2,\qquad
+           \lambda=-\tfrac16\E f(G)(G^3-3G)>0 .
+\]
+Use negative gradient flow of $J$ from
+$(c_3\lambda x_0^3/\sigma^2,x_0,1)$ in the
+limit $x_0\downarrow0$ observed at $u=s$
+for sufficiently small fixed $s>0$. Assume
+the continued trajectory converges to a
+stationary point $\theta_*=(a_*,u_*,r_*)$
+with positive definite Hessian and $r_*>0$.
+Set
+\[
+    \alpha_*=\frac{\E\partial_Z^4(R_{\theta_*}^2/2)}{3r_*^2},
+      \qquad
+    \beta_*=\frac{\E\partial_G\partial_Z^3(R_{\theta_*}^2/2)}{r_*^2}.
+\]
+In particular $\alpha_*>0$ by \cite{pick}.
+These hypotheses hold for the examples in
+\cite{mixed,example}.
+
+Use the neuron with largest initial $|g^\top w_j^0|$.
+Orient it by reversing the readout and input row
+together if needed so its initial projection is
+positive. Write its parameters as $a,w=ug+rv$
+with $v$ a unit vector orthogonal to $g$ and
+$r>0$. Put $e=v(0)$, $M=\max_i |v_i|$ and
+$L=\log d$. Observe this neuron at time
+$t_b=t_s+L$, with $t_s$ the first time $u=s$.
+By \cite{pick} it is the first growing neuron
+with probability tending to one, and
+$\theta(t_b)\to\theta_*$ in probability.
+Let $T_\delta$ be the subsequent elapsed time
+to $M=\delta$ for a sufficiently small fixed
+$\delta>0$. The bit selected there has index
+$i$ maximizing $e_i$ if $\beta_*>0$, minimizing
+$e_i$ if $\beta_*<0$, and maximizing $|e_i|$
+if $\beta_*=0$, with probability tending to
+one \cite{pick}.
+
+\subsection{Fluctuations}
+
+Let $b_d$ solve $d\Pp(G>b_d)=1$ if
+$\beta_*\ne0$ and $d\Pp(|G|>b_d)=1$ otherwise.
+Use $q=|\beta_*|/\alpha_*$ and
+\[
+    \mathcal G_d=b_d(\sqrt d\,|e_i|-b_d).
+\]
+In particular $b_d\sim\sqrt{2L}$.
+
+\begin{theorem}\label{th:time}
+Under the mixed fit assumption,
+$\mathcal G_d$ converges in distribution to a
+standard Gumbel variable, with distribution
+function $\exp(-e^{-x})$, and
+\begin{equation}\label{eq:law}
+ 2\alpha_* T_\delta=
+  \frac{d}{b_d^2}-\frac{2q\,d}{3b_d^3}+
+      \left(\frac{q^2+3}2-2\mathcal G_d\right)
+                    \frac{d}{b_d^4}
+                         +o_{\Pp}(d/L^2).
+\end{equation}
+\end{theorem}
+
+The cubic angular growth gives the first
+term. The next term comes from a bias favoring
+one of the two signs. At the scale of the
+random fluctuations the other coordinates
+also contribute, through the projection onto
+the unit sphere. Their fourth moment gives the
+constant $3$ in \eqref{eq:law}.

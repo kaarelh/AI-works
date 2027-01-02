@@ -1,0 +1,173 @@
+\section{Uniform approximation and the lower bound}
+\label{sec:tools}
+
+We now prove Theorems~\ref{th:fixed} and \ref{th:sample}.
+Several estimates follow from the arguments for free
+readouts \cite{static}. We detail their use because the
+hidden movements here may be polynomially larger.
+
+\subsection{A decomposition}
+
+Take $R=r(1+O(d^{-c}))$. An increase of this
+size suffices to describe every allowed bulk position
+as $w_i^0+R y_i$ with $|y_i|\le1$, since $dr^2\ge d^c$.
+A decrease of this size makes \emph{every} such choice
+admissible. Put
+\[
+    F_b=\sum_i s b_i Z(w_i^0+R y_i),\qquad
+    \nu_b=m^{-1/2}\sum_i b_i\delta_{y_i}.
+\]
+With high probability, simultaneously over all choices
+under the bounds in Section~\ref{sec:model},
+\begin{align}
+ \high F_b&=s H b+L M_k\nu_b+O_{L^2}(d^{-c}),
+                                          \label{eq:decb}\\
+ \Pi_l F_b/(s\sqrt m R^l)&=c_l M_l\nu_b+O_{L^2}(d^{-c})
+                            \quad(l<k\text{ odd}).\label{eq:decl}
+\end{align}
+Here $O_{L^2}$ bounds the population second norm.
+
+Indeed expand the shifted rows to order $l$ for a cutoff
+$l\le k$ and divide by $s\sqrt m R^l$. By bounded
+derivatives and moments of unit linear forms, the remainder
+has second norm $O(R|b|)$. Project onto odd levels from
+$l$ up. Replacing each $\phi^{(j)}((w_i^0)^\top X)$
+by its Gaussian expectation $c_j$ gives zero until
+$j=l$, then $c_l M_l\nu_b$. At $j=0,l=k$ retain
+$s H b$ exactly in unnormalized units.
+For other centered contributions the derivative stack
+bound in \cite[section on random features under arbitrary
+small moves]{static} gives a second norm at most
+\[
+ C_k |b|\left(\frac{\sqrt{\log d}}{\sqrt m R^{l-j}}
+       +d^{-\mathbf1_{j=l}/2}(dR^2)^{(j-l)/2}\right).
+\]
+This bound acts on the list of polynomials
+$b_i(y_i^\top X)^j/j!$ of squared second norms summing
+to $O_k(|b|^2)$. All the displayed bounds are inverse
+powers since $s\sqrt m R^k=u^k+O(d^{-c})$,
+$s\le d^{o(1)}$, $l-j<k$ and $dR^2\ge d^c$.
+Undo the normalization at $l=k$. The same high
+approximation holds for averages over arbitrary
+random choices of the $y_i$ conditional on the bank.
+
+Two more estimates from the same section of \cite{static}
+hold on these events. One has
+\begin{equation}\label{eq:gram}
+ \|H^*H-\sigma^2 I\|_{\op}\le d^{-c},\qquad
+    |H^*A|+\|H^*U\|_{\op}\le d^{-c}.
+\end{equation}
+Here the second bound uses the deterministic list of
+possible tests. Also, if $\max_i s|b_i|\le d^{-c}$,
+\[
+    \sup_{y\in\bbB}|\ip{sH b}{p_k(y)}|\le d^{-c}.
+\]
+For the last statement one can first divide $s b$
+by a subpolynomial upper bound on its length, at least one.
+Consequently the cross terms involving $\remov(sH b)$
+in \eqref{eq:pres} are inverse powers and
+$\|\remov(sH b)\|_2^2=\sigma^2 s^2|b|^2+O(d^{-c})$.
+The projection costs at most an inverse power by the
+singular value bound on $U$. This proves the claimed
+simplification once \eqref{eq:pres} is proved.
+
+\subsection{Approximating the lower constraints}
+
+By \eqref{eq:decb} and \eqref{eq:gram} the high bulk
+part has subpolynomial norm. Replacing the old rows by
+their templates costs at most $d^{-c}|a|$ by isotropy
+and Lipschitz continuity. Thus
+\begin{equation}\label{eq:size}
+                  |a|\le d^{o(1)}(1+\|F\|_2)
+\end{equation}
+by the same singular value bound. For a lower bound
+on test error it suffices to consider predictors of
+subpolynomial norm. For these \eqref{eq:decl} then
+gives $\|M_l\nu_b\|_2\le d^{-c}$ at every lower odd
+level, since $s\sqrt m R^l\ge d^c$.
+
+Let $\mu_*$ minimize the expression in \eqref{eq:pres}
+and put $V=A-\remov(sH b+L M_k\mu_*)$. The
+single-test moment lemma of \cite[section on enforcing
+the lower moments]{static} applies to $\nu_b$ and
+this $V$, even though $V$ depends on the bank. It
+gives a measure satisfying the lower constraints
+exactly with total variation at most $\rho(b)+d^{-c}$
+and changing $\ip{V}{M_k\nu_b}$ by an inverse power.
+Shrink the measure if needed to enter $\M(\rho(b))$,
+at most another inverse-power change. Write $\mu$ for
+the result. By convex minimization along the segment
+from $\mu_*$ to $\mu$,
+\[
+               -L\ip{V}{M_k(\mu-\mu_*)}\ge0 .
+\]
+Since $\remov V=V$, testing the squared high error
+against $V$ now gives
+\begin{align*}
+  \|\high(f-F)\|_2^2
+ &\ge 2\ip{V}{A-sH b-LM_k\nu_b}-\|V\|_2^2-d^{-c}\\
+ &\ge\|V\|_2^2-d^{-c}.
+\end{align*}
+The even error is fixed and the other levels contribute
+nonnegatively. This is the lower bound in
+\eqref{eq:pres}, with no minimum on $\rho(b)$.
+
+\subsection{The empirical comparison}
+
+We give the modifications to \cite[section on training
+loss and test loss simultaneously]{static}. Use the
+same feature matrix as there at $r_*=m^{-1/(2k)}$.
+It contains $Y$, the low characters, the old templates,
+the columns of $H$ and the columns
+\[
+  (2r_*)^j\high\big[\chi_S\phi^{(j)}((w_i^0)^\top X)\big],
+         \quad 1\le j\le k,\quad |S|\le j,\quad
+                                  |S|\equiv j\pmod2 .
+\]
+Its empirical and population Gram matrices differ
+by at most $d^{-c}$ in operator norm when
+$n\ge d^{k+\epsilon}$, simultaneously over the
+possible lists. Indeed its population operator norm is
+subpolynomial by the derivative stack estimates. The
+squared length of one observation is at most
+$d^{k+\epsilon/4}$ except with probability $\exp(-d^c)$
+by the moment bound for bounded-degree polynomials
+on signs applied to the removed lower characters.
+Truncation and matrix Bernstein give the claim.
+
+Expand each row up to order $k$. Even though $R$
+may be much larger than $r_*$,
+$s(R/r_*)^j\le d^{o(1)}$ for $0\le j\le k$
+by \eqref{eq:radius}. Hence the high bulk expansion
+uses a vector of subpolynomial length on these features.
+For the remainder use the same sorted-projection bound
+as in \cite{static}. The $j$th largest absolute projection
+of a sample input onto any one unit vector is at most
+$C(\sqrt{d/j}+\sqrt{\log d})$ simultaneously for all
+vectors, with high probability. Thus for $y\in\bbB$,
+the empirical second norm of
+\[
+   R^k |y^\top X|^k \min(1,R|y^\top X|)
+\]
+is at most $R^k d^{-c}$. Indeed the $2k$th moment
+above a cutoff $d^\zeta$ for sufficiently small
+fixed $\zeta>0$ is $O(d^k/n)$, while on the remaining
+observations $R d^\zeta$ is an inverse power and
+the full empirical $2k$th moment is polylogarithmic.
+This bounds each Taylor remainder up to a constant.
+Their weighted sum has inverse-power norm by
+$s\sqrt m R^k\le d^{o(1)}$. The population remainder
+satisfies the same estimate.
+
+Replace the old positions by the templates at cost
+$d^{-c}|a|$ in both norms by bounded empirical input
+covariance. Use the lower characters for the whole
+low part of the bulk Taylor polynomial, whose second
+norm is at most $\|F\|_2+d^{o(1)}|a|+d^{-c}$.
+By \eqref{eq:size} the resulting coefficient length
+for the residual is at most $d^{o(1)}(1+\|F\|_2)$.
+The Gram comparison and the remainder estimates now
+give \eqref{eq:emp} by Cauchy--Schwarz. In particular
+a subpolynomial empirical error requires subpolynomial
+test error, giving the desired comparison of infima
+once an upper construction is supplied.

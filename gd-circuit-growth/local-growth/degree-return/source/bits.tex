@@ -1,0 +1,153 @@
+\section{Finite bits and a trained readout}
+\label{sec:bits}
+
+For a block of $p$ signs let $S_p=p^{-1/2}\sum X_i$
+and
+\[
+ E_{p,i}=(-1)^{(i-1)/2}\binom pi^{-1/2}
+                       \sum_{|J|=i}\prod_{a\in J}X_a,
+      \qquad H_p=E_{p,l}+\delta E_{p,l+2}.
+\]
+First take sufficiently large fixed $p$, then
+small fixed $\tau>0$. We claim that the
+one-neuron flow for the target $\tau H_p$,
+projecting off odd levels below $k$, enters
+a stable fit with no noise weight. Its hidden
+weight is a positive multiple of the equal
+unit vector on the block. Its readout is
+strictly positive.
+
+\paragraph{Approximation on the symmetric axis.}
+Use $xS_p+rG$ with $\rho,z$ as before.
+Write $V_p$ for the projected feature variance,
+$T_p$ for the test on $H_p$ and
+$U_p=z^{-l}T_p/\sqrt{V_p}$ with smooth extension
+at zero. On compact positive intervals of
+$\rho$, through any fixed derivative order
+in $\rho,z$ up to $0\le z\le1$,
+\[
+            V_p\to V,\qquad U_p\to U.
+\]
+For $T_p$ this follows by the central limit
+theorem with moments and the elementary
+symmetric identity
+\[
+       \prod_i(1+t X_i/\sqrt p)
+             =\exp\left(t S_p-t^2/2+O(p^{-1/2})\right)
+\]
+through fixed Taylor coefficients, using the
+log series. Thus $E_{p,i}$ is the signed
+normalized Hermite polynomial of $S_p$ plus
+a polynomial of fixed degree with coefficients
+tending to zero. The derivatives in $z$ at one
+are legitimate by Gaussian variance
+differentiation in $r^2=\rho^2(1-z^2)$.
+All derivatives of $T_p$ of order below $l$
+in $z$, including the value, vanish at $z=0$ exactly by Walsh degree,
+so use Taylor's integral formula there.
+For $V_p$ use the second moment and subtract
+the finitely many lower Walsh--Hermite levels.
+By symmetry the coefficient on total order
+$i$ with sign order $a$ can be computed by
+testing against the normalized elementary
+symmetric polynomial of order $a$ times the
+normalized Hermite polynomial of order $i-a$
+in $G$. Near $z=1$ each such coefficient has
+a factor $r^{i-a}$ by integration by parts
+and a smooth remaining function of $r^2$.
+Its square has the stated regularity and
+convergence.
+
+The comparison of Hessians at the axis also
+holds in operator norm on the \emph{full}
+parameter space matched with a Gaussian block
+of the same dimension. For projected self
+pairings this is the sign replacement estimate
+in \cite[the attraction test]{diffuse}, with
+maximum sign weight $O(1/\sqrt p)$. For the
+target term, permutation symmetry splits off
+the zero-sum subspace with scalar Hessian and
+no cross terms. Evaluate the common diagonal
+quadratic form there on $(e_1-e_2)/\sqrt2$.
+It is an expectation with the extra factor
+$(X_1-X_2)^2/2$, of mean one and asymptotically
+independent of $S_p$ in all fixed polynomial
+moments, by deleting the first two signs.
+The remaining derivatives converge on the
+axis as just proved. This also gives the
+correct block for any unused independent
+coordinate at weight zero. Third derivative
+norms on compact balls are bounded uniformly
+by subgaussian moments and $\|H_p\|_2=O(1)$.
+
+It follows by simple-root continuation on the
+axis and permutation symmetry that for large
+fixed $p$ there is a symmetric stationary fit
+near $\rho_*$ at $z=1$, with strictly positive
+Hessian in all directions for the normalized
+loss. Here use readout in units of $\tau$, so
+the normalized target is $H_p$. The reduced
+path \eqref{eq:reduced} with $U_p$ in place
+of $U$ enters a small neighborhood of this fit
+when combined with its optimal readout.
+Indeed follow to some $z_0<1$ close enough to
+one by continuous dependence on the compact
+$z$ interval, using the uniform positive
+denominator there. Take $p$ sufficiently large
+after $z_0$.
+
+\paragraph{Why one step size suffices.}
+In the actual population fitting flow write
+the readout as $a=\tau z^l b$, and set
+$T_{p,0}=z^{-l}T_p$. The symmetric subspace
+is invariant. On it direct differentiation
+gives
+\begin{align*}
+ \dot b&= T_{p,0}-V_p b-lb\dot z/z,\\
+ \dot\rho&=\tau^2 z^{2l} b
+              (\partial_\rho T_{p,0}-b\,\partial_\rho V_p/2),\\
+ \dot z&=\frac{\tau^2(1-z^2)z^{2l-1}b}{\rho^2}
+       (lT_{p,0}+z\partial_z T_{p,0}
+                                     -zb\,\partial_z V_p/2).
+\end{align*}
+The dots refer to the same time, without
+accelerating the readout manually. The
+entrance at $x_0$ has $\rho\to1,z\to0$ and
+$b-T_{p,0}/V_p\to0$ since the degree-$l$
+term gives exactly the prescribed leading
+readout. In a small compact tube around the
+reduced path on $[0,z_0]$, the equilibrium
+$b_0=T_{p,0}/V_p$ is bounded above and below
+by positive constants. The $z$ bracket at
+$b_0$ equals $\sqrt{V_p}(lU_p+z\partial_z U_p)$
+and is strictly positive. On provisional
+small deviation from $b_0$, $|\dot b_0|+
+|\dot z|/z=O(\tau^2)$. Scalar damping therefore
+gives
+\[
+             |b-b_0|\le o_{x_0\to0}(1)+O(\tau^2)
+\]
+until exit. The quotient $\dot\rho/\dot z$
+equals the right side of \eqref{eq:reduced}
+for $U_p$ up to $O(z|b-b_0|)$ on this interval.
+Continuous dependence and sufficiently small
+$\tau$ close the tube and imply arrival at
+$z_0$ in the required neighborhood.
+
+For fixed $p$ the normalized loss has a
+strictly convex ball at the new fit in the
+coordinates $(a/\tau,w)$. A sufficiently small
+sublevel component is trapped there for every
+$\tau>0$, since the normalized flow in these
+coordinates is gradient descent in continuous
+time with positive diagonal mobility
+$(1,\tau^2,\ldots,\tau^2)$. It therefore
+converges to the stationary point. The ball
+and inner neighborhood can be chosen uniformly
+for large $p$ by the Hessian and third derivative
+bounds. This proves the claim, also for the
+limiting entrance, with strict inequalities
+allowing small changes in the two coefficients
+of $H_p$. In particular the argument does
+not require that all radial stationary points
+be stable.

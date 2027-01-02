@@ -1,0 +1,132 @@
+\section{A question about the next discovery}
+
+Suppose a network has already learned some of the
+rules that produce its labels. The remaining task is
+to learn a sum of equally important rules on
+mutually disjoint blocks of bits. A new network trained
+on just those rules would learn them in a uniformly
+random order, by symmetry. Does the same hold if
+training simply continues? The answer can change if
+one bit of each remaining rule was used earlier.
+Intuitively, hidden rows that are still close to
+initialization can carry information about an earlier
+stage in their small displacements. A change in the
+distribution of the best few candidate rows can alter
+the chance of a particular rule winning the competition.
+
+\paragraph{Learning problem.}
+Take $d$ independent fair signs $X_i$. Training
+uses iid examples with real labels $Y$ of bounded
+magnitude and conditional mean $f(X)$. Use a
+single hidden layer without biases, with
+$\phi=\tanh$ and all initial entries independent,
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+       w_i^0\sim N(0,I_d/d),\quad a_i^0\sim N(0,1/m).
+\]
+Train all entries by full-batch gradient descent
+on half the mean squared error, using the same
+independent sample at every step. With $n$ examples
+and one constant step size $\eta$ for all parameters,
+take
+\[
+ m=\lceil d^{2+\alpha}\rceil,\quad 0<\alpha\le1/100,
+    \qquad n\ge d^{3+\epsilon},\qquad
+                  0<\eta\le d^{-600}
+\]
+for fixed $\alpha,\epsilon>0$ with $n,\eta^{-1}$
+polynomial in $d$. Time is updates times $\eta$,
+rounded to a step. There is no reset or intervention.
+
+\paragraph{Rules and stages.}
+Use regression functions $f=\sum_j g_j$, where
+\[
+  g_j(X)=c_j\phi\left(h\sum_{i\in I_j}s_{ji} X_i\right),
+ \qquad |I_j|=5,\quad h=\log2,\quad
+           s_{ji}\in\{-1,1\},\quad 0<c_j\le1 .
+\]
+Partition the list of gates into components. All gates
+in one component use one common bit, called its center,
+and four bits each that are private to that gate.
+Components have disjoint inputs. The numbers of gates
+and their parameters are fixed as $d\to\infty$.
+Only final labels are supplied.
+
+Let $\Pi$ denote test $L^2$ projection onto the span
+of individual bits, and $P=1-\Pi$. When gates in a
+set $A$ have been learned, the stage prediction
+and its residual are
+\[
+        F_A=\Pi f+\sum_{j\in A}P g_j,\qquad
+                 R_A=f-F_A=\sum_{j\notin A}P g_j.
+\]
+We will prove that the actual predictions converge
+to these stage predictions in test root mean square
+between discoveries after an initial transient.
+By a discovery we mean a short interval during which
+one hidden neuron leaves a vanishing neighborhood
+of its initial input vector and reaches the specified
+gate parameters with vanishing error, up to simultaneous
+sign change. It then stays within vanishing error
+through time $d^2$. Theorem~\ref{th:order} specifies
+the timing and separation.
+
+\begin{theorem}[Arbitrary preferences at the same residual]
+\label{th:main}
+Take $q\ge2$ and any finite list of probability
+vectors $\pi^{(1)},\ldots,\pi^{(W)}$ on $q$ indices,
+with all entries strictly positive. Fix also any
+$\epsilon_0>0$. There are $W$
+learning problems of the above form satisfying the
+following.
+\begin{enumerate}
+\item All teachers use the same gates with the same
+weight magnitudes, supports and readouts. There is
+one \emph{late} gate per component. These $q$ gates
+are identical across the problems and have equal
+readouts. All earlier gates have larger, pairwise
+distinct readouts. The ratio of largest to smallest
+readout is below $1+\epsilon_0$. Only the signs of the earlier
+weights on the component centers can change.
+One may use a binary label in every problem.
+\item With probability tending to one the earlier
+gates are all learned before the late ones, in
+the same deterministic order across problems.
+The leading times and the limiting test squared
+errors after each number of discoveries are the
+same in every problem. The entire linear projection
+$\Pi f$ is the same as well.
+\item There is a common deterministic observation
+time between the early and late stages with probability
+tending to one. The remaining error function at this
+time converges in test norm to the same sum of $q$
+disjoint projected gates in every problem.
+\item In problem $k$ the order of the late discoveries
+converges in law to sampling without replacement with
+weights $\pi^{(k)}$. At each draw, choose a remaining
+index with probability proportional to its weight.
+In particular the first late discovery has limiting
+distribution $\pi^{(k)}$.
+\end{enumerate}
+\end{theorem}
+
+The result compares different regression functions
+with the same limiting residual after their distinct
+early contributions have been fitted. It concerns
+continued training on each function. It does not
+condition on different random orders for a single
+fixed teacher. The order laws in part 4 are the
+Plackett--Luce family. The theorem allows arbitrary
+strictly positive probabilities of the next discovery,
+with the indicated restriction on the joint order.
+
+For example one may make a late gate win with probability
+$0.99$ in one problem and $0.01$ in another. With
+$q=2$ any prediction of the next gate's distribution
+based solely on the common limiting error function
+then has total variation error at least $0.49$ in
+one of the two. One might also ask what a local optimizer can
+achieve by changing the trained parameters. Even
+the full curve of optimal gains at the critical scale
+can agree up to vanishing errors, as we show in
+Section~\ref{sec:gain}.

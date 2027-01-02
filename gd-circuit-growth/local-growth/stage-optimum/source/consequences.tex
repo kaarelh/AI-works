@@ -1,0 +1,147 @@
+\section{A test for an improvement and some exact values}
+
+For $B$ in the odd levels at least $k$, put
+\[
+        Q_B(v)=\ip{B}{p_k(v)},\qquad
+        \lambda(B)=\max_{|v|=1}|Q_B(v)|.
+\]
+This is a label-correlation test applied to a residual.
+At $k=3$, it is the largest absolute value on the sphere
+of the cubic with the residual's triple correlations
+as coefficients.
+
+\begin{corollary}\label{cor:lambda}
+The gain in \eqref{eq:gain} satisfies
+\begin{equation}\label{eq:sandwich}
+   \frac{L^2\lambda(A)^2}{C_k^2\sigma^2+L^2/k!}
+   \le\gains(A,\remov,u)\le
+         \frac{L^2\lambda(A)^2}{\sigma^2}
+\end{equation}
+for a constant $C_k$ depending only on $k$.
+In particular at $r=r_*$ a constant gain over
+the baseline is possible with high probability
+if and only if $\liminf\lambda(A)>0$ for a deterministic
+sequence of templates. For random stages use the same
+inequalities on the simultaneous event.
+\end{corollary}
+\begin{proof}
+The upper bound follows by
+$|\ip{A}{M_k\nu}|\le\lambda(A)\|\nu\|_{\TV}$.
+For the lower bound choose a maximizing $v$.
+On the line $tv$, $-1\le t\le1$, use the signed
+weights of the linear functional extracting the leading
+coefficient from degree-$k$ polynomials by interpolation
+at $k+1$ distinct points. The resulting measure has
+$M_l=0$ below $k$ and $M_k=p_k(v)$, with total variation
+a constant $C_k$. Also $\|p_k(v)\|_2^2\le1/k!$ by
+expanding $|v|^{2k}$. Optimize the scalar multiplying
+this measure in \eqref{eq:gain}.
+\end{proof}
+
+The corresponding test with a unit bound on the new
+readout and no control on prediction size has a simple
+exact normalization. Write $F_{\rm bulk}$ for the first sum
+in \eqref{eq:predictor}. Then on the same high-probability
+event as Theorem~\ref{th:main},
+\begin{equation}\label{eq:support}
+ \sup_{|b|\le1,\ |w_i-z_i|\le r}
+           |\ip{A}{F_{\rm bulk}}|
+             = |L|\lambda(A)+O(d^{-c}).
+\end{equation}
+We prove this in Section~\ref{sec:risk}.
+Projecting the residual away from lower degrees is important
+in this expression. A small error in the residual confined
+to the high levels is harmless, as the high component
+of such a score has bounded norm for bounded $u$. Lower
+levels of a candidate for \eqref{eq:support} can be large.
+
+\subsection{Dual form}
+
+Define
+\begin{align*}
+ h(B)
+ &=\sup_{\|\nu\|_{\TV}\le1,\ \eqref{eq:lowzero}}
+                      |\ip{B}{M_k\nu}|\\
+ &=\min_{R_l\in\Pi_l L^2,\ l<k\text{ odd}}
+    \max_{v\in\bbB}
+       \left|Q_B(v)-\sum_{l<k\text{ odd}}\ip{R_l}{p_l(v)}\right|.
+\end{align*}
+The second equality follows by duality for distance in
+the uniform norm on $\bbB$. A norming functional on the
+quotient by the lower polynomials extends to a signed
+measure of norm at most one annihilating those polynomials,
+and every such measure gives a lower bound on the distance.
+The gain has the equivalent formula
+\begin{equation}\label{eq:dual}
+  \gains(A,\remov,u)=
+  \min_{B=\remov B}
+     \Big\{\|A-B\|_2^2+\frac{L^2}{\sigma^2}h(B)^2\Big\}.
+\end{equation}
+Indeed write
+$\|A-L\remov M_k\nu\|_2^2$ as the supremum over
+$B=\remov B$ of
+$2\ip{B}{A-LM_k\nu}-\|B\|_2^2$.
+Finite-dimensional convex duality allows exchanging
+the minimum and supremum with the penalty added.
+One can minimize over the image of $\nu$ under $M_k$
+using the least total variation for a given image,
+a norm on that image. This gives a finite continuous
+convex penalty on a finite-dimensional space, so the
+usual Fenchel duality theorem applies. Minimizing
+in the size of the measure yields \eqref{eq:dual}.
+
+The lower moments in $h$ can make a difference. For
+example take $k=3$, $Q_B(v)=\sum_{1\le i<j<l\le 5}
+v_i v_j v_l$. Its positive maximum on the ball is
+unique, attained at five equal positive entries with
+zeros elsewhere. Indeed averaging a pair of nonnegative
+entries at fixed sum of squares increases the first and
+second elementary symmetric functions of the pair
+unless they were equal. This proves the maximum claim
+for nonnegative entries, and equality in the triangle
+inequality requires all triple products positive.
+A positive probability measure on the ball attaining
+this maximum cannot have zero first moment. Reflecting
+negative mass as before gives $h(B)<\lambda(B)$.
+In \eqref{eq:sandwich} one could replace the numerator
+of the upper bound by $L^2 h(A)^2$.
+
+\subsection{Parity and disjoint sums}
+
+Let $S_1,\ldots,S_J$ be disjoint $k$-sets.
+Suppose $A=\sum_j t_j\chi_{S_j}$ and
+$\remov\chi_{S_j}=\chi_{S_j}$ for each. Put
+$p=|L|k^{-k/2}$. Then the high part of the predicted
+optimal loss in \eqref{eq:value} is exactly
+\begin{equation}\label{eq:l1}
+      \min_{s\in\R^J}
+       \left\{\sum_j(t_j-s_j)^2+
+                    \frac{\sigma^2}{p^2}\Big(\sum_j|s_j|\Big)^2\right\}.
+\end{equation}
+In fact a unit vector $v$ satisfies
+\[
+    \sum_j\left|\prod_{i\in S_j}v_i\right|
+      \le k^{-k/2}\sum_j|v_{S_j}|^k\le k^{-k/2}.
+\]
+This gives one inequality after projecting the error
+onto the listed characters. For equality place signed
+mass on the vectors $\epsilon/\sqrt k$ supported on
+one set, with independent uniform signs there,
+multiplying by the product of the signs. The total
+variation is one, every lower moment vanishes, and
+$M_k$ equals $k^{-k/2}$ times that character.
+Use appropriate multiples on each set.
+
+The solution has
+$s_j=\operatorname{sign}(t_j)(|t_j|-z)_+$ where
+$z=(\sigma^2/p^2)\sum_j(|t_j|-z)_+$. This follows
+by the subgradient conditions. A single parity, with
+no previous features, gives at $r=u r_*$ the test loss
+\[
+             \frac{\sigma^2}{\sigma^2+u^{2k} c_k^2/k^k}
+                         +O(d^{-c}).
+\]
+This refines the comparison up to constants in
+\cite{local}. The local optimizer can spread its
+effort across several disjoint terms. Training need
+not have that form.

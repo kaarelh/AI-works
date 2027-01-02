@@ -1,0 +1,79 @@
+\subsection{Model and first fit}
+
+Fix odd integers $3\le k<l$. Inputs $X$ have
+independent uniform sign coordinates in dimension
+$d$, and labels $Y$ are uniformly bounded with
+conditional mean $f$. Use
+\[
+   F(X)=\sum_{i=1}^m a_i^{\rm out}\phi(w_i^\top X),\qquad
+   \phi=\tanh,\qquad m=\lceil d^{k-1+\alpha}\rceil ,
+       \quad 0<\alpha\le0.01.
+\]
+Initialize independently by $w_i\sim N(0,I_d/d)$
+and $a_i^{\rm out}\sim N(0,1/m)$. Train all entries by
+simultaneous gradient descent with one step size
+$0<\eta\le d^{-200l}$ on half the mean squared
+error on the same $n\ge d^{l+\epsilon}$ iid
+examples at every step. Here $\epsilon>0$ and
+$\alpha$ are fixed, $n$ and $\eta^{-1}$ are
+polynomially bounded and time means step count
+times $\eta$. This analysis uses more examples
+than parameters.
+
+Let $\Pi$ keep odd Walsh levels below $k$ and
+$P$ odd levels at least $k$, with the same
+rule for total degree if there is also an
+independent standard Gaussian $G$. Suppose
+$Pf$ is a fixed function on a fixed set $I$
+of $p$ coordinates. Put
+\[
+ Q_j(A;y)=(-1)^{(j-1)/2}\sum_{S\subset I,\ |S|=j}
+      \E\left[A\prod_{i\in S}X_i\right]\prod_{i\in S}y_i,
+             \qquad y\in\R^p,
+\]
+for odd $j$, and define
+\begin{align*}
+  Q&=Q_k(Pf;\cdot),\qquad L=\log m,\quad R=\sqrt{2L},\\
+  \nu_j&=2j-2,\quad \nu=\nu_k,\quad \mu=\nu_l,\quad
+  c_j=|\E\phi^{(j)}(G)|,\quad \sigma^2=\|P\phi(G)\|_2^2,\\
+  \kappa_j&=c_j^2/\sigma^2,\qquad
+  t_j=\frac{(d/R^2)^{j-1}}{j\nu_j\kappa_j}.
+\end{align*}
+
+Use the first-fit conditions of \cite{change}.
+Thus on the sphere $Q$ attains its positive
+maximum $\lambda$ at a unique point $e$, and
+\[
+ H=-k^{-1}\nabla^2_{\sph}\log Q(e)>0,\quad
+ h=\min\operatorname{spec}(H),\qquad
+ W=\ker(H-h\,\id).
+\]
+Use the gradient flow of
+$\tfrac12\|P(f-a\phi(u^\top X_I+rG))\|_2^2$
+from $u=x_0 e,r=1,a=c_k\lambda x_0^k/\sigma^2$,
+taking the limit $x_0\downarrow0$ at a small
+fixed $|u|$. Require this entrance to lead to
+a stationary point with positive definite
+Hessian and $r=0$. Write $\Psi$ for the fitted
+neuron. With $A=P(f-\Psi)$ require
+\begin{align*}
+ Q_j(A;\cdot)&=0 &&(k\le j<l,\ j\text{ odd}),\\
+ \big[\Pi(f-\Psi)\big]_i&=0 &&(i+l>2k-2),
+\end{align*}
+where the second line uses the entire level
+$i$. Put $B=Q_l(A;\cdot)$. The second test
+keeps the cost of fitting low orders from
+interfering with the slower signal.
+
+The first fit completes at
+$(T+o_{\Pp}(1))t_k$, $T=\lambda^{-2}$, with
+predictor $F_*=\Pi f+P\Psi$ up to $o_{\Pp}(1)$
+in second norm. Take completion after entry
+into the stable ball and sufficiently long
+$O(\log d)$ relaxation as in \cite{change}.
+Measure $D_\delta$ from this completion in
+units of $t_l$ to a decrease in test mean
+squared error of at least $\delta$ relative to
+$F_*$. One can use the actual loss at completion
+instead. All clock conclusions hold for every
+sufficiently small fixed positive $\delta$.

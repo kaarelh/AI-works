@@ -1,0 +1,130 @@
+\section{Programming the limiting probabilities}\label{sec:balance}
+
+We deduce Theorem~\ref{th:main} from
+Theorem~\ref{th:order}. It is easy to create a large
+bias by assigning many earlier neighbors to a
+preferred gate. We want the same incidence pattern
+and the same numerical strengths in a whole family
+of problems, while keeping the target's linear part
+fixed.
+
+Use $q$ components, with one late gate at each,
+all signs positive and all late readouts equal to
+$c>0$, to be fixed at the end. Every other gate
+in this section has readout $cR$ with $R>1$, and
+all four private signs positive. Only its sign
+on the center bit can vary.
+
+\paragraph{Four balanced gates.}
+Fix a small $\delta>0$. Introduce four early gates
+in a component with readout ratios
+\[
+                 R_l=(1+l\delta)R,\qquad l=0,1,2,3,
+                    \quad 1<R<(1+\epsilon_0)/(1+3\delta).
+\]
+Use center signs $(-,+,+,-)$, or flip all four.
+The linear coefficient on the common bit from this
+quartet is zero either way, since individual linear
+coefficients there are proportional to signed
+readouts and $R_0+R_3=R_1+R_2$. Private linear
+coefficients do not depend on center signs by sign
+symmetry. The quartet adds to the \emph{log} weight
+of its late gate either $U(R)$ or $U(R)+V(R)$,
+where
+\begin{align*}
+  U(R)&=\log\big(F_-(R_0)F_+(R_1)F_+(R_2)F_-(R_3)\big),\\
+  V(R)&=g(R_0)-g(R_1)-g(R_2)+g(R_3),\qquad
+           g(t)=\log(F_+(t)/F_-(t)).
+\end{align*}
+As formulas these functions are real analytic on
+$(1,\infty)$ by \eqref{eq:F}, including when
+$6-2\nu$ vanishes because the integral is over a
+finite interval. They tend to zero at infinity since
+$s_R=O(R^{-2})$ and $\nu=O(R)$. The factors are
+continuous from the right at $R=1$. We have
+\[
+ F_-(1)=\left[\frac97\left(\frac{15}{17}\right)^3\right]^{-1/2},
+               \qquad F_+(1)>F_-(1)>1 .
+\]
+
+Thus $g$ is not affine, and there is a point
+$t$ strictly between $1$ and $1+\epsilon_0$
+with $g''(t)\ne0$ by analyticity. We may take $t$
+close enough to one that $F_\pm(t)>1$.
+At $R=t$, Taylor expansion in $\delta$ gives
+\[
+            V(t)=2t^2 g''(t)\delta^2+O(\delta^3).
+\]
+Choose $\delta$ small enough that $V(t)\ne0$,
+that $U(t)$ and $U(t)+V(t)$ are positive, and
+that all four ratios there are strictly less than
+$1+\epsilon_0$. In particular $V$ and $V+WU$ are
+nonconstant for every positive integer $W$, since
+each is nonzero somewhere and tends to zero at
+infinity.
+
+\paragraph{Independent control of the problems.}
+A block of $W$ such quartets uses ratios
+$r=(r_1,\ldots,r_W)$ and flips quartet $i$ only
+in problem $i$. The vector it adds to this component's log
+weights across the $W$ problems is
+\[
+ \mathcal L(r)=\left(\sum_i U(r_i)\right)\one+
+                   (V(r_1),\ldots,V(r_W))^\top .
+\]
+At the vector with all entries $r_*>1$ its derivative
+is $V'(r_*)\Id+U'(r_*)\one\one^\top$.
+Choose $r_*$ in the permitted interval where $V'$ and $V'+WU'$ are both
+nonzero. This is possible since each is analytic
+and neither vanishes identically. The derivative
+is invertible, so one can realize every vector
+in an open ball about some $b\one$ by ratios in
+a neighborhood where the inverse is smooth.
+
+For each late gate $j$, use $m_0\ge3$ blocks,
+with $m_0$ common to all components and sufficiently
+large that
+\[
+ b\one+\frac1{m_0}\left(\log\pi_j^{(1)},\ldots,
+                                 \log\pi_j^{(W)}\right)^\top
+\]
+lies in this ball. Using that vector for every
+block of the component gives the desired late
+weights times the common factor $e^{m_0 b}$.
+We can ensure all earlier readouts are distinct
+while keeping these sums of log weights exact.
+Indeed allow each block's image to move in the
+open ball subject to keeping its component's sum
+fixed. The projection of this set of choices onto
+any one or two blocks is open. Compensate any small
+changes by a third block of the same component
+for each sum constraint. The projection to the
+ratios of these blocks is also open by the local
+inverse. An equality between two earlier readouts
+from different quartets is a proper linear equation
+in these ratios. Thus each equality excludes a
+relatively closed set with empty interior in the
+space of choices. Finitely many such sets cannot
+cover it. Within a quartet the four ratios are
+already distinct.
+
+Finally take $c$ small enough that the sum of all
+readouts is at most one. Thus $|f|\le1$ in each
+problem and we can use $Y\in\{-1,1\}$ with
+$\E[Y\mid X]=f(X)$. The strengths are fixed before
+taking $d\to\infty$. By Theorem~\ref{th:order} the
+earlier gates are learned in the same deterministic
+order with probability tending to one. Use as
+observation time $v t_0$ for any $v$ strictly between
+the last early $T_i$ and the common late $T_j$.
+The ideal residual is then the common sum of the
+projected late gates. The limiting error at every
+stage against the mean is
+$\sum_{i\notin A}\|P g_i\|_2^2$ by orthogonality
+of character supports, since projected gates use
+at least three bits apiece. Each norm depends only
+on the readout. The error against the binary labels
+adds $1-\|f\|_2^2$, also common by the same argument
+and the linear balance. The order formula now gives
+the prescribed laws and proves
+Theorem~\ref{th:main}. \hfill$\square$

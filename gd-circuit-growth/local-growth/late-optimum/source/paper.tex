@@ -1,0 +1,154 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={The exact local gain at a higher degree and the cost of random features},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{The exact local gain at a higher degree and the cost of random features}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\normp}{\mathcal V}
+\newcommand{\Hil}{\mathcal H}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\bulk}{\mathrm{bulk}}
+\begin{abstract}
+How much can an optimizer gain by moving every
+neuron a short distance after other features
+have been learned? We give the limiting test
+loss at the degree-$l$ movement radius for a
+wide tanh network, including widths too small
+for its initial features to fit all the lower
+degrees. The price of a new signal has a
+transition at each lower odd degree $t$. The
+governing quantity is the number of neurons
+times the squared radius divided by $d^{t-1}$.
+When it diverges by a polynomial factor, a
+vanishing fraction of the neurons can cancel
+the random contribution at that degree. When
+it vanishes by a polynomial factor, a noise
+cost survives even for changes chosen using
+all the weights. At the boundary one trades signal against
+cancellation within each row. We express the answer as a
+convex optimization over moments and compare
+it with training at successive discoveries.
+For bounded labels the empirical optimum
+agrees with the population value to vanishing
+error when the sample size grows faster than
+$m d r^2$, where $r$ is the radius.
+At initialization this is the sharp sample
+threshold for every empirical near minimizer
+to achieve near-optimal test error for all
+bounded label laws.
+\end{abstract}
+
+\section{The price of coordinating small moves}
+
+Fix an odd $l\ge3$. Moving each of $m$ hidden
+rows by $r=m^{-1/(2l)}$ can produce a signal
+of order one on a few input bits at degree $l$.
+The individual neurons also respond to their
+random initial weights. What part of this
+unwanted prediction must remain?
+
+For widths slightly above $d^{l-1}$, a
+variational formula \cite{stage} gives the cost
+as the variance of the part of $\tanh(G)$
+above the lower-degree fit, for a standard
+Gaussian $G$, times a squared variation norm.
+A single network may later encounter a higher
+degree without increasing its width
+\cite{change,return}. There the old formula
+need not apply. The network can still fit
+particular lower-degree components by small
+shifts even when a generic component on that
+level is too expensive. We determine the cost
+of the random part separately at each level.
+
+\input{model}
+\input{reduction}
+\input{noise}
+\input{construction}
+\input{sample}
+\input{examples}
+\newcommand{\bbB}{\mathbb B}
+\input{boundary}
+\input{edgeproof}
+\input{edgeexample}
+\input{sharp}
+\input{refs}
+\end{document}

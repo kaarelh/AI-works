@@ -1,0 +1,67 @@
+
+\section{Transfer to gradient descent and local optimization}
+\label{sec:transfer}
+
+We verify the empirical comparison in \cite[training comparison]{agg}. There are two points to check for this application. The teacher frame coordinates change with $d$, and a survivor can have a large weight on an old direction for a relatively long time. We use \eqref{eq:integral} to control the actual differential estimates in the comparison.
+
+\paragraph{Centers and sampled trajectories.}
+All smoothness bounds on the target in the $q$ frame coordinates, all local fit curvature gaps and the bounds on third derivatives hold uniformly as $\rho\downarrow0$. The number of subsets is fixed. The estimates of \cite[from aggregate fits to actual bit centers]{agg} therefore approximate the Gaussian gradient and Hessian at embedded centers by inverse powers of $d$, including on arbitrary unit directions. Their proof uses the entry bound on the frame and the indicated uniform derivatives through order $k+6$, with no remainder in the label here. In particular one uses the Gaussian problem with the \emph{current} $\rho$ at each $d$. As there, minimizing in a fixed small convex ball gives deterministic exact bit centers within inverse powers of the embeddings with uniformly positive Hessians. The polynomial of the exact bit residual differs from $Q_\I$ embedded into $d$ coordinates by an inverse power in symmetric tensor norm. For the full list the exact bit parameters are the teachers. All empirical concentration and schedule comparisons of \cite{agg,any,succ} apply to these deterministic lists under the same sample and step bounds. The constants needed there depend on the fixed derivative, norm and curvature bounds. There is no net over $\rho$, since its value at each dimension is deterministic.
+
+For precision about the growth interval we recall the estimates used in \cite[between arrivals]{agg}. For the independent trajectories before removal put $g_h=\sqrt d\,w_h^0$, $z=\sqrt d\,w_h$, $y=V_d^\top z/R$, $u_*=(z-g_h)/R$. In the notation of that comparison let $S$ be the high degree polynomial of the exact bit center minus its moving low polynomial correction. Uniformly on logarithmic powers of scaled displacement, its independent-law approximation satisfies, through two derivatives in $u_*$,
+\begin{equation}
+ R^{-k}S(z)=Q_L(y)+\mathcal R(z)+O(d^{-c}),\qquad
+        \|\nabla_{u_*}^a\mathcal R\|
+               \lesssim N^{-k}(1+|u_*|)^{k-2-a}\quad(0\le a\le2)
+                                                       \label{eq:low}
+\end{equation}
+for some $c>0$. This is the Wick comparison of \cite{agg} and the low stack bound of \cite{any}, using a cutoff above the logarithmic powers in this proof. In particular it is uniform over the indicated schedules of finitely many removals. These estimates precede any choice of winner.
+
+While the part of $u_*$ perpendicular to the frame is bounded by one, $|u_*|\lesssim 1+|y|$ since all initial projections are bounded with high probability. The independent projected dynamics then obey \eqref{eq:race}. Their perpendicular speed in $v$ time in these units is at most $C N^{-k}(1+|y|)^{\nu-1}+O(d^{-c'})$ for a possibly smaller $c'>0$, by \eqref{eq:low}. The full-radius integral $O(L)$ from Section~\ref{sec:comparison} makes the displacement $o(1)$, closing the condition by continuation. The test for a partial path can be applied by continuing with zero further velocity error up to the next removal, since the tests were uniform over errors and delays.
+
+\paragraph{Differential bound.}
+Use the differential estimate for the fitted empirical velocity in \cite{agg,succ}, with
+\[
+                h_0=C R(1+\max_{\rm retained} M(y)).
+\]
+On unit neighborhoods in $z$, uniformly for the retained rows, we have
+\begin{equation}
+               |S|\lesssim h_0^k,\qquad
+          |\nabla S|\lesssim h_0^{k-1},\qquad
+             (1+|S|)\|\nabla^2 S\|\lesssim h_0^\nu .
+                                                        \label{eq:envelope}
+\end{equation}
+In fact \eqref{eq:der} gives the bound $C(1+M)^{k-a}$ on each order $a\le2$ of the Wick polynomial in $y$, since its terms involve higher derivatives with bounded coefficients. On these neighborhoods $M$ changes by $O(1/R)$. Outside final ascents in fixed angular caps the full radius is $O(L^{1/\nu})$, so the correction of \eqref{eq:low} and its first two derivatives in $u_*$ are bounded. In the caps $M$ is comparable to the full radius, which gives the same polynomial envelope. Undoing the scaling yields \eqref{eq:envelope}. By \eqref{eq:integral},
+\[
+             \int h_0^\nu\,\dif(t/d^{k-1})=O(\log N),
+                     \qquad t=\eta\,(\text{step number}).
+\]
+These are exactly the velocity bounds used in the empirical induction of \cite{agg}, or the alternative differential bound of \cite{succ}. The differential Gronwall factor is at most a fixed power of $N$. The remaining low stack estimates, higher derivatives and deletion bounds in that induction need only logarithmic powers of scaled displacement and finitely many removals. Thus the inverse-power tracking errors in scaled positions persist through the incoming part of each record. This argument uses the full-radius integral only for the negligible perpendicular speed. Using it also for the differential estimate would lose the required precision.
+
+\paragraph{Records and restarts.}
+Every proposed winner has positive radial speed comparable to $|y|^{\nu+1}$ on a final cap up to threshold and contracts to its prescribed direction there. All nonwinners are far below threshold through the delay, by the trajectory comparisons. These direct bounds supply the record-time test of \cite{agg}, without requiring any uniform gradient inequality near zeros of the changing polynomials. Indeed the empirical tracking to inverse powers in scaled units brackets each crossing in $o(N^{-2})$ of $v$ time, continuing a short additional radial factor in that cap if necessary. Its direction agrees up to $o(1)$.
+
+Each positive maximum reached gives capture at the next fitted list. At $\rho=0$ the old sublist stays fixed in the projected population flow when a new neuron enters along the selected axis with one independent Gaussian nuisance coordinate. This follows from the orthogonality argument at the start of Section~\ref{sec:fields}. The new neuron gives a strictly positive improvement at small radius by \cite[entrance and stability]{agg}. The isolated Gaussian recovery theorem of \cite{dense} then gives convergence to the teacher and entry in a fixed attracting ball. This entrance comparison in \cite{agg} is uniform here. In fact the incoming heights, the negative angular Hessian gaps on the caps, the positive readout damping and the old Hessian gaps are uniformly bounded below. Its estimates up to a small positive entrance radius have these common constants. On any compact radius interval bounded away from zero the Gaussian fields converge with derivatives to the orthogonal fields. The comparison of the fast variables and angular contraction there, first starting at a small fixed radius and then sending that radius to zero as in \cite{agg}, therefore give convergence to the orthogonal entrance. Finite additional time suffices to enter the attracting ball of the next fit. The capture, contraction and relaxation estimates of \cite{agg} now allow the next switch within the stated delay $N^{-2}$. This completes the empirical induction.
+
+In particular the prediction after each fit agrees up to $o_{\Pp}(1)$ in second norm with
+\begin{equation}
+            F_\I=\Pi f+P\sum_{h\in\I}c_h\phi(\beta_h u_h^\top X)
+                                                        \label{eq:F}
+\end{equation}
+using the bit projectors onto odd Walsh degrees below $k$ and at least $k$, respectively. Indeed the actual fitted parameters are close to the corresponding centers, and these tend to their teacher sublists. At the full center the bit residual vanishes exactly, so the zero-residual estimate of \cite{any,agg} gives persistence on every further bounded $v$ interval. It also follows by applying the same independent trajectory comparison with zero polynomial and zero low correction after final relaxation. The successful competitions have vanishing duration in $v$ after the first record by \eqref{eq:regime}. This proves the order, timing and recovery assertions.
+
+\subsection{What a local change can do}
+
+For clarity we give a direct local optimization argument here. At a completed stage every undiscovered input row is within a logarithmic power times $d^{-1/2}$ of its initialization by the training comparison. This is $o(r_0)$ for $r_0=m^{-1/(2k)}$. Keep the old neurons at their actual parameters. We may therefore set each remaining input row within $r_0/2$ of its own initialization and choose all remaining readouts freely.
+
+For each of finitely many unit teacher directions $u$ and odd $l\le k$, realize the score $(u^\top X)^l$ by finite differences of group averages as follows. Assign separate deterministic groups of a fixed positive fraction of the initial rows to each order, direction and difference node $a=0,\ldots,l$. In group $a$ take average output with each initial input row shifted by $a r u$, where $r=r_0/(2k)$. Combine these averages with factors
+\[
+                 \frac{(-1)^{l-a}\binom la}{r^l\,\E\phi^{(l)}(G)} .
+\]
+The expectation over initialization is $(u^\top X)^l+O(r)$ in test second norm by Taylor expansion and bounded moments of the linear forms. Omitting the finitely many discovered neurons after the groups are fixed changes any such score by $O(r^{-l}/m)=o(1)$ in norm.
+
+The centered random error tends to zero in second norm for $l<k$, since its expected squared norm is $O(r^{-2l}/m)$. For $l=k$ it has bounded norm with probability tending to one and vanishing correlation with any fixed finite list of deterministic bounded-norm tests. To verify this, the covariance kernel of a centered individual feature at $X,X'$ has magnitude at most $|X^\top X'|/d$ by Gaussian interpolation and $|\phi'|\le1$, independently of the deterministic shift. Its squared average is $O(1/d)$. Thus the centered features have covariance operator of Hilbert--Schmidt norm $O(d^{-1/2})$. The sum of squared coefficients in the combined score is bounded and each is $O(m^{-1/2})$ in absolute value. Variance of the squared norm is $O(m^{-1}+d^{-1})$ by expanding the independent centered sum. The diagonal terms use bounded individual norms and the cross terms use the inner products of covariance operators. Variances against deterministic bounded-norm tests are $O(d^{-1/2})$ by the operator bound. These estimates apply before the choice of discovered neurons.
+
+The low-degree correction to the old output needed in \eqref{eq:F} is a sum of low projections of individual teacher features up to $o_{\Pp}(1)$. These projections equal the corresponding finite sums of Hermite polynomials in $u^\top X$ up to $o(1)$ in test second norm. Indeed the Walsh coefficients on each fixed level agree with the Gaussian derivative formula up to vanishing second norm by the same distinct-index calculation as in \cite[the tensor comparison]{agg}, applied also to a fixed Hermite polynomial. The total norm of that polynomial converges by moment convergence, so no other level contributes a nonvanishing error. Thus the groups for $l<k$ suffice. If rule $j$ remains, its degree-$k$ monomial score has correlation of absolute value $k!\lambda_j+o(1)$ with $f-F_\I$, by the same calculation and limiting orthogonality. The random score keeps this correlation up to $o_{\Pp}(1)$ with bounded norm. Taking a sufficiently small constant multiple with the correct sign gives a fixed positive decrease in test error. All estimates are simultaneous over the finite lists of fits.
+
+Continued gradient descent also gives a positive decrease when a rule remains, since it reaches $f+o_{\Pp}(1)$ and the displayed correlation bounds the current error below. When no rule remains the current error against $f$ tends to zero. Test squared error against $Y$ differs by a fixed irreducible term. This finishes Theorem~\ref{th:main}.
+\hfill$\square$

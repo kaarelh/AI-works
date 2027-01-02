@@ -1,0 +1,264 @@
+\subsection{Training through a change of clock}
+
+Here are the details needed to iterate
+\cite{change}, which treats two competitions.
+We use the fit, damping and growth estimates
+proved there and in \cite{success}. In a
+degree-$j$ interval put
+\[
+       b_j=d^{j/2},\qquad D_j^{\rm sc}=d^{j-1}.
+\]
+On this interval readouts are scaled by $b_j$
+and the slow variable is elapsed time divided
+by $D_j^{\rm sc}$. The full scaled input
+$\sqrt d\,w$ and the low feature matrix,
+normalized by the square root of its population
+Gram at initialization times the width, use
+\emph{no} change of scale. In the latter
+normalization the squared diagonal on degree
+$i<k$ is comparable to $m/d^i$ throughout
+this proof.
+
+\paragraph{Fitting the remaining rows.}
+At the first stage use the usual degree-$k$
+initial relaxation of \cite{success} for
+$C_0\log d$ physical time. This gives the
+initial scaled input errors of inverse-power
+size per row, with retained readouts and
+the low multiplier satisfying the bounds
+below. If $j>k$ initially, the $k$ field
+is zero. Apply a further restart at $j$ as
+below before using its slow clock.
+
+For any one stage with $j>k$ the target tests
+of \cite[the empirical response]{change}
+hold with $l$ there replaced by $j$ here.
+Indeed for $Y_0=Y-\Psi$ the projected odd
+population response starts at $j$, so expansion
+on the signal bits starts at order $j$ even
+with arbitrary fixed outside weights. The
+coefficient after scaling is $c_j C$ up to
+inverse powers on the logarithmic neighborhoods.
+The raw sampling term costs $b_j/\sqrt n$
+up to logarithms and the low empirical
+subtraction uses the initial high tests at
+$k$, multiplied by $b_j/b_k$. Its centered
+coefficient costs at most a logarithmic
+factor times
+$(b_j/b_k)\sqrt{d^{k-2}/n}$, an inverse power.
+A remaining true low coefficient at $i$
+in the scaled multiplier divided by $\sqrt m$
+costs $O(d^{(i+j)/2}/m)=O(d^{-\alpha})$
+by \eqref{eq:low}. These are precisely the
+degree-dependent checks in that response
+lemma. For $j=k$ use \cite{success} directly.
+
+The old Hessian and forcing calculations of
+\cite{change} hold for the current bounded
+list. The extra Gaussian block gives the
+outside-input Hessian on each unused sign
+coordinate because a second derivative at
+zero uses only the first two moments on
+that coordinate. Cross blocks vanish by
+independence. The old forcing bounds sum over
+only finitely many old neurons and the
+stationarity and Hessian assumptions are
+joint. The high frame, low derivative stack
+and tube estimates in \cite{success} use
+cutoff $k$, uniform over the choice of any
+bounded number of removed indices. The
+trial fit uses $c_j S/\sigma^2$ as the
+scaled readouts, with multiplier
+$c_j\sqrt m\,\xi$ on the relevant low
+monomials, extended by zero elsewhere.
+The mixed moments still vanish after a change
+of field by the definition of $\xi$ with
+the retained law. The comparison omitting
+one row uses the same polynomial schedule
+mesh through the finitely many pieces,
+before selecting indices and lengths. Each
+physical interval is polynomially bounded.
+In particular its high tests cost at most
+logarithmic factors times $\sqrt m/b_k$,
+not $\sqrt m$ times an unscaled fresh
+response. The Gronwall integral in the
+differential comparison at degree $j$ is
+bounded by a constant times \eqref{eq:budget}
+since $(R^{2j-2}/D_j^{\rm sc})t_j$ is constant.
+Thus the fitted list follows \eqref{eq:comp}
+to inverse-power accuracy per scaled row.
+The estimates are for any fixed large
+logarithmic powers; the moments on typical
+rows are controlled by the small-start
+estimate above.
+
+\paragraph{Relaxation in physical time.}
+We make explicit the bounds at a restart.
+The low multiplier here is the sample low
+residual vector multiplied by the diagonal
+normalization with squared entries comparable
+to $m/d^i$. Before rescaling, the retained
+readout norm and multiplier norm are
+$O(d^{-0.44})$ and individual retained readouts
+are $O(d^{-0.88})$. At the initial fit these
+bounds follow from $\sqrt m/b_k$ and $1/b_k$
+up to logarithms. At subsequent switches
+they follow after entry into the next ball
+as explained below. The old list is within
+$O(d^{-0.46})$ of its new center. Thus the
+errors from the new fit in scaled variables
+are at most constants times
+\[
+     b_j,\qquad b_jd^{-0.44},\qquad b_jd^{-0.88}
+\]
+for the old block, retained list plus
+multiplier, and individual entries. This
+uses the new fit bounds of \cite{change},
+in particular an old translation of size
+$O(d^{-0.96})$ or less in physical units.
+For $j=k$ the corresponding old translation
+has this same bound by the old forcing
+estimate in \cite{success}. The starting
+errors satisfy the restart estimates
+\emph{in either order of the two degrees}.
+
+Use scalar damping of the old block and the
+two fast bulk variables as in
+\cite[tracking with one common step size]{change}.
+The low kernel and its integrated bound are
+unchanged. In the proof there the load in
+a charged transition of length $O(\log d)$
+can be $O(b_j)$, since
+\[
+ \frac{d^{-0.44} b_j+d^{-1.32} b_j^2}{D_j^{\rm sc}}
+                 \le 2d^{-0.32}.
+\]
+For a growing external row with signal length
+$x$, use $1+O(b_j x^j)$ and $\dot x\asymp
+x^{2j-1}$. Its integral is $O(D_j^{\rm sc})$
+and its squared integral $O(b_j^2)$, up to logs.
+All these inequalities follow from $j\ge3$
+and $b_j^2/D_j^{\rm sc}=d$. The integrated
+error in scaled input velocity is therefore
+inverse polynomial by the same convolution
+bounds. Through quiet growth of the competition
+the fast errors are inverse powers in scaled
+units after sufficiently long $O(\log d)$
+relaxation. Continuation through a bounded
+part of the external flow and the subsequent
+contraction uses the larger charged load;
+it gives the stated physical bounds on the
+readouts and multiplier with constants
+independent of the next degree. If using
+logarithmic losses in the fitted terms they
+are absorbed by $\sqrt m/b_j\le C d^{-0.495}$
+and $1/b_j\le d^{-1.5}$. The load terms use
+bounded physical values and the bounded
+convolution mass. One may also use slightly
+smaller exponents $0.43,0.87$ for these
+pulses: the integrated exponent $1.32$ becomes
+$1.30$ and the off-diagonal entry estimate
+uses $0.48+0.43>0.87$. These choices allow
+logarithmic factors without accumulating
+loss between transitions. Step interpolation
+is covered by the common upper degree $l$.
+This proves the retained comparison including
+its restart, subject to the growth and tube
+bounds.
+
+\paragraph{Growing one row.}
+At a record write $x=|w_I|$, $\theta=w_I/x$,
+let $r$ be the length outside $I$ and
+$h=a/x^j$. The fitted estimates give
+$x\sim R L^b/\sqrt d$, $\theta=e+o(1)$,
+$r=1+o(1)$ and $h=c_j C(e)/\sigma^2+o(1)$
+in the chosen orientation. The growth proof
+of \cite{change} gives, through fixed small
+$x$, a positive radial speed comparable to
+$x^{2j-1}$, $\theta=e+O(x)+o(1)$ and
+$r=1+O(x^2)+o(1)$. It applies because
+the response cancellation is through $j-1$,
+but the old tangent pairing still costs
+$O(x^{k-1})$. In particular the translated
+old displacement is
+\[
+ O(x^{j+k-1}+d^{-0.46}x^j+d^{-c}/b_j).
+\]
+The bounds on transverse movement there
+remain valid for finitely many coupled old
+rows, using the full positive Hessian in
+their damping inequality. The transverse
+error is $o(d^{-0.44})$. At $j=k$ these are
+the original growth estimates of \cite{success}.
+
+To verify the singular entrance for any
+$j$, first pass to compact positive radius
+intervals in the limiting Gaussian problem
+as in \cite{success}, including the old
+outside coordinate. Set
+$Z=(\Omega-\old)/x^{j+k-1}$ there,
+$c(r)=|\E\phi^{(j)}(rG)|$ and
+$V(r)=\|P\phi(rG)\|_2^2$. In log radius the
+limiting equations near zero have the form
+\begin{align*}
+ B_x&=\dot x/x^{2j-1}=j c(r)h C(\theta)+O(x),\\
+ \theta'&=j^{-1}\nabla_{\sph}\log C(\theta)+O(x),
+                 \qquad r'=O(x^2),\\
+ h'&=x^{2-2j}
+      (c(r)C(\theta)-V(r)h+O(x))/B_x-jh,\\
+ Z'&=x^{2-2j}(-H_o Z+hT_o(\theta,r)+O(x))/B_x
+                                     -(j+k-1)Z .
+\end{align*}
+Here the dot uses physical time and primes
+use log radius. $H_o$ is the old Hessian
+and $T_o$ the signed leading tangent test
+of order $k-1$. All remainders have the
+indicated orders also in first derivatives
+of the displayed bounded variables by smooth
+Taylor expansion. In particular old feedback
+into the fresh test after division by $x^j$
+costs $O(x^{2k-2})$, and the same power
+holds for the normalized signal derivative.
+In the $Z$ equation the denominator's leading
+term is independent of $Z$. Thus the limiting
+exit is unique by the damping argument of
+\cite{success}. Explicitly the running
+suprema of differences for two limiting
+solutions satisfy
+\[
+  D_h\lesssim D_\theta+D_r+xD_Z,\quad
+  D_Z\lesssim D_\theta+D_r+D_h,\quad
+  D_\theta+D_r\lesssim x(D_h+D_Z+D_\theta+D_r).
+\]
+Use strict decrease of $1/(jh)-V/(jcC)$,
+positivity of $H_o$ and angular contraction.
+The homogeneous boundary terms vanish by
+integrated damping. Absorption proves uniqueness.
+This also gives the limit for the ideal
+entrance in the second test by the same
+bounds started at small positive radius.
+
+At a small fixed radius $x$ the test gain
+is $\kappa_j C(e)^2x^{2j}+O(x^{2j+1})+o(1)$.
+Finite-time convergence to the Gaussian
+flow and contraction at the new center now
+apply as in \cite{success}: the bounded
+part and $C_0\log d$ relaxation keep the
+perpendicular distance $o(d^{-0.44})$
+by invariance of the Gaussian span and the
+$O(d^{-0.46})$ physical velocity error.
+The new old list reaches the required
+$O(d^{-0.46})$ accuracy. The delay charged
+to the outgoing clock is $O(L^{-b\nu_j})$
+since the growth time costs $O(x_0^{-\nu_j})$
+at record radius $x_0$. This closes the
+induction. The test prediction stays at
+$F_*+o_{\Pp}(1)$ in second norm through the
+record by the retained high frame and low
+multiplier estimates just used. For $i<j$,
+$t_i$ is smaller by a polynomial factor than
+$t_j$, hence even any fixed multiple of $t_i$
+precedes that record with high probability.
+At a stop use the same estimates with zero
+field and no removal. This proves
+Theorem~\ref{th:tree}.\hfill$\square$

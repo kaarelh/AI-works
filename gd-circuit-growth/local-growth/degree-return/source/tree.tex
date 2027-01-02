@@ -1,0 +1,93 @@
+\section{A recursion with changing degree}
+\label{sec:tree}
+
+We give conditions for repeating the comparison
+at consecutive fitted states. They adapt the
+fixed-degree theorem \cite{general} and the
+two-degree analysis \cite{change}. At a state
+$\old$ require stationarity and positive
+definite Hessian of
+\[
+          \tfrac12\|P(f-\Psi(\Omega))\|_2^2 ,
+\]
+including the freedom to use $G$ in each old
+row, initially with coefficient zero. Use the
+empty list first. At the state let $j$ be the
+first odd degree in $[k,l]$ with $Q_j\ne0$,
+or $j=l$ if there is none. Require
+\begin{equation}
+  [\Pi(f-\Psi)]_i=0\qquad\text{for }i+j>2k-2,
+                                                    \label{eq:low}
+\end{equation}
+where the subscript denotes a full Walsh level.
+This is automatic at $j=k$. Call a state with
+all $Q_j$ through $l$ zero a stop. At any other
+state write $C=Q_j$.
+
+Consider the following tests down a finite tree
+of any fixed depth.
+\begin{enumerate}
+\item At each nonzero state, every spherical
+critical point with nonzero value has invertible
+spherical Hessian. If $C$ and its gradient vanish
+at a point of the sphere then every earlier
+field on the same path vanishes there.
+\item For each positive local maximum $e$,
+consider ordinary negative gradient flow of
+\begin{equation}
+ \tfrac12\left\|P\left(f-\Psi(\Omega)
+               -a\phi(u^\top X_I+rG)\right)\right\|_2^2
+                                                   \label{eq:joint}
+\end{equation}
+in all parameters, including the old neurons'
+weights on $G$. Start at the center with
+$u=x_0 e,r=1,a=x_0^j c_j C(e)/\sigma^2$
+and take the limit $x_0\downarrow0$ at
+small fixed $|u|$. Require this trajectory
+to enter the basin of a state of the same kind,
+with all weights on $G$ zero at the new center.
+Make this the child of the given state.
+Skip this test when only the next gain is
+requested at a leaf. There are finitely many
+choices at each stage by the first test and
+semialgebraicity.
+\end{enumerate}
+
+\begin{theorem}[Repeated local comparison]\label{th:tree}
+Assume these tests down the tree. With
+probability tending to one training follows
+a branch of the tree, starting after a
+sufficiently long $O(\log d)$ relaxation.
+At each nonzero state it discovers a new
+neuron giving a constant gain within an
+additional $O(t_j)$, and completes the indicated
+next fit within that time whenever the second
+test is imposed. At a stop no constant gain
+occurs during any fixed further multiple of
+$t_l$. At every fit and for every odd
+$i\in[k,l]$ the following are equivalent
+in the high-probability sense:
+\begin{enumerate}
+\item The residual has a nonzero level between
+$k$ and $i$ inclusive.
+\item A local change of radius $r_i$ gives
+a constant gain.
+\item Continuing training gives a constant
+gain within a further $O(t_i)$.
+\end{enumerate}
+The first such radius $r_j$ is critical.
+At a stop the best gain at $r_l$ tends to
+zero. The conditional statements hold
+simultaneously on a high-probability event,
+without conditioning on a particular branch.
+\end{theorem}
+
+The tests can be conservative, especially
+for disjoint blocks. We give the competition
+estimates needed in place of test 1 in the
+proof, and verify these directly for
+Theorem~\ref{th:return}. The low condition
+\eqref{eq:low} is a real restriction. Remaining
+low components that cost little to represent
+on the $k$ clock can still compete with a
+much weaker signal on a later clock.

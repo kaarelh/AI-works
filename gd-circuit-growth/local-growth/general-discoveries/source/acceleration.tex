@@ -1,0 +1,139 @@
+\section{Why an interior point cannot win}
+\label{sec:accelerate}
+
+To exclude a very large radius for the same
+initial points, we must move an explosion time
+earlier using only a small change in the start.
+Simply following a nearby ray need not work
+near an angular saddle. We use the hyperbolicity
+in the angular tests to transport a small
+\emph{time shift} across a long visit.
+
+\begin{lemma}\label{lem:advance}
+Suppose the strong equations \eqref{eq:log}
+stay in a sufficiently small chart of a fixed
+critical point throughout $[s_0,s_1]$, $s_0\ge0$.
+For all sufficiently small $\delta>0$ and
+large $N$, there is a second solution starting
+at $v(s_0)-\delta$ with angular change $O(\delta)$
+from the given path, such that
+\[
+           v_{\rm new}(s_1)\le v(s_1)-\delta/2 .
+\]
+The constants are independent of $s_1-s_0$.
+Here the starting time must have room for
+the change within the same stage.
+\end{lemma}
+\begin{proof}
+In orthonormal local coordinates the leading
+angular linearization at the critical point
+is symmetric with spectrum bounded away from
+zero. Split into negative and positive parts
+$A_-,A_+$. Write $\xi$ for the angular difference
+and $b_1$ for the time difference, and impose
+$\xi_-(s_0)=0,\xi_+(s_1)=0,b_1(s_0)=-\delta$.
+The angular difference has equation
+$\xi'=A\xi+U(\xi,b_1,s)$ with $U(0,0,s)=0$,
+and Lipschitz constants at most $\epsilon_0$
+in $\xi$ and $C/N$ in $b_1$, by smallness
+of the chart and \eqref{eq:log}. The time
+difference derivative has Lipschitz constants
+$C e^{-\nu s}$ in $\xi$ and
+$C N^{-1} e^{-\nu s}$ in $b_1$.
+Extend smoothly in a slightly larger chart
+and in time at the stage ends if necessary,
+preserving the bounds up to fixed factors.
+
+For given $\xi$, the initial value time
+equation gives $\|b_1\|_\infty\le
+C(\delta+\|\xi\|_\infty)$ and is Lipschitz
+with bounded constant in $\xi$, by integration.
+Integrate $U$ on the negative subspace from
+$s_0$ forward with the stable exponential and
+on the positive subspace backwards from $s_1$
+with the negative of the backward exponential.
+Both kernels have bounded integral. The resulting
+map on continuous angular differences is a
+contraction for small $\epsilon_0$ and large
+$N$. Its value at zero is $O(\delta/N)$.
+Consequently $\|\xi\|_\infty=O(\delta/N)$,
+and $b_1=-\delta+O(\delta/N)$ uniformly.
+The solution is in the enlarged chart, and
+times stay in the same stage by monotonicity
+and the negative shift. This proves the claim,
+including a purely attracting or repelling chart.
+\end{proof}
+
+\begin{lemma}\label{lem:densecap}
+Under the bounds at the start of
+Section~\ref{sec:dense}, for fixed sufficiently
+large $C_*,B_*$ the points with
+$|y^0|\le1-C_*\log N/N$ stay below radius
+$N^{B_*}$ through the stage with probability
+tending to one. The powers can be fixed
+independently of $A_0>B_*+1$.
+\end{lemma}
+\begin{proof}
+By Lemmas~\ref{lem:angular} and
+\ref{lem:densewait}, reaching a radius beyond
+$N^{P+2}$ requires a strong interval and
+costs only $O(\log N)$ in integrated
+$(1+r)^\nu$ up to that radius. More generally
+up to $N^B$ in that interval the cost is
+$O((1+B)\log N)$ by radial growth.
+Consider a sufficiently long list of disjoint
+log-radius bands from $B\log N$ to $B'\log N$
+with fixed exponents, starting above
+$(P+2)\log N$ and with large gaps in between.
+If the trajectory reaches the last radius,
+at least one band is wholly within a small
+critical chart. Indeed by Section~\ref{sec:angular}
+the length outside inner balls is bounded
+and the number of visits from an inner ball
+through departure from an outer ball is bounded.
+Each sufficiently separated band contains
+an inner-ball point and two bands requiring
+different such visits use up at least one
+outward crossing. Equivalently decompose
+into boundedly many chart visits and remaining
+portions of bounded total length, then choose
+more separated bands than the number of
+endpoints and remaining portions.
+
+For each proposed left exponent $B$, choose
+$E$ so large that a perturbation of size
+$O(N^{B-E})$ at its section can be pulled
+back to within $N^{-2}$ at initialization.
+This requires only $B$ and the prior bounds.
+Take $E>\nu B+2$ also. Then choose $B'$ such
+that $\nu B'>E+2$. Continue the construction
+with the next $B$ larger than this $B'$.
+All these choices are finite.
+
+On the band in a chart use Lemma~\ref{lem:advance}
+with $\delta=N^{-E}$. There is time to begin
+earlier since even traversal of the preceding
+factor two in radius costs at least $cN^{-\nu B}$.
+Changing the section time by $\delta$ shifts
+the original position there by $O(N^{B+\nu B}\delta)$,
+using physical velocity $O(r^{\nu+1})$ in
+$v$ units. In making the backward choice of
+$E$ above include this extra factor $N^{\nu B}$,
+which also depends only on $B$. The angular
+change costs at most $O(N^B\delta)$.
+The new trajectory therefore pulls back into
+the specified small initial neighborhood.
+It reaches $N^{B'}$ at least $\delta/2$
+earlier and has remaining lifetime to threshold
+at most $C N^{-\nu B'}<\delta/4$. By continuous
+dependence with polynomial losses up to this
+section the same conclusion with slack holds
+on a ball of initial radius $N^{-D}$.
+For example compare at the same new endpoint
+time to within distance one, then use strong
+growth at half the angular level. There are
+only finitely many choices of $D$ needed.
+The sampling argument of Section~\ref{sec:dense}
+rules this out on increasing $C_*$. Take
+$B_*$ larger than the largest band endpoint.
+\end{proof}

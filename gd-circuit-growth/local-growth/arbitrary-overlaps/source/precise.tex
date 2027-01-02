@@ -1,0 +1,215 @@
+\section{A deterministic correction at high precision}
+\label{sec:precise}
+
+At each possible sequence of switch times we
+will use a deterministic field in $q$ coordinates.
+Its low-degree correction depends on the switch
+times as well as the current subset. A tolerance
+of order $L^{-2}$ in a normalized velocity can
+suffice to analyze regular arrivals \cite{law}.
+Here the finite-width dispersion that keeps points
+away from a saddle can itself be smaller than
+that. We derive a field accurate to any inverse
+power of $N$. This field is a device for analysis;
+the learner does not compute it.
+
+Let $H_\alpha(z)=\prod_j\mathrm{He}_{\alpha_j}(z_j)/
+\sqrt{\alpha!}$ be normalized probabilists'
+Hermite polynomials. Use the vector $M$ of
+$H_\alpha$ with $|\alpha|$ odd below $k$.
+Use $D=\exp(-\Del/2)Q_{\old}$, the Wick polynomial
+in these $q$ coordinates. Here $\Del$ is the
+ordinary Laplacian. In time $\tau=t/d^{k-1}$
+evolve a representative $z$ from a standard
+normal distribution in $\R^q$, with
+\begin{equation}
+  S=D-M^\top l,\qquad
+  l=(\E M M^\top)^{-1}\E M D,\qquad
+  \frac{\dif z}{\dif\tau}=\omega(z^0)\kappa S(z)\nabla S(z).
+                                                     \label{eq:small}
+\end{equation}
+Use a smooth cutoff on initial norm, one up to
+$N^{1/(20k)}$ and zero above twice that.
+At switches keep the positions and recompute
+the moments with the new polynomial. For bounded
+$v=k\nu\kappa R^\nu\tau$, $l$ and its derivative
+in $v$ are $O(N^{1-k})$ between switches. On
+corresponding intervals its change at a fixed
+time due to shifting earlier switches by at most
+$\Delta$ is $O(N^C\Delta)$, with fixed $C$
+independent of our future stopping exponent $A$.
+Indeed on the cutoff the motion is $o(1)$ with
+speed in $v$ at most
+$C N^{1-k}(1+|z^0|^{2k-1})$ while $|l|\le1$.
+All fixed moments of the displacement are thus
+controlled in each fixed $L^p$ by $O(N^{1-k})$.
+The matrix is initially identity, and the initial
+right side vanishes for every subset by Gaussian
+orthogonality. This closes the bounds by
+continuation and differentiation. For switch
+stability, in the supremum norm on displacements
+on the cutoff support, the moment map has bounded
+derivative by Gaussian moments and the row
+velocity in $v$ has bounded Lipschitz constant
+by the small cutoff exponent. Integrate over
+mismatched intervals and apply Gronwall.
+These arguments also give existence and
+uniqueness by the Lipschitz differential
+equation theorem.
+
+For the competition itself start the points at
+$y_i^0=V^\top(\sqrt d\,w_i^0)/R$ and use
+\begin{align}
+  P_v(y)&=R^{-k} S(Ry),&
+  \frac{\dif y_i}{\dif v}
+          &=\frac{P_v(y_i)\nabla P_v(y_i)}{k\nu}.
+                                                     \label{eq:field}
+\end{align}
+Use no cutoff in this equation. The ideal
+calculation switches immediately at radius
+$\HH=N^A$, removing each winner and recording
+the new teacher by which maximum it approaches.
+We use an arbitrary convention on failure of
+this procedure. For $r=|y|\ge1/2$,
+\begin{equation}
+  r^{-k} P_v(r\theta)=Q_{\old}(\theta)
+                  +O(N^{-1}r^{-2})                 \label{eq:normal}
+\end{equation}
+with the same error in any fixed number of
+angular and log-radius derivatives, and in
+one time derivative within a stage. This uses
+the finite Wick expansion and the estimate
+on $l$. The field differs from the Hermite
+field without the moment correction by at
+most $C N^{-k}(1+r)^{\nu-1}$.
+
+\begin{lemma}\label{lem:precise}
+In the independent trajectory comparison of
+\cite{agg} for a prescribed schedule, on paths
+with logarithmic scaled displacements and
+$\int (1+\max_i |y_i|)^\nu\,\dif v=O(\log N)$,
+one can use \eqref{eq:field} with additional
+errors smaller than $N^{-J}$ for every fixed
+$J$, with probability tending to one. Here
+$y_i$ is the projection of the full scaled
+trajectory divided by $R$. This is uniform
+over the schedules and through the stated
+bounds, taking the cutoff in that comparison
+above the powers used. The perpendicular
+scaled motion is also smaller than every
+fixed inverse power of $N$.
+\end{lemma}
+
+\begin{proof}
+We compare the moment equations before using
+any sampled row. In full scaled coordinates $g$
+the signed low list $\mathfrak m$ of \cite{any}
+consists of square-free monomials of odd degrees
+below $k$, with signs constant by degree.
+At the initial Gaussian law this is an orthonormal
+list. In the full Gaussian evolution associated
+to the trial calculation \eqref{eq:small},
+keep all perpendicular coordinates unchanged.
+The low polynomial $l^\top M(V^\top g)$ is
+in the full Gaussian chaos below $k$ and
+is approximated by a coefficient vector $l^d$
+on $\mathfrak m$. Specifically, project its
+Wick tensor on distinct indices in each
+degree, incorporating the signs. This loses
+$O(d^{-c})$ in Gaussian second norm for some
+$c>0$, since repeated-index squared products
+are bounded by a constant times the squared
+maximum row norm of $V$. The actual bit
+polynomial $Q_d$ of the exact center likewise
+differs from $D(V^\top g)$ by $O(d^{-c})$ in
+this norm by the tensor comparison of \cite{agg}.
+These assertions concern the initial full
+Gaussian as an argument of the polynomials.
+They hold for all derivative tensors in every
+fixed Gaussian $L^p$, by the Wick isometry and
+hypercontractivity. They persist along the
+trial law by Taylor expansion at the initial
+Gaussian and bounded displacement moments.
+
+At the trial law, $D(V^\top g)-l^\top M(V^\top g)$
+is orthogonal to every full low monomial:
+condition on the current projected coordinates
+and integrate the independent perpendicular
+Gaussian. The conditional expectation is a
+polynomial in the projected coordinates of
+odd degrees below $k$ by sign symmetry of
+the perpendicular Gaussian. Thus the trial
+full normal equation has residual $O(d^{-c})$
+in Euclidean norm by testing any unit coefficient
+vector and using its bounded second norm.
+
+For detail on stability, let $g^0$ be the
+full initial vector and $Z,\widetilde Z$ the
+actual cutoff moment path and trial path.
+Both have bounded moments of every fixed
+order in their displacements by \cite{any}
+and \eqref{eq:small}. The difference between
+the actual low coefficient vector and $l^d$
+is at most
+\begin{equation}
+        C\left(\|Z-\widetilde Z\|_{L^2}
+                                        +d^{-c}\right).
+                                                     \label{eq:coeff}
+\end{equation}
+Indeed test the normal equations against an
+arbitrary unit vector. All gradients of the
+tested polynomial products along the joining
+segment have bounded $L^2$ norm by Taylor
+expansion and the moment bounds. Apply
+Cauchy--Schwarz and the bounded inverse of the
+full moment matrix.
+
+We justify comparing the velocities in $L^2$
+without large cutoff factors. In both laws
+exclude initial points where the sum of the
+norms of the jets at initialization of the
+current polynomial, current low correction
+or trial polynomials exceeds $N^{1/(20k)}$
+at any time. Also exclude where the initial
+projected norm exceeds this value. The
+probability is smaller than every fixed inverse
+power of $N$. Indeed these jet suprema have
+all fixed moments by hypercontractivity,
+using integration of the jet of the coefficient
+derivative on each stage as in \cite{tensor}.
+Away from this event both paths have
+displacement $o(1)$ by continuation, and the
+cutoffs are inactive. In $v$ time the Lipschitz
+bound on the good set is $O(1)$, since the
+jet factors are at most $C N^{1/(20k)}$ and
+the velocity has a factor $O(N^{1-k})$.
+For the coefficient difference use the $L^2$
+bound on the corresponding initial Gaussian
+jets multiplied by this same small factor
+and the good jet bound. On the excluded set
+the velocity cost in $L^2$ is smaller than
+every inverse power of $N$ by H\"older and
+the moment bounds. Integration of
+\eqref{eq:coeff} and Gronwall therefore give
+$\|Z-\widetilde Z\|_{L^2}=O_J(N^{-J})$ for
+every $J$, and the same coefficient accuracy.
+All these bounds are deterministic and uniform
+for boundedly many switches.
+
+At the sampled starts the jets of the difference
+have the same accuracy to arbitrary logarithmic
+orders by Gaussian hypercontractivity at moment
+$C\log d$. Use a polynomial mesh for the
+deterministic schedules as in \cite{any}, with
+switches rounded on the empirical comparison
+grid. Taylor expansion gives the assertion
+through logarithmic scaled displacements. In
+particular the field perpendicular to $V$
+is smaller than every fixed inverse power
+of $N$. Integrating it and using the logarithmic
+Gronwall cost on the retained trajectories
+proves the lemma. Here the cutoff on the trial
+moment law was used only in expectations;
+the pointwise fields compared have no such
+cutoff on sampled points.
+\end{proof}

@@ -1,0 +1,173 @@
+
+\section{Consequences for training}\label{sec:training}
+
+Here is the promised procedure without a regularity
+test for arrival directions or candidate times.
+We use the training regime and fitting theorem of
+\cite{regular}. The details below specify the
+implication of Theorem~\ref{th:main} for that theorem.
+
+\subsection{Training}
+
+Embed the $p$ bits in $d$ independent uniform signs,
+with support unknown to the learner. Let $|Y|\le C$
+with conditional mean $f$, whose odd nonlinear part
+equals the fixed $F$ on those $p$ signs. Linear and
+even parts can involve other inputs. Use the student
+\[
+ \sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+   a_i^0\sim N(0,1/m),\qquad w_i^0\sim N(0,I_d/d)
+\]
+with independent initialization and one independent
+sample of $n$ iid pairs. Update all entries at a
+single step size $\eta$ by the gradient of half
+the sample mean squared error. Take
+\[
+   m=\lceil d^{2+\alpha}\rceil,\quad 0<\alpha\le1/100,
+     \qquad n\ge d^{3+\epsilon},\quad
+        0<\eta\le d^{-600},\quad n,\eta^{-1}\le d^{O(1)}
+\]
+for fixed $\alpha,\epsilon>0$. Write $G_0$ for an independent
+standard normal. Define
+\[
+ c_3=-\E\phi'''(G_0),\qquad
+ \sigma^2=\E\phi(G_0)^2-(\E\phi'(G_0))^2,\qquad
+ \kappa=c_3^2/\sigma^2 .
+\]
+Use time and threshold
+\[
+  L=\log m,\quad R=\sqrt{2L},\quad K=L^{30},
+  \qquad v=12\kappa R^4\eta\,(\text{update count})/d^2.
+\]
+Record each row once at displacement $K/\sqrt d$
+from its initial value. In $v$ units use
+$V_0,V_1,\ldots$ for the ordered times. Rank the
+rows by the initial calculation
+$B_Q(\sqrt d(w_i^0)_I/R)$, where $I$ denotes the
+$p$ relevant bits.
+
+\subsection{Capture of an arriving neuron}
+
+The first center is empty. In testing a new fit,
+adjoin $G_0$ as an extra input to the old list and
+new neuron. Project off all linear terms including
+$G_0$ in the objective $J_F$. Use the old cubic
+$D$ (initially $Q$) and orient the arriving direction
+$b$ so that $D(b)>0$. Start unit-rate negative
+gradient flow in all these parameters with the
+old list at its current center and the extra neuron
+at
+\[
+        \text{input weights }(s b,1),\qquad
+        \text{readout }s^3 c_3 D(b)/\sigma^2 .
+\]
+Run until its internal radius reaches a sufficiently
+small fixed positive value, and take the limit of
+this exit point as $s\downarrow0$. The entrance
+result of \cite{regular} gives this point at a
+positive peak. Continue the limiting trajectory by
+the same gradient flow.
+
+The capture test is that this trajectory enters the
+basin of a stable fit of the enlarged list with
+all extra coefficients zero and positive Hessian
+also in the extra input directions. Equivalently it
+reaches a sufficiently small strongly convex
+neighborhood of that fit. For the next step use
+the new list, which may have changed all previously
+fitted neurons. If some required capture fails,
+the following prediction is only for the successfully
+completed prefix.
+
+\subsection{The random limiting procedure}
+
+Take $S_1,S_2,\ldots$ to be successive partial sums
+of independent rate-one exponentials. Start with
+rank one, direction $e$. Perform the capture test.
+For the remaining ranks start at
+\[
+            x_i=(2\log(S_i/S_1))^{-1/4}e,\qquad i\ge2.
+\]
+At each subsequent step $j=1,\ldots,q$ with current
+residual cubic $D$, compute
+\[
+          \Delta_j=\min_{i\ \mathrm{remaining}} B_D(x_i).
+\]
+For the minimizing rank take direction $b_D(x_i)$,
+oriented positively. Remove this rank and replace
+every other $x_i$ by $\cF_D^{\Delta_j}(x_i)$.
+Use the captured fit at the minimizing direction
+for the next step. Only finitely many candidates
+can arrive in any bounded total time since their
+initial radii tend to zero and $\dot r\le C r^5$
+for the finite set of fields.
+
+\begin{corollary}\label{cor:train}
+Assume \eqref{eq:p}. For almost every $F$, at every
+step through $q$ after the first, as long as the
+preceding captures succeed, the minimum is almost
+surely attained uniquely, is finite, and the oriented
+direction is a nondegenerate positive peak. Thus the
+only remaining test at each such arrival is capture.
+
+If all the required captures succeed almost surely,
+one may couple training and the random procedure
+so that the recorded ranks agree with probability
+tending to one, with directions agreeing to $o(1)$
+up to sign. Writing
+\[
+ T=Q(e)^{-2},\qquad M=\nabla_{\sph}^2 B_Q(e),\qquad
+        W=\frac{(4T)^{(p-1)/2}}{\sqrt{\pi\det M}},
+\]
+one has jointly
+\[
+   \frac{L(V_0-T)}{2T}-\tfrac12\log L
+                    =\log(S_1/W)+o_{\Pp}(1),\qquad
+    L(V_j-V_{j-1})=\Delta_j+o_{\Pp}(1)
+                              \quad(1\le j\le q).
+\]
+At each completed fit, after allowing time for the
+transition, the trained prediction is
+$\Pi f+G(\omega)+o(1)$ in test second norm, with the
+trained neurons within $o(1)$ of the captured list
+up to joint sign changes of the individual neurons.
+Here $\Pi$ uses all $d$ input bits. Each completed
+step strictly decreases limiting test squared error.
+For $p\ge7q$ the same conclusions hold on imposing
+the full-rank Jacobian condition on the captured
+fits used to supply the subsequent cubics.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{th:main} gives the ray condition of
+\cite{memory} for all finite lists of these stable
+fits, and gives nonzero values at the initial
+mark $e$ for all later cubics. The first mark law is
+a point mass and $M$ is positive definite by the
+initial peak result there. The successive crossing
+theorem and its continuation corollary give the
+claims for the random procedure, simultaneously
+on all words in this finite list of cubics. There
+are only finitely many possible captured lists
+at each length as proved in Section~\ref{sec:rank}.
+The distributional transfer of \cite[corollary on
+the distribution of the fitted path]{regular}
+therefore applies with no other arrival hypotheses,
+including for the branch-dependent fits. One can
+observe, for example, at $V_j+L^{-3/2}$, since
+the transition intervals have length $O(L^{-2})$
+and the rescaled gaps are strictly positive in
+the limit.
+\end{proof}
+
+\paragraph{What remains distribution-specific.}
+This conclusion requires no lower bound, uniform
+in the label, on the nonzero residual correlations.
+The constants and the width at which the law is
+accurate can be very unfavorable near an exceptional
+label. Structured teachers and discrete truth tables
+may fall exactly on such sets. The geometric
+calculation also says nothing about the probability
+that the joint fitting flow settles at a finite
+stable center. Those are separate questions about
+the distribution of labels and the nonlinear dynamics
+of the fitted features.

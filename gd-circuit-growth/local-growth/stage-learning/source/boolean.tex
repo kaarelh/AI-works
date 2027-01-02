@@ -1,0 +1,60 @@
+\section{Deterministic Boolean labels}
+\label{sec:boolean}
+
+The preceding lower bounds used sign labels drawn
+independently at their conditional means. The same
+rates hold in the worst case over deterministic
+Boolean functions. It suffices to consider
+polynomial $n$, since for $n>d^{2k}$ the
+inverse-power allowance covers the lower bound.
+
+For each parameter value in either lower bound
+draw signs once and for all at every input, with
+the given conditional means, independently across
+inputs. The result is a random deterministic truth
+table. Given the table, use the uniform distribution
+on inputs and its deterministic labels. On distinct
+sample inputs the averaged data law agrees with
+the original random-label experiment. Moreover
+this agreement includes a fresh test input when
+it too is distinct. Any collision among these
+$n+1$ inputs has probability at most
+$(n+1)^2/2^d$.
+
+We justify that the rare collisions have negligible
+effect on expected loss. As above assume the learner
+returns a predictor of norm at most two. This is
+a restriction without loss also in the deterministic
+experiment. On banks where \eqref{eq:dec} gives
+the readout bound for all predictors, the returned
+pointwise prediction is bounded by $C\sqrt m$
+by Cauchy--Schwarz and boundedness of tanh.
+The readout bound is a property of the bank
+alone and can be imposed independently of the
+labels. On its complement, of probability at most
+$d^{-c}$, both experiments have bounded expected
+test loss conditional on the bank by the second
+norm bound. Consequently the learner's expected
+test loss changes by at most an inverse power.
+
+For the comparator there is a useful one-sided
+inequality. Conditional on the parameter value
+and bank, the expected optimal risk for the random
+table is at most the optimal risk for random labels,
+by taking the infimum outside the expectation.
+Thus the learner's average excess in the random
+table experiment is at least its excess in the
+random-label experiment minus an inverse power.
+At least one deterministic truth table gives this
+lower bound. This proves Theorem~\ref{th:main}.
+\hfill$\square$
+
+\paragraph{Interpretation.}
+The procedure uses the local Gaussian bank to
+restrict the form of the population correlation
+that has to be estimated. It does not require the
+examples to determine the full empirical geometry
+of the parameter ball. The theorem concerns a
+statistical optimum. The sample size for an efficient
+algorithm or for gradient descent to achieve this
+same risk remains a separate question.

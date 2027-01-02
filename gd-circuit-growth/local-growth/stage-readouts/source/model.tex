@@ -1,0 +1,218 @@
+\section{Local optimization with prescribed readouts}\label{sec:model}
+
+\subsection{Parameters and state}
+
+Let $X$ be uniform on $\{\pm1\}^d$. Consider a real
+target $f=f(X)$, deterministic with $\|f\|_2\le d^{o(1)}$,
+using population second norm. Euclidean length will be
+denoted by $|\cdot|$. Fix odd $k\ge3$ and $0<\delta<1$.
+Take $m$ hidden neurons with
+\[
+ d^{k-2+\delta}\le m\le d^{k-\delta},\qquad
+ Z(w)(X)=\phi(w^\top X),\qquad \phi=\tanh.
+\]
+Initial rows $w_i^0$ are independent $N(0,I_d/d)$.
+
+The current state is as follows. Write $\Pi_l$ for
+projection on the span of $\chi_S(X)=\prod_{j\in S}X_j$
+for $|S|=l$. Write $\low,\high,\ev$ for projection
+on the odd levels below $k$, the odd levels from $k$
+up, and the even levels, respectively.
+\begin{enumerate}
+\item The current position of every row in a set called
+the bulk is within $d^{-1/2+o(1)}$ of its initial position.
+\item The other $q\le d^{o(1)}$ rows are called old.
+Their positions in some ordering are each within $d^{-c}$
+of vectors $v_1,\ldots,v_q$ in a list from a deterministic
+family of at most $\exp(d^{o(1)})$ lists.
+\item The map $Ua=\sum_{j=1}^q a_j\high Z(v_j)$ has
+smallest singular value at least $d^{-o(1)}$ when
+$q>0$.
+\end{enumerate}
+The state, list, assignment to old rows and bulk, and
+all readouts can be chosen adaptively. Here and throughout
+$d^{-c}$ means a bound by some fixed inverse power,
+whose exponent may decrease. All powers in the
+assumptions and bounds denoted $d^{o(1)}$ are fixed
+in advance.
+
+Fit the lower odd levels and old features first. Write
+\begin{equation}\label{eq:baseline}
+ a^0=\arg\min_a\|\high f-Ua\|_2,\qquad
+ F_*=\low f+Ua^0,\qquad
+ A=\high f-Ua^0,\quad R_*=\|A\|_2^2+\|\ev f\|_2^2.
+\end{equation}
+Thus $R_*$ is the squared error of $F_*$. Old readouts
+can be free or fixed. For free old readouts, let
+$\remov$ denote projection in $\high L^2$ off the image
+of $U$. For fixed old readouts, use $a=a^0$ or any
+given vector within $d^{-c}$ of $a^0$, and let $\remov$
+be the identity on $\high L^2$. In both cases $\remov A=A$.
+
+\subsection{The scale of the move}
+
+Prescribe readouts $s b_i$ on the bulk. Here $s$ is an
+overall scale, and $b$ is a vector, extended by zero to
+the old slots. We allow $s$ to be a function of $d$.
+Take $u>0$ with both $u$ and $1/u$ at most $d^{o(1)}$,
+and let
+\begin{equation}\label{eq:radius}
+  r=u(s\sqrt m)^{-1/k},\qquad 0<s\le d^{o(1)},\qquad
+           s\sqrt m\,r\,d^{-(k-3)/2}\ge d^{c}.
+\end{equation}
+In particular $r\le d^{-c}$ and $dr^2\ge d^c$.
+The last condition ensures that the lower levels can be
+fitted with these readouts. It holds for $s=1$ throughout
+the width range. At $k=3$ it just requires $s\sqrt m$
+to grow at least as a fixed power.
+
+Allow each hidden row to move a distance at most $r$
+from its current position. One may instead keep the old
+hidden positions unchanged. The predictor takes the form
+\[
+ F=\sum_{i\ {\rm bulk}} s b_i Z(w_i)+\sum_{j=1}^q a_j Z(\tilde v_j).
+\]
+Here $w_i,\tilde v_j$ are the positions after the moves.
+Denote the infimum of $\|f-F\|_2^2$ by $\opti(b)$, with
+the state, $s$ and $u$ understood.
+
+\subsection{The variational formula}
+
+On the unit Euclidean ball $\bbB$ put
+\[
+ p_l(y)=\sum_{|S|=l}\Big(\prod_{j\in S}y_j\Big)\chi_S,\qquad
+ M_l\mu=\int_{\bbB} p_l(y)\,\dif\mu(y).
+\]
+Use finite signed measures $\mu$ on this compact ball.
+Let $\M(t)$ denote those of total variation at most
+$t$ with $M_l\mu=0$ at each odd $l<k$. Define the
+Gaussian constants
+\[
+ c_l=\E\phi^{(l)}(G),\qquad
+ \sigma^2=\E\phi(G)^2-\sum_{l<k}c_l^2/l!,\qquad
+ L=c_k u^k,\qquad G\sim N(0,1).
+\]
+Thus $\sigma^2>0$ is a Hermite tail, and $c_l$ is
+signed and nonzero at every odd level. This last
+property follows, for example, from the integral
+in Section~\ref{sec:gauss}. Finally let
+\[
+ H b=\sum_i b_i\high Z(w_i^0),\qquad
+              \rho(b)=\frac1{\sqrt m}\sum_i |b_i|.
+\]
+
+\begin{theorem}[Prescribed readouts]\label{th:fixed}
+Suppose $|b|\le d^{o(1)}$. With probability tending
+to one over initialization,
+\begin{equation}\label{eq:pres}
+ \opti(b)=\|\ev f\|_2^2+
+       \min_{\mu\in\M(\rho(b))}
+       \|A-\remov(sH b+L M_k\mu)\|_2^2+O(d^{-c}).
+\end{equation}
+The statement holds simultaneously for all admissible
+states, scales and readouts with $\rho(b)\ge d^{-c_0}$,
+for some sufficiently small fixed $c_0>0$. The lower
+bound on $\opti$ holds for every such $b$ without the
+condition on $\rho(b)$.
+
+When $\max_i s|b_i|\le d^{-c}$ the expression simplifies to
+\begin{equation}\label{eq:diff}
+ \opti(b)=\|\ev f\|_2^2+\sigma^2s^2 |b|^2+
+       \min_{\mu\in\M(\rho(b))}
+       \|A-L\remov M_k\mu\|_2^2+O(d^{-c}),
+\end{equation}
+with the same convention on $\rho(b)$.
+\end{theorem}
+
+The term $sH b$ describes the part of the original
+random features left in the fit. For individually
+small readouts one can account for it simply as noise
+of variance $\sigma^2s^2|b|^2$. The constraint
+$\rho(b)\ge d^{-c_0}$ is essential to the form of
+the result. For example, with $b=0$ and no old neurons
+one cannot even fit a single bit. All the minima over
+measures are attained by compactness, since all the
+moments are continuous for weak convergence on a fixed
+total variation ball.
+
+\begin{theorem}[Using the training sample]\label{th:sample}
+Let $f=\E[Y\mid X]$, $|Y|\le d^{o(1)}$, and observe
+$n$ independent copies of $(X,Y)$ independent of
+initialization, with $d^{k+\epsilon}\le n\le d^{O(1)}$
+for fixed $\epsilon>0$. With probability tending to
+one, the same statements hold for the infimum of
+the empirical squared error against $Y$, adding
+$\E(Y-f)^2$ to each formula.
+Moreover for each $F$ as above
+\begin{equation}\label{eq:emp}
+ \left|\Emp(F-Y)^2-\E(F-Y)^2\right|
+                        \le d^{-c}(1+\|F\|_2^2).
+\end{equation}
+Here $\Emp$ denotes the sample average. Thus the
+actual training sample used to reach a state can be
+reused to choose the local fit.
+\end{theorem}
+
+\subsection{A single fitted multiplier}
+
+\begin{corollary}\label{cor:scalar}
+Let $s=1$ and consider readouts $b=\tau\beta$,
+where $|\beta|=1$, $\rho(\beta)\ge d^{-o(1)}$ and
+$\max_i|\beta_i|\le d^{-c}$. Allow the common
+multiplier $\tau$ to be chosen freely, even just
+among nonnegative values. The optimal error is
+\begin{equation}\label{eq:mult}
+ \|\ev f\|_2^2+\min_{\mu}
+       \left(\|A-L\remov M_k\mu\|_2^2+
+        \frac{\sigma^2}{\rho(\beta)^2}\|\mu\|_{\TV}^2\right)
+                      +O(d^{-c}).
+\end{equation}
+The measures must have the same vanishing lower moments,
+with no constraint on total variation. The empirical
+version of Theorem~\ref{th:sample} holds as well.
+\end{corollary}
+\begin{proof}
+At $s=1$ the unrestricted coefficient bound of
+\cite[section on unrestricted readouts]{static} gives
+$|b|+|a|\le d^{o(1)}\|F\|_2$. That paper's uniform
+empirical comparison also applies. Thus it suffices
+to optimize over subpolynomial $|\tau|$, provided
+we construct a fit of subpolynomial loss. The lower
+bound now follows from \eqref{eq:diff} since any
+admissible $\mu$ costs at least
+$|\tau|\ge\|\mu\|_{\TV}/\rho(\beta)$. For the upper
+bound take this value of $\tau$ for a minimizing $\mu$,
+increasing it to $d^{-c_0/2}$ if smaller. The optimizer
+has total variation at most $\rho(\beta)\|A\|_2/\sigma$
+by comparison to zero. The increase costs at most
+$d^{-c}$ and ensures applicability of the upper bound.
+\end{proof}
+
+Under completely free readouts \cite{static}, the
+penalty coefficient is $\sigma^2$. Thus restricting
+the fit to one scalar has a very specific price.
+The coefficient is unchanged for equal magnitudes.
+Signs are immaterial, since the displacement of a
+neuron can always be reflected.
+
+\paragraph{An intermediate restriction.}
+The magnitudes $|b_i|$ could instead be restricted
+to intervals $[l_i,h_i]$ with $0\le l_i\le h_i$,
+$|h|\le d^{o(1)}$, $\max h_i\le d^{-c}$ and
+$\rho(h)\ge d^{-o(1)}$. Use $s=1$ and zero both
+bounds in the old slots. Signs can be prescribed.
+Then replace the penalty in \eqref{eq:mult} by
+\[
+ \sigma^2\min\left\{\sum_i t_i^2:
+    l_i\le t_i\le h_i,\ \sum_i t_i\ge\sqrt m\|\mu\|_{\TV}\right\},
+\]
+infinite if infeasible. Indeed \eqref{eq:diff} gives
+the lower bound. For attainment mix the optimal $t$
+with $h$ in proportion $d^{-c_0/2}$ to guarantee the
+required lower bound on $\rho$, at inverse-power cost.
+This penalty is explicit. Set $t_i=l_i$ if sufficient.
+Otherwise clip a common threshold to $[l_i,h_i]$
+at each coordinate and choose it so the sum constraint
+holds with equality. Subtracting twice this threshold
+times $\sum_i t_i$ from the objective before the factor
+$\sigma^2$ shows optimality by coordinatewise minimization.

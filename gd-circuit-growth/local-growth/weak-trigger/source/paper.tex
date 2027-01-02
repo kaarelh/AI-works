@@ -1,0 +1,225 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When a vanishing signal triggers a constant gain in gradient descent},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{When a vanishing signal triggers a constant gain in gradient descent}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\sph}{\mathbb S}
+\newcommand{\epsi}{\varepsilon}
+\newcommand{\EE}{\mathcal E}
+\begin{abstract}
+For ordinary tanh networks there is a setting in which
+gradient descent achieves a constant improvement after
+a first discovery exactly when an optimizer with
+knowledge of the target can achieve one within a specified
+local radius. We exhibit a sharp limit to this criterion
+for changing targets. The best local gain vanishes,
+yet a neuron which almost made the first discovery
+can use a small cubic correlation to reach a strong
+degree-five feature. At width $m$ the transition on
+the original time scale occurs at cubic strength
+$(\log m)^{-1/2}$. We compute the limiting delay law
+on both sides of the transition. The example uses
+ten bits for real labels, or $O(\log\log m)$ bits
+for a deterministic Boolean function. It uses one
+training set, one step size, Gaussian initialization
+and updates of all parameters.
+\end{abstract}
+
+\section{A limitation of a local learning criterion}
+
+Let $X$ consist of $d$ independent uniform signs.
+Train the fully connected network
+\[
+     F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+     \phi=\tanh,\qquad w_i^0\sim N(0,I_d/d),\qquad
+     a_i^0\sim N(0,1/m)
+\]
+with independent initialization. Use simultaneous
+gradient steps in all entries with step size $\eta$ on
+the average half squared error of one independent
+set of $n$ iid labeled examples. Fix $0<\alpha\le1/100$
+and $\epsilon>0$, with
+\[
+ m=\lceil d^{2+\alpha}\rceil,\qquad n\ge d^{3+\epsilon},
+ \qquad 0<\eta\le d^{-600},\qquad n,\eta^{-1}\le d^{O(1)}.
+\]
+Use population squared error $\EE(F)=\E[(Y-F(X))^2]$
+on a new example. At a given state let $\mathcal G$
+be the maximum possible reduction in that error by
+moving each input row a distance at most $m^{-1/6}$
+from its present value, allowing arbitrary readouts.
+We use supremum if needed. This comparison allows
+full knowledge of the target.
+
+For fixed targets on a fixed number of bits,
+after a regular earlier discovery, $\mathcal G$
+is bounded below by a positive constant exactly
+when the residual has a nonzero cubic \cite{next}.
+In that case continued training reduces the test
+error by a constant within $O(t_0)$ time, where
+\[
+   L=\log m,\quad R=\sqrt{2L},\quad
+   t_0=\frac{d^2}{12\kappa R^4},\qquad
+   \kappa=\frac{c_3^2}{\sigma^2},
+\]
+\[
+ c_3=-\E\phi'''(G)>0,\qquad
+ \sigma^2=\E\phi(G)^2-(\E\phi'(G))^2>0
+\]
+and $G$ is standard normal. Write $t=\eta\cdot\#\text{steps}$
+and $v=t/t_0$. A cubic that tends to zero raises
+a different question. A neuron can already have
+an unusually large projection on its inputs.
+We show that this changes the answer.
+
+\begin{theorem}[Separation and timing]\label{th:main}
+Fix $b_1>0$ and let $L^{-b_1}\le\epsi_d=o(1)$.
+There are bounded real labels on ten bits and,
+separately, deterministic odd Boolean labels on
+$O(\log L)$ bits with the following properties.
+For either construction the first discovery gives
+a stable single-neuron fit with an additional
+linear part, at $v=V_0=T+o_{\Pp}(1)$ for a constant
+$T>0$. At its completion the residual cubic has
+strength $(1+o(1))\epsi_d$ in the normalization
+below. The best local gain satisfies
+\[
+                    \mathcal G=\Theta(\epsi_d^2)
+\]
+with probability tending to one.
+
+Yet continued gradient descent makes a further
+constant improvement. There are constants
+$g_0,C_*>0$ such that for every fixed
+$0<g'<g_0$ the first time $V_{g'}$ after completion
+at which the test squared error has fallen by
+$g'$ from its completion value satisfies
+\begin{equation}
+       L\epsi_d^2 (V_{g'}-V_0)
+                   \ \Longrightarrow\ C_*\operatorname{Exp}(1).
+                                                   \label{eq:time}
+\end{equation}
+These times are in units of $v$. One can use
+either first arrival or completion for $V_0$.
+The first arrival can be recorded by the first
+neuron whose scaled input displacement
+$\sqrt d\,|w_i-w_i^0|$ reaches $K=L^{40+10b_1}$.
+A further $L^{-2}$ units of $v$ suffice for
+completion. The dyadic rounding in the Boolean
+construction only changes the cubic strength by
+a relative $o(1)$.
+\end{theorem}
+
+In particular when $\sqrt L\,\epsi_d\to\infty$
+the second gain occurs in $o_{\Pp}(t_0)$ additional
+physical time. For $\sqrt L\,\epsi_d\to z<\infty$
+the probability of a gain by an additional $h t_0$
+for fixed $h>0$ tends to
+$1-\exp(-h z^2/C_*)$. All times in the theorem
+are polynomial with high probability. This
+example rules out a uniform implication from a
+constant training gain on this scale to a constant
+local gain at the stated radius. It does not
+contradict the fixed-target equivalence.
+
+\paragraph{Mechanism.}
+The target consists of one ordinary tanh feature,
+a small cubic and a degree-five component of fixed
+strength. We choose the last two terms orthogonal
+to the tangent of the tanh feature. The first fit
+therefore leaves exactly those terms. One competitor
+has grown by a factor of order $L^{1/4}$ over
+the original extreme scale. The time for a cubic
+to act decreases as the fourth power of that factor,
+whereas weakening the cubic by $\epsi_d$ increases
+time by $\epsi_d^{-2}$. Having reached physical
+radius of order $\sqrt{\epsi_d}$, the neuron can
+continue under the degree-five term alone. We use
+the two terms together throughout this last
+passage to avoid a gap in the comparison.
+
+\input{target}
+\input{race}
+\input{growth}
+\input{boolean}
+\input{refs}
+\end{document}

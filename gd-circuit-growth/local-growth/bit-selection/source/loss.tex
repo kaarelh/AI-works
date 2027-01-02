@@ -1,0 +1,131 @@
+
+\section{Test loss and local moves}
+
+At any of the stages in question the high part
+of the bulk output has norm $o(1)$ by the high
+frame and the readout bound. Its linear part is
+within $o(1)$ of the linear residual from the
+teacher and winner, by the expression for
+$\lambda_0$ and the low lag bound. Thus the
+test loss agrees with $J_d(a,w)$ up to $o(1)$.
+By \cite[angular equation for discrete inputs]{bit}
+we have uniformly in the neighborhood
+\[
+ J_d(a,w)=J(\theta)
+      -\tfrac1{12}\E\partial_Z^4(R_\theta^2/2)
+                              \sum_i v_i^4
+      +O\big(\sqrt{Q_0/d}+M^2Q_0\big).
+\]
+This formula follows by replacing signs by
+Gaussians through fourth order after subtracting
+the limiting linear projection. At elapsed time
+zero the correction is vanishing. At $T_\delta$
+we have $\sum v_i^4=\delta^4+o(1)$ and
+$\theta=\theta_*+O(\delta^4)+o(1)$ by
+\eqref{eq:th} and \eqref{eq:Q}. Since $J$ is
+stationary at $\theta_*$, this proves the loss
+claims, including a strict further gain on replacing
+$\delta$ by $2\delta$ in bounded physical time.
+
+\paragraph{A useful cubic direction.}
+Write $A=P(f(g^\top X)-a\phi(w^\top X))$ at the
+stage in question. At $t_b$,
+\begin{equation}\label{eq:cubic}
+      \ips{A}{(e^\top X)^3}
+          =-a_* r_*^3\,
+             \E\phi'''(\sqrt{u_*^2+r_*^2}\,Z)+o(1).
+\end{equation}
+Indeed $P(e^\top X)^3$ differs from
+$\Hz_3(e^\top X)$ in second norm by at most
+$2(\sum e_i^6)^{1/2}$, by expanding the linear
+part. Use the two-dimensional central limit theorem
+for $(g^\top X,e^\top X)$ with vanishing largest
+coordinates and bounded moments, then Gaussian
+integration by parts. The expectation in
+\eqref{eq:cubic} is strictly negative. Differentiating
+$\E\phi'(sZ)$ in $s$ gives $s\E\phi'''(sZ)<0$
+for $s>0$ directly from $\phi'=\operatorname{sech}^2$.
+
+At $T_\delta$ the right side of \eqref{eq:cubic}
+changes by $O(\delta)+o(1)$. To see this,
+$|v-e|=O(\delta)+o(1)$. On $I$, the vector of
+coordinate cubes has norm $O(\sqrt L/d)$ by
+the fourth-power bound on nonleaders and their
+maximum $O(m_0)$ there. The quadratic term in
+\eqref{eq:p} restricted to $I$ costs $O(1/d)$.
+The projection on the centered unit tangent of
+$I$ removes the common affine terms, so integrating
+to time $O(d/L)$ changes the normalized restriction
+by $o(1)$ by \eqref{eq:pert} and the bound on
+$\epsilon_i$. The omitted coordinates, mean and
+radius cost $O(\delta)+o(1)$ by the bounds used
+to close the input neighborhood. Now use
+Lipschitz continuity of the gate in second norm.
+Thus at both stages \eqref{eq:cubic} is separated
+from zero.
+
+\paragraph{Implementing the move.}
+Keep the winner fixed. Among the other rows reserve
+four disjoint groups of $\lfloor m/10\rfloor$ rows
+each and reset their inputs to the initial values
+plus
+\[
+      m^{-1/6} d_j e,\qquad
+       (d_1,d_2,d_3,d_4)=(1/2,-1/2,1/4,-1/4)
+\]
+according to group. Give them readouts
+$c_j/\sqrt m$ with $(c_1,c_2,c_3,c_4)=(1,-1,-2,2)$,
+forming an output $H$. This can be multiplied by
+any fixed scalar. These input changes, and resetting
+any remaining row to its initial value, are allowed
+since the previous movements are $O(d^{-1/2}L^C)
+=o(m^{-1/6})$ in physical norm.
+
+For each possible winner index take a deterministic
+choice of groups excluding it and condition only on
+that candidate's original row. The other rows are
+independent Gaussians. The expected $H$ in this
+calculation equals a nonzero constant multiple of
+$(e^\top X)^3$ plus $o(1)$ in second norm. In fact
+each initial preactivation at fixed $X$ is standard
+normal. Taylor expansion of $\E\phi(Z+t)$ uses
+$\sum c_j d_j=0$ and $\sum c_j d_j^3=3/16$.
+The fifth-order remainder costs $O(\sqrt m\,m^{-5/6})$
+in norm by bounded moments. The centered output
+has expected squared norm $O(1)$ by independence.
+Its norm and its inner product with any fixed
+bounded-second-norm label, conditionally on this
+row, are $O(d^{-1/2})$-Lipschitz in the remaining
+standard Gaussian input matrix by the gate Lipschitz
+bound and the bounded readout norm. Gaussian
+concentration gives a bounded norm and vanishing
+centered inner product uniformly over candidate
+indices. Apply this to
+$P(f(g^\top X)-a_*\phi(u_*g^\top X+r_*e^\top X))$.
+It differs from $A$ by $O(\delta)+o(1)$ at the
+two stages. Hence $PH$ has bounded norm and
+correlation bounded away from zero with $A$ for
+sufficiently small fixed $\delta$. Giving it an
+appropriate fixed scalar multiple yields a
+constant improvement in projected loss.
+
+Finally reset the remaining rows and use them to
+fit the linear residual exactly. Their scaled low
+frame has smallest singular value bounded away
+from zero by the initial Gaussian low frame
+bound, simultaneously for each possible omitted
+index and prescribed grouping. The required readout
+norm is $O(1/S_0)$ since the linear residual has
+bounded norm. By the high frame their high output
+is $o(1)$ in second norm. This proves the local
+move assertion and completes Theorem~\ref{th:main}.
+\hfill$\square$
+
+\paragraph{Scope.}
+The proof uses the special permutation symmetry of
+the teacher and an unusually large sample. It
+describes one further gain before any other hidden
+row attains constant signal weight. It leaves open
+the sequence of fits after that gain and whether
+the same time and bit selection hold closer to the
+sample scale needed just for the first feature.

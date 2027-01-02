@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Waiting times and generic directions at every odd degree},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\ang}{\nabla_{\!\sph}}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Waiting times and generic directions at every odd degree}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\cV}{\mathcal V}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\nuu}{\nu}
+
+\begin{abstract}
+At width slightly above $d^{k-1}$ on $d$ input bits,
+with $k\ge3$ fixed and odd, the relevant small-neuron
+equation for a tanh network is driven by a homogeneous
+polynomial of degree $k$. We give the joint law of the
+directions, identities and waiting times of a fixed
+number of successive arrivals in this equation, including
+the effect of changes of the polynomial after each
+fit. We show that regularity of the arrivals follows
+for almost every real label on sufficiently many fixed
+input bits, under a derivative test at the fitted
+neurons. We combine this with a training theorem to
+give a procedure for predicting full-batch gradient
+descent on squared loss, conditional on successful
+capture by a sequence of finite stable fits.
+\end{abstract}
+
+\section{How long until the next neuron?}
+
+A candidate neuron in a wide network may be close
+to learning a feature when another neuron gets there
+first. In a regime where many such candidates keep
+moving under the new residual, the waits between
+successive discoveries are much shorter than the
+time to the first one. Different candidates may
+then win in different orders depending on their
+initial directions and how far they moved during
+each preceding stage.
+
+For cubic signals the resulting law is described
+in \cite{memory}, and regularity of the directions
+for almost every label is studied in \cite{generic}.
+Here we extend the calculation to every odd degree,
+giving the constants in the distribution, the error
+bounds needed for a training comparison, and a
+sufficient test for genericity. A degree is chosen
+once for a given experiment. The successively fitted
+features within that experiment all arise on the same
+degree scale. We do not assume that the data responsible
+for the residuals at different stages are independent.
+
+The first theorem is about a differential equation
+with changes of the driving polynomial. The second
+gives conditions for applying the theorem to the
+residuals of actual fitted neurons. Section~\ref{sec:train}
+uses the training comparison of \cite{seq}.
+
+\input{law}
+\input{proof}
+\input{generic}
+\input{network}
+
+\small
+\begin{thebibliography}{9}
+\bibitem{memory} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../memory-law/paper.pdf}{\emph{Predicting successive
+feature discoveries from the first near misses}}.
+\bibitem{generic} Same authors,
+\href{../generic-discoveries/paper.pdf}{\emph{Generic discovery
+laws for Gaussian tanh networks}}.
+\bibitem{seq} Same authors,
+\href{../successive-degrees/paper.pdf}{\emph{Successive
+discoveries at every odd degree in a wide tanh network}}.
+\end{thebibliography}
+\end{document}

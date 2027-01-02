@@ -1,0 +1,243 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Computing a nearly optimal local change in a wide tanh network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\dif}{\mathrm d}
+
+\title{Computing a nearly optimal local change in a wide tanh network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\low}{\mathsf L}
+\newcommand{\high}{\mathsf H}
+\newcommand{\ev}{\mathsf V}
+\newcommand{\remov}{\mathsf E}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\BU}{\mathbb B}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wh}{\widehat}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\cl}{\operatorname{clip}}
+\begin{abstract}
+We give a polynomial time algorithm for matching
+the best test squared error obtainable by moving
+each hidden row in a wide tanh network a short
+distance and refitting the readouts. At degree
+three on $d$ independent sign inputs, order
+$d^{3/2}\log d$ examples suffice for fixed
+accuracy. At every higher fixed odd degree our
+algorithm attains the information-theoretic
+sample threshold for consistency. We allow
+arbitrary bounded labels and some already
+learned neurons, including neurons learned from
+the same examples. The algorithm estimates a
+small subspace from two independent parts of
+the sample, solves a moment problem there and
+implements the solution with the available neurons.
+We also give a separation from learning by
+bounded statistical queries, even with noiseless
+Boolean labels.
+\end{abstract}
+
+\section{The local learning problem}
+
+Consider a network of the form
+\[
+       F(X)=\sum_{i=1}^m b_i\phi(w_i^\top X),
+           \qquad \phi=\tanh .
+\]
+Suppose each hidden row has a small movement
+budget and the readouts $b_i$ are free. Can we
+compute parameters about as good as the best
+parameters in that neighborhood, as judged by
+their error on fresh examples?
+
+Here is a regime illustrating the three relevant
+sample scales. Let the input consist of $d$
+independent uniform signs, start with $m=d^2$
+independent Gaussian rows of expected squared
+length one, and allow each row to move by
+$d^{-1/3}$. For learning to fixed accuracy under
+squared loss, order $d$ examples suffice in
+principle for arbitrary bounded labels
+\cite{learning}. Yet even order $d^{7/3}$ examples
+can admit a misleading empirical fit
+\cite{samples}. Our algorithm uses order
+$d^{3/2}\log d$ examples. It never optimizes the
+sample loss of the full network. Instead it
+estimates a polynomial of target correlations
+and uses the known distribution of the inputs.
+
+One challenge is that the polynomial has far
+more coefficients than the sample size. Its
+squared sum of coefficients, however, is bounded.
+Only a few directions can have a large effect.
+We estimate the subspace containing them by a
+matrix of products of correlations across two
+independent samples. This operation also helps
+explain why it matters how the learner can
+access the labels. Estimating ordinary scalar
+expectations to the accuracy suggested by the
+sample size can be insufficient even for weak
+learning here.
+
+\subsection{Setup and results}
+
+Let $X$ be uniform on $\{\pm1\}^d$, $|Y|\le1$,
+$f(X)=\E[Y\mid X]$. The label law can change with
+$d$. Write $\RR(F)=\E(F(X)-Y)^2$ for the risk on
+a fresh example. Fix an odd integer $k\ge3$ and
+$0<\delta<1$. Take
+\[
+        d^{k-2+\delta}\le m\le d^{k-\delta},
+       \qquad r=m^{-1/(2k)}.
+\]
+Draw $m$ independent initial rows $g_i\sim N(0,I_d/d)$,
+independently of $n$ iid examples of $(X,Y)$.
+At positions $z=(z_i)$ define
+\[
+ \mathcal K(z)=\left\{F:\quad
+      |w_i-z_i|\le r,\ b_i\in\R\ (1\le i\le m)\right\}
+\]
+using the architecture above and Euclidean length.
+We seek small \emph{excess}
+$\RR(F)-\inf_{F'\in\mathcal K(z)}\RR(F')$.
+The learner receives the examples, $g$ and $z$.
+
+\begin{theorem}[Polynomial time]\label{th:main}
+At $z=g$, for some constant $C$ and any
+\[
+  (\log d)^{-1/(20k)}\le\eps\le1,\qquad
+  n\ge C\eps^{-2}\big(d^{k-2}+d^{k/2}\log d\big),
+\]
+a randomized algorithm returns parameters in
+$\mathcal K(z)$ with excess at most $\eps$ with
+probability tending to one. The running time
+is polynomial in $d$ for fixed $k,\delta$,
+uniformly over the displayed accuracies.
+\end{theorem}
+
+A larger sample can be truncated. The power of
+$d$ and the constants in this result can be very
+large. We count real arithmetic operations,
+comparisons, square roots, evaluations of $\tanh$
+and random draws on a sign or the unit interval,
+and allow constants depending on $k$. In particular
+this is an arithmetic complexity statement. There
+is no claim of an efficient dependence on $k$ or
+of a practically small cost.
+
+For every fixed odd $k\ge5$, the theorem gives
+consistency as soon as $n/d^{k-2}\to\infty$.
+For bounded excess in expectation we can reject
+high-risk outputs using independent unlabeled
+sign draws as described below. Thus the theorem
+matches the minimax consistency threshold in
+\cite{learning} at these degrees. At $k=3$ it
+leaves a polynomial gap to that threshold.
+
+\paragraph{Learned neurons.}
+Write $\chi_S(X)=\prod_{i\in S}X_i$, $\Pi_l$
+for projection onto Walsh degree $l$, $\low$ for
+odd degrees below $k$ and $\high$ for odd degrees
+from $k$ up. Use population second norm $\|\cdot\|_2$
+and write $Z(w)=\phi(w^\top X)$. We allow the
+following states with a fixed bound on the number
+of old neurons.
+\begin{enumerate}
+\item A designated set of $q$ old rows has
+bounded length per row. For some fixed $c>0$,
+each such row $w$ has $|w^\top g_i|\le d^{-c}$
+on every remaining initial row. The learner knows
+the designation. The map
+\[
+        U a=\sum_{j=1}^q a_j\high Z(z_{i_j})
+\]
+has smallest singular value bounded below by a
+fixed positive constant when $q>0$.
+\item The remaining bulk rows satisfy
+$|z_i-g_i|\le d^{-c}r$.
+\end{enumerate}
+We can decrease the fixed exponent $c>0$ in
+estimates of inverse-power errors.
+
+\begin{theorem}[At a learned state]\label{th:state}
+The same conclusion holds at any such state,
+with constants allowed to depend
+on the indicated bounds. The state may depend
+on the full initial bank and the full labeled
+sample. The old inputs need not be moved.
+\end{theorem}
+
+For example the regular observations in
+\cite{succ} satisfy these conditions. In that
+application the designation and positions can
+be given by the training history. The statement
+concerns an algorithm to compute a further local
+move. It does not identify the motion of
+gradient descent with the algorithm.
+
+\paragraph{Statistical queries.}
+A query specifies $q(X,Y)\in[-1,1]$ and gets
+any answer within $\tau$ of its population mean.
+Query choice may be adaptive and randomized.
+The accuracy must hold for all valid answers.
+This is a different data access model from
+receiving labeled examples.
+
+\begin{theorem}[Tolerance]\label{th:sq}
+At initialization, polynomially many queries
+of tolerance $c_\eps d^{-k/2}$ suffice for
+any fixed excess $\eps>0$ in polynomial time
+with probability tending to one, for sufficiently
+small $c_\eps>0$. In contrast, for every fixed
+$A_0$ there is $C_0$ such that for tolerance
+\[
+               \tau\ge C_0(\log d/d)^{k/2}
+\]
+no algorithm using at most $d^{A_0}$ queries can
+guarantee even a fixed constant improvement
+over zero prediction on all instances where a
+local move gives one. This holds for deterministic
+Boolean labels and even if the algorithm can
+return a predictor of arbitrary form.
+\end{theorem}
+
+The lower bound is for adversarially inaccurate
+scalar means. It does not imply a sample lower
+bound for polynomial time algorithms with access
+to individual labeled inputs.
+
+\input{object}
+\input{matrix}
+\input{project}
+\input{construct}
+\input{queries}
+\input{references}
+\end{document}

@@ -1,0 +1,64 @@
+
+\section{How a possible third neuron correlates with the residual}
+\label{sec:score}
+
+For a nonzero input $w=Rv$ with $|v|=1$, use the normalized feature
+\[
+                 \Phi(R,v)=\psi(Rv)/A_5(R),\qquad
+                          r_l(R)=A_l(R)/A_5(R).
+\]
+Its amplitude in the output is $\alpha=d A_5(R)$. We orient each odd Hermite degree by the sign of the tanh coefficient, common to all $R>0$ \cite{dense}. The corresponding degree-$l$ tensor in the Gaussian isometry is $r_l(R)v^{\otimes l}$. In particular its fifth tensor is exactly $v^{\otimes5}$. The normalized features extend continuously in second norm to $R=0,\infty$ by Taylor expansion and convergence to the sign function. Throughout,
+\begin{equation}
+              \norm{\Phi(R,v)}_2\le
+               \frac{\norm{P\sgnG(g)}_2}{|\E\He_5(g)\sgnG(g)|/\sqrt{5!}}<3.
+                                                       \label{eq:uniform}
+\end{equation}
+Indeed $r_l$ is increasing for each $l>5$ by \cite{dense}, from the monotone likelihood ratio of the Fourier integrals for the tanh coefficients. The squared numerator at infinity is $1-(2/\pi)(1+1/6)$ and the squared denominator is $(2/\pi)9/120$.
+
+In sequence space on odd $l\ge5$ use $\pi_*$ for orthogonal projection onto the span of $(A_l(1))_l,(A_l'(1))_l$, and put
+\[
+          a=\norm{\pi_* e_5}^2,\qquad
+                  b=\frac{5 A_5(1)^2}{\sum_l l A_l(1)^2}.
+\]
+We use $a-5b+4b^{5/4}>0$ and $5b>3$, established in Appendix~\ref{sec:numbers}.
+
+\paragraph{Expansion of the fitted pair.}
+Put $h_i=H_{i3}$ for $i=1,2$. Relative to the first two teachers the fitted pair changes the radial coefficient vector at $i$ and the unit direction there by
+\begin{align}
+ \Delta (c_i A_l(\beta_i))_l
+       &= C_3\rho^5 h_i^5\pi_* e_5+O(\rho^6),\label{eq:rad}\\
+ \wh u_i-u_i&=(C_3/C_i)b\rho^4 h_i^4(u_3-\rho h_i u_i)+O(\rho^6).
+                                                       \label{eq:dir}
+\end{align}
+For clarity, the first-order equation at each single-teacher tangent block is the projection of the missing feature onto that block. In the radial block its degree-$l$ pairings have multipliers $(\rho h_i)^l$, giving \eqref{eq:rad}. In a unit transverse direction the derivative tensor has $l$ placements of that direction. Its squared norm summed over degrees is $c_i^2\sum l A_l(1)^2$. The pairing with the missing rule starts with $5 C_i C_3(\rho h_i)^4$ times the dot product with $u_3$, giving \eqref{eq:dir}. Higher degrees cost $O(\rho^6)$ or less. Cross tangent blocks and the second derivatives paired with the missing rule are $O(\rho^3)$ since at most two factors of overlap are lost. Thus solving the full stationary equation changes these first-order estimates by $O(\rho^7)$ or less, using $O(\rho^4)$ initial displacement and bounded third derivatives. This is the fit calculation of \cite{order} at degree five.
+
+Set $x_i=v^\top u_i$, $t=v^\top u_3$ and $H(R,v)=\ip{\RP}{\Phi(R,v)}$. Then
+\begin{align}
+ \frac{H(R,v)}{C_3}
+     &=\sum_l r_l(\beta_3) r_l(R)t^l
+        -\sum_{i=1,2}\Big[(\rho h_i)^5 x_i^5 A(R,x_i)\notag\\
+     &\hspace{35mm} + 5(\rho h_i)^4(t-\rho h_i x_i)x_i^4 B(R,x_i)\Big]+O(\rho^6),
+                                                       \label{eq:H}\end{align}
+\begin{align}
+ A(R,x)&=\sum_l(\pi_*e_5)_l r_l(R)x^{l-5},&
+ B(R,x)&=\frac b5\sum_l l r_l(1)r_l(R)x^{l-5}. \notag
+\end{align}
+This follows by differentiating the tensor pairings in the fitted directions. The remainder is uniform in $R$ by \eqref{eq:uniform} and bounded derivatives at the old lengths. The functions $A,B$ are bounded by Cauchy--Schwarz, since smoothness of the fixed-length tanh bounds every polynomially weighted squared coefficient sum. Moreover
+\[
+                 |A|\le3,\qquad 5B\ge5b>3
+\]
+by \eqref{eq:uniform}, nonnegative even powers and the degree-five term.
+
+\begin{lemma}[Two boundary estimates]\label{lem:boundary}
+For small $\delta>0$, $0<|h_2|\le c\delta$ with $h_2<0$ for a sufficiently small fixed $c$, and then sufficiently small $\rho$, uniformly in $R$,
+\[
+ \begin{array}{ll}
+       x_1\ge\delta,\ t=0: & H(R,v)<0,\\[2pt]
+       x_1=\delta,\ t\le0: & H(R,v)\le C\rho^5\delta^5.
+ \end{array}
+\]
+The constant $C$ is independent of $\delta,h_2,\rho$.
+\end{lemma}
+\begin{proof}
+At $t=0$ the first old neuron contributes $C_3\rho^5 x_1^5(A-5B)$ and the second contributes $O(\rho^5|h_2|^5)$. For $t\le0$ the missing sum is at most $-|t|^5$. At $x_1=\delta$ the other terms cost at most $C[(\rho\delta)^5+(\rho\delta)^4|t|+\rho^6]$. Maximizing the resulting upper bound in $|t|$ gives the claim.
+\end{proof}

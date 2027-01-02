@@ -1,0 +1,105 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Stable fits after a discovery on bits and Gaussian signals},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\ang}{\nabla_{\!\sph}}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Stable fits after a discovery on bits and Gaussian signals}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\cV}{\mathcal V}
+\newcommand{\J}{\mathcal J}
+\newcommand{\PT}{\operatorname{pr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\sech}{\operatorname{sech}}
+\begin{abstract}
+When a newly discovered neuron fits a function of
+some input bits and Gaussian signals, can it keep
+a large component in an independent direction?
+With at least one sign input we prove that for
+smooth random perturbations of a label, every strict
+local minimum discards this component and has
+positive definite Hessian under a derivative
+condition automatic at degrees three and five.
+We also give a strict-saddle alternative for
+stationary points with active distinct features,
+including the first neuron with any strict gain.
+The proof separates Gaussian-smoothed tanh moments
+in frequency and uses a differential constraint at
+generic stationary points. It requires no independent
+perturbations between successive fits.
+\end{abstract}
+
+\section{The fitting test}
+
+A small population fitting problem occurs in one
+description of gradient descent in wide tanh networks
+\cite{aggregate}. Several old neurons fit a target
+on a few bits and approximately Gaussian input sums.
+One more neuron starts to grow. Its remaining
+initial random weights give a further independent
+Gaussian input. The old neurons are allowed to use
+this input as they adapt to the new feature. For
+the next step of the description one asks that
+the enlarged fit converge to a local minimum
+with positive definite Hessian and zero weights
+on the additional Gaussian.
+
+We give conditions under which it suffices to see
+a strict local minimum as a finite accumulation
+point of that trajectory. We also exclude many
+other possible endpoints by a strict-saddle test.
+There must be at least one available sign input,
+even one whose value is independent of all the
+other inputs. The distinction matters because
+when only Gaussian inputs are available, the
+fitting trajectory can retain the new noise with
+positive definite Hessian in the fitting problem
+\cite{mixed}.
+
+\input{statement}
+\input{variation}
+\input{heat}
+\input{frequency}
+\input{classes}
+\input{masks}
+\input{conclusion}
+
+\small
+\begin{thebibliography}{9}
+\bibitem{aggregate} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../aggregate-directions/paper.pdf}{\emph{Successive
+feature learning from bits and weighted sums}}.
+\bibitem{hermite} Same authors,
+\href{../hermite-discoveries/paper.pdf}{\emph{How Hermite terms
+change the order of feature discovery}}.
+\bibitem{heat} Same authors,
+\href{../capture-minima/paper.pdf}{\emph{Why a fitted neuron
+discards independent Gaussian noise}}.
+\bibitem{mixed} Same authors,
+\href{../retained-noise/paper.pdf}{\emph{A learned feature that
+keeps its Gaussian noise}}.
+\end{thebibliography}
+\end{document}

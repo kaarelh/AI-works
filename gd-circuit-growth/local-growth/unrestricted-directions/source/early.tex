@@ -1,0 +1,275 @@
+\section{Before a new neuron grows}
+\label{sec:early}
+
+We specify the extension of the trajectory
+estimates from \cite{succ}. Write $Z_i=\sqrt d\,w_i$,
+$g_i=\sqrt d\,w_i^0$ from now on. Fix a list
+of centers on a possible history, including
+the one to be kept after observation, and the
+switch times. One can use a polynomial mesh
+of switch and observation times. All comparisons
+will be uniform, before choosing the schedule.
+
+\paragraph{Independent calculation.}
+Use $\mathcal I$ for the odd subsets of $[d]$
+of size below $k$ and
+$\mathfrak m_J(z)=(-1)^{(|J|-1)/2}\prod_{j\in J}z_j$.
+Begin with $g\sim N(0,I_d)$, and evolve in
+$\tau$ by
+\begin{equation}
+  S=Q-\ell^\top\mathfrak m,\quad
+  \ell=(\E\mathfrak m\mathfrak m^\top)^{-1}
+             \E\mathfrak m Q,\qquad
+  \zeta'=\kappa\omega S(\zeta)\nabla S(\zeta).
+                                                   \label{eq:cor}
+\end{equation}
+The moments use $\zeta$ from the same Gaussian
+start through all earlier stages. A switch
+changes $Q$ and recomputes $\ell$, keeping
+the position. Use the logarithmic cutoff
+$\omega$ from \cite[correction for the fitted
+low degrees]{tensor}, at $K_0=N^{A_0}$ with
+$A_0$ sufficiently large. It cuts off when the
+displacement or the sums of derivative norms
+of the polynomials at initialization pass
+$2K_0$, and is zero beyond $3K_0$.
+Over bounded $v$ we have $|\ell|\lesssim N^{1-k}$,
+$|\ell'|\lesssim1$ between switches, and
+all fixed moments of the speed and
+$N^{k-1}|\zeta-g|$ bounded. The correction
+lemma there applies successively: at each
+switch the moment errors against \emph{any}
+new bounded coefficient vector are $O(N^{1-k})$
+by the displacement moment bound, Gaussian
+hypercontractivity of the jets at $g$ and
+Taylor expansion. Within each interval the
+same continuation argument applies. In particular
+substitution into the empirical low equations
+uses the full law with no rows removed.
+
+In $v$ time put $u_i=(Z_i-g_i)/R$ and write
+\[
+        P_i(u)=R^{-k}S(g_i+Ru).
+\]
+The polynomial is used even past the cutoff
+in the tests below. A useful bound, simultaneous
+on the sample of initial rows, is
+\begin{equation}
+ \|\partial^j [R^{-k}\ell^\top\mathfrak m(g_i+Ru)]\|
+ \lesssim N^{-k}(1+|u|)^{k-2-j},
+             \qquad j=0,1,2,                       \label{eq:low}
+\end{equation}
+where a derivative above the degree vanishes.
+Use Gaussian hypercontractivity at moment
+$C\log d$ for the derivative tensors at $g_i$,
+with second norms bounded by $C|\ell|$.
+Each remaining polynomial degree costs at
+most $O(R)$ per power. Time interpolation
+follows by a fine polynomial mesh and the
+derivative bound, with new values at switches.
+
+\paragraph{The outer list.}
+Below we choose an orthogonal projector $E_d$
+of rank $o(N)$ from the prescribed list of
+polynomials. Omit the final assigned indices
+$B$ and let
+\[
+  \Es=\{i\notin B: |E_d g_i|\ge(1-\delta)R\}.
+\]
+We call the remaining unassigned rows the
+interior. Fix small powers $0<\chi\ll\rho\ll1$
+and take $\delta\ll\chi/k$. Then $|\Es|\le d^\chi$
+with high probability by the Gaussian tail.
+Take $K=d^\rho$. For now suppose the independent
+interior solutions have $|\zeta-g|\le C R$ for
+some fixed $C$. After observation stop on reaching
+$\max_{i\in\Es}|Z_i-g_i|=K$ or at the horizon.
+Under the interior bound we have, up to this stop,
+\begin{equation}
+ \frac{\dif u_i}{\dif v}
+     = \frac{P_i(u_i)\nabla P_i(u_i)}{2k(k-1)}
+                         +e_i,\qquad
+              \int |e_i|\,\dif v\le d^{-c}
+                                      \quad (i\in\Es). \label{eq:outer}
+\end{equation}
+It holds from the initial relaxation, with
+inverse-power initial displacement. Moreover
+from observation onward
+\begin{equation}
+             b a_i=c_k S(Z_i)/\sigma^2+O(d^{-c}).
+                                                     \label{eq:read}
+\end{equation}
+The prediction in this latter interval is
+$F_*+o(1)$, the old parameters are within
+$O(d^{-0.96})$ of the center, and at the stop
+the fast errors in the translated variables
+of \cite{succ} are inverse polynomial. The
+exponents in the inverse powers can be taken
+larger than $20k\rho$ by first choosing $\rho$
+sufficiently small. The interior bound is needed
+only through the stopping time.
+
+\paragraph{Details of the application.}
+We explain which parts of the estimates in
+\cite[empirical reduction through the outer
+rows]{succ} are used. They compare training
+with an empirical fit on the interior list,
+a low-degree multiplier and a displacement
+$V/b$ of the center, $|V|/b=O(d^{-0.96})$.
+The empirical frame, uniform low coefficient
+bounds, the center gradient estimate with
+error $\pl d^{-1}$ and positivity of the old
+Hessian there use only bounded labels and
+bounded parameters. For the mixed blocks at
+the center use the final paragraph of
+Section~\ref{sec:stack}. For the independent
+comparison now use the full-dimensional
+shift $c_k\sqrt m\,\ell$ as in
+\cite[fitting the low modes on one sample]{first}.
+In particular for the centered label
+$Y-\Psi(\Omega_*)$, the order-zero and
+derivative tests at logarithmic scaled
+displacements give $c_k Q$ up to inverse powers
+in scaled units. Subtracting the shift gives
+$c_k S$. The low centering proof there uses
+exactly the moment equation \eqref{eq:cor}.
+The typical-row estimates for the weighted
+low derivative stack use the sums of Gaussian
+jet norms from \cite{first} in place of $|g_I|^k$
+in \cite{succ}. Their bounded moments and
+small typical displacements hold by the same
+proof with a sum over the bounded number of
+fields. The exceptional tail has probability
+smaller than any inverse logarithm. Removing
+$B,\Es$ costs at most $\pl d^\chi$ rows of norm
+$O((m/d^{k-2})^{-1/2})$ each in the low stack.
+The fit, its differential, and the comparison
+omitting a row thus give the same bounds,
+with the derivative envelope $h=C'R$ on the
+interior. Indeed the initial derivatives of
+$Q$ of order $j$ have operator norm $O(R^{k-j})$
+simultaneously by hypercontractivity.
+Membership of every other row in $\Es$ uses
+only its own initial vector for a fixed
+schedule, so the independent test with a
+row omitted remains valid. All prescribed
+lists and meshes together have polynomial
+cardinality. For the test up to $3K$ use
+Taylor expansion through $k-1$ as there.
+For the population label use the initial jets
+through order $k$ and the next bounded physical
+directional derivative (Taylor cost $O(K^{k+1}/\sqrt d)$
+in scaled units). This gives the same inverse
+power. For the empirical discrepancy use the
+growing-row estimate of \cite{first}.
+
+For the fast relaxation write $E_b,E_p,E_o$
+for the scaled errors in interior readouts,
+low multiplier and old displacement relative
+to this fit, as in \cite{succ}. Here we check
+the numerical slack needed for Lemma~\ref{lem:stack}.
+Take the same loads
+$J_e=1+b\sum_{\rm external} j_i$ on main
+intervals, enlarged to $b d^{2\chi}$ on short
+transitions. On those short intervals the readout velocity
+is bounded by loss descent, so the initially bounded
+readouts grow at most logarithmically, giving
+$j_i\pl 1$ by the input covariance bound.
+External means the shell and the
+not yet assigned members of $B$. Put
+$J_o=J_e+|E_o|$. On the old segment from the
+empirically translated center to the current
+point the incoherence bound holds by interpolation.
+In particular empirical pair tests of the
+external output and the old increment, multiplied
+by $b$, cost at most
+$C d^{-0.36}J_o$ in stack norm and
+$C d^{-0.86}J_o$ per row, by integrating
+the physical derivative. For individual
+tests against a moved shell input the same
+entry bound holds including one derivative
+in its \emph{scaled} input. For the mixed derivative,
+the population pairing in \eqref{eq:cap} with
+one derivative on each side costs $O(l)$ by
+differencing the first derivative at step $l$
+in a unit direction and bounding the remainder
+by the uniform third derivative. This argument
+allows the diffuse entry bound to increase by
+$l$ on the short segment. The empirical error
+is $O(d^{-0.48})$ by the uniform second-derivative
+pair comparison of \cite{succ}. Multiplication
+by $d^{-1/2}$ suffices.
+
+Here is the resulting change in the damping
+argument of \cite{succ}. Use preliminary bounds
+$b d^{-0.34}$ for $|E_b|+|E_p|$ and $b d^{-0.815}$
+for $|E_b|_\infty$. The excess interior velocity
+in scaled space and $\tau$ units costs at most
+logarithmic factors times
+\[
+ (1+|E_b|_\infty)
+          (|E_b|+|E_p|+d^{-0.48}J_o)
+\]
+plus negligible step errors, the last factor
+using the first derivative stack on the
+interior. Since $b^2/D=d$, the physical-time
+derivatives of the fitted variables and low
+stack cost $O(d^{-0.14})$. In the low kernel
+estimate there one may use $d^{-0.13}$ for
+the small additive and bulk coupling terms.
+Scalar damping for old parameters uses coupling
+$O(d^{-0.36})$ to $E_b$ and $O((m/d^{k-2})^{-1/2})$
+to $E_p$. Thus the convolution proof there gives
+\[
+ |E_o|\lesssim J_1,\qquad
+ |E_b|+|E_p|\lesssim d^{-c}+d^{-0.36}J_1,\qquad
+ |E_b|_\infty\lesssim d^{-c}+d^{-0.83}J_1 ,
+\]
+with the same enlarged load $J_1$ (mass of
+the damping kernel bounded even with a small
+exponential weight, and $O(b)$ pulses for
+boundedly many restarts). Indeed divide by
+$1,d^{-0.36},d^{-0.36}$ in the old, multiplier
+and bulk bounds in that order, as in \cite{succ}.
+All backward couplings have vanishing mass.
+The entry estimate uses
+$0.48+0.36>0.83$ and $0.86>0.83$.
+The load has maximum $O(bd^{3\chi})$,
+integral $O(D d^{0.05})$ and squared integral
+$\int J_1^2\,\dif t=O(b^2d^{0.05})$
+by the history bounds and the provisional
+$b j_i\lesssim K^{k+2}$ on the shell after
+observation. The integrated excess velocity
+beyond inverse powers is therefore at most
+logarithmic factors times
+$d^{-0.31}+d^{-0.14}$. Gronwall gives
+inverse-power tracking in Frobenius norm as
+in \cite{succ}.
+
+For an individual shell equation the analogous
+forcing in the scaled test beyond inverse
+powers is bounded by
+$C(d^{-0.82}J_1+d^{-0.48}|b a_i|)$.
+Indeed the off-diagonal Gram column costs
+$O(d^{-0.47})$ on this row by the initial
+frame and individual derivative displacement
+bound. The old and external entry tests were
+just verified. The products with an exponentially
+smoothed load still have integral in $\tau$
+bounded by inverse powers, since
+$2(0.82)>1.05$. The same readout damping
+and multiplication as in \cite{succ} prove
+\eqref{eq:outer}--\eqref{eq:read}, closing
+the shell bounds. At the stop, the old
+error improves to an inverse power by using
+the individual old derivative test per shell
+row at the fitted center in its damping equation.
+These estimates also prove the prediction
+assertion by the high frame and the low
+multiplier identity of \cite{succ}. The
+static conclusion of Theorem~\ref{th:main}
+now follows from \cite{stage}: the readout
+columns of the old projected features are
+uniformly independent by the Hessian assumption
+and $A$ is orthogonal to them. It remains to
+justify the interior bound and analyze growth.

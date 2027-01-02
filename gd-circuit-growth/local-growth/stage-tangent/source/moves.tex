@@ -1,0 +1,78 @@
+
+\section{The training optimization}\label{sec:moves}
+
+Write a move as bulk input changes $u=(u_i)$, bulk readout changes $h=(h_i)$ and old changes $z$, with $|u|^2+|h|^2+|z|^2\le s^2$. Let $\Delta F$ be the output change, including simultaneous changes of both weights of each neuron. Write
+\[
+ \ell_n=\pi_n\Delta F,\qquad \ell_\infty=\pi\Delta F,\qquad
+ T(u)=(T_i(u_i))_i,\qquad J_2=\nabla^2 J(\Omega_*).
+\]
+
+\begin{lemma}[Training gain]\label{lem:train}
+Uniformly over these moves, the training gain $\dd_n$ is
+\begin{align}
+ \dd_n={}&2\ip{G}{u}+2\ip{T(u)}{h}
+       -\sigma^2|h|^2-z^\top J_2z-|\ell_n|^2
+       +o(ps+|h|^2+|z|^2+|\ell_n|^2).                   \label{eq:train}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Expand $2\Emp R\Delta F-\Emp(\Delta F)^2$. The readout and old linear scores are $o(ps)$ by \eqref{eq:grad}. The input score with readouts fixed at their current values is $2\ip{G}{u}+O(\max|a_i|\,s^2)$ by the empirical fourth moment and bounded residual norm. The error is $o(ps)$ since $bp\asymp d^{\alpha/2}$. The simultaneous change has score $2\ip{T(u)}h$. For the old quadratic score keep $\Emp R\,\Dx^2\Psi(\Omega)[z,z]$, with $O(|z|^3)$ error by the sixth moment.
+
+For the output norm use the exact empirical low projection and
+\[
+      P_n\Delta F=H^\top h+P_n\Dx\Psi(\Omega) z
+                      +o_{L^2_n}\big(\sqrt{ps}+|h|+|z|\big).
+\]
+Indeed the simultaneous change costs $O(s|h|)$ by Cauchy--Schwarz over rows. The old nonlinear remainder costs $O(|z|^2)$. The bulk input change with fixed readouts has first derivative cost
+$d^{-0.47}\sqrt d\,s\max|a_i|$ by the derivative frame, and remainder $O(s^2\max|a_i|)$. Both are $o(\sqrt{ps})$ by \eqref{eq:scales}. The two displayed leading terms are asymptotically orthogonal by Lemma~\ref{lem:path}. In the old quadratic expression replace $R$ by $R_*$ in the score, and $\Omega$ by $\Omega_*$, with vanishing operator error using the same moments. The projected Gram and the centered second derivative score have vanishing operator errors relative to population by \cite[Sample to population for bounded parameters]{succ}. For the centered label one may truncate the fixed low polynomial at a high logarithmic power as there. This gives $J_2$, with the indicated sign, and $\Gamma=I+o(1)$ proves the claim.
+\end{proof}
+
+\paragraph{Where can the nonlinear terms matter?}
+The bounds \eqref{eq:Tder} imply
+\begin{align}
+ |T_i(u_i)|&\le d^{o(1)}\sum_{j=1}^k
+                  d^{-(k-j)/2}|u_i|^j,\notag\\
+ |T_i(u_i)-c_k Q(u_i)|&\le o(1)|u_i|^k+
+        d^{o(1)}\sum_{j=1}^{k-1}d^{-(k-j)/2}|u_i|^j.     \label{eq:Taylor}
+\end{align}
+For the second bound use the integral remainder at total order $k$. In it replace $R$ by $R_*$ with $o(1)$ coefficient cost by Lemma~\ref{lem:path} and the empirical $2k$ moment. The $k$th derivative against $R_*$ varies by $\poly\,s=o(1)$, by the $k+1$ moment and logarithmic sample maximum.
+
+Use $I=\{i:|u_i|>s d^{-0.45}\}$. Then $|I|\le d^{0.9}$ and
+\begin{equation}
+  |T(u)_{I^c}|\le d^{-0.45(k-1)+o(1)}s=o(\sqrt{ps}),
+  \qquad |G_I|=o(p).                                    \label{eq:split}
+\end{equation}
+These estimates also hold with any fixed factor in the cutoff. In particular $|T(u)|^2\le\mov(s)+o(ps)$ and $\mov(s)=o(s^2)$. Furthermore, since $\sqrt d\,s$ grows by a power, \eqref{eq:Taylor} gives uniformly for $0\le r\le s$
+\begin{equation}
+            \mov(r)=c_k^2\lambda^2r^{2k}+o(s^{2k}).         \label{eq:simple}
+\end{equation}
+Indeed the second norm of the lower-degree errors for any list is $o(s^k)$, and $\sum_i Q(u_i)^2\le \lambda^2 r^{2k}$ is attained by one row in a maximizing direction.
+
+\paragraph{Low-degree correction.}
+For a chosen input move $u$ with $|u|\le s$, set $z=0$ and let $L^+$ denote the normalized low stack at the new inputs. Then
+$\|L^+-L\|\lesssim s/\sqrt M$ by the row Lipschitz bound and Frobenius summation. Moreover
+\begin{equation}
+    |(L^+-L)^\top a|
+       \le d^{o(1)}\sqrt d\,s/b=o(\sqrt{ps}) .              \label{eq:lowchange}
+\end{equation}
+Use the derivative stack for the linear terms and the individual physical second derivative bound for the remainder. Setting $\ell_n=0$ amounts to solving
+\[
+             (L^+)^\top h=-(L^+-L)^\top a .
+\]
+Since $(L^+)^\top$ has a right inverse of bounded norm, a proposed $h$ needs correction at most a constant times the equation error. In particular if $h$ is supported on at most $d^{0.9}$ rows, $|(L^+)^\top h|\lesssim d^{0.45}|h|/\sqrt M=o(|h|)$. This step uses the full bulk for compensation even when the most profitable nonlinear change affects only one neuron.
+
+\paragraph{Maximizing training gain.}
+Completing the square in \eqref{eq:train}, any nonnegative gain requires
+\[
+         |h|^2+|z|^2+|\ell_n|^2=O(\terms)
+\]
+by $J_2\ge cI$. The readout optimum in the displayed quadratic is $h=T(u)/\sigma^2$. For an upper bound discard the old and low costs. Put $r=|u_I|$ and apply \eqref{eq:split}. The gradient term is at most $2pg\sqrt{s^2-r^2}+o(ps)$ and the nonlinear payoff at most $\mov(r)/\sigma^2+o(ps)$. This proves the upper bound $V(s)+o(\terms)$.
+
+For the reverse bound choose an optimal $r$ and an input list for $\mov(r)$ on a support of size at most $d^{0.9}$. On its complement use the remaining input budget in the direction of $G$ restricted there, or zero if this restriction vanishes. The omitted gradient norm is $o(p)$. The extra rows have total squared test at most $o(ps)$ when $|G|$ is bounded below by a positive multiple of $p$, by the maximum bound in \eqref{eq:grad} and \eqref{eq:split}. More generally, for $|G|=o(p)$ just use zero on the complement, losing $o(ps)$ in linear gain. These two cases suffice by subsequences. Take $h=T(u)/\sigma^2$ on the chosen support, zero elsewhere, then correct the low equation at cost $o(\sqrt{\terms})$.
+
+We detail the slack for this construction, also for use below. If the allowed squared readout cost is $O(B_0)$ where $\terms\le B_0=o(s^2)$, shrink the input move by a fraction $C B_0/s^2$ before computing the readout, with $C$ sufficiently large. This frees the required budget, since the shrunken input norm is at most $(1-C B_0/s^2)s$. The vector of tests changes by $O(B_0/s)=o(\sqrt{B_0})$ by the row Lipschitz bound. The gradient payoff changes by $o(ps)$. With $B_0=\terms$ this proves the training lower bound. It follows also that any training move within $o(\terms)$ of optimum satisfies
+\begin{equation}
+       |h-T(u)/\sigma^2|+|z|+|\ell_n|=o(\sqrt{\terms})       \label{eq:near}
+\end{equation}
+by the same square completion and positivity.

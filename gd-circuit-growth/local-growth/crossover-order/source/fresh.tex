@@ -1,0 +1,82 @@
+
+\section{The time from a fresh start}
+\label{sec:fresh}
+
+Fix $j$. Prescribe a finite schedule $\mathfrak s$ of removals of other rules, with gaps bounded below and last removal before $T_j-\delta$ for fixed $\delta>0$. Continue the last field forever. Write $v_i$ for the scheduled removal time of rule $i$, setting $v_i=T_j$ for each other rule still active in that field. These are tests for trajectories in the $j$th neighborhoods, where no removal of $j$ is imposed yet. All estimates below are uniform over compact sets of the indicated schedules, including the empty schedule.
+
+Orient the initial point by sign so $r_0=u_j^\top y(0)>0$. In this section write
+\[
+      y=r(u_j+b),\qquad b\perp u_j,\qquad
+           r=u_j^\top y,\qquad s=\log(r/r_0).
+\]
+Use a smooth orthogonal identification of $u_j^\perp$ with the space spanned in the limit by the other coordinate vectors $e_i$. Consider the homogeneous equation that drops the correction and error in \eqref{eq:race}. In a given field write
+\[
+      U(b)=Q(u_j+b),\qquad G(b)=\frac{1}{k}\partial_{u_j}Q(u_j+b).
+\]
+The equations become
+\begin{equation}
+ \frac{\dif v}{\dif s}=\frac{\nu r_0^{-\nu}e^{-\nu s}}{U(b)G(b)},
+ \qquad \frac{\dif b}{\dif s}=
+          \frac{\proj_{u_j^\perp}\nabla Q(u_j+b)}{kG(b)}-b .
+                                                        \label{eq:cap}
+\end{equation}
+At $\rho=0$ the angular derivative matrix at $b=0$ is $-I$. Thus in sufficiently small fixed neighborhoods the angular equation contracts uniformly and $U,G$ are bounded below by a positive constant. The forcing at $b=0$ is $O(\rho^p)$ by \eqref{eq:Q} and the bounds on fitted shifts. These neighborhoods are forward invariant in each field, allowing also the correction and errors of \eqref{eq:race} for large $d$.
+
+\begin{lemma}[Sensitivity to earlier removals]\label{lem:fresh}
+Let $\BL(r_0,b_0)$ be the lifetime to infinity in the homogeneous equation with schedule $\mathfrak s$, from a neighborhood of $(1,0)$. Write $B_0=\BL(1,0)$. The dependence on the starting point is smooth with uniform bounds through order three. As $\rho\to0$ we have
+\begin{equation}
+    B_0 = T_j+O(\rho),\quad
+    \partial_{r_0}\BL(1,0)=-\nu T_j+O(\rho),\quad
+    \nabla_{b_0}^2\BL(1,0)=O(\rho).                 \label{eq:lifetime}\end{equation}
+\begin{align}
+    \nabla_{b_0}\BL(1,0)
+        &= -\nu T_j\rho^p\,w_j(\mathfrak s)+o(\rho^p),\notag\\
+    w_j(\mathfrak s)
+        &=\sum_{i\ne j}\frac{\lambda_i}{\lambda_j}H_{ij}^p
+            \left[1-(1-v_i/T_j)^{1+1/\nu}\right]e_i .\notag
+\end{align}
+Here and below the indicated remainders in powers of $\rho$ vanish at $\rho=0$ itself. In the corrected equation \eqref{eq:race}, let $V$ be the crossing time of $N^{A_0}/R$ from the same starting point in this test. For starts tending to $(1,0)$,
+\begin{equation}
+                     V=\BL(r_0,b_0)+\frac{T_j p^3}{2kL}
+                                           +o(1/L).
+                                                         \label{eq:wick}
+\end{equation}
+Throughout the neighborhood $V=\BL+O(1/L)$.
+\end{lemma}
+\begin{proof}
+The change to $s$ makes every scheduled switching radius a smooth function of the initial data and schedule. Indeed $v$ has positive derivative in $s$ on the bounded interval containing those switches, since at the limiting axial solution $v=T_j(1-e^{-\nu s})$. Use induction through this finite list. In the last field smoothness follows by integrating \eqref{eq:cap} to infinity. Successive variations of $b$ are bounded there by the uniform contraction, using variation of constants with a bounded forcing for each additional derivative. This works also for derivatives in $\rho$ and with respect to the point where the last interval begins. At zero correlation the axial solution gives $T_j r_0^{-\nu}$, while transverse perturbations first enter $UG$ at degree $k\ge3$. This proves the first line.
+
+For the first angular derivative start at $(1,0)$. Uniformly, $b=O(\rho^p)$ and at fixed $s$ away from a switch $\partial b/\partial b_0\to e^{-s}I$. On these paths, for the active set at $s$,
+\begin{align*}
+ \nabla_b U&= k\rho^p\sum_{i\in\A,\ i\ne j}
+                            \lambda_i H_{ij}^p e_i+o(\rho^p),\\
+ \nabla_b G&= p\rho^p\sum_{i\in\A,\ i\ne j}
+                            \lambda_i H_{ij}^p e_i+o(\rho^p).
+\end{align*}
+To see the cancellation for a removed rule in these formulas, its dot product at $u_j+b$ is $O(\rho)$, and the fit changes that dot product and the direction by $O(\rho^p)$. In a degree-$p$ power the change is $O(\rho^{2p-1})$. The same estimate applies with one factor given by the dot product at $u_j$ itself. At a switch the product $UG$ jumps by $O(\rho^k)$, so differentiation of the integration limits costs only $O(\rho^k)$. The bounded variations justify dominated convergence for the leading integral, also along convergent sequences of schedules. For a given $i$ that integral uses $(k+p)e^{-(\nu+1)s}$ up to the limiting switch, with $k+p=\nu+1$. Substitution gives exactly $w_j$.
+
+For the corrected crossing, first omit only the unknown velocity error. Substitute $U_L=r^{-k}Q_L(y)$ and $G_L=r^{-p}\partial_{u_j}Q_L(y)/k$ in the radial formula, and $r^{-p}\nabla Q_L(y)$ in the angular formula. This is a smooth perturbation in $1/L$ of size $O(1/(Lr^2))$. The previous contraction and smoothness argument still applies. At the limiting axis with $\rho=0$ the angular derivative of $UG$ vanishes, and there are no radial jumps at switches. Thus the first-order change in lifetime at that axis uses just
+\[
+     U_LG_L=\lambda_j^2\big(1-p^2/(2Lr^2)\big)+O(L^{-2})
+\]
+there, by applying the Laplacian to the individual powers. Integration uses $\int_0^\infty\nu e^{-(\nu+2)s}\,\dif s=p/k$, giving \eqref{eq:wick} by continuity of the first derivative. The unknown error perturbs the radial equation by $O(e^{-\nu s}L^{-2})$ and the angular equation by $O(L^{-2})$, since $r$ is bounded below. On bounded intervals including the switches this costs $O(L^{-2})$ by continuous dependence and transversality. In the final field contraction and integration give the same bound uniformly to the crossing. The lifetime beyond that radius is $O((N^{A_0}/R)^{-\nu})=o(1/L)$, since $r$ and $|y|$ are comparable.
+\end{proof}
+
+We also need an absolute transverse estimate. The oblique coefficients $z_l$ can stay small even if $u_l^\top y$ has already reached order one.
+
+\begin{lemma}\label{lem:transverse}
+For starts sufficiently near $(1,0)$ as above, put $h=\sum_{l\ne j}|z_l|$. In \eqref{eq:race}, through any $r\le C_*L^{1/\nu}$ before removal of $j$,
+\begin{equation}
+                   h\lesssim h(0)+L^{-1}+\rho^p r .
+                                                     \label{eq:h}
+\end{equation}
+The estimate holds through any switches with $j$ active.
+\end{lemma}
+\begin{proof}
+In the cap $W\lesssim r$. Every coefficient $g_l$ for $l\ne j$ is $O(h^p+\rho^p r^p)$ by \eqref{eq:Q}. Indeed all individual projections onto the other original or fitted directions are $O(h+\rho r)$ and the $j$th term is parallel to $u_j$. The corrected polynomial contributes relative size $O(L^{-1}r^{-2})$. Thus
+\[
+              \frac{\dif h}{\dif r}
+               \le C\big[(h/r)^p+\rho^p+L^{-1}r^{-2}+L^{-2}\big]
+\]
+almost everywhere. For details of the integration, put $A=h(0)+L^{-1}$ and $B=\rho^p+L^{-2}$. On $h\le K(A+Br)$ the integral of $(h/r)^p$ is at most $C K^p(A^p+B^p r)$ since $p>1$. Choose $K$ large, then take the initial neighborhood sufficiently small and $d$ large to improve this bound on $h$ by continuation. The term $L^{-2}r$ is absorbed by $L^{-1}$ in the range stated.
+\end{proof}

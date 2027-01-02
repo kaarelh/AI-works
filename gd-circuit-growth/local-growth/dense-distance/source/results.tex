@@ -1,0 +1,58 @@
+\section{The comparison}
+
+For $2k\le P_0\le\infty$ define
+\begin{align}
+ C_{P_0}&=
+   \sup_{\|Z\|_{P_0}\le1}\ \min_l\E\left|Q(Z)-l^\top M_0(Z)\right|^2,
+                                                    \label{eq:C}\\
+ J_{P_0}(r)&=
+   \sup_{\|Z-G\|_{P_0}\le r}\ \min_l\E\left|D(Z)-l^\top M(Z)\right|^2
+                            -\E D(G)^2 .             \label{eq:J}
+\end{align}
+Here $Z$ is an arbitrary random vector, with arbitrary coupling to $G$ in \eqref{eq:J}. The norm is the $L^{P_0}$ norm of Euclidean length, using essential supremum for infinity. These are finite-dimensional signal calculations independent of ambient dimension. Put
+\[
+ X_0(G)=\kappa D(G)\nabla D(G),\qquad v_j=\|X_0(G)\|_j,\qquad
+ 1\le j\le\infty.
+\]
+In particular $v_\infty=\infty$. Let $e$ be the next selected unit direction, oriented to have $Q(e)>0$. Let $W$ be the wait until its record, in physical time divided by $d^{k-1}$. As in \cite{waiting} the record is a first signal crossing of a sufficiently large logarithmic power times $d^{-1/2}$ after the current fit. With high probability $(\log d)^{-C}\le W\le C(\log d)^{1-k}$ and the additional time to any small fixed radius is $o(W)$ in those units.
+
+\begin{theorem}\label{th:comparison}
+Suppose $p\to P_0\in[2k,\infty]$ and write $P_0'$ for its conjugate exponent, with $\infty'=1$.
+\begin{enumerate}
+\item If $a\to\infty$,
+\[
+ \frac{\mathcal O}{\kappa t^{2k}}=C_{P_0}+o(1),\qquad
+ \frac{\mathcal B}{\kappa t^{2k}}=h^{2k}Q(e)^2+o(1).
+\]
+\item If $a\to r\in(0,\infty)$,
+\[
+ \frac{\mathcal O}{\kappa\rho^2}=J_{P_0}(r)+o(1),\qquad
+ \frac{\mathcal B}{\kappa\rho^2}=(h r)^{2k}Q(e)^2+o(1).
+\]
+\item If $a\to0$,
+\[
+ \frac{\mathcal O}{2a\rho^2}=v_{P_0'}+o(1),\qquad
+ \frac{\mathcal B}{2a\rho^2}=
+             v_2^2\min\{W/a,1/v_{P_0}\}+o(1).
+\]
+\end{enumerate}
+All optimal coefficients on the right are strictly positive.
+\end{theorem}
+
+In particular, when $a$ stays bounded below, every fixed $p>2k$ gives a vanishing fraction for gradient descent. The result covers $p=\infty$, where each neuron has its own budget, for \emph{every} allowed sequence $a$. At smaller distances, fixed finite $p$ instead permits a positive fraction if $a$ is comparable to or smaller than the waiting time $W$. If $p$ approaches $2k$ from above, the factor $h$ interpolates between vanishing and constant fractions. The other side of this transition is analyzed in \cite{waiting}.
+
+\begin{theorem}[Cost of the lower levels]\label{th:lower}
+The coefficient $C_{P_0}$ is nonincreasing in $P_0$ and
+\begin{align}
+ C_{2k}&=\lambda^2,\notag\\
+ C_\infty&=\min_l\max_{|z|\le1}|Q(z)-l^\top M_0(z)|^2
+                   \ \ge\ 4^{1-k}\lambda^2.            \label{eq:cheb}
+\end{align}
+For any $P_0>2k$, equality $C_{P_0}=\lambda^2$ holds if and only if zero belongs to the convex hull of
+\[
+           \{M_0(z): |z|=1,\ Q(z)=\lambda\}.
+\]
+Parity gives this equality for every $P_0$. A single diffuse coordinate with $Q(y)=\lambda y^k$ attains the lower bound in \eqref{eq:cheb}.
+\end{theorem}
+
+For example, in the original maximum norm $p=\infty$, take $d^{-1/2}\ll s\ll m^{-1/(2k)}$, where $\ll$ means a vanishing ratio. Then the optimal gain is asymptotic to $\kappa C_\infty m s^{2k}$. Both $m$ and $s$ affect its size, but the penalty for fitting the lower levels is given by ordinary polynomial approximation on the signal ball.

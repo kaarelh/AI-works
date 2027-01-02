@@ -1,0 +1,97 @@
+\subsection{Model}
+
+Use population second norm on independent
+uniform sign inputs $X$ in dimension $d$. Put
+$\phi=\tanh$, $Z(w)=\phi(w^\top X)$.
+Let $\Pi_t$ keep Walsh level $t$, $P_t$
+keep odd levels from $t$ upwards, and
+$P_{\rm ev}$ keep the even part, including
+the constant. Use
+\[
+  m=\lceil d^\beta\rceil,\qquad 0<\beta<l,
+       \qquad r=u m^{-1/(2l)},\quad 0<u<\infty ,
+\]
+with fixed exponents and fixed $u$. Start
+with $m$ independent $w_i^0\sim N(0,I_d/d)$.
+The local optimizer uses the current state,
+which need not equal initialization. All but
+a bounded number of rows, called the bulk,
+are within $o(r)$ of their initialization,
+uniformly. The other rows converge in
+Euclidean norm to specified bounded templates
+$v_j$ on a fixed finite set $I$ of coordinates.
+A bounded list of possible template lists
+is allowed. The old indices can be selected
+arbitrarily. Use any specified vanishing rates.
+
+Allow each current hidden row to move a further
+distance at most $r$. Bulk readouts are free.
+For the old rows one can keep readouts fixed
+at specified bounded values up to $o(1)$
+or allow them to vary freely. For the latter
+option assume the old columns $P_l Z(v_j)$
+are linearly independent with bounded condition
+and least singular value bounded below by a
+positive constant. Write $g$ for the sum of
+the template features with their prescribed
+or chosen readouts. Infima over $g$ use just
+these choices. Let $f$ have bounded second
+norm, with its odd part supported on $I$.
+Label noise with conditional mean zero given
+the input just adds its mean conditional variance to all losses when $f$ is the
+conditional mean.
+
+Define, for odd $t$ and $v$ in a Euclidean
+unit ball,
+\[
+ p_t(v)=\sum_{|S|=t}\prod_{i\in S}v_i X_i,\qquad
+ M_t\mu=\int p_t(v)\,\dif\mu(v),\qquad
+ c_t=\E\phi^{(t)}(G).
+\]
+The signed $c_t$ are nonzero. Measures in
+the theorem are finite signed measures on
+the unit ball on $I$, with total variation
+$\|\mu\|_{\TV}$. Until Section~\ref{sec:edge} exclude the finitely many
+width exponents for which
+$\beta(1-1/l)=t-1$ for some odd $1\le t<l$.
+Let
+\[
+ a=\min\{t\ge1:\ t\text{ odd},\ t-1>\beta(1-1/l)\},
+ \qquad \sigma_a^2=\E\phi(G)^2-
+                \sum_{t<a,\ t\ {\rm odd}}c_t^2/t! .
+\]
+Then $3\le a\le l$ and $\beta<a$. In particular
+$a$ is the first odd level where
+$mr^2/d^{t-1}$ tends to zero.
+
+\begin{theorem}\label{th:value}
+With probability tending to one, uniformly
+over the allowed states, the minimum test
+mean squared error for $f$ equals
+\begin{equation}
+ \|P_{\rm ev}f\|_2^2+
+ \min_{\substack{g,\mu\\ M_t\mu=0\ (t<l,\ t\ {\rm odd})}}
+ \left\{\|P_l(f-g)-u^l c_l M_l\mu\|_2^2
+                      +\sigma_a^2\|\mu\|_{\TV}^2\right\}
+      +o(1).
+                                                  \label{eq:value}
+\end{equation}
+The same value is attained up to $o(1)$
+with bulk readouts bounded by $O(1/\sqrt m)$.
+Thus one may constrain each bulk readout
+change to $r$ if the current values are
+uniformly $o(r)$. For prescribed old readouts
+one may likewise allow changes of at most $r$.
+\end{theorem}
+
+All moment constraints use the square-free
+monomials. They include levels below $a$.
+Even when an order-one unwanted output can
+be corrected for free, failing a constraint
+would create a \emph{diverging} output on
+that level. The finite-dimensional minimum
+exists by compactness of the image of the
+unit variation ball, positivity of $\sigma_a^2$
+and the old-column condition. Finitely many
+atoms suffice by convexity. We prove the
+theorem in the next three sections.

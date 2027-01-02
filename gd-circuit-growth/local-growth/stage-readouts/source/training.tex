@@ -1,0 +1,221 @@
+\section{Readouts after several discoveries}\label{sec:GD}
+
+\subsection{Training rule}
+
+Let $k$ be any fixed odd integer at least three.
+Independently of the initial hidden rows,
+draw the initial readouts from $N(0,I_m/m)$. Use one
+iid sample throughout and apply gradient descent to
+every weight, with one common step size $\eta$, on
+$\tfrac12\Emp(F-Y)^2$. Assume $Y$ uniformly bounded
+with conditional mean $f$ and $\high f$ a fixed function
+of a fixed number of bits $I$. Their positions can vary.
+Use fixed $0<\alpha\le1/100$, $\epsilon>0$ and take
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\quad n\ge d^{k+\epsilon},\quad
+          0<\eta\le d^{-200k},\quad n,\eta^{-1}\le d^{O(1)} .
+\]
+As in \cite{higher}, count time in updates times $\eta$ and put
+\[
+  \kappa=c_k^2/\sigma^2,\qquad
+             t_0=\frac{d^{k-1}}{2k(k-1)\kappa(2\log m)^{k-1}} .
+\]
+We use the regular histories of \cite[section on regular
+histories]{higher} observed at times at most $T t_0$ with
+fixed $T$. These are conditions on the trajectory up to
+observation. In brief, finitely many neurons have settled
+at fits on $I$ with positive Hessian after projecting out
+all lower odd levels. The fits are drawn from a fixed finite
+list. The other rows have moved at most $d^{-1/2+o(1)}$,
+with bounds on the motion and readouts through earlier
+discoveries. The conclusions below use the full history
+conditions there, including the final readout relaxation
+period. For $k>3$ they include a bound on the largest
+remaining projection onto $I$. At degree three
+they apply, for example, to the quiet periods
+between successive discoveries of fixed sums of disjoint
+or suitably overlapping five-bit rules in \cite{seq,overlap},
+once the readout has relaxed. The initial quiet period
+after $C\log d$ time is also allowed.
+
+At the center of such a fit use the notation
+\eqref{eq:baseline}. The old hidden vectors are supported
+on $I$, the corresponding readouts equal $a^0$ by
+stationarity and the rank hypothesis holds by the positive
+readout Hessian and finiteness of the list. All old
+parameters are within $d^{-c}$ of their center and
+the trained prediction is within $o(1)$ of $F_*$ in
+test second norm, by \cite{higher}. Put
+\[
+     Q(z)=\sum_{\substack{S\subseteq I\\ |S|=k}}
+        \ip{A}{\chi_S}\prod_{j\in S} z_j,\qquad
+     s_0=\sqrt m\,d^{-k/2}.
+\]
+Write $G_I$ for a standard Gaussian vector on the
+coordinates $I$. When $Q\ne0$ define
+\[
+ T_Q=\frac{|c_k|}{\sigma^2}\E|Q(G_I)|,\qquad
+ \rho_Q=\frac{\E|Q(G_I)|}{(\E Q(G_I)^2)^{1/2}} .
+\]
+One has $\E Q(G_I)^2=\|\Pi_k A\|_2^2$ by independence.
+For $Q=0$ set $T_Q=0$.
+
+\begin{theorem}[At the trained state]\label{th:trained}
+With probability tending to one, simultaneously at
+these observations, the following hold. Keep the
+previously learned neurons fixed, or allow their
+readouts to change freely as specified by $\remov$.
+Take fixed $u>0$.
+\begin{enumerate}
+\item Allow a single nonnegative multiplier on the
+current bulk readouts. At radius $u m^{-1/(2k)}$ and
+for $Q\ne0$, the optimal test squared error against
+$f$ is
+\begin{equation}\label{eq:GDscalar}
+ \|\ev f\|_2^2+
+ \min_\mu
+    \left(\|A-L\remov M_k\mu\|_2^2+
+             \frac{\sigma^2}{\rho_Q^2}\|\mu\|_{\TV}^2\right)+o(1).
+\end{equation}
+Here $M_l\mu=0$ at each odd $l<k$. For $Q=0$ the optimum is $R_*+o(1)$.
+\item Keep the current bulk readouts unchanged.
+At the larger radius $u(m d^{-k/2})^{-1/k}$,
+the optimal test error is
+\begin{equation}\label{eq:GDfix}
+ \|\ev f\|_2^2+
+ \min_{\mu\in\M(T_Q)}\|A-L\remov M_k\mu\|_2^2+o(1).
+\end{equation}
+\end{enumerate}
+The same conclusions hold for training error, adding
+$\E(Y-f)^2$. With $Q\ne0$, in each case there is a
+constant improvement at the stated radius and none
+at any asymptotically smaller radius. Thus each test
+for an improvement is equivalent to further improvement
+by ordinary gradient descent within an additional
+bounded multiple of $t_0$ \cite{higher}.
+\end{theorem}
+
+Here \eqref{eq:GDscalar} and \eqref{eq:GDfix} are
+finite-dimensional in an especially strong sense.
+It suffices to use measures on the unit ball on $I$.
+Indeed projecting the atom locations onto these
+coordinates preserves the constraints and discards
+only error orthogonal to $A$ and the old columns.
+The computation can still be difficult if $I$ is large.
+
+\begin{proof}
+Let $a_i^{\rm cur}$ denote the readouts at observation.
+We use the following consequence of the training
+comparison, writing $g_i=\sqrt d\,(w_i^0)_I$ in the
+following estimate.
+\begin{equation}\label{eq:scaled}
+ \frac1m\sum_{i\ {\rm bulk}}
+ \left(d^{k/2}a_i^{\rm cur}-\frac{c_k}{\sigma^2}Q(g_i)\right)^2
+   =o(1),\qquad
+      \max_{i\ {\rm bulk}}d^{k/2}|a_i^{\rm cur}|\le d^{o(1)} .
+\end{equation}
+We spell out how to obtain this use of the readout
+estimates in \cite{higher}. Its Gaussian shell and
+small-row comparison leave at most $d^\chi$ exceptional
+bulk rows, for small fixed $\chi>0$, and give a bounded
+interior comparison through observation. At observation,
+the readout on the interior in scaled units $d^{k/2}$
+agrees up to inverse powers with the fitted value on that
+comparison. This follows from the final fast relaxation
+and the Frobenius tracking estimate in the proof of
+the small-row comparison. The fitted values and the
+scaled Gaussian comparison rows $\zeta_i$ there satisfy
+\[
+ d^{k/2}a_i^{\rm cur}
+     =\frac{c_k}{\sigma^2}\big(Q(\zeta_i)-P(\zeta_i)\big)
+                  +O(d^{-c}).
+\]
+Here $P$ is an odd multilinear polynomial of degree
+at most $k-2$ on $I$ with coefficients of size
+$O((\log d)^{1-k})$. We absorb the common sign
+of $c_k$ into the two polynomials of \cite{higher},
+where the derivative constant is taken positive.
+For $|g_i|\le(\log d)^{1/8}$ the displacement of $\zeta_i$
+from $g_i$ is $O((\log d)^{1-k}(1+|g_i|^{2k-1}))$.
+Thus the squared errors on these rows average to
+$o(1)$ by bounded empirical moments of any fixed order.
+The other interior rows have polylogarithmic scaled
+values and with high probability their fraction is
+smaller than every required inverse logarithmic power
+by the Gaussian tail. On the shell use the $d^{o(1)}$
+bound at observation from the history condition,
+or the initial readout estimate at the initial
+observation. These estimates also give the second
+conclusion of \eqref{eq:scaled}.
+
+Put $b_i=a_i^{\rm cur}/s_0$ on the bulk. By
+\eqref{eq:scaled} and the law of large numbers for
+the finite list of degree-$k$ polynomials,
+\begin{equation}\label{eq:shape}
+ |b|=\frac{|c_k|}{\sigma^2}\|\Pi_k A\|_2+o(1),
+ \qquad \rho(b)=T_Q+o(1),\qquad
+ \max_i|b_i|\le m^{-1/2} d^{o(1)} .
+\end{equation}
+The few adaptively removed old slots do not affect
+these averages since $\max_i |g_i|$ is polylogarithmic
+with high probability. For $Q\ne0$, apply
+Corollary~\ref{cor:scalar} with $\beta=b/|b|$,
+then apply Theorem~\ref{th:fixed} with $s=s_0$
+and this $b$ from \eqref{eq:shape}. For this choice of
+$s$ the last expression on the left of the inequality
+in \eqref{eq:radius} has order $d^{1/k+(1-1/k)\alpha}$.
+The noise penalty vanishes, since $s_0\to0$.
+Replacing the finite-dimensional ratios by their limits
+changes the values by $o(1)$, by boundedness of the
+optimizer's total variation and rescaling the measure
+when needed. This proves both formulas for nonzero
+$Q$. If $Q=0$, for the multiplier case even free
+readouts have no constant gain at this radius
+\cite{static}. In the second case the lower bound in
+\eqref{eq:diff} suffices since the cross term with $A$
+vanishes. One can always keep the trained predictor,
+which has loss $R_*+o(1)$. The empirical versions
+follow from Theorem~\ref{th:sample}, using also
+\cite{static} at $s=1$ with unbounded multipliers.
+
+To see strict improvement for any $Q\ne0$, choose
+a unit $y$ with $Q(y)\ne0$. The signed weights
+extracting the top coefficient of a degree-$k$
+polynomial by interpolation at $k+1$ points of
+$[0,1]$, placed at the corresponding multiples
+of $y$, have $M_k=p_k(y)$ and lower moments
+zero. Their variation is bounded in terms of $k$.
+A sufficiently
+small signed multiple gives strict improvement in
+both optimizations since $T_Q>0$. Conversely as
+$u\downarrow0$ each limiting gain vanishes by
+boundedness of total variation and $\|M_k\mu\|_2
+\le\|\mu\|_{\TV}/\sqrt{k!}$. Monotonicity in the radius
+then handles all smaller orders. The assertion about
+further training uses the equivalence of \cite{higher}.
+\end{proof}
+
+\subsection{Example on three bits}
+
+Take $k=3$, $Y=X_1 X_2 X_3$ and observe the network at the
+initial quiet period. Then
+$\rho_Q=(2/\pi)^{3/2}$ and $T_Q=|c_3|\rho_Q/\sigma^2$.
+At unit total variation the largest absolute moment
+on this triple is $\lambda=1/(3\sqrt3)$, by the
+arithmetic--geometric mean inequality. It is achieved
+under the first-moment condition. Place mass $1/4$
+on each sign vector of product $+1$ on the three
+bits, divided by $\sqrt3$ and padded by zeros.
+The gains against baseline error one are therefore
+\begin{align*}
+ &\frac{a}{1+a},\quad
+       a=\kappa \lambda^2 \rho_Q^2 u^6
+            &&\text{for a common multiplier},\\
+ &1-(1-b)_+^2,\quad b=\kappa \lambda \rho_Q u^3
+            &&\text{with fixed readouts},
+\end{align*}
+up to $o(1)$, at the two respective radii. Here
+$x_+=\max(x,0)$. In the first formula the free-readout
+value is recovered on replacing $\rho_Q$ by one.
+The second radius permits a fit of vanishing test error
+at a sufficiently large fixed $u$.

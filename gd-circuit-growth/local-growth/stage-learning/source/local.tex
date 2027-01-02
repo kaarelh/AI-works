@@ -1,0 +1,162 @@
+\section{What must be learned about the labels}
+\label{sec:local}
+
+Write $\chi_S(X)=\prod_{i\in S}X_i$ and let $\Pi_j$
+project onto the characters of degree $j$. Denote
+the sums of the odd levels below $k$, odd levels
+at least $k$, and even levels by $\low,\high,\ev$
+respectively. Let
+\[
+ D=\sum_{\substack{j<k\\ j\ {\rm odd}}}\binom{d}{j}
+       \asymp_k d^{k-2}
+\]
+be the dimension of the lower space. For $v$ in
+the unit ball $\bbB$ put
+\[
+ p_j(v)=\sum_{|S|=j}\Big(\prod_{i\in S}v_i\Big)\chi_S,
+ \qquad Q(v)=\ip{f}{p_k(v)},\qquad
+ M_j\nu=\int_{\bbB}p_j(v)\,\dif\nu(v).
+\]
+Use finite signed measures and the total variation
+norm $\|\cdot\|_{\TV}$. We have
+$\|p_j(v)\|_2\le1/\sqrt{j!}$ by expanding $|v|^{2j}$.
+These are homogeneous polynomials on the whole
+space as well.
+
+Let $G$ be standard normal, $c_j=\E\phi^{(j)}(G)$
+and $\sigma^2=\E\phi(G)^2-\sum_{j<k} c_j^2/j!$.
+All odd $c_j$ are nonzero and $\sigma^2>0$.
+For a local network put
+\[
+  H b=\sum_{i=1}^m b_i\high Z(w_i^0),\quad
+  v_i=(w_i-w_i^0)/r,\qquad
+  \nu=m^{-1/2}\sum_i b_i\delta_{v_i}.
+\]
+The change in hidden weights generates the term
+$c_k M_k\nu$, whose pairing with $f$ is determined
+by $Q$. The initial random output $H b$ can have
+large norm but is nearly orthogonal to the target
+uniformly over bounded readout vectors.
+
+\subsection{Inputs from the local optimization calculation}
+
+We recall the following estimates from
+\cite[sections on random features, unrestricted
+readouts and constructing a matching network]{static}.
+Here and below $d^{-c}$ means an inverse power with
+exponent allowed to decrease. For a fixed $f$,
+with probability at least $1-d^{-c}$ over $W^0$,
+all the following hold simultaneously.
+\begin{enumerate}
+\item For every local network
+\begin{align}
+ \|\high F-Hb-c_k M_k\nu\|_2&\le d^{-c}|b|,\notag\\
+           |H^* f|&\le d^{-c},\qquad
+           |b|\le C_k\|\high F\|_2 .
+                                                     \label{eq:dec}
+\end{align}
+Here the adjoint uses the population inner product.
+In particular $H^* f$ is small in Euclidean norm.
+When $\|F\|_2$ is bounded by a fixed constant one
+also has $\|M_j\nu\|_2\le d^{-c}$ for all lower
+odd $j$.
+\item One has $\|H^*H-\sigma^2 I\|_{\op}\le d^{-c}$.
+For all bounded $|b|$ with
+$\max_i|b_i|\le d^{-1/8}$ one has
+\begin{equation}\label{eq:diffuse}
+           \sup_{v\in\bbB}|\ip{H b}{p_k(v)}|\le d^{-c}.
+\end{equation}
+\item Put
+\begin{equation}\label{eq:momentvalue}
+    V_f=\min_{\mu}
+      \left(\|\high f-c_k M_k\mu\|_2^2+
+                  \sigma^2\|\mu\|_{\TV}^2\right),
+\end{equation}
+where $M_j\mu=0$ for all lower odd $j$. Then
+\[
+ \inf_{F\in\Kset(W^0)}\|F-f\|_2^2
+                =\|\ev f\|_2^2+V_f+O(d^{-c}).
+\]
+One can attain this accuracy with
+$\|\low F-\low f\|_2\le d^{-c}$ and $|b|\le C_k$.
+\end{enumerate}
+
+For the constants in these estimates, the proof
+of \cite{static} splits off at most $d^{1/4}$
+large coefficients, then uses the Gram bound
+and \eqref{eq:diffuse}. Their contribution to
+$\nu$ has variation at most $d^{1/8}|b|/\sqrt m$.
+The remaining coefficients pay for their squared
+length in the high norm with coefficient
+$\sigma^2$ up to vanishing errors. This gives
+a fixed constant in the last part of \eqref{eq:dec}
+when there are no old rows, using
+$\|M_k\nu\|_2\le|b|/\sqrt{k!}$. The construction
+there separately matches the lower levels to
+inverse-power accuracy.
+
+We also specify why an inverse-power failure
+probability is available. In the proof in
+\cite{static}, stack concentration uses the trace
+exponential bound with an adjustable constant times
+$\log d$ in the squared norm threshold. The
+off-diagonal Gram estimate has expected norm
+$O(\sqrt{m/d^k}\,(\log d)^{C_k})$ up to an
+inverse-power error, so Markov suffices with
+a smaller saving. Diagonal and deterministic
+tests use Gaussian moments or tails with at
+least inverse-power failure. The bound
+\eqref{eq:diffuse} uses Gaussian submatrix and
+coordinate tails. In the construction of a
+matching network, choose the concentration
+parameters in the bounded-difference and
+truncation steps to include an additional
+$\log d$ factor. All the corresponding bounds
+still hold after reducing the exponent.
+Thus these estimates are uniform in the sense
+that the failure probability and exponents
+can be fixed independently of a deterministic
+target of norm at most one. We do not need an
+event holding for all targets at once.
+
+\subsection{States after training}\label{sec:trained}
+
+We give the upper bound also in the following
+setting. At the current state a bounded number
+$q$ of neurons have learned features. The remaining
+bulk rows have moved from initialization by at
+most $d^{-1/2+o(1)}$ each. Assume that the learned
+hidden rows are each within $d^{-c}$ of the
+corresponding vector in a list of $q$ vectors
+of bounded norm. This list belongs to a deterministic
+collection of cardinality at most $\exp(d^{o(1)})$.
+Assume a fixed positive lower bound on the least
+singular value of the map taking readouts of
+the list to the high part of its output.
+These conditions hold, for example, for learned
+neurons near a fit with a fixed positive Hessian
+after the lower levels are removed, by the
+counting argument of \cite{count}. Bounds are
+fixed in advance. The indices and the state
+may depend on $W^0$ and the same labeled data
+used in our rule.
+
+Allow new readouts $a$ on the learned neurons
+and $b$ on the bulk, padded by zeros as needed.
+Measure all hidden moves from the current
+rows and denote by $\Psi$ the new output of
+the learned neurons. Then \eqref{eq:dec} holds
+for $F-\Psi$, with
+$|a|+|b|\le C\|\high F\|_2$ in place of the
+readout bound. The definition of $v_i$ on the
+bulk uses the movements from the current positions.
+This costs an inverse power in the high expansion
+since the two sets of centers differ by $d^{-c}r$
+and $p_k$ is Lipschitz on bounded balls, by
+polarization. The construction of \cite{static}
+again gives a near-minimizer whose lower error
+is at most $d^{-c}$ and $|a|+|b|\le C$, uniformly.
+Constants may now depend on the fixed bounds
+for the learned neurons. The same probability
+estimates apply since the tests and construction
+in that paper allow the stated collection.

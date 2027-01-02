@@ -1,0 +1,196 @@
+\subsection{Following the selected coordinate in training}
+
+We use the following quantitative conclusions
+from \cite[the motion up to a large noise
+coordinate and test loss]{pick}. For fixed
+sufficiently small $\delta_0>0$, at $t_{\delta_0}$
+\begin{align}
+      q&=\delta_0+o_{\Pp}(1),&
+      |\theta-\theta_*|&\le C\delta_0^4+o_{\Pp}(1),&
+           |z-z^0|&=o_{\Pp}(1),                     \label{eq:start}
+\end{align}
+where $z^0$ is $e$ projected perpendicular to
+$g',h$ and normalized. In these and subsequent
+bounds an assertion with $o_{\Pp}(1)$ uses the
+large $d$ limit first for each fixed $\delta_0$.
+For the last conclusion the normalized diffuse
+part on the coordinates below the initial
+extreme cutoff moves by $o(1)$ in second norm
+by the proof of the local cubic direction test
+in \cite{pick}. Its lost coordinates, except
+for the chosen one, have norm $o(1)$, and
+centering costs $o(1)$. Directly replacing $g$
+by $g'$ costs $O(d^{-1/2})$.
+
+For the stronger input control used below,
+there is a diffuse unit vector $z_{\rm ref}$
+perpendicular to $g',h$ satisfying
+\begin{equation}\label{eq:diff}
+  |z-z_{\rm ref}|=o_{\Pp}(d^{-0.37}),\qquad
+  |z_{\rm ref}|_\infty\pl d^{-1/2},\qquad
+  \max_{j\ne j_*}|z_{\rm ref}^\top w_j^0|\pl d^{-1/2}.
+\end{equation}
+Here $\pl$ allows fixed powers of $L$.
+Use the clipped normalized flow on the
+nonextreme set in \cite[closing the input
+neighborhood]{pick} at this hitting time,
+extended by zeros. Its mean there is zero.
+The discarded nonleaders have norm
+$O(d^{0.025}L^2/\sqrt d)$, and the other
+sign leader is $O(L^2/\sqrt d)$. The retained
+mean times the square root of the dimension
+is $O(d^{-1/2})$, so these and normalization
+do not affect the claimed approximation.
+The maximum entry follows from the corresponding
+bound on actual nonextreme coordinates and the
+clipped equation itself: the normalized initial
+entries are $O(\sqrt{L/d})$, the forcing per
+coordinate is $O((L/d)^{3/2})$, and the
+projection adds a common linear term with
+coefficient $O(L/d)$. The elapsed time is
+$O(d/L)$. The final inner product bound holds
+for the entire family of these reference vectors
+by the initial Gaussian tests there.
+
+Here are the comparisons that justify taking
+a further bounded time from \eqref{eq:start}.
+Write $\omega=(a,w)$, and define
+\[
+       J_d(\omega)=
+           \tfrac12\|P(f(g^\top X)-a\phi(w^\top X))\|_2^2 .
+\]
+In a tube of radius $d^{-0.37}/4$ about the
+bounded part of $\operatorname{span}(g',h,z_{\rm ref})$
+in input space, and with bounded readout,
+the winner obeys
+\begin{equation}\label{eq:actual}
+             \dot\omega=-\nabla J_d(\omega)+O(d^{-0.91}).
+\end{equation}
+Indeed the bulk profile estimates and moving
+readout lemma of \cite{pick} apply directly in
+this tube. Only the inner product part of
+\eqref{eq:diff} is needed for the input tests,
+not concentration of the angular force.
+For specificity, use the population reference
+list at the time of the small fixed signal
+as in that paper, in scaled coordinates
+$\sqrt d\,w_j$. At the beginning of the bounded
+interval the bulk is at distance $O(d^{0.075})$
+in Frobenius norm from that list with maximum
+scaled row difference $o(1)$. The fitted
+bulk correction to the gradient is at most
+$C d^{-0.98}$, and the lag error is at most
+$C d^{-0.49}d^{-0.43}$, including the smaller
+sampling and step errors. The scaled bulk
+velocity in Frobenius norm is
+$O(d^{-0.925}+d^{0.03}d^{-0.43})$ there.
+Thus these bounds continue for the indicated
+times by the same damping inequalities. These
+estimates need no lower bound on the noise
+radius, since they are the unprojected bounds
+in $\omega$.
+
+On the span itself the difference between
+$\nabla J_d$ and the gradient of \eqref{eq:J}
+embedded by $(g',h,z_{\rm ref})$ is
+$O(d^{-0.47})$ in full Euclidean norm. To see
+this, replace the label by $f(g'^\top X)$
+at $O(d^{-1/2})$ cost. In a directional test
+of the input gradient on a unit vector $\ell$,
+the unprojected term has at most one factor
+$\ell^\top X$ multiplying a smooth function
+of the three forms. Replace all signs but the
+selected one by standard normals. The first
+three moments match, so the error is bounded
+by a constant times
+\[
+       \sum_{j\ne i}\big(D_j^4+|\ell_j|D_j^3\big),
+                   \qquad D_j=|g'_j|+|(z_{\rm ref})_j|.
+\]
+This is $\pl d^{-1}$ by \eqref{eq:diff}. The
+linear projection coefficients of the residual
+satisfy the same norm estimate by testing on
+any $\ell$. In a gradient test multiply by the
+linear projection after replacement, which is
+on the span, and repeat the smooth comparison.
+These estimates also apply to the value of the
+loss. In the replaced problem the rest of the
+gradient is zero by independence. All gradient
+Lipschitz constants are bounded on bounded
+parameter regions by the sign moment bounds.
+Gronwall over fixed times in \eqref{eq:actual}
+therefore keeps the trajectory within
+$o_{\Pp}(d^{-0.37})$ of the embedded flow
+started at its projection. This closes the
+tube. The high part of the bulk prediction
+and its linear fitting error remain $o(1)$
+in second norm as in \cite{pick}, so test
+loss follows \eqref{eq:J}.
+
+Take $0<\delta_0<\delta$ sufficiently small.
+The limiting solutions allowed by \eqref{eq:start}
+reach $q=\delta$ in bounded time depending on
+$\delta_0$, with strictly positive derivative
+there by \eqref{eq:slow}. The other coordinates
+of the noise stay diffuse in this comparison.
+Thus the actual first hitting times from
+$t_{\delta_0}$ to $t_\delta$ agree up to $o_{\Pp}(1)$
+with those of the corresponding projected
+initial conditions, using also the uniform
+velocity comparison at the crossing. By the
+contraction in $q$ and continuous dependence
+on bounded forward and backward intervals,
+letting $\delta_0$ decrease proves convergence
+at $t_\delta+t$ to the specified trajectory.
+This proves the dynamical assertion of
+Theorem~\ref{th:orbit}.
+
+\subsection{Two ways to improve}
+
+For continued training, strict loss decrease
+on any positive finite interval follows from
+the nonstationary limiting trajectory. For
+local optimization let $A$ be the projected
+residual from \eqref{eq:J} at such a point.
+Then
+\[
+       \E[A B(Z^2-1)]=-a r^2
+                      \E[B\phi''(uG+bB+rZ)]\ne0.
+\]
+Indeed the even function $\phi'$ decreases
+strictly at positive inputs. Its convolution
+with a nondegenerate centered Gaussian has
+strictly negative derivative for positive
+arguments. This follows by pairing opposite
+arguments in the integral of $\phi''$ against
+the shifted Gaussian density. The identity uses
+Gaussian integration by parts. Hence
+$\E[A(Z+\xi B)^3]\ne0$ for a suitable fixed
+$\xi$, since its coefficient of $\xi$ is nonzero.
+
+Use as shift direction the unit vector along
+$z^0+\xi h$. The joint limiting law follows
+from \eqref{eq:start}, the bounded continuation
+and the central limit theorem on all remaining
+bits, so the corresponding cube cubic correlation
+is separated from zero. The local construction
+of \cite[test loss and local moves]{pick}
+applies with this direction: condition separately
+on each candidate winning row and allow every
+bit and sign before taking a union bound. The
+four equal-size groups shifted by multiples
+$(1/2,-1/2,1/4,-1/4)$ of $m^{-1/6}$ with
+readouts proportional to $(1,-1,-2,2)/\sqrt m$
+have expected output proportional to the cubic
+up to $o(1)$, bounded second norm with high
+probability and vanishing centered correlation
+with the prescribed limiting residual evaluated
+on the cube. That residual depends only on the
+candidate row and selected bit and approximates
+the current projected residual in second norm.
+The remaining unused rows refit the linear
+part, at vanishing high-mode cost. The
+$O(d^{-1/2}L^C)$ movements of the bulk rows
+leave room for their required resets.
+This proves Theorem~\ref{th:orbit}.
+\hfill$\square$

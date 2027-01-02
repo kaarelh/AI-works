@@ -1,0 +1,120 @@
+
+\section{The residual flow and its variations}
+\label{sec:residual}
+
+This section studies an ordinary differential equation in the teacher span. Section~\ref{sec:ranks} connects it to the sampled training algorithm. We need a comparison for derivatives as well as a lower bound on growth. Monotonicity of the arrival times will then hold even for directions from which several rules compete.
+
+\paragraph{Residual fields.}
+Identify the span in \eqref{eq:gram} isometrically with $\R^q$, choosing directions in it independently of $d$. In the corresponding standard Gaussian input model project the residual onto Hermite degrees at least $k$. For a set $\I$ of learned rules, fit the neurons of that set jointly near the teacher sublist by minimizing half the squared second norm of this projection. Let $\wh u_i,\wh\lambda_i$ be the unit directions and strengths at that local fit. The fit is specified by the unique nearby stationary point with positive definite Hessian. This follows from orthogonality and the one-rule Hessian at $\rho=0$, then continuation for small $\rho$, simultaneously for every set \cite{order,arb}. Set $\A=\{1,\ldots,q\}\setminus\I$ and, whenever $\A\ne\varnothing$, use
+\begin{align}
+   Q_\I(y)&=\sum_{i=1}^q\lambda_i (u_i^\top y)^k
+                 -\sum_{i\in\I}\wh\lambda_i(\wh u_i^\top y)^k,
+          &\dot y&=Q_\I(y)\nabla Q_\I(y)/(k\nu).
+                                                        \label{eq:field}
+\end{align}
+Earlier neurons can move away from their teacher parameters as they are fitted. For the first field $\I=\varnothing$ there is a unique positive global maximum $e$ on the unit sphere, near $u_1$, by the strict strength gap at orthogonality and the implicit function theorem.
+
+Write $Q=Q_\I$, $y=\sum z_i u_i$, $t_i=u_i^\top y$ and $\nabla Q/k=\sum g_i u_i$. The $g_i$ are coefficients in an oblique basis, so $\partial_{z_i}Q=k\sum_j(u_i^\top u_j)g_j$. Equation \eqref{eq:field} in these coefficients is $\dot z=\F_\I(z)=Q g/\nu$. Let
+\begin{align*}
+ U&=\sum_{j\in\A}z_j,& O&=\sum_{i\in\I}|z_i|,& W&=U+O,& M&=U+\rho O,& G(z)&=\sum_i z_i .
+\end{align*}
+We write $Q(z)$ for $Q(y)$ when working in these coefficients. Consider the closed convex cone
+\[
+     K_\I=\left\{z:\ z_j\ge0\ (j\in\A),\quad
+          \sum_{i\in\I}(-z_i)_+\le C_0\rho\,G(z)\right\}.
+\]
+Take $C_0$ a sufficiently large fixed constant, then $\rho$ sufficiently small. On the cone $G\asymp W\asymp |y|$. The cone enlarges each time an active index is moved into $\I$. Implicit constants for deterministic estimates are uniform for small $\rho$ unless a dependence is specified.
+
+\paragraph{Estimates from the fitted model.}
+We recall the coefficient expansions from \cite[the fit and positive progress estimates]{order}. They apply to every subset by relabeling and require only positive $H_{ij}$ \cite{arb}. There are numbers $0<a_i^*,b_i^*<1$ independent of $\rho$. With $A_l(\beta)=|\E[\phi(\beta G)\mathrm{He}_l(G)]|/\sqrt{l!}$ for probabilists' Hermite polynomials and standard normal $G$, the numbers are
+\[
+ a_i^*=\left\|\proj_{\mathrm{span}\{(A_l(\beta_i))_l,\,(A_l'(\beta_i))_l\}}
+                                e_k\right\|_2^2,\qquad
+ b_i^*=\frac{k A_k(\beta_i)^2}{\sum_l l A_l(\beta_i)^2},
+\]
+in sequence space on odd $l\ge k$. Here $e_k$ is the coordinate vector of degree $k$. For $j\in\A$ write $m_{ij}=\rho H_{ij}z_i$. Then
+\begin{align}
+ g_j&=\lambda_j\left[t_j^p-\sum_{i\in\I} b_i^* m_{ij}^{p}\right]
+                      +O(\rho^{p+1}W^{p}),\label{eq:active}\\
+ Q&=\sum_{j\in\A}\lambda_j
+       \left[t_j^k-\sum_{i\in\I}
+        \left(a_i^*m_{ij}^k+k b_i^* m_{ij}^{p}(t_j-m_{ij})\right)\right]
+                     +O(\rho M^k).\label{eq:value}
+\end{align}
+The error in \eqref{eq:active} has polynomial coefficients $O(\rho^{p+1})$. In \eqref{eq:value} the error bound holds for arbitrary signs with $U$ replaced by $\sum_\A|z_j|$. In particular one may differentiate the remainder in the rescaled variables $z_j$ on $\A$ and $\rho z_i$ on $\I$ at cost $O(\rho M^{k-1})$ in those variables. Indeed the bound holds on their unit ball by the expansion before imposing positivity in \cite{order}. Equivalence of norms on polynomials of fixed degree and homogeneity give the derivative bound.
+
+On $K_\I$ one has, with $r_j(z)=z_j+\rho W$ for $j\in\A$,
+\begin{equation}
+  Q\asymp M^k,\qquad g_j\asymp r_j(z)^p,\qquad
+  \sum_{j\in\A}g_j\asymp M^p,\qquad
+  \sum_{i\in\I}|g_i|\lesssim \rho M^p .
+                                                       \label{eq:g}
+\end{equation}
+These are the positive progress estimates of \cite{order}. In \eqref{eq:active} the subtractions remove only fractions of pure powers of old coordinates. Negative old coordinates change $t_j$ by at most $O(\rho^2 W)$ and the subtracted powers by at most $O((\rho^2 W)^p)$, so the sharper active bound follows also when $z_j=0$. In choosing $C_0$ one first requires $\sum_\I(-z_i)_+/W$ smaller than a fixed sufficiently small number. The comparison constants are then independent of $C_0$. The same convention applies below.
+
+\begin{lemma}[Variation in the cone]\label{lem:variation}
+For $z,w\in K_\I$,
+\[
+       \F_\I(z)\in K_\I,\qquad
+       \dif \F_\I(z)[w]\in K_\I .
+\]
+For $z\ne0$ the first inclusion is strict. Both the flow and its linear variational evolution preserve the cone up to the time of explosion. Along any nonzero such solution,
+\begin{equation}
+        \dot U\asymp M^{\nu+1},\qquad
+        \sum_{\I}|\dot z_i|\le C\rho\dot U,\qquad
+        \dot G\asymp \dot M\asymp\dot U
+                                                    \label{eq:speeds}
+\end{equation}
+almost everywhere. The remaining lifetime $B_\I(z)$ if this field is continued without switching satisfies
+\begin{equation}
+                         B_\I(z)\asymp M^{-\nu}.
+                                                    \label{eq:life}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The claims for the velocity follow from \eqref{eq:g} for $C_0$ large. For the derivative we establish
+\begin{align}
+ \dif g_j(z)[w]&\gtrsim r_j(z)^{p-1}r_j(w)
+                                \qquad (j\in\A),\label{eq:dga}\\
+ \sum_{i\in\I}|\dif g_i(z)[w]|&\lesssim
+                  \rho\sum_{j\in\A}\dif g_j(z)[w],\qquad
+                    \dif Q(z)[w]\ge0 .                 \label{eq:dgo}
+\end{align}
+For nonnegative entries, differentiating the main term of \eqref{eq:active} gives, after division by $p\lambda_j$,
+\[
+       t_j(z)^{p-1}t_j(w)
+          -\sum_{i\in\I}b_i^* m_{ij}(z)^{p-1}m_{ij}(w).
+\]
+Each subtracted monomial occurs in the product with coefficient one before the factor $b_i^*<1$. The product is comparable to $r_j(z)^{p-1}r_j(w)$. Restoring the negative old coordinates changes the bound by $O(\rho)$ relative to this scale, by the same estimate as for \eqref{eq:g}. The derivative of the remainder costs at most $C\rho^{p+1}W(z)^{p-1}W(w)$. This gives \eqref{eq:dga}.
+
+For the old terms we use how the cancellation in \eqref{eq:g} arises. In the fitted directions the old basis coefficients differ from the original ones by $O(\rho^{p+1})$, the strengths differ by $O(\rho^{p+1})$, and for $i\in\I$ the linear forms satisfy
+\[
+          |(\wh u_i-u_i)^\top y|\lesssim \rho^p M(z)
+\]
+by the fit expansion of \cite{order}. Applying the product rule to the difference of the $p$th powers in the gradient gives
+\begin{align*}
+ \sum_{\I}|\dif g_i(z)[w]|
+ &\lesssim \rho^{p+1}W(z)^{p-1}W(w)\\
+ &\quad+\rho^p\big(M(z)W(z)^{p-2}W(w)+W(z)^{p-1}M(w)\big)\\
+ &\lesssim \rho^2 M(z)^{p-1} W(w)
+                  +\rho(\rho W(z))^{p-1}U(w).
+\end{align*}
+By summing \eqref{eq:dga}, this is at most $C\rho\sum_\A\dif g_j(z)[w]$.
+
+For $\partial_{z_i}Q$ with $i\in\I$, differentiate \eqref{eq:value}. For nonnegative $z$ the polynomial in brackets retains at least a fixed fraction of every monomial of $t_j^k$. The derivative before subtraction is $k\rho H_{ij} t_j^p$. Thus the sum is comparable to $\rho M^p$. Restoring the negative old coordinates changes it by at most $C\rho^2 M^p$ and the remainder also contributes at most this much, by the scaled derivative bound. For $j\in\A$ the oblique derivative formula and \eqref{eq:g} give $\partial_{z_j}Q\gtrsim\rho M^p$, using positive overlaps and absorbing the $O(\rho^2 M^p)$ contribution from $\I$. Since the negative old mass of $w$ is small, $\dif Q(z)[w]\ge0$.
+
+The product rule and convexity now give the derivative inclusion, increasing $C_0$ if needed. The linear evolution preserves $K_\I$ by the convergent iterated integral series on each compact time interval. The nonlinear flow stays in the cone by the strict inward velocity at nonzero boundary points. Equation \eqref{eq:speeds} follows from \eqref{eq:g}. Integrating $\dot M\asymp M^{\nu+1}$ gives \eqref{eq:life}, since a finite endpoint of a polynomial flow requires unbounded norm.
+\end{proof}
+
+\paragraph{Comparison of positions.}
+For two initial states $z,\widetilde z$ in $K_\I$ with $\widetilde z-z\in K_\I$, the difference stays in $K_\I$. Indeed it solves the linear equation with coefficient given by integrating $\dif\F_\I$ on the segment between the states. The same cone preservation argument applies. In particular $G(\widetilde z)$ stays at least $G(z)$, so $B_\I(\widetilde z)\le B_\I(z)$.
+
+\paragraph{Continuity and directions.}
+For fixed $\rho$, $B_\I$ is continuous on the nonzero cone. Indeed $G$ is strictly increasing to infinity. The time to any fixed sufficiently large value of $G$ depends continuously on the start, and the remaining time is uniformly small as that value tends to infinity by \eqref{eq:life}. The angular flow on the unit sphere has velocity $\nabla_{\sph}\log Q/k$ in log radius. The value of $\log Q$ increases, with derivative $|\nabla_{\sph}\log Q|^2/k$. Since $Q$ is bounded below on this part of the sphere, every limit point is critical. The critical points are isolated, so the limiting direction exists. We recall the argument from \cite{arb}. At a critical point $g_i=Q z_i$, so $O\lesssim\rho U$ by \eqref{eq:g}. All possible limits as $\rho\downarrow0$ satisfy, in orthogonal coordinates,
+\begin{equation}
+    z_i=0\ (i\in\I),\qquad z_j\ge0,\quad
+            \lambda_j z_j^{p-1}=Q\ \text{when } z_j>0
+                                       \quad (j\in\A).
+                                                     \label{eq:crit}
+\end{equation}
+There is one point per nonempty support. The angular linearization has eigenvalues $p-1$ within the support tangent to the sphere and $-1$ in the zero coordinates. Compactness and the implicit function theorem give a finite hyperbolic list for small $\rho$, with every local maximum near a single active axis. The limit set is connected since it is the intersection of nested compact connected tail closures. This gives convergence, including when a trajectory converges to a saddle.

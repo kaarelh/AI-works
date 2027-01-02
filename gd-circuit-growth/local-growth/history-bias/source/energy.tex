@@ -1,0 +1,150 @@
+\section{Comparison with mixtures of several rules}
+\label{sec:energy}
+
+We verify the hypotheses of \cite[Theorem on joint timing
+and order]{shared}. For clarity the next two sections
+include the deterministic comparison and curvature proof.
+We use the empirical training and order theorem from
+that paper. The local flow for a single five-bit gate
+is from \cite{five}.
+
+\paragraph{The cubic.}
+Define the cubic of gate $j$ by
+\[
+  Q_j(y)=-\sum_{a<b<l}\E[g_j X_a X_b X_l]y_a y_b y_l
+      =\lambda_j\frac{\sqrt5}{2}
+           e_3\big((s_{ji}y_i)_{i\in I_j}\big),
+\]
+where $e_l$ denotes the elementary symmetric polynomial
+of degree $l$. Its maximum on the unit sphere is
+$\lambda_j$ at the signed unit direction
+$\theta_j=(s_{ji}/\sqrt5)_{i\in I_j}$ with zero
+padding. This also follows from the next comparison.
+
+Write $x$ for the Euclidean norm of all the center
+coordinates. Let $Y_j$ be the vector of four private
+coordinates of gate $j$ and $r_j=|Y_j|$. On any
+nonempty active list $J$ use
+\[
+     R^2=\sum_{j\in J} r_j^2,\qquad Q=\sum_{j\in J}Q_j ,
+       \qquad U=\sum_{j\in J}\lambda_j r_j^2,\qquad
+                                   a=\sqrt5/4 .
+\]
+Here $R$ denotes the combined private radius within
+this section. The elementary symmetric polynomials
+on four absolute values of Euclidean length $r$
+satisfy $e_2\le3r^2/2$ and $e_3\le r^3/2$ by
+Maclaurin's inequalities and Cauchy--Schwarz.
+Hence
+\begin{align}
+ |Q_j|&\le a\lambda_j r_j^2(r_j+3x),\notag\\
+ |Y_j^\top\nabla_{Y_j} Q|&\le
+              3a\lambda_j r_j^2(r_j+2x),\notag\\
+ |Q|&\le a(R+3x)U,\qquad
+     \left|\sum_{p\ {\rm center}} y_p\partial_p Q\right|
+                          \le3a x U .                 \label{eq:mac}
+\end{align}
+The second bound uses Euler's identity separately on
+the purely private and the mixed terms.
+
+On the unit ball the largest possible
+$a(R+3x)R^2$ is one, attained at $x=R/2$ and
+$x^2+R^2=1$. Thus $\max |Q|$ is the largest
+$\lambda_j$ present. Moreover equality requires
+a single nonzero private vector since otherwise
+$r_j<R$ strictly in the first inequality. It
+requires the component of this gate to use all
+the center norm, with equal private magnitudes,
+and all signed triple products must have the same
+sign. Therefore the maximizers of absolute value
+are precisely the signed pure directions
+$\pm\theta_j$ for the strongest gates.
+
+\paragraph{The scheduled equation.}
+The comparison in \cite{shared} considers the motion
+\[
+       \dot y=Q\nabla Q/12,\qquad
+           Q=\sum_{j\in J}Q_j,\qquad
+                 J=J(v)=\{j:v<\lambda_j^{-2}\}
+\]
+in time $v$. Each gate is removed at its own predicted
+time. A pure start at $\pm\theta_j$ stays on that
+ray with norm $(1-v\lambda_j^2)^{-1/4}$ up to
+removal. Indeed all other terms vanish there with
+their first derivatives. A weak rule can initially
+be exposed to much stronger neighbors. A bound on
+the single largest value of $|Q|$ at each stage
+does not decide whether a combination of rules can
+explode before the relevant removals.
+
+\begin{lemma}\label{lem:mixture}
+From any start of length at most one except the
+signed pure directions, the scheduled solution stays
+bounded through the last removal.
+\end{lemma}
+\begin{proof}
+With all sums over active gates put
+\[
+ \begin{aligned}
+ h_j&=1-v\lambda_j^2,&
+   D&=\sum_j h_j r_j^2,&
+   K&=\sum_j\lambda_j^2 r_j^2,&
+   W&=\sum_j h_j\lambda_j r_j^2 .
+ \end{aligned}
+\]
+We use the quartic function
+\[
+     B=H D,\qquad H=\gamma R^2+\beta x^2,
+            \qquad \gamma=15/16,\quad \beta=5/2 .
+\]
+The constants put equality at the maximizing center
+fraction. At the start $D=R^2$ and
+\[
+          (R^2+x^2)^2-H R^2=(x^2-R^2/4)^2,
+\]
+so $B\le1$. At a switch $D$ is continuous along
+a bounded solution and $H$ cannot increase.
+Between switches use \eqref{eq:mac} to get
+\begin{align*}
+ \dot D&\le -K+\tfrac5{32}(R+3x)U(R+2x) W,\\
+ \dot H&\le\tfrac5{32}(R+3x)
+                    [\gamma(R+2x)+\beta x] U^2 .
+\end{align*}
+For example $\dd(r_j^2)/\dd v$ is $Q\,Y_j^\top\nabla_{Y_j}Q/6$.
+By negative covariance of $h_j$ and $\lambda_j$
+under weights proportional to $r_j^2$ we have
+$W R^2\le D U$. Also $U^2\le R^2 K$. Consequently
+\[
+ \dot B\le -H K+\frac5{32}(R+3x)D K
+            \big([\gamma(R+2x)+\beta x]R^2+H(R+2x)\big)
+                         \le H K (B-1).
+\]
+When $R=0$ the field vanishes. The last inequality
+is the identity
+\begin{align*}
+ H^2-&\frac5{32}(R+3x)
+      \big([\gamma(R+2x)+\beta x]R^2+H(R+2x)\big)\\
+     &=\frac{25}{256}(2x-R)^2(6R^2+5Rx+10x^2)\ge0 .
+\end{align*}
+
+For any nonexceptional start with $B=1$ initially
+we have $x=R/2$ and $x^2+R^2=1$. The bound
+$|Q|\le a(R+3x)U$ is then strict by the equality
+analysis of \eqref{eq:mac}. It follows that
+$\dot B<0$ there, since $U>0$ and the positive
+terms in both derivative estimates used this
+bound. Thus on every nonexceptional solution $B$
+is below one by a fixed amount after a short time.
+From there the integral of $H K$ is bounded through
+any time before explosion by the inequality for
+$\dot B$, nonnegativity and the switch behavior.
+Finally on each segment
+\[
+   \frac{\dd}{\dd v}(R^2+x^2)=Q^2/2
+                           \lesssim (R^2+x^2) H K
+\]
+by \eqref{eq:mac} and $U^2\le R^2K$.
+The active radius therefore stays bounded and
+private coordinates removed earlier are frozen.
+This excludes explosion also at a removal time.
+\end{proof}

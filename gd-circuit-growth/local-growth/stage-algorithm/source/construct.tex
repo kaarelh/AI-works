@@ -1,0 +1,180 @@
+\section{Implementing the solution}\label{sec:construction}
+
+Take a feasible finite measure $\mu$ and old
+readouts from Section~\ref{sec:project}. Even
+if all lower square-free moments vanish, simply
+moving the initial rows along these directions
+can introduce a large low output. We give
+the correction and its computational details.
+It is important that the algorithm can use a
+measure selected after seeing the initial rows.
+
+\paragraph{A polynomial correction.}
+Use $R=r(1-d^{-\gamma})$ with $\gamma>0$
+sufficiently small to allow recentering about
+the current positions. An average over an
+independent $g\sim N(0,I_d/d)$ has the expansion
+\[
+ \sqrt m\int \E_g Z(g+R v)\,\dif\nu(v)
+    =\sqrt m\sum_{\substack{j\le k\\ j\ {\rm odd}}}
+           \frac{c_j R^j}{j!}\int(v^\top X)^j\dif\nu(v)
+                           +O_{L^2}(R)\|\nu\|_{\TV}
+\]
+since $g^\top X$ is standard normal at each $X$.
+At degree $k$ the polynomial part is
+$c_k M_k\nu$ up to inverse powers for bounded
+total variation. At each lower odd level $l$
+divide the polynomial part by $\sqrt m R^l c_l$
+to get
+\[
+ B_l(\nu)=M_l\nu+\sum_{\substack{l<j\le k\\j\ {\rm odd}}}
+    \frac{c_j R^{j-l}}{c_l j!}
+                        \int\Pi_l(v^\top X)^j\dif\nu(v).
+\]
+For each term in the sum one can realize the
+polynomial on the right as $M_l$ of a signed
+measure with all other relevant moments zero,
+with sum of absolute weights at most
+$C_k R^2$ times that of $\nu$. We recall the
+effective version of \cite[enforcing the lower
+moments]{static}. Group the $j$ factors by the
+partition of positions with equal indices.
+Exactly $l$ blocks must have odd size. For
+each assignment of distinct indices to the
+even blocks fix those indices and exclude them
+from the vectors of remaining choices. An odd
+block of size $b$ then uses the unit-ball
+vector of entries $v_i^b$ on allowed coordinates,
+zero elsewhere. The distinctness of these $l$
+indices is imposed by projecting the product
+of their linear forms to level $l$. Use
+polarization and scalar interpolation as in
+Lemma~\ref{lem:push}. For the even blocks use
+$\sum_i |v_i|^b\le1$ to bound total weight.
+The procedure enumerates at most $d^k$ choices
+per partition and atom.
+
+Starting from $\nu=\mu$, the lower deviations
+$B_l(\nu)$ therefore have corrections of
+total absolute weight $O(R^2)$. Add the
+corrections with opposite sign. The remaining
+errors are the terms $B_l-M_l$ on the new
+correction alone, admitting corrections smaller
+by another factor $C_k R^2$. After $k$ rounds
+the result $\mu'$ has the same highest moment,
+increases the sum of absolute weights by at
+most $O(R^2)$ and satisfies
+\[
+   \left\|\sqrt m\int\E_g Z(g+Rv)\dif\mu'(v)
+                      -c_k M_k\mu\right\|_2\le d^{-c}.
+\]
+Here the factor $\sqrt m R^l$ is at most
+$O(R^{l-k})$. The support size stays polynomial
+in $d$ since $k$ is fixed.
+
+\paragraph{Assigning the available rows.}
+Reserve a fixed set of $N=\lfloor m d^{-\delta/4}\rfloor$
+initial indices and put $M=m-N$. Temporarily
+include old slots. If $t$ is the sum of absolute
+weights in $\mu'$, sample an atom independently
+for each of the $M$ other slots with probability
+proportional to its absolute weight. Move the
+input to $g_i+Rv_i$ and take the readout to be
+$t\sqrt m/M$ times that atom's sign. If $t=0$
+use zero. Conditional on the choices before
+assigning atoms, the moment $M_k\nu_b$ differs
+from $M_k\mu$ by an inverse power with high
+probability, by the second moment bound for
+independent averages. Discard any of the $q$
+old indices from this assignment, which costs
+$O(q/\sqrt m)$ in second norm. By the first
+line of \eqref{eq:dec} the resulting high error,
+including the actual old features with the
+chosen readouts, is at most the selected high
+objective up to inverse powers. Indeed
+$|b|^2\le m t^2/M$, and the cross terms with
+$Hb$ are negligible by \eqref{eq:frame},
+\eqref{eq:wide} and $(*)$. For \eqref{eq:wide}
+use the uniform $O(1/\sqrt m)$ readout bound
+and a fixed upper bound on $|b|$.
+
+The low prediction of this assignment has
+norm at most $C d^\xi$ with probability tending
+to one for any small fixed $\xi>0$. Its conditional
+fluctuation around the mean over atom draws
+has bounded expected squared norm since each
+summand has norm $O(1/\sqrt m)$. For the mean
+we need a bound uniform in the atom, because
+the measure can be adaptive. It suffices that
+\begin{equation}
+ \sup_{|v|\le1}\left\|\frac1{\sqrt M}\sum_{i=1}^M
+    \low\big[Z(g_i+Rv)-\E_g Z(g+Rv)\big]\right\|_2
+                                      \le C d^\xi .   \label{eq:uniform}
+\end{equation}
+Taylor-expand through $k$ at the initial row.
+The remainder costs $O(\sqrt M R^{k+1})$ by
+the moment bound on a unit sign form. At order
+$j$ we multiply $(v^\top X)^j$ by
+\[
+        D_j=\frac1{\sqrt M}\sum_i
+            \left(\phi^{(j)}(g_i^\top X)
+                         -\E_g\phi^{(j)}(g^\top X)\right).
+\]
+The expected squared second norm of $D_j$ is
+bounded. Only its projection to degrees at
+most $k-2+j$ contributes to the low output.
+That projection has fourth norm at most a
+fixed multiple of its second norm by
+hypercontractivity. The fourth norm of
+$(v^\top X)^j$ is uniformly bounded.
+Cauchy--Schwarz and Markov's inequality now
+prove \eqref{eq:uniform}. In particular this
+estimate costs no factor $\sqrt d$ from a
+net over the unit ball.
+
+\paragraph{Correcting the low prediction.}
+Keep the reserve at the initial positions and
+use least-norm readouts to reach the estimated
+$\low f$ after accounting for all other terms.
+The map to the low coefficients has smallest
+singular value, as a map onto the low space,
+at least $c\sqrt{N/d^{k-2}}$ with high probability.
+Indeed the covariance of $\low Z(g)$ on this
+space is diagonal by sign symmetry with eigenvalues
+comparable to $d^{-l}$ on degree $l$ by
+\cite{static}. Each column has norm at most one.
+Apply matrix Chernoff \cite{tropp}, using
+$N/d^{k-2}\ge c d^{3\delta/4}$, then delete any
+$q$ old slots, losing at most $q$ on the squared
+singular value. Simulate the required coefficient
+matrices and low prediction with inverse-power
+precision from independent random signs. This
+preserves the singular bound up to a fixed factor.
+Thus the reserve readout length is
+$O(d^\xi\sqrt{d^{k-2}/N})=O(d^{-c})$ for
+$\xi$ small. The resulting high perturbation
+is inverse polynomial by \eqref{eq:frame}.
+The low output is within $O(a_0)$ of $\low f$.
+With the lower bound in Section~\ref{sec:project}
+this proves the risk guarantee, taking $c_0$
+sufficiently small.
+
+All operations use polynomial time. The number
+of iterations in the assignment correction is
+fixed and each least-norm problem is an ordinary
+linear system. One may reject to zero readouts
+when the numerical rank or size bounds fail.
+To ensure small expected excess as well, cap
+the final total readout norm by a fixed constant
+by rejecting larger outputs. The predictor is
+then bounded pointwise by $C\sqrt m$. Estimate
+its second moment to within one by fresh sign
+simulation with failure probability at most
+$d^{-3k}$. Return zero if the estimated second
+moment exceeds $16$. On the success events the
+selected predictor has risk at most $1+\eps$,
+so this check does not change it. Otherwise
+the excess is still bounded by a constant unless
+the final simulation fails, in which case it
+is $O(m)$. This completes Theorems~\ref{th:main}
+and~\ref{th:state}.\hfill$\square$

@@ -1,0 +1,123 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Generic discovery laws for Gaussian tanh networks},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\ang}{\nabla_{\!\sph}}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Generic discovery laws for Gaussian tanh networks}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Id}{\operatorname{Id}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\pr}{\operatorname{pr}}
+
+\begin{abstract}
+In a wide tanh network, the next feature to emerge
+in training can depend on the hidden rows that almost
+learned earlier features. A model of these rows gives
+a joint law for successive discoveries, provided
+certain maxima, arrival times and trajectories are
+regular. We prove all those regularity conditions for
+almost every label rule on sufficiently many fixed
+input bits, simultaneously over earlier stable fits.
+The residuals need no independent randomness. In
+particular every later residual cubic is nonzero at
+the first optimal direction, and almost surely the
+next candidate reaches a strictly attracting peak
+with no tie. This reduces the remaining test for
+each discovery to the behavior of a finite-dimensional
+gradient flow for fitting the new neuron together
+with the old ones. The proof treats the dependence
+among residuals using the geometry of stationary
+tanh models and an analytic argument along the sets
+of parameters with a fixed trajectory endpoint.
+\end{abstract}
+
+\section{What remains to predict after one feature?}
+
+Suppose a training procedure repeatedly finds one
+useful direction, fits a neuron, and updates the
+residual. Generic regularity of the first step need
+not carry over to later steps. A direction maximizing
+one polynomial may lie in the zero set of the next
+polynomial if both come from the same fit. This
+phenomenon changes the time scale and can randomize
+the order of discovery \cite{delay}. It happens
+for some fixed Boolean targets \cite{branch}.
+
+We show that this and several other exceptional
+possibilities are absent for almost every assignment
+of \emph{real} conditional label means on a sufficiently
+large fixed set of input bits. Training still produces
+a genuinely history-dependent process. The positions
+of the candidates have to be propagated between fits,
+and all older features can change as a new one is fitted.
+
+We use the comparison with full-batch gradient descent
+of \cite{regular} and the limit law for the candidate
+equations of \cite{memory}. Those results have two
+types of hypotheses. The first concern directions
+and arrival times in a system of small neurons.
+The second concern what happens to the neurons that
+actually grow large. We prove the first set of
+hypotheses generically. The second amount to a test
+of a joint gradient flow with one additional Gaussian
+input. We make no claim that all such flows converge
+to stable finite fits. We will describe precisely
+where this test is needed.
+
+\input{model}
+\input{main}
+\input{rank}
+\input{density}
+\input{fiber}
+\input{conclusion}
+
+\small
+\begin{thebibliography}{9}
+\bibitem{regular} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../regular-transitions/paper.pdf}{\emph{A finite-dimensional
+procedure for successive discoveries in a wide tanh network}}.
+\bibitem{memory} Same authors,
+\href{../memory-law/paper.pdf}{\emph{Predicting successive feature
+discoveries from the first near misses}}.
+\bibitem{delay} Same authors,
+\href{../delayed-law/paper.pdf}{\emph{When angular fluctuations
+decide the next feature}}.
+\bibitem{branch} Same authors,
+\href{../random-branch/paper.pdf}{\emph{A weaker feature can win
+half the time in a Gaussian tanh network}}.
+\bibitem{bcr} J.~Bochnak, M.~Coste and M.-F.~Roy,
+\emph{Real Algebraic Geometry}, Springer, 1998.
+\end{thebibliography}
+\end{document}

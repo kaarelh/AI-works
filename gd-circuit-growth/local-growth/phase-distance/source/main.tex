@@ -1,0 +1,128 @@
+\subsection{Two results}
+
+A fitted state will satisfy the following
+conditions, with all bounds fixed in advance.
+A bounded number of old neurons are within
+$d^{-\zeta}$ of a prescribed reference list
+$\Omega_*$ of bounded norm for some fixed
+$\zeta>0$. A choice among polynomially many
+prescribed lists and arbitrary choices of
+indices are allowed. The projected loss
+\[
+               \tfrac12\|\hi(f-\Psi(\Omega))\|_2^2
+\]
+is stationary at $\Omega_*$ with Hessian at least
+$\zeta I$. Use population second norm on functions.
+All other neurons, called the bulk, satisfy
+\[
+    \max_{\rm bulk}|w_i-w_i^0|\le d^{-1/2+o(1)},
+       \qquad |(a_i)_{\rm bulk}|\le d^{-\zeta}.
+\]
+The map taking bulk readouts to the low part
+of the output at the current weights has Gram
+operator on the low space bounded below by
+$d^{2\zeta}I$. Finally $\|F_\theta-F_*\|_2\le
+d^{-\zeta}$. The last two assumptions allow us to
+start from the actual network, including the
+learned lower degrees. We will verify them in
+the application, decreasing $\zeta$ if necessary.
+
+\begin{theorem}[Best local gain]\label{th:static}
+With probability tending to one, for all these
+states simultaneously, $2\le p\le2k$ and
+$0\le s\le s_0$ for sufficiently small fixed
+$s_0$,
+\[
+   \mathcal G_p(s;\theta),\
+   \widehat{\mathcal G}_p(s;\theta)
+             =\kappa\lambda^2 s^{2k}
+                     +O(s^{2k+1})+O(d^{-c})
+\]
+where both gains obey the indicated estimate,
+and $c>0$ is fixed. The leading gain can be
+attained by moving one fresh hidden row and
+changing readouts. For any fixed $p<2k$ in
+this range, if $\lambda$ stays bounded below,
+any asymptotically optimal move spends almost
+the whole budget on one hidden row pointing,
+in its displacement, along a maximizer in value
+up to $o(1)$. Here take $d\to\infty$ and
+$s\to0$ with $d^{-c}=o(s^{2k})$.
+\end{theorem}
+
+The application uses the successive discoveries
+proved in \cite{general}. The nonlinear target
+is a fixed function of finitely many signs and
+diffuse orthonormal sums of the other signs,
+with the regularity there. At a fit, the
+nonzero critical points of the leading residual
+polynomial on the sphere are Morse. Singular
+zeros must be zeros of earlier fields. Each
+positive local maximum gives a joint fitting
+flow that enters a stable neighborhood of
+the next center. Use the full hypotheses of
+that paper for any fixed number of stages.
+We also include the recovery theorems for
+orthogonal and weakly positively correlated
+sums of tanh teachers \cite{agg,positive},
+which have their own sufficient conditions.
+Time in the following is also given in units
+of
+\[
+   t_0=\frac{(d/(2\log m))^{k-1}}{2k(k-1)\kappa}.
+\]
+The distinction between $Q$ and its signed
+version used for the orientation of a winner
+has no effect on the squared comparisons.
+
+\begin{theorem}[From one fit to the next discovery]
+\label{th:phase}
+Take the actual parameters $\theta_0$ just
+after each completed fit, starting after initial
+relaxation. Suppose the current limiting field
+is nonzero. Let $e$ be the selected unit arrival
+direction embedded in the input space, and
+let $\theta_s$ be the parameters when the
+next winner's signal norm reaches a sufficiently
+small fixed $s>0$. With probability tending to
+one, at every such stage, for
+\[
+                        2\mu\le p\le2k,
+\]
+we have, with $\Delta=D_p(\theta_0,\theta_s)$,
+\begin{align*}
+ \Delta &=s(1+O(s^2))+o(1),\\
+ \frac{\text{test loss decrease at }\theta_s
+                       \text{ from }\theta_0}
+             {\mathcal G_p(\Delta;\theta_0)}
+      &=\frac{|Q(e)|^2}{\lambda^2}+O(s)+o(1).
+\end{align*}
+The same holds with training losses and
+$\widehat{\mathcal G}_p$. It holds also at
+first exit from $D_p<s$, using radius $s$
+in the denominator. The little-oh terms use
+$d\to\infty$ at fixed $s$. For a zero limiting
+field, throughout any fixed further time in
+$t_0$ units the distance is $o(1)$, and the
+limiting coefficient of the optimal $s^{2k}$
+gain is zero.
+\end{theorem}
+
+For example, in a fixed sum of orthogonal
+dense tanh teachers the limiting ratio is
+one after every fit. With weak positive
+correlations it can be arbitrarily small
+after just one discovery. At a fixed $p<2\mu$,
+a positive limiting waiting time in $t_0$
+units already forces exit from every fixed
+small ball with vanishing gain. At a fixed
+$p>2k$ the optimizer can get a constant gain
+even inside a ball of vanishing radius when
+the signal is positive.
+We justify these claims in the last section.
+At the shrinking radius $m^{1/(2k)}/\sqrt d$
+a different analysis is needed, especially
+at $p=2k$. See \cite{critical}.
+All statements compare a gain near the beginning
+of a discovery. They make no optimality claim
+about its final, possibly large, fit.

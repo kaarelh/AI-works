@@ -1,0 +1,155 @@
+
+\subsection{Training and measurement}
+
+Take $X$ uniform on $\{-1,1\}^d$ and $|Y|\le1$, with
+$f(X)=\E[Y\mid X]$ odd and depending on fixed inputs
+$I$. Train
+\[
+ F(X)=\sum_{i=1}^m u_i\phi(w_i^\top X),\qquad
+ \phi=\tanh,\qquad w_i^0\sim N(0,I_d/d),\quad
+                          u_i^0\sim N(0,1/m)
+\]
+with independent initialization and one independent
+sample of $n$ iid copies of $(X,Y)$. At every step take
+the gradient of half the sample mean squared error
+in all the displayed parameters and use step size $\eta$.
+As in \cite{relay}, take
+\[
+ m=\lceil d^{2+\alpha}\rceil,\quad 0<\alpha\le1/100,
+ \qquad n\ge d^{3+\epsilon},\qquad 0<\eta\le d^{-600}
+\]
+with $\alpha,\epsilon$ fixed and $n,\eta^{-1}$ polynomial
+in $d$. Write $G$ for a standard normal and put
+\[
+ c_3=-\E\phi'''(G),\qquad
+ \sigma^2=\E\phi(G)^2-(\E\phi'(G))^2,\qquad
+ \kappa=c_3^2/\sigma^2 .
+\]
+Both $c_3$ and $\sigma^2$ are positive. For $t$ equal
+to step count times $\eta$ use
+\[
+       L=\log m,\quad R=\sqrt{2L},\quad
+       v=12\kappa R^4 t/d^2,\qquad K=(\log d)^{200}.
+\]
+Round observation times to a step. Record each hidden
+row the first time $|w_i-w_i^0|\ge K/\sqrt d$.
+Use $V_1,V_2,V_3$ for the first three record times
+in $v$ units. Sample the test MSE
+$\mathcal R(F)=\E[(Y-F(X))^2\mid\text{training}]$
+at $V_j+L^{-3}$, leaving time for the newly recorded
+row to finish fitting. Test pairs are independent.
+Use $F_j$ for these three predictors.
+
+Write $\Pi$ for linear projection in population $L^2$
+onto the input coordinates, $P=1-\Pi$, and define
+\[
+ Q_f(z)=-\sum_{\{i,j,k\}\subset I}
+                \E[f(X)X_iX_jX_k]\, z_i z_j z_k .
+\]
+The sum uses unordered triples of distinct indices.
+Measure the local opportunity after the first fit by
+\[
+ \mathcal D_1=\mathcal R(F_1)
+       -\inf_{\widetilde F}\mathcal R(\widetilde F).
+\]
+Here $\widetilde F$ keeps the first recorded neuron
+unchanged and moves each other hidden row of $F_1$
+at most $m^{-1/6}$, with arbitrary new readouts for
+those other rows. This is the cubic radius of
+\cite{local}. The optimizer knows the distribution.
+
+\begin{theorem}\label{th:main}
+There is an absolute $c_*>0$ such that for every
+$\varepsilon>0$ one can choose a fixed odd Boolean
+target $Y=f(X)$ on finitely many bits with the following
+properties as $d\to\infty$.
+\begin{enumerate}
+\item Three specified five-bit neurons $g_A,g_B,g_C$
+on disjoint groups are fitted in order $A,B,C$ or
+$A,C,B$, each order with limiting probability $1/2$.
+In detail, with probability tending to one all three
+records occur with successive gaps larger than $2L^{-3}$.
+At the indicated observation times the recorded neurons
+agree with the corresponding parameters up to $o(1)$
+Euclidean error and simultaneous sign reversals of
+individual weight-readout pairs. For $S_j$ the first
+$j$ groups in the selected order,
+\[
+   \bigg\|F_j-\Pi f-P\sum_{i\in S_j}g_i\bigg\|_2=o(1).
+\]
+\item With probability tending to one $\mathcal D_1\ge c_*$.
+Each MSE drop $\mathcal R(F_{j-1})-\mathcal R(F_j)$,
+$j=2,3$, is $\|P g_i\|_2^2+o(1)$ for the newly fitted
+group $i$. Here
+\[
+                 0<\|Pg_B\|_2^2<\varepsilon c_*,
+                        \qquad \|Pg_C\|_2^2>c_* .
+\]
+\item Both $Q=Q_f$ and $D=Q_{f-g_A}$ have unique
+positive maximizing directions on the unit sphere,
+with negative definite spherical Hessians. The peak
+of $D$ is arbitrarily close to the constant unit vector
+on $C$. The ratio of the values of $D$ at the local peak
+leading to $B$ and at the global peak can be made smaller
+than $\varepsilon$.
+\end{enumerate}
+The same conclusions hold for bounded real labels
+on fifteen bits and for random signs of that conditional
+mean.
+\end{theorem}
+
+The gap is uniform in the sense that there is no
+target-independent positive fraction guaranteed for
+the very next gain. Each fixed target still has a
+strictly positive smaller gain. Taking a sequence of
+targets with $\varepsilon\downarrow0$ sufficiently
+slowly gives a vanishing gain on the weaker branch
+and a local gain bounded below. Indeed for each target
+one may take a deterministic width threshold beyond
+which the errors in the theorem and the discrepancies
+of the probabilities are smaller than the prescribed
+tolerance. This last sequence can keep the support size
+at fifteen for real labels.
+
+\subsection{Order and timing}
+
+For a cubic $U$ let $B_U(y)$ denote time to infinity
+from $y$ in
+\[
+                  \dot y=U(y)\nabla U(y)/12 ,
+\]
+using infinity at a zero. Rank the initial rows by
+$B_Q(\sqrt d(w_i^0)_I/R)$. This is an auxiliary
+ranking. The trained weights stay finite.
+
+Let $\theta$ be the positive maximizing direction of
+$Q$. For our targets $D(\theta)=0$, $g=\nabla D(\theta)\ne0$.
+Define
+\[
+ T=Q(\theta)^{-2},\qquad
+ h=\lambda_{\min}\big(-\tfrac13\nabla_{\sph}^2\log Q(\theta)\big),
+ \qquad \gamma=\tfrac12+\tfrac h4
+\]
+using the tangent space at $\theta$.
+Write $D_j=D-Q_{g_j}$ for $j=B,C$.
+
+\begin{theorem}\label{th:time}
+The three recorded rows have initial ranks $1,2,3$ in
+order with probability tending to one. Write $J$ for
+the group fitted second. For successive sums $S'_1,S'_2,S'_3$
+of independent unit exponentials, and $J_*$ independent
+and uniform on $\{B,C\}$, one has
+\begin{align*}
+ &\left(J,V_1,\frac{L(V_2-V_1)}{\log L}, L(V_3-V_2)\right) \\
+ &\hspace{8mm}\Longrightarrow
+ \left(J_*,T,\frac{24\gamma}{|g|^2}
+            \log\frac{S'_2}{S'_1},
+      2B_{D_{J_*}}(\theta)\log\frac{S'_3}{S'_1}\right).
+\end{align*}
+The constants $B_{D_j}(\theta)$ are positive and finite.
+\end{theorem}
+
+In particular the second wait is asymptotically longer
+than the third, though both vanish relative to the first.
+We also calculate the effect of a small bias on the
+branch probabilities at the end of Section~\ref{sec:training}.

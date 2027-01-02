@@ -1,0 +1,89 @@
+\section{Conditional probabilities for the next feature}
+\label{sec:conditional}
+
+The recursion also yields a direct selection rule. Condition
+on $S_1=w$. In the coordinates $(a,e)$ of the initial marks
+and amplitudes, the remaining points form a Poisson process
+with intensity $w\,\dif\nu$, where
+\[
+              \dif\nu(a,e)=
+                 2a^{-5}\exp(1/(2a^4))\,\dif a\,\dif\mu(e).
+\]
+Indeed the points $S_i$ above $w$ form a rate-one Poisson
+process, and $S_i=w\exp(1/(2a_i^4))$.
+
+Suppose some later stages have been observed. At each such
+stage reveal the winning point $(a,e)$ and its delay.
+Do not reveal the original rank, since that could give
+additional information about other points. Field choices
+in this calculation use only revealed information.
+Initially all points are eligible. Remove from eligibility
+at each stage the set that would have arrived by the
+observed time on that stage. Call the remaining set $E$.
+On $E$ propagate each point by the observed sequence of
+flows and durations, obtaining $x(a,e)$. At the next
+field $D$ put
+\[
+             I(t)=\nu\{(a,e)\in E:B_D(x(a,e))\le t\},
+                    \qquad J=\nu(E^c).
+\]
+All these volumes are finite for finite durations and $t$,
+since sufficiently small amplitudes remain small. For
+the next delay $\Delta$ we have
+\begin{equation}\label{eq:surv}
+          \Pp(\Delta>t\mid\text{observations},S_1=w)
+                             =\exp(-w I(t)).
+\end{equation}
+Moreover the joint law of the next finite winning point
+and its time is given by
+\[
+        w\,\exp(-w I(B_D(x(a,e))))\,\dif\nu(a,e)
+\]
+on eligible points with finite $B_D(x(a,e))$, recording
+that time. Any missing probability is the probability of
+no finite candidate.
+
+To check the formulas, conditional on the observations
+the remaining process is Poisson restricted to $E$.
+This holds initially. At a stage with this property,
+the void probability gives \eqref{eq:surv}. Integrating
+over possible winning points by the Poisson insertion
+formula gives the displayed joint law since all other
+points with earlier arrivals must be absent. The
+remaining points outside that set have unchanged Poisson
+law. These arguments can also be applied first on
+$a\ge\epsilon>0$ by conditioning on the Poisson count
+and integrating the independent locations, then decreasing
+$\epsilon$. A bounded horizon involves only such a region.
+Finite ties have zero probability by the ray condition as
+shown below. This proves the induction.
+
+If $w$ and the centered first time are hidden, suppose
+also that the branch choices do not use them.
+After $r$ subsequent finite discoveries the conditional
+law of $S_1$ has density proportional to
+$w^r e^{-(1+J)w}$ on $w>0$. This follows from the
+initial exponential density by the winning point
+likelihood at each stage, as the successive removed
+volumes add up to $J$. The survival probability becomes
+\[
+            \Pp(\Delta>t\mid\text{observations})
+                   =\left(\frac{1+J}{1+J+I(t)}\right)^{r+1}.
+\]
+These are probability statements about the limiting
+experiment, without any assumption on convergence of
+finite-width conditional densities.
+
+For instance at the first switch $E$ is the whole space.
+If $D$ is the next field, then
+\[
+        \Pp(\Delta_1>t)
+         =\left(\int\exp\big(t/(2B_D(e))\big)\,\dif\mu(e)\right)^{-1},
+\]
+using zero for the inverse of an infinite time. Here $D$
+is fixed, or one conditions on the first mark that chooses
+it. If there is only one mark $\theta$ with $D(\theta)\ne0$
+and $\mu$ is concentrated there, this recovers the
+exponential law in the introduction. With multiple marks
+the hazard can depend on the elapsed time even if the
+field is held fixed.

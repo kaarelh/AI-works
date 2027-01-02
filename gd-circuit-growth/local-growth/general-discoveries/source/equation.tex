@@ -1,0 +1,115 @@
+\section{The competition at the given dimension}
+\label{sec:equation}
+
+Write $H_\alpha(g)=\prod_j\mathrm{He}_{\alpha_j}(g_j)/
+\sqrt{\alpha!}$ for normalized Hermite polynomials.
+Use variables $z=(x,g)$ for the $p$ sign and
+$q$ aggregate positions. The initial weights on
+\emph{both} types are Gaussian. Form the vector
+$M(z)$ of $x_S H_\alpha(g)$ for odd
+$|S|+|\alpha|<k$, where $x_S=\prod_{j\in S}x_j$.
+For each field let $D=\exp(-\Delta_g/2)Q$ with
+the Laplacian in aggregate coordinates only.
+For a prescribed switch schedule evolve a
+representative point from $z^0\sim N(0,I_b)$ by
+\begin{equation}
+ S=D-l^\top M,\quad l=(\E MM^\top)^{-1}\E M D,
+ \qquad \frac{\dif z}{\dif\tau}=
+             \omega(z^0)\kappa S(z)\nabla S(z).     \label{eq:low}
+\end{equation}
+Use a fixed smooth radial cutoff on initial
+norm, one to $N^{1/(20k)}$ and zero beyond
+twice that. At switches keep the positions
+and recompute the regression for the new field.
+The moments in this equation are expectations,
+independent of the sampled list of weights.
+
+Now take $y_i^0=\sqrt d\,V^\top w_i^0/R$.
+For a prescribed field history, up to a switch,
+evolve each remaining point separately by
+\begin{equation}
+       P_v(y)=R^{-k} S(Ry),\qquad
+       \dot y_i=P_v(y_i)\nabla P_v(y_i)/(k\nu)
+                                                        \label{eq:flow}
+\end{equation}
+in $v$ time without cutoff. At the first
+$\HH=N^{A_0}$ crossing in radius, record and
+remove that point. Use the nearest positive
+local maximum to its oriented direction to
+choose the next center and switch immediately.
+Keep all remaining points. Use arbitrary
+conventions on failure. We refer to this as
+the ideal competition.
+
+The estimates of \cite[deterministic correction
+at high precision]{positive} apply to
+\eqref{eq:low} and \eqref{eq:flow}. We state
+the facts used and explain the mixed inputs.
+On bounded $v$ intervals the moment equation
+has a unique solution with $|l|+|\dot l|=O(N^{1-k})$
+between switches. Dependence on earlier
+switch times on corresponding pieces is
+Lipschitz up to powers of $N$, independent of
+$A_0$. Indeed on the small initial cutoff
+displacements are $o(1)$, bounded in every
+fixed $L^a$ by $O(N^{1-k})$, the original
+moment matrix is identity and $D$ is orthogonal
+to $M$. The argument there uses exactly
+these moment bounds.
+
+On bounded sets the vector field is within
+$O(N^{-1})$ in $C^1$ of the homogeneous one
+for $Q$. In polar coordinates $y=r\theta$,
+$r\ge1/2$, put
+\[
+       a(v,r,\theta)=r^{-k}P_v(r\theta).
+\]
+Then $a=Q(\theta)+O(N^{-1}r^{-2})$, with
+the same error through every fixed number of
+angular and log-radius derivatives and in one
+time derivative within a piece. In particular
+the homogeneous parameters can be held fixed
+up to the next removal. In hypothetical
+continuations without removal extend the same
+moment equation for any necessary fixed
+additional time.
+
+The full bit trajectories used in the training
+comparison of \cite{agg,success} give
+\eqref{eq:flow} with velocity errors smaller
+than $N^{-J}$ for every fixed $J$ up to any fixed
+logarithmic power of scaled displacement, with
+a sufficiently large auxiliary cutoff. More
+precisely this holds for the independent reference
+trajectories, compared on a polynomial schedule
+mesh before any selection. The argument in
+\cite{positive} is unchanged: the Wick tensor
+of $D$ after embedding has no repeat on
+distinguished signs and differs from the true
+residual tensor by an inverse power of $d$
+in Hilbert--Schmidt norm by \cite{agg}.
+For $M$ the same assertion uses the square-free
+products on those signs and deletion of repeated
+indices in the aggregate tensor. Conditional
+expectation of a full low square-free monomial
+over the untouched Gaussian complement is in
+the span of $M$, because its distinguished
+factors stay distinct. Thus the trial normal
+equation in the full space has the same accuracy
+as in \cite{positive}. For $q=0$ the embedding of the limiting
+polynomial is exact, with a possible inverse-power
+error in the actual tensor if using an additional
+high-degree remainder. In either case the cutoff on the
+representative law loses less than each inverse
+power of $N$ by its Gaussian tail and the fixed
+moment bounds. Projection of velocity onto the
+perpendicular complement has the same negligible
+size. Integrated trajectory comparison costs
+only powers of $N$ whenever
+\begin{equation}
+         \int(1+\max_i |y_i|)^\nu\,\dif v
+                                    =O(\log N),      \label{eq:budget}
+\end{equation}
+by the empirical fit differential and Gronwall
+estimate in \cite{agg}. We prove this budget
+rather than assume it.

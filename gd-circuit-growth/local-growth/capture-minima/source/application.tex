@@ -1,0 +1,109 @@
+
+\section{Application to successive discoveries}\label{sec:apply}
+
+For precision we give the consequence for the regime
+in \cite{seq,odd}. Embed the $p$ bits in $d$ independent
+uniform signs. The support is unknown. Use bounded
+labels with conditional mean $f$, where the odd part
+of $Pf$ is the fixed $F$ on these bits. Here $P$
+removes odd levels below $k$ on all $d$ bits. Train
+a sum of $m$ tanh neurons with input entries initialized
+as $N(0,1/d)$ and readouts as $N(0,1/m)$, independently.
+Use full-batch gradient descent on half the mean
+squared error on one independent sample of $n$ iid
+pairs, updating all entries at one step size $\eta$.
+Take
+\[
+    m=\lceil d^{k-1+\alpha}\rceil,\qquad
+       0<\alpha\le1/100,\quad n\ge d^{k+\epsilon},
+       \quad 0<\eta\le d^{-200k},\quad
+                 n,\eta^{-1}\le d^{O(1)}
+\]
+for fixed $\alpha,\epsilon>0$.
+
+After each fit the procedure in \cite{odd} gives a
+candidate direction $e$ from the movement of the
+remaining small neurons. It is oriented so that
+$Q(e)>0$ for the degree-$k$ polynomial
+\[
+ Q(z)=(-1)^{(k-1)/2}\sum_{|S|=k}
+         \langle F-P\Phi_{\rm old},\chi_S\rangle
+                                              \prod_{i\in S}z_i.
+\]
+The initial list is empty. The arriving neuron and
+the old list are trained together in the population
+comparison of Section 1. With $c_k=|\E\phi^{(k)}(G)|$
+and $\sigma^2$ the squared error of projecting
+$\phi(G)$ on polynomials of degree less than $k$,
+start the additional neuron at
+\[
+             w=x e,\qquad r=1,\qquad
+             a=x^k c_k Q(e)/\sigma^2
+\]
+and the old ones at the current fit. Use the limiting
+negative gradient trajectory as $x\downarrow0$,
+starting at its exit from a small fixed internal
+radius \cite{seq}. The capture test in that comparison
+requires entry into the basin of a stable fit with
+zero noise weights. The old neurons can change as
+well as the new one.
+
+\begin{corollary}
+Fix a number $s$ of desired discoveries and assume
+$p\ge(k+4)s$ and $p>s((k-1)3^s-1)$. For almost
+every $F$, in order to apply the successive-discovery
+law of \cite{odd} through these discoveries it suffices
+that almost surely each prescribed population fitting
+trajectory has a strict local minimum as a finite
+accumulation point. For $k\ge7$ impose the additional
+derivative proviso of Theorem~\ref{th:generic} there.
+The condition on the accumulation point can instead
+be a local minimum with nonzero readouts and
+independent projected features. In the first
+discovery any local minimum suffices for $k=3,5$.
+\end{corollary}
+\begin{proof}
+Theorems~\ref{th:heat} and~\ref{th:generic} put each
+such point on the bits with positive definite full
+Hessian. A trajectory accumulating there enters a
+strongly convex neighborhood, hence converges to
+it. The first trajectory has strict gain over the
+zero list. Indeed the initial projected-loss limit
+is $\|F\|_2^2/2$, and the limiting entrance path
+has a nonconstant interval before the small-radius
+exit by the positive radial speed in \cite{seq}.
+Thus at a one-neuron limiting local minimum the
+readout and projected feature are nonzero. Regularity
+of the competing candidates, nonzero residual
+values at the initial maximizing direction, and
+the joint law of arrivals now follow inductively
+from \cite{odd}, with all capture tests satisfied.
+In particular the training predictions at completed
+fits are the low-level predictor plus the fitted
+projected list up to vanishing test second norm.
+\end{proof}
+
+\paragraph{The remaining difficulty for the first fit.}
+Under the conditions of Theorem~\ref{th:first},
+the first prescribed fitting path succeeds if it
+is bounded and does not converge to a strict saddle.
+For comparison, among arbitrary initial states with
+a density in the full parameter space, almost surely
+a bounded, strictly improving trajectory converges to
+a stable fit if its limiting loss is strictly below
+$\|F\|_2^2/2$. Indeed near each strict saddle the
+negative gradient field has an expanding eigenspace.
+In a sufficiently small ball, differences of two
+solutions in the cone where this component dominates
+the orthogonal component remain in the cone and grow
+exponentially while both stay in the ball. This
+follows by the symmetric linearization with a
+sufficiently small Lipschitz error. Thus points
+staying in the ball forever have at most one value
+of the expanding coordinate for each complementary
+coordinate, and form a null set. Use a countable
+cover and integer entry times, since finite-time
+flows are local diffeomorphisms. The entrance
+trajectory in the corollary is selected by the
+target, so this full-dimensional almost-sure
+argument by itself does not apply to that trajectory.

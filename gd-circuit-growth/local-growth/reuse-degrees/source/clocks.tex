@@ -1,0 +1,264 @@
+\section{The actual competitions}\label{sec:clock}
+
+Fix a finite instance satisfying the preceding
+tests. Constants from now on may depend on it.
+We verify the recursion theorem of \cite{degrees},
+keeping the effects of two external factors at
+an overlap of $k-2$. We include the estimates
+because omitting this interaction can change
+the order law.
+
+\paragraph{The random clocks.}
+Put
+\[
+  N=\log d,\quad K_0=N^{A_0},\quad b_N=\frac{\log N}N,
+       \qquad \Delta=N^{-1-1/(10k)} .
+\]
+For each learner row take its initial point
+$y_i=\sqrt d\,(w_i^0)_I/R_0$. All have radius
+at most $1+C b_N$ with high probability by the
+fixed-dimensional Gaussian tail. Use $B_j$ from
+\eqref{eq:clock} on small disjoint neighborhoods
+of the signed unit peaks, and infinity elsewhere.
+The neighborhoods are disjoint since positive
+height requires at least $k$ nonzero positions.
+Let $B_j^*=\min_i B_j(y_i)$.
+
+For fixed real $z$ and
+$v=T_j(1+(k-1)(z+\tfrac12\log(\pi L))/L)$,
+\[
+         m\,\Pp(B_j(y_i)\le v)\ \longrightarrow\ e^z\omega_j.
+\]
+Indeed write $R_0 y_i=t\theta_j+b$, $b\perp\theta_j$.
+Near the positive ray with $|b|\le L^{1/10}$
+the lower threshold in $t$ has
+\[
+       t^2=R_v^2+b^\top(M_j/(k-1)-\Id)b+o(1),
+                \qquad R_v=R_0(T_j/v)^{1/h}.
+\]
+Use \eqref{eq:clock} and the strictly negative
+radial derivative there. Its remainder is uniform
+on this range since the boundary radius differs
+from one by $O(b_N+|b|^2/L)$. Larger $b$
+cost $o(1/m)$ by positive definiteness of $M_j$,
+which requires $|R_0 y_i|^2\ge R_v^2+c L^{1/5}$
+there. The distant upper boundary is negligible
+as well. Integrating the normal tail against the
+standard Gaussian density in $b$ and doubling for
+the negative ray gives
+$2e^{-R_v^2/2}\omega_j/(\sqrt{2\pi}R_v)$
+asymptotically. Now
+$L-R_v^2/2=z+\frac12\log(\pi L)+o(1)$.
+The multinomial law of the independent initial
+rows on disjoint neighborhoods thus gives
+independent Poisson limits on clock intervals
+with these cumulative intensities. In particular
+the transformed first two times per rule have
+the joint law in the limit of first and second
+arrivals of independent Poisson processes of
+rates $\omega_j$. This follows first for counts
+on finitely many bounded windows including their
+lower tails and then by enlarging the windows.
+With high probability $B_j^*=T_j+O(b_N)$
+and the mutual gaps among minima and gaps to
+the respective second points exceed $10\Delta$,
+since the limits are continuous with no ties
+and $L\Delta\to0$.
+
+\paragraph{Changing the switches.}
+The competition in \cite{degrees} evolves each
+row by \eqref{eq:flow} using the current sum
+of remaining polynomials plus a correction
+$\mathcal R$ with
+\[
+     \|\nabla^a\mathcal R(y)\|
+                   \lesssim N^{-k}(1+|y|)^{k-2-a},
+                                    \qquad 0\le a\le2.
+\]
+Here and in this section time $v$ is bounded,
+through the last predicted arrival with fixed
+slack. At a crossing of radius $K_0/R_0$ omit
+the winner, wait any delay from zero to $N^{-2}$
+and remove its rule. We show inductively that
+the crossings occur in order of $B_j^*$, with
+the corresponding winning rows and time errors
+$o(\Delta)$. Until the next proposed crossing
+plus a small multiple of $\Delta$, the earlier
+switches differ from the fixed ones by $O(b_N)$.
+Outside the peak neighborhoods all points stay
+bounded. Indeed Proposition~\ref{prop:comparison}
+and compactness give uniform boundedness away
+from those neighborhoods for the fixed instance.
+Continuous dependence on bounded sets permits
+the slightly enlarged initial ball, the small
+correction and the changes in switches. The latter
+cost $O(b_N)$ in integrated field difference,
+including at ties on this truncated interval.
+
+For a point near a signed direction of rule $j$,
+write $y=(u,z)$ on $I_j$ and off it, $r=|u|$,
+$b_0=|z(0)|$. Let $E$ denote any sum of rules
+other than $j$. For $r$ bounded below and $|z|/r$
+small we have
+\begin{equation}\label{eq:mix}
+ |E|+r|\nabla_u E|\lesssim r^{k-2}|z|^2,\qquad
+      |\nabla_z E|\lesssim r^{k-2}|z|,
+      \qquad\|\nabla^2 E\|\lesssim r^{k-2}.
+\end{equation}
+Every monomial has at least two external factors.
+Through a little beyond the last strictly earlier
+switch, dependence on initial data on a compact
+region gives $|z|\lesssim b_0+N^{-k}$ since
+$z=0$ is invariant without correction.
+Shrink neighborhoods to enter a small angular cap
+there. Until $j$'s switch or crossing we then have
+\begin{equation}\label{eq:cone}
+        \dot r\asymp r^{h+1},\qquad
+                 |z|\lesssim (b_0+N^{-k})r^{1/4}.
+\end{equation}
+Indeed in $\log r$ the leading derivative of the
+transverse velocity in $z$ at the ray is
+$\nabla_z^2 E(\theta_j)/(k\lambda_j)$ up to the
+common orientation. Its norm is at most $1/10$
+for sufficiently small $\delta$ by \eqref{eq:hess}
+since no stronger rules remain. Thus the upper
+derivative of $|z|$ is at most
+$0.2|z|+C|z|^2/r+O(N^{-k}/r)$ in a small cap.
+The angular equation on $u/r$ is the contracting
+field $\nabla_{\sphere}\log|Q_j|/k$ with error
+$O((|z|^2+N^{-k})/r^2)$ by division by the radial
+velocity and \eqref{eq:mix}. These bounds integrate
+to \eqref{eq:cone} by continuation in the small cap,
+and $u/r$ approaches the signed peak at large $r$.
+The transverse bound holds also on the initial
+compact segment with a larger constant.
+
+Let $D_j(v,y)$ be the remaining time to explosion
+for the fixed clock of $j$ from $(v,y)$.
+On this tube $D_j\asymp r^{-h}$ and
+\[
+        |\nabla_u D_j|\lesssim r^{-h-1},\qquad
+        |\nabla_z D_j|\lesssim |z|r^{-h-2}.
+\]
+Use the smooth angular integral for \eqref{eq:clock}
+and homogeneity on the final autonomous part.
+The external derivative is zero at $z=0$ since
+the $u$ equation has no first-order dependence
+on $z$. This persists through the compact earlier
+pieces by finite-time transport. Along the actual
+comparison trajectory, up to crossing or removal
+and at most to $T_j+O(b_N)$,
+\begin{equation}\label{eq:err}
+       v+D_j(v,y(v))=B_j(y(0))
+                   +O\big(N^{-k}+b_N(b_0+N^{-k})^2\big).
+\end{equation}
+Indeed the left side is constant under the fixed
+clock evolution. The correction changes velocities
+by $O(N^{-k}r^{h-1})$. Mismatched switches of
+other rules occur over length $O(b_N)$ and
+change the velocities on $u,z$ by
+$O(r^{h-1}|z|^2)$ and $O(r^h|z|)$ respectively
+by \eqref{eq:mix}. Pair with the two derivatives
+and use \eqref{eq:cone}.
+
+A point crossing on this block by the proposed
+next time plus $O(\Delta)$ has $D_j=o(\Delta)$.
+By \eqref{eq:clock} and the initial radius bound,
+$B_j(y(0))\ge T_j+c b_0^2-Cb_N$. Thus
+$b_0^2=O(b_N)$ by \eqref{eq:err}; the next proposed
+time is at most $B_j^*\le T_j+O(b_N)$.
+The same holds for the minimizing point directly.
+Hence \eqref{eq:err} costs $o(\Delta)$ on both.
+The minimizing point must cross by its predicted
+time plus $o(\Delta)$ unless another crosses
+first, since its remaining time is positive.
+The gaps identify the winner and prove the
+claim, also excluding another crossing during
+the delay. In fact every other retained candidate
+on an active rule has $r\lesssim\Delta^{-1/h}$
+through this delay. For $r\ge\Delta^{-1/h}$ we
+have $D_j=O(\Delta)$ so the same argument gives
+$b_0^2=O(b_N)$ and $D_j\ge8\Delta-o(\Delta)$.
+
+\paragraph{Retained points after a rule is learned.}
+At the removal of $j$, for any retained candidate
+for that rule we therefore have
+\[
+        r\lesssim\Delta^{-1/h},\qquad
+                    b_0^2\lesssim r^{-h}+b_N
+\]
+by \eqref{eq:err}, absorbing $O(b_N b_0^2)$.
+The quantity $r^{k-2}(|z|+N^{-1/2})$ at removal
+can be kept arbitrarily small. For large $r$ it
+is bounded by
+\[
+        C r^{-3/4}+
+          C\Delta^{-(k-2+1/4)/h}\sqrt{b_N}=C r^{-3/4}+o(1)
+\]
+by \eqref{eq:cone}, and for bounded $r$ shrink
+the starting neighborhoods, keeping constants
+from fixed larger neighborhoods. With $r_*$
+the radius on the block at removal, while
+$r\asymp r_*$ the remaining field gives
+\[
+   |\dot z|\lesssim r_*^{2k-4}(|z|+N^{-1/2})^3,\qquad
+   |\dot u|\lesssim r_*^{2k-5}(|z|+N^{-1/2})^4 .
+\]
+These follow from \eqref{eq:mix}, which also
+absorbs the correction upon enlarging $|z|$ by
+$N^{-1/2}$. The upper derivative of
+$r_*^{k-2}(|z|+N^{-1/2})$ is thus bounded by
+a constant times its cube. Integration on the
+bounded remaining horizon closes the estimates
+for sufficiently small starting value. This
+justifies the induction concerning earlier
+candidates. All retained radii at removals
+and through delays are $O(\Delta^{-1/h})=
+O(N^{1/2})$.
+
+\paragraph{Transfer.}
+We verify the alternative differential envelope
+in \cite{degrees}. Write $S$ for the corrected
+polynomial in coordinates $R_0 y$, so
+$R_0^{-k}S(R_0 y)$ is the sum including
+$\mathcal R$. On each segment ending at $v_e$,
+split also at winner removal before any delay.
+Use
+\[
+     h_0=C R_0\left(1+\min\{K_0/R_0,(v_e-v)^{-1/h}\}\right).
+\]
+This dominates the scaled radii of bounded points
+and points near active rules by forward integration
+of \eqref{eq:cone}. Hence on their unit neighborhoods
+\[
+ |S|\lesssim h_0^k,\qquad |\nabla S|\lesssim h_0^{k-1},
+                \qquad (1+|S|)\|\nabla^2 S\|\lesssim h_0^h .
+\]
+For earlier candidates after removal, in $y$
+coordinates we still have $r^{k-2}|z|=O(1)$ on
+such neighborhoods since $1/R_0=O(N^{-1/2})$.
+Thus the corrected polynomial in those coordinates
+has value $O(r^{-(k-2)})$, gradient $O(1)$ and
+second derivative $O(r^{k-2})$ by \eqref{eq:mix}.
+Scaling gives the same envelope since
+$r^{k-2}\lesssim N^{1/2}$. Finally
+$\int h_0^h\,\dd(t/d^{k-1})=O(\log N)$ by direct
+integration over the finitely many segments.
+
+All capture, stability and competition tests of
+\cite{degrees} have now been verified, including
+strict angular curvature at each arrival by
+\eqref{eq:hess} and \eqref{eq:one}. The recursion
+theorem there transfers these crossings to empirical
+gradient descent with additional error $o(N^{-2})$
+in $v$ time. Its prediction and parameter estimates
+give Theorem~\ref{th:main} through the last fit.
+The zero final residual and the next-gain theorem
+there give persistence through $d^{k-1}$ and
+the stated comparison with local optimization.
+At every earlier completed fit a remaining rule
+has positive height, while the final height is
+zero. Since both timing errors are $o(1/L)$, the
+independent exponential limits give
+Theorem~\ref{th:law}, and the memoryless property
+gives the full order law. \hfill$\square$

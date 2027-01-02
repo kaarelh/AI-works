@@ -1,0 +1,98 @@
+
+\section{Designing the fitted energy}
+
+Eliminating the readout at fixed input weights
+gives a decrease in loss of $M(u,r)^2/(2K(s))$.
+We arrange for $M/\sqrt K$ to have a strict local
+maximum at a small signal weight and nearly unit
+noise weight. We then prove capture with a moving
+readout.
+
+\subsection{A profile with a strict maximum}
+
+For odd $j$ define
+\[
+ C_j(r)=\frac{\E \phi^{(j)}(r Z)}{\sqrt{j!}},\qquad
+        \psi_j(r)=\frac{C_j(r)}{\sqrt{K(r)}}.
+\]
+Use the three degrees $\mathcal I=\{3,15,19\}$.
+The values $C_j(1)$ are nonzero. Set
+\[
+        \beta_j=-\frac{\psi'_j(1)}{j\psi_j(1)},
+   \quad (d_3,d_{15},d_{19})=
+      (\beta_{19}-\beta_{15},\;\beta_3-\beta_{19},
+                                  \;\beta_{15}-\beta_3),
+   \qquad v_j=\frac{d_j/j}{\sum_{\ell\in\mathcal I}d_\ell/\ell}.
+\]
+Put $c_j=v_j/\psi_j(1)$ and
+\[
+       D(y,r)=\sum_{j\in\mathcal I} c_j C_j(r)y^j,\qquad
+       S(y,r)=\frac{D(y,r)}{\sqrt{K(r)}}.
+\]
+These choices give $S(1,1)=1$ and
+$S_y(1,1)=S_r(1,1)=0$ since both the sum of the
+$d_j$ and their inner product with the $\beta_j$
+are zero. The following strict bounds are certified
+in Appendix~\ref{sec:bounds}:
+\begin{align}
+ &0.0751<v_3<0.0752,\quad
+       4.4495<v_{15}<4.4496,\quad
+        -3.5247<v_{19}<-3.5246,\notag\\
+ &-270.58<S_{yy}(1,1)<-270.57,\qquad
+             80<\det\nabla^2 S(1,1)<81.             \label{eq:bounds}
+\end{align}
+Thus the maximum is strict with negative definite
+Hessian. Moreover $S_y(y,1)>0$ for $0<y<1$.
+Indeed
+\[
+          y^{-2} S_y(y,1)
+          =3v_3(1-y^{16})+15v_{15}(y^{12}-y^{16}).
+\]
+This positivity is what will allow the small signal
+to reach the maximum.
+
+\subsection{A bounded label}
+
+For each $j\in\mathcal I$ choose an odd finite sine
+sum $f_j(G)$ with
+$\langle f_j,H_i\rangle=\ind_{i=j}$ for every
+odd $1\le i\le19$. These moment constraints can
+be solved using $\sin(tG)$ for $t=1/2,1,\ldots,5$,
+ten positive frequencies in steps of $1/2$. Indeed
+\[
+      \E H_i(G)\sin(tG)
+       =(-1)^{(i-1)/2}\frac{t^i}{\sqrt{i!}}e^{-t^2/2}
+                    \qquad (i\ \text{odd}).
+\]
+After diagonal rescaling the matrix is a Vandermonde
+matrix at ten distinct squared frequencies. Fix a
+constant $\omega>0$ small enough and take
+\begin{equation}\label{eq:label}
+          f_\rho(G)=\omega\sum_{j\in\mathcal I}
+                               c_j\rho^{19-j} f_j(G)
+\end{equation}
+so that $\|f_\rho\|_\infty\le1$ throughout $0<\rho\le1$.
+In particular each $f_\rho$ has bounded derivatives
+of every order and no linear term.
+
+Use $u=\rho y$ and let
+\[
+     D_\rho(y,r)=M(\rho y,r)/(\omega\rho^{19}),
+        \qquad K_\rho(y,r)=K(\sqrt{\rho^2 y^2+r^2}).
+\]
+On fixed compact sets with $r>0$,
+\begin{equation}\label{eq:exp}
+        D_\rho(y,r)=D(y,r)+O(\rho^2),\qquad
+        K_\rho(y,r)=K(r)+O(\rho^2)
+\end{equation}
+with two continuous derivatives. To see this,
+the first nonzero Taylor term of
+$\E f_j(G)\phi(uG+rZ)$ at $u=0$ is $C_j(r)u^j$,
+using $\E f_j(G)G^j=\sqrt{j!}$. The remainder
+is $O(|u|^{j+2})$ by parity and bounded derivatives,
+with the corresponding bounds on derivatives in
+$u,r$. Thus the error in $D_\rho$ for $0\le y\le1$
+is $O(\rho^2 y^5)$ and in $\partial_y D_\rho$
+it is $O(\rho^2 y^4)$. The $r$ derivatives have
+the same bounds. The estimate for $K_\rho$ follows
+from smoothness at positive $r$.

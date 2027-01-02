@@ -1,0 +1,155 @@
+\section{Recovery for one Gaussian direction}
+\label{sec:gaussian}
+
+First replace a spread-out sum of signs by a
+standard normal $S$, and use another independent
+standard normal $G$ for the remaining inputs.
+In Gaussian space $P$ removes all odd total
+Hermite degrees less than $k$. We prove a
+global recovery theorem for the resulting
+gradient flow. Its cubic case is also proved
+in \cite{shared}. A useful fact here is that
+the Hermite coefficients ordered by degree
+give a monotone likelihood ratio in the scale
+of the input.
+
+\paragraph{Monotonicity of the coefficients.}
+Write $\operatorname{He}_l$ for the monic
+probabilists' Hermite polynomial and let
+\[
+      A_l(h)=
+       \frac{|\E\phi(hS)\operatorname{He}_l(S)|}{\sqrt{l!}}
+                     \quad(l\text{ odd},\ h>0).
+\]
+With $\psi(t)=\pi t/\sinh(\pi t/2)$, extended
+continuously at zero, we have
+\begin{equation}
+ A_l(h)=\frac1{\pi\sqrt{l!}}\int_0^\infty
+          x^{l-1}\psi(x/h)e^{-x^2/2}\,\dif x .
+                                                     \label{eq:fourier}
+\end{equation}
+Indeed Gaussian integration by parts gives the
+signed coefficient $h^l\E\phi^{(l)}(hS)/\sqrt{l!}$.
+The Fourier transform of $\phi'=\operatorname{sech}^2$
+equals $\psi$ by the substitution $u=e^{2s}$
+in the integral and the beta and reflection
+formulas. Differentiate the inversion formula
+$l-1$ times, average against the Gaussian and
+change the frequency variable to get
+\eqref{eq:fourier} and sign $(-1)^{(l-1)/2}$.
+
+The logarithmic derivative
+$r_l(h)=\partial_h\log A_l(h)$ is the expectation,
+under the normalized integrand, of
+\[
+        \frac{t\coth t-1}{h},\qquad t=\pi x/(2h).
+\]
+This is strictly increasing in $x>0$ since
+$\sinh(2t)>2t$. Raising the degree from $l$
+to $l+2$ tilts the density by $x^2$, so $r_l(h)$
+is strictly increasing in odd $l$. By integration
+$A_l(\beta)/A_l(h)$ is strictly increasing in
+$l$ if $\beta>h$ and strictly decreasing if
+$\beta<h$. All these differentiations are justified
+by Gaussian tails on compact positive scale intervals.
+
+\paragraph{A projected correlation.}
+For $p=(x,r)$ put $U=xS+rG$, $\rho=|p|$
+and $z=x/\rho$. Set
+\begin{align*}
+ H_p&=P\phi(U),\qquad H_\beta=P\phi(\beta S),\\
+ D(\rho)&=\|H_p\|_2^2=\sum_{l\ge k} A_l(\rho)^2,\qquad
+ T(\rho,z)=\ip{H_\beta}{H_p}=
+             \sum_{l\ge k} A_l(\beta) A_l(\rho) z^l .
+\end{align*}
+Sums use odd indices. These identities follow
+from Hermite covariance, and derivatives at
+$z=1$ are legitimate by smoothness with
+square-integrable derivatives. In particular
+$D>0$ and $T,T_z>0$ when $z>0$.
+For $q_*=T/\sqrt D$ the sign of
+$\partial_\rho q_*(\rho,1)$ is exactly that
+of $\beta-\rho$. Indeed that derivative is
+$\sqrt D$ times the covariance of
+$A_l(\beta)/A_l(\rho)$ and $r_l(\rho)$ under
+weights $A_l(\rho)^2/D$. Both have finite second
+moments by Parseval applied also to
+$\partial_\rho\phi(\rho S)$. The sign follows
+by strict monotonicity. In particular the
+readout and scale derivatives at the teacher
+are linearly independent, since otherwise
+$r_l(\beta)$ would be constant in $l\ge k$.
+
+\begin{lemma}[Gaussian recovery]\label{lem:normal}
+For fixed $c,\beta>0$, consider Euclidean gradient
+flow of $\tfrac12\|cH_\beta-a H_p\|_2^2$. From any
+state with $a>0$, $z>0$ and strictly lower loss
+than the zero predictor, the parameters converge
+to $(c,\beta,0)$ in coordinates $(a,x,r)$.
+The Hessian there is positive definite.
+\end{lemma}
+\begin{proof}
+The readout obeys $\dot a=c T-a D$ and
+$\dot p=ca\nabla T-a^2\nabla D/2$. The angular
+cosine satisfies
+$\dot z=ca(1-z^2)T_z/\rho^2$, so remains positive
+and nondecreasing. The strict improvement is
+$ca\sqrt D\, q_*-a^2D/2$ in half squared error.
+It is nondecreasing, so $a\sqrt D$ remains
+between positive constants by Cauchy--Schwarz.
+
+We rule out escape of the scale. As $\rho\to\infty$,
+$D'(\rho)\gtrsim \rho^{-2}$ and
+$T_\rho=O(\rho^{-3})$ uniformly for $0<z\le1$.
+For the first estimate differentiate the second
+moment $1-\E\operatorname{sech}^2(\rho S)$ by
+scaling the density. The derivative is asymptotic
+to $\sqrt{2/\pi}/\rho^2$. Each removed coefficient
+has derivative $O(\rho^{-3})$, by oddness of the
+Hermite polynomial at zero and boundedness of
+$\phi'$ with exponential tails. For the second
+estimate condition $H_\beta$ on $U/\rho$.
+The conditional expectation is odd, is bounded
+by $C|u|$ on $|u|\le1$ and grows at most
+polynomially outside, uniformly in $z$. Integrating
+against $u\phi'(\rho u)$ proves the bound.
+Hence $\dot\rho<0$ at large radii.
+
+At small radii put $b(\rho)=\rho D'/(2D)$.
+Then $b(\rho)\to k$ and
+$\partial_\rho q_*(\rho,z)\gtrsim \rho$ uniformly
+for $z$ bounded away from zero. To see this expand
+$P\phi(\rho S)$ through order $k+2$ and divide
+by its norm. Its leading normalized coefficient
+on degree $k$ changes by $O(\rho^4)$ from its
+limiting sign. The degree-$(k+2)$ coefficient
+has the sign of that of the teacher and magnitude
+$C_k\rho^2+O(\rho^4)$ with $C_k>0$. The rest
+is $O(\rho^4)$ in second norm. The remainders
+admit the differentiated bounds by Gaussian
+moments and bounded tanh derivatives. Thus
+\[
+ \frac{\dif}{\dif t}\left(
+       \int_0^\rho \frac{s}{b(s)}\,\dif s-\tfrac12 a^2\right)
+      =c a\sqrt D\,\frac{\rho}{b(\rho)}
+                                      \partial_\rho q_*>0
+\]
+in a sufficiently small punctured neighborhood.
+At entry $a$ is bounded by the bound on $a\sqrt D$
+at its fixed outer boundary, or by its initial
+value. The inequality therefore bounds $a$ on
+all visits. This precludes $\rho\to0$ even
+subsequentially.
+
+The trajectory is now compact. Every limit point
+is stationary by integrability and uniform continuity
+of the squared gradient. At such a point $z=1$
+and $a=cT/D$. The remaining stationarity condition
+is $\partial_\rho q_*(\rho,1)=0$, forcing
+$\rho=\beta$. At this solution the Hessian is
+the Gram matrix of the projected derivatives.
+Readout and scale are independent as proved above,
+and the outside derivative is orthogonal to both
+and nonzero by its Hermite term with $k-1$ copies
+of $S$ and one of $G$. This proves the lemma.
+\end{proof}

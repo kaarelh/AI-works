@@ -1,0 +1,191 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How many examples determine the local fit of a wide neural network?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{How many examples determine the local fit of a wide neural network?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\ton}{\mathfrak m}
+\newcommand{\low}{\mathsf L}
+\newcommand{\high}{\mathsf H}
+\newcommand{\ev}{\mathsf V}
+\newcommand{\remov}{\mathsf E}
+\newcommand{\bbB}{\mathbb B}
+\newcommand{\ang}[1]{\left\langle#1\right\rangle}
+\newcommand{\const}{\mathsf C}
+\newcommand{\gains}{\mathcal D}
+\newcommand{\pg}{\mathcal P}
+\newcommand{\Rclass}{\mathcal R}
+\newcommand{\fp}{\mathop{\mathrm{FP}}\nolimits}
+
+\newcommand{\crit}{D_s}
+\newcommand{\Tst}{\mathcal T}
+\newcommand{\size}{\mathcal D}
+\newcommand{\Gc}{\mathcal G}
+\newcommand{\Rc}{\mathcal R}
+\newcommand{\He}{\operatorname{He}}
+\newcommand{\pop}{\mathrm{pop}}
+
+\begin{abstract}
+A width-$m$ tanh network on $d$ independent signs has
+learned some features. Suppose each of its remaining
+hidden rows may move a distance $r$ and we can refit
+the readouts. At the radius $r=m^{-1/(2k)}$ for
+discovering degree-$k$ structure, we show that the
+sample scale for this local optimization is $d m r^2$,
+up to logarithms. Above this scale the ordinary training
+squared error agrees with test squared error uniformly
+over bounded-loss fits. Below a small constant times the
+scale, even fixing the remaining readouts to $1/\sqrt m$
+allows vanishing training error on arbitrary bounded labels
+when starting from the initial bank. This holds for iid
+data and any fixed odd $k\ge3$ in a range of polynomial
+widths. A higher parity gives an example where even the
+best local test error stays near one. We also give the
+corresponding threshold for a different readout scale.
+\end{abstract}
+
+\section{When does a local improvement count as learning?}
+
+Consider a one-hidden-layer network
+\[
+    F(X)=\sum_{i=1}^m b_i\phi(w_i^\top X),\qquad \phi=\tanh
+\]
+on $d$ independent uniform signs. With sufficiently many
+examples, a local optimization can diagnose whether another
+period of training will improve the fit. For example, in
+one regime where gradient descent has already learned a
+few features, its ability to improve test squared error by
+a constant in the next period is equivalent to the
+existence of a fit giving such an improvement within
+distance $m^{-1/6}$ of each current hidden row, with
+readouts free \cite{next}. This comparison uses the
+true input distribution. Can one use the training set
+itself to check whether the improvement is available?
+
+There is a sample threshold. With width $m$ slightly
+above $d^2$ and the radius just given, its scale is
+\[
+                          d m^{2/3}.
+\]
+For example at $m$ of order $d^{2.01}$ the sample
+exponent is $2.34$, well below the parameter-count
+exponent $3.01$. Above the threshold by a power, the
+ordinary empirical squared loss gives the right answer
+even for fits chosen using these same examples.
+Below a sufficiently small constant times the threshold
+one can manufacture an apparent improvement. A parity
+on five bits can be fitted to vanishing empirical error
+within these movements even though the best test error
+is $1+o(1)$. The sample statement concerns what can be
+optimized locally. It leaves open whether a particular
+training algorithm can avoid the misleading fits.
+
+The general radius for a degree-$k$ discovery with
+free readouts is $r=m^{-1/(2k)}$. To see why the sample
+threshold should involve $dmr^2$, imagine moving a
+row along a sum of labeled training inputs. A move of
+length $r$ can induce a typical aligned change of order
+$r\sqrt{d/n}$ on a sample of size $n$. A common
+response from $m$ rows with coefficients $1/\sqrt m$
+can thus reach order $\sqrt{dmr^2/n}$. Two obstacles
+are unwanted correlations from other examples and
+the random score already present at the unmoved
+weights. We resolve both, including under prescribed
+readouts. The construction uses a Hermite polynomial
+of the initial preactivations to weight the examples
+for each neuron.
+
+Our upper bound uses the one-layer complexity estimate
+for moving Gaussian features \cite{tensors}, a bound
+on the readouts in terms of the actual predictor
+\cite{static}, and a smooth loss argument in the spirit
+of \cite{sst}. We include a proof for the unbounded
+readouts and unclipped objective here. For the lower
+bound we also use a result on changing low-degree
+correlations with fixed readouts \cite{profile}.
+
+\input{model}
+\input{upper}
+\input{moment}
+\input{interpolate}
+\input{parity}
+\input{references}
+\end{document}

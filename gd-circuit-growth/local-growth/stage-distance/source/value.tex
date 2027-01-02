@@ -1,0 +1,120 @@
+\section{Matching the two optima}\label{sec:proof}
+
+We prove Theorem~\ref{th:value}. We use the
+uniform estimates of the previous two sections.
+For clarity, take $\eta>0$ sufficiently small
+compared with $\zeta$, $\delta/k$ and $1/100$,
+for instance less than $1/100$ times their minimum.
+
+\paragraph{Dependence on the radius.}
+The infimum $V(s)$ is Lipschitz on bounded
+radius intervals, uniformly in the number of fresh
+neurons. In fact the comparison prediction changes
+in second norm by at most a constant times the
+parameter displacement on these sets. The original
+fresh columns $\phi(G_i)$ are orthogonal and the
+old list has bounded size. Each column changes
+by at most the length of its input movement,
+so the operator from readouts to predictions has
+bounded norm by the total budget. The input
+derivative acting on the entire list also has
+bounded norm by Cauchy--Schwarz and the bound on
+readouts. This proves the assertion by shrinking
+parameter increments radially about their anchors.
+
+\paragraph{Any local move gives a comparison.}
+Take the active indices of Section~\ref{sec:random}
+and discard all other bulk rows for the lower
+bound on high error. Let $h=O(d^{2\eta})$ be
+their number. Use the orthonormal columns of the
+polar factor of their initial matrix as $L$ in
+Lemma~\ref{lem:sub}. The initial matrix with
+columns in $\R^d$ has Gram matrix within
+$O(h d^{-0.48})$ of identity by the entry bounds
+in that proof. In particular its columns differ
+from the corresponding columns of $L$ by
+$O(h d^{-0.48})$ in length of the difference.
+
+For every retained feature replace its hidden
+vector $w$ by
+\[
+                  u=(I-LL^\top)w,\qquad v=L^\top w.
+\]
+This map is isometric. The actual fresh anchors
+are within $O(d^{-c})$ in joint norm of
+$(0,e_i,0)$ after this map: use the bound on
+the polar factor, the $d^{-1/2+o(1)}$ movement
+of each selected row and the small initial
+bulk readouts at the reference state. The learned
+anchors are within $O(d^{-c})$ of their
+comparison anchors since
+$|L^\top W_j|\lesssim\sqrt h\,d^{-\zeta}$
+by \eqref{eq:alignment}. Thus the comparison
+cost has square root at most $s+O(d^{-c})$.
+Lemma~\ref{lem:sub} changes the high squared
+error by at most $O((q+h)d^{-1/4})$, since the
+sum of the absolute retained readouts is
+$O(\sqrt{q+h})$. Together with the deletion
+bound, nonnegativity of low error and Lipschitz
+continuity of $V$, this gives the lower bound
+in \eqref{eq:value}. In particular each fresh
+$u$ is a projection of the hidden displacement
+from its initial row, as used after \eqref{eq:sharp}.
+
+\paragraph{A comparison can be realized in the network.}
+For the other bound start with a comparison
+whose cost has square root at most $s-d^{-a}$
+and high error within $d^{-c}$ of the infimum
+at this smaller radius. Use an exponent $a>0$
+sufficiently small for the errors below to be
+$o(d^{-a})$ in movement cost, and take $c_0<a$.
+By the Gaussian deletion argument it suffices
+to realize $h=O(d^{2\eta})$ fresh features,
+including any dummy coordinates. The parameters
+may depend on the entire initial bank.
+
+We can choose $h$ bulk indices so that each of
+their initial rows has inner product at most
+$d^{-1/4}$ in absolute value with all the
+comparison signal vectors $u_j$. Indeed with
+probability tending to one
+$\sum_i g_i g_i^\top\preceq C(m/d)I$ by the
+Gaussian matrix norm bound (or a sphere net
+and chi-square tails since $m\gg d$).
+And $\sum_j |u_j|^2\le C$. Thus all but at
+most $C m/\sqrt d$ rows work, uniformly.
+Form $L$ from these chosen rows as before.
+Each $|L^\top u_j|$ is at most
+$C\sqrt h\,d^{-1/4}$. Projecting all $u_j$
+onto the orthogonal complement of $L$ costs
+$O((h+q)d^{-1/4})$ in total distance and
+hence in comparison prediction. Now map each
+projected pair to the physical vector $u_j+L v_j$.
+The anchor estimates and Lemma~\ref{lem:sub}
+used above apply in reverse. We obtain an actual
+partial network of the required high error to
+inverse-power accuracy.
+
+The low output of this network has norm at most
+$C\sqrt{q+h}$ by the readout bound and
+boundedness of tanh. On the remaining bulk rows
+keep their current hidden parameters.
+Deleting the selected $h$ outer products from the sum $\LL \LL^*$
+in condition 3 of Section~\ref{sec:value}
+reduces the lower bound by at most $h$ since
+each column has norm at most one. Consequently
+we can correct the low output exactly to
+$\low f$ with readout norm
+$O((1+\sqrt{q+h})d^{-\zeta})$ by the
+least-norm right inverse. These readouts
+are also within an inverse power of their
+present values. They change the high output by
+just an inverse power, by the bounded operator
+at the unshifted current bulk rows.
+The combined movement errors are all bounded
+by fixed inverse powers independently of $a$,
+so they fit inside its slack. Since shrinking
+the radius cost only another inverse power
+by Lipschitz continuity, this proves the
+upper bound and completes Theorem~\ref{th:value}.
+\hfill$\square$

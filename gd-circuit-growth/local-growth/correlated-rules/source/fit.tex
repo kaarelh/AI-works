@@ -1,0 +1,138 @@
+\section{The effect of fitting the earlier neurons}
+\label{sec:fit}
+
+Work in an orthonormal frame of the teacher
+span. The frame has entries $O(d^{-\gamma})$
+by the conditioning of the fixed Gram matrix.
+Reduce $\gamma$ slightly for the application of
+\cite{agg}.
+Use $u_i$ also for the coordinates there, which
+can be taken fixed in $d$ and smoothly dependent
+on the Gram matrix near identity. In the limiting
+problem use a standard Gaussian vector in that
+space. Write $P$ for projection onto odd Hermite
+degrees at least $k$, and equip functions with
+the population second norm. There can also be
+an independent Gaussian coordinate available
+to all neurons. Let $\old$ be an initial segment
+of recovered teachers and $\actv$ the remaining
+set.
+
+At $\rho=0$ the corresponding teacher sublist
+is a stationary point of half the squared norm
+of the projected residual with positive definite
+Hessian. Indeed the missing rules are orthogonal
+to its first and second derivatives since
+$k\ge3$. Tangent columns for different rules
+are orthogonal: each has at least $k-1$ degrees
+on its own coordinate and at most one on
+another. Positivity within each block follows
+from the Gaussian recovery lemma of \cite{dense}.
+The implicit function theorem therefore gives
+a unique nearby stationary fit with positive
+definite Hessian, simultaneously for small
+$\rho$ and all the indicated $H$. It uses only
+the teacher span by reflection symmetry. Its
+parameters are smooth in the correlations.
+For the full list the fit is exactly the teacher.
+
+Write $H_l(G)=\mathrm{He}_l(G)/\sqrt{l!}$ and
+$A_l(\beta)=|\E H_l(G)\phi(\beta G)|$ for odd
+$l$. The signed coefficients have sign
+$(-1)^{(l-1)/2}$ and are nonzero; see the
+positive Fourier integral in \cite{dense}.
+Write $B_{il}=c_i A_l(\beta_i)$, so
+$B_{ik}=\sqrt{k!}\lambda_i$. Use sequences
+on odd $l\ge k$. Define two numbers per teacher:
+\begin{align}
+   a_i^*&=\|\Prj_i e_k\|_2^2,\qquad
+   b_i^*=\frac{k B_{ik}^2}{\sum_{l\ge k} l B_{il}^2},
+                                                         \label{eq:ab}
+\end{align}
+where $\Prj_i$ is the orthogonal projection in sequence space onto
+the span of the two radial parameter tangents
+$(A_l(\beta_i))_l,(c_i A_l'(\beta_i))_l$
+and $e_k$ is the coordinate vector at degree $k$.
+Both numbers lie strictly between zero and one.
+For the first, no nontrivial combination of the
+two tangents can vanish on every degree above $k$.
+For example the logarithmic derivatives
+$A_l'(\beta_i)/A_l(\beta_i)$ strictly increase
+with $l$ by \cite{dense}. The second inequality
+uses the positive higher coefficients; finiteness
+follows by Parseval on the derivative.
+
+\begin{lemma}\label{lem:shift}
+Let $\widehat u_i,\widehat\lambda_i$ denote
+the unit direction and degree-$k$ strength of
+the fitted neuron for $i\in\old$. The change
+in the two radial parameters (readout and
+length) costs $O(\rho^k)$, and
+\begin{align}
+ \widehat\lambda_i-\lambda_i&=
+    a_i^* \rho^k\sum_{j\in\actv}\lambda_j H_{ij}^k
+                                         +O(\rho^{k+1}),
+                                                   \label{eq:lambda}\\
+ \widehat u_i-u_i&=
+   \frac{b_i^*}{\lambda_i}\rho^{k-1}
+     \sum_{j\in\actv}\lambda_j H_{ij}^{k-1}
+                   (u_j-\rho H_{ij}u_i)+O(\rho^k).
+                                                    \label{eq:udir}
+\end{align}
+The errors are uniform for the bounded Gram
+perturbations in the theorem.
+\end{lemma}
+\begin{proof}
+Use radial parameters and local sphere coordinates
+with identity differential on the tangent space.
+For two teacher directions of correlation $z$
+the pairing after projection is
+$\sum_{l\ge k}B_{il}B_{jl}z^l$ by Hermite
+covariance. The gradient forcing from the missing
+rules at the unfitted sublist is therefore
+$O(\rho^k)$ radially and $O(\rho^{k-1})$
+angularly. The full movement is $O(\rho^{k-1})$
+by uniform positivity. The linearized solution
+has error $O(\rho^{2k-2})$ by bounded third
+derivatives.
+
+In this linearization the radial block at $i$
+is the tangent Gram of \eqref{eq:ab} up to
+$O(\rho^k)$ and the radial forcing is that
+tangent transpose applied to
+$e_k\sum_{j\in\actv}B_{jk}(\rho H_{ij})^k$
+up to $O(\rho^{k+2})$. Other radial blocks
+interact at order $O(\rho^k)$ and radial-angular
+interactions are $O(\rho^{k-1})$. These estimates
+use the pairing above and its derivatives,
+including second derivatives against missing
+rules; the radial-angular Gram at a single
+rule is zero. Hence multiplying the solved
+radial displacement by the degree-$k$ tangent
+gives the projection factor $a_i^*$ and
+\eqref{eq:lambda}.
+The angular diagonal block is
+$(\sum l B_{il}^2)I$ up to $O(\rho^{k-2})$,
+while off-diagonal angular interactions also
+cost $O(\rho^{k-2})$. The leading angular
+forcing is
+\[
+     k B_{ik}\sum_{j\in\actv} B_{jk}
+             (\rho H_{ij})^{k-1}(u_j-\rho H_{ij}u_i).
+\]
+Dividing by the diagonal factor proves
+\eqref{eq:udir}, since $2k-3\ge k$.
+\end{proof}
+
+The exact residual growth polynomial is
+\begin{equation}
+ Q_{\old}(y)=\sum_{i=1}^q\lambda_i(u_i^\top y)^k
+     -\sum_{i\in\old}\widehat\lambda_i
+                              (\widehat u_i^\top y)^k.
+                                                   \label{eq:res}
+\end{equation}
+The factors $a_i^*, b_i^*$ being strictly below
+one will ensure that a positive signal survives
+near a recovered rule. Ignoring the changes in
+the fit would amount to setting both factors
+to zero.

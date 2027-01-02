@@ -1,0 +1,225 @@
+\section{Growth with competing arrivals}
+\label{sec:joint}
+
+We give the joint estimate for every odd $k$.
+Several large rows may be within the same small
+time interval of a discovery. It suffices to show
+that an aggregate of their readout scales reaches
+a small fixed constant, keeping old motion and
+mutual correlations under control.
+
+Use the Gaussian comparison with translated old
+parameters $\Omega$ and fresh physical weights
+$u_i,v_i$ on the relevant and outside inputs.
+Let $Z_o$ be the outside part of the old matrix
+and $D_o=|\Omega-\Oldfit|$. Define
+\[
+ \CalJ=\tfrac12\Big\|f_0-P\Psi(\Omega)
+                 -\sum_{i\in\Ex} a_i\Phi(u_i,v_i)\Big\|_2^2 .
+\]
+Consider the negative gradient in physical time
+with additive errors $e_o$ in the old list and
+$e_i^a,e_i^{u,v}$ on the new rows. Put
+\[
+ X_*=\max_i x_i,\qquad y_*=\sqrt d\,X_*,\quad
+ p_i=\max(x_i,\omega_0 X_*),\qquad
+ S_*=\sum_i p_i^{2k},\qquad
+ H_*^2=\sum_i p_i^{4k-2}.
+\]
+The cutoff $p_i$ follows the largest radius so the
+error scales are defined even for very small rows.
+
+\begin{lemma}\label{lem:many}
+Start at the hit with the entry bounds of
+Section~\ref{sec:launch}, $D_o\le d^{-c}/b$,
+outside Gram entries within $d^{-0.48}$ of
+identity and total fresh distance from their
+specified outside span at most $d^{-0.48}$.
+Allow errors
+\begin{align}
+ |e_i^a|&\le o(1)p_i^k,\qquad
+ |e_i^{u,v}|\le p_i^{2k-1} E(X_*),\qquad
+ |e_o|\le d^{-0.46}X_*^k+d^{-c}/b,\notag\\
+ E(X_*)&=d^{\rho/2}
+    \big(d^{-0.46}+d^{-c}/y_*+N^{2k}/y_*^2\big).
+                                                     \label{eq:e}
+\end{align}
+In the expression for $E$, $c$ is a fixed saving
+and $\rho$ is sufficiently small. For a sufficiently
+small fixed $s>0$, $S_*$ reaches $s^2$ within
+$O(X_0^{2-2k})$ time, with
+\[
+             2\CalJ\le\|A\|_2^2-c' s^2
+\]
+there for fixed $c'>0$. Through this time
+$\dot X_*\asymp X_*^{2k-1}$ and the total
+perpendicular distance of the outside vectors,
+including the old ones, is $o(d^{-0.44})$.
+\end{lemma}
+
+\begin{proof}
+The function $E$ in \eqref{eq:e} is uniformly $o(1)$ and its integral from
+$X_0$ to a bounded radius is $O(d^{-0.458})$.
+
+Impose provisionally
+\begin{align}
+ |a_i|&\le C_0 p_i^k,\quad
+  ||v_i|^2-1|\le\epsilon_0,\quad D_o\le\epsilon_0,\notag\\
+ |v_i^\top v_j|&\le p_i p_j+d^{-0.45}\quad(i\ne j),
+           \quad |Z_o v_i|\le\epsilon_0 p_i,\notag\\
+ Q(\theta_i)&\ge2a,\qquad c_0\le a_i/x_i^k\le C_0
+                    \quad(x_i\ge\omega_0 X_*),       \label{eq:inv}
+\end{align}
+where $\theta_i=u_i/x_i$. Choose small $c_0$
+and large $C_0$ depending on the angular level
+$a$, then small $\epsilon_0>0$ and small $s$.
+To apply \eqref{eq:pair}, when $p_i p_j<d^{-0.45}$
+clip any larger absolute covariance to $p_i p_j$
+keeping its sign, in that pair alone. Each
+term or derivative changes by $O(d^{-0.45})$
+before readout weights. This bound on differences
+needs no joint covariance realization. A clip
+implies $X_*\le d^{-0.22}$. Thus the error in
+a readout velocity is at most
+$C d^{-0.45+\chi_0}X_*^k=o(p_i^k)$ and that in
+an input velocity at most
+$C d^{-0.45+\chi_0}p_i^k X_*^k
+=o(d^{-0.6}p_i^{2k-1})$. Without clipping the
+factor two is harmless.
+
+Now \eqref{eq:pair}, \eqref{eq:target} and
+\eqref{eq:change} give
+\begin{align*}
+   \dot a_i&=c_k Q(u_i)-\sigma^2 a_i+
+          O((\epsilon_0+s^{1/k}+o(1))p_i^k),\\
+   \dot u_i&=c_k a_i\nabla Q(u_i)+
+          O((\epsilon_0+s^{1/k}+o(1))p_i^{2k-1}).
+\end{align*}
+Indeed the pair tests cost $O(p_i^k S_*)$ in
+the first and $O(p_i^{2k-1} S_*)$ in the second.
+The self norm is $\sigma^2+O(p_i+\epsilon_0)$
+with bounded derivatives. Euler's identity
+gives speed comparable to $x_i^{2k-1}$ above
+the cutoff. At the ratio barriers the readout
+velocity points inwards since rescaling contributes
+$O(x_i^{2k-2})$ to the ratio derivative.
+At $Q=2a$ the angular derivative is positive
+by the analytic gradient bound. Thus the
+maximum moves at speed comparable to
+$X_*^{2k-1}$. A row below cutoff moves at most
+$C(\omega_0 X_*)^{2k-1}$, strictly slower than
+the cutoff speed $c\omega_0 X_*^{2k-1}$, so
+cannot enter. Its upper readout barrier
+persists by damping. In particular, at all
+times under consideration,
+\begin{equation}
+ \dot p_i\ge c p_i^{2k-1},\qquad
+ \int p_i^{2k-1}\,\dif t\lesssim p_i,\qquad
+ \int H_*^2\,\dif t\lesssim S_* .                   \label{eq:int}
+\end{equation}
+
+\paragraph{Outside correlations.}
+Gaussian invariance and the covariance
+derivatives in \eqref{eq:pair} give
+\begin{align}
+ \dot v_i&=b_i v_i+\sum_{j\ne i} b_{ij}v_j+
+                          Z_o^\top h_i+e_i^v,\notag\\
+ \dot Z_o&=-D_* Z_o+\sum_i k_i v_i^\top+e_o^v,\notag\\
+ |b_i|&\lesssim p_i^{2k},\quad
+ |b_{ij}|\lesssim p_i^{2k-1}p_j^{2k-1},\quad
+ |h_i|+|k_i|\lesssim p_i^{2k-1},\quad D_*\succeq c\,{\rm Id}.
+                                                      \label{eq:normal}
+\end{align}
+For these coefficient bounds include the clipping
+errors in the velocity errors. The same-vector
+coefficient uses variance derivatives and the
+other-vector coefficients covariance derivatives.
+The old-only objective depends on $Z_o$ through
+$Z_o Z_o^\top$, so its symmetric damping matrix
+at the center is the positive outside Hessian.
+The added variance terms cost $O(S_*)$.
+
+For any coefficient list $l_i$,
+\[
+         \left|\sum l_i v_i\right|
+                 \le 2 |l|+\sum_i |l_i|p_i
+\]
+by \eqref{eq:inv}. The additive covariance allowance
+costs at most $d^{-0.45+\chi_0}$ in operator norm.
+Hence the outside forcing on the old list costs
+$O(H_*+S_*)$. The internal forcing is $O(S_*)$
+by \eqref{eq:pair}. Convexity and damping give
+\begin{equation}
+   D_o\lesssim S_*+H_*+d^{-0.46} X_*^k+d^{-c}/b,
+              \qquad H_*\le X_*^{k-1}\sqrt{S_*}.    \label{eq:old}
+\end{equation}
+The outside speeds are at most $C p_i^{2k-1}$
+by the same coefficient inequality, so variance
+changes are $O(p_i)$ by \eqref{eq:int}.
+Differentiation and damping of $Z_o v_i$ give
+\[
+ |Z_o v_i|\lesssim p_i^{2k-1}+p_i S_*+
+           d^{-0.45+\chi_0}X_*^{2k-1}
+                       +d^{-0.46} X_*^k+d^{-c}/b .
+\]
+Indeed use the pair bound in the second equation
+of \eqref{eq:normal} and $D_o$ times the fresh
+speed for the other term. This improves the old
+alignment bound since $p_i\ge\omega_0 X_*$.
+
+For two different fresh rows put $e_0=d^{-0.45}$.
+The absolute derivative of their inner product
+is bounded by
+\[
+ C\left(p_i^{2k}(p_i p_j+e_0)
+   +p_i^{2k-1}\left[p_j^{2k-1}+p_j S_*+
+           e_0 d^{\chi_0}X_*^{2k-1}+|Z_o v_j|\right]\right)
+   +2|e_i^v|
+\]
+and its counterpart with $i,j$ interchanged.
+The deterministic terms integrate to at most
+$C(s^{2/k}+s^{2-2/k}+s^2+\epsilon_0+o(1))(p_i p_j+e_0)$
+by monotonicity and \eqref{eq:int}. The errors
+integrate to $O(d^{-0.458})$ since
+$\int |e_i^v|\,\dif t\lesssim\int_{X_0}^{X_*} E(x)\dif x$.
+This proves the pair estimate with slack.
+
+For the distance to the original span let
+$V_\perp,Z_\perp$ be perpendicular Frobenius
+norms on the fresh and old lists respectively.
+Project \eqref{eq:normal}. Damping gives
+\[
+ Z_\perp\lesssim H_* \sup V_\perp+
+                   d^{-0.46}X_*^k+d^{-c}/b .
+\]
+In the fresh equation the two matrix norms are
+$O(X_*^{2k})$ and $O(H_*^2)$, with integrals
+$O(s^{2/k})$ and $O(s^2)$. The term from the
+old list costs $O(H_* Z_\perp)$ in norm.
+Use $H_*\le d^{\chi_0/2}X_*^{2k-1}$ to integrate
+the contribution of its forcing. Together with
+the initial bound and $d^{\chi_0/2}$ times the
+individual integrated error, absorption gives
+$V_\perp+Z_\perp=o(d^{-0.44})$. This closes the stops.
+
+\paragraph{Improvement of the objective.}
+The speed bound gives the stated time. As long
+as a row is above cutoff, damping gives
+\[
+       a_i/x_i^k=(c_k/\sigma^2)Q(\theta_i)
+                     +O(\epsilon_0+s^{1/k}+o(1))
+\]
+using the entry values and the angular speed
+$O(x_i^{2k-2})$. At the stop the contribution
+of each such row against the current old fit
+in twice the loss decrease, including its
+self term, is at least $c' x_i^{2k}$.
+The total absolute cost of the smaller rows'
+individual terms is at most
+$C d^{\chi_0}\omega_0^{2k} X_*^{2k}=o(S_*)$.
+Cross terms among all fresh rows cost
+$O(S_*^2)+o(1)$ by \eqref{eq:pair} and the
+additive tolerance. The old-only change costs
+$O(D_o^2)=O(s^4+s^{4-2/k})+o(1)$ by stationarity
+and \eqref{eq:old}. This proves the gain.
+\end{proof}

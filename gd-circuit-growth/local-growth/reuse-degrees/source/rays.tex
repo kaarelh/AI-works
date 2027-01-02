@@ -1,0 +1,179 @@
+\section{Trajectories close to one rule}\label{sec:rays}
+
+We need a global comparison on a finite-dimensional
+ball. With the limiting schedule of \eqref{eq:M}
+consider
+\begin{equation}\label{eq:flow}
+       \frac{\dd y}{\dd v}=\frac1{kh}Q(v,y)\nabla Q(v,y)
+                            \quad\text{on }\R^I .
+\end{equation}
+From $\pm\theta_j$ the solution stays on that ray
+until $T_j$, with radius $(1-v/T_j)^{-1/h}$.
+Indeed all other terms vanish there to first order
+since each monomial needs two bits off $I_j$.
+
+\begin{proposition}\label{prop:comparison}
+Every other start in the closed unit ball has
+a bounded solution through all removals.
+Moreover $M_j$ in \eqref{eq:M} is positive definite.
+\end{proposition}
+
+The proof occupies this section and the next two.
+The main estimates are for the family of finite
+comparisons as $\delta\to0$, independently of
+the number of rules. Set
+\[
+ w=\log v,\qquad \nu_i(w)=\lambda_i\sqrt v\,\one_{v<T_i},
+       \qquad Q_\nu=\sum_i\nu_i q_i,\qquad \psi_\nu=\sum_i\nu_i\psi_i .
+\]
+Then $0\le\nu_i\le1$, $\int_{\R}\nu_i\,\dd w=2$,
+$\int_\R\nu_i^2\,\dd w=1$, and the velocity in $w$
+is $\flow_w(y)=Q_\nu(y)\nabla Q_\nu(y)/(kh)$.
+
+\paragraph{Integrated bounds.}
+We use an observation from \cite{shared}. For a
+path of bounded norm and total variation there
+is one nonnegative vector of bounded length
+dominating its absolute coordinates throughout.
+Take the initial magnitudes plus the integrals
+of the coordinate speeds in absolute value.
+For such a fixed vector $z$,
+\begin{equation}\label{eq:int}
+    \int_{\R}(\psi_\nu(z)+|\nabla\psi_\nu(z)|^2)\,\dd w
+          \le2\psi(z)+2|\nabla\psi(z)|^2\lesssim1 .
+\end{equation}
+For the second term integrate the upper bound
+$\nabla\psi_\nu(z)^\top\nabla\psi(z)$ using positivity.
+By Lemma~\ref{lem:geom} these estimates give an
+integrable Lipschitz bound for the field on
+$\{\bar y\le z\}$, since there
+\[
+        \|\nabla\flow_w(y)\|
+                \lesssim\psi_\nu(z)+|\nabla\psi_\nu(z)|^2.
+\]
+In particular a sufficiently small change $\epsilon$
+in a starting point changes a path of bounded
+norm and variation by $O(\epsilon)$ also in variation,
+with constants depending on the original bounds.
+Stop at variation one of the difference and apply
+Gronwall using a common dominating vector for the
+two paths and segments between them. Integrating
+the velocity difference excludes the stop.
+The same reasoning applies at $w=-\infty$,
+meaning $v=0$.
+
+\paragraph{Near the signed directions.}
+Let $y=\rho\theta$, $|\theta|=1$, with initial
+point close to $\theta_j$ and initial angle at
+distance $b$ from it. The other sign follows by
+symmetry. Up to $v_0=T_j/2$ the pure solution has
+uniformly bounded norm and variation. Thus the
+same holds nearby and $|\theta-\theta_j|\asymp b$
+there. Indeed in the angular equation
+\[
+        \theta'=\rho^h(\Id-\theta\theta^\top)\flow_w(\theta)
+\]
+the field vanishes at $\theta_j$ and has angular
+Lipschitz bound of bounded integral by
+\eqref{eq:int}, since $\rho$ is bounded below
+and the angle also has bounded variation. This
+gives both directions by Gronwall.
+
+Here $(\rho^{-h})'=-Q_\nu(\theta)^2$. Write
+$Q_\nu=\nu_j q_j+U$. By \eqref{eq:hess} and bounded
+third derivatives, $|U(\theta)|\le o(1)b^2+O(b^3)$,
+while $\int_{-\infty}^{\log v_0}|U(\theta)|\,\dd w$
+is bounded by \eqref{eq:int}. Thus the integral
+of $U^2$ and that of the absolute cross term
+are $o(1)b^2+O(b^3)$. On the other hand
+$q_j(\theta)^2\le1-c_1 b^2$ by strict concavity,
+and $\int_{-\infty}^{\log v_0}\nu_j^2\,\dd w=1/2$.
+For $\delta$ and the neighborhood sufficiently small,
+\[
+         \rho(v_0)^{-h}\ge\rho(0)^{-h}-1/2+c_2 b^2
+\]
+with $c_2>0$ uniform. From $v_0$ until removal,
+$\nu_j\ge1/\sqrt2$. Thus \eqref{eq:hess} and the
+bounded third derivatives give uniform strict
+concavity about the pure maximum at every time.
+The absolute height in that cap is at most $\nu_j$,
+and the angular field in log radius is
+$\nabla_{\sphere}\log|Q_\nu|/k$, strictly contracting.
+Consequently for a start other than the pure unit
+direction, at $T_j$ we have
+\begin{equation}\label{eq:drop}
+   \rho^{-h}\ge \rho(0)^{-h}-1+c_2 b^2,\qquad
+               |\theta-\theta_j|\lesssim b\rho^{-c_3}
+\end{equation}
+for some $0<c_3<1$. The first inequality holds
+also as a lower bound before removal and prevents
+explosion up to that time.
+
+After removal, write $r$ for the radius at removal
+and $a$ for the length then outside $I_j$.
+We have $r^{k-2}a\lesssim b r^{k-1-c_3}\lesssim
+b^{c_3/(k-1)}$ when $b>0$.
+If $a=0$ the remaining field vanishes. Otherwise
+stop at variation $a$ after removal. A dominating
+vector on that interval has length at most $2r$
+and length at most $2a$ off $I_j$. Each remaining
+term has at least two external factors, so
+\[
+       |\nabla Q_\nu(y)|\lesssim r^{k-2} a,\qquad
+            \int |Q_\nu(y)|\,\dd w\lesssim r^{k-2}a^2.
+\]
+These follow by polarization of the absolute
+polynomial bound and integrating the coefficients
+on the fixed dominating vector. The resulting
+variation bound $O(r^{2k-4}a^3)$ excludes the
+stop for small enough initial neighborhood.
+Thus no such path explodes after removal.
+
+\paragraph{The timing matrix.}
+For a nearby start consider the clock $B_j(y)$
+given by explosion time with the same earlier
+switches as in \eqref{eq:flow}, retaining all
+rules $T_i\ge T_j$ forever. The earlier switches
+are separated from $T_j$. On the final piece
+the angle is in a contracting cap about the
+signed direction by \eqref{eq:hess}, since
+the largest remaining height is $\lambda_j$.
+This clock is smooth on sufficiently small
+neighborhoods for the fixed instance. Writing
+$r=|y|$ and $z$ for first-order isometric
+angular coordinates at either peak,
+\begin{equation}\label{eq:clock}
+ B_j(y)=T_j r^{-h}
+       \left(1+z^\top M_j z+
+                O((|z|+|r-1|)|z|^2)\right).
+\end{equation}
+Here are the details. In log radius
+$b=\log(\rho/r)$, the angular equation is
+$\theta_b=\nabla_{\sphere}\log|Q|/k$ and the
+time integral is
+$r^{-h}\int_0^\infty h e^{-hb}/Q(\theta(b))^2\,\dd b$
+using the current polynomial on each piece.
+Fixed earlier switch times give smooth switch
+radii by finite-time dependence near the ray.
+On the last piece angular variations decay
+exponentially by contraction, also through order
+three by differentiating the equation, so the
+integral is smooth to that order.
+At radius one on the ray the angular variation
+is $\Phi_j$, with no jump from the moving switch
+radii because both angular fields vanish.
+The reciprocal squared height and its zero first
+angular derivative agree across each switch on
+the ray. Thus no endpoint term affects the
+quadratic coefficient. The relative quadratic
+change of the integrand is
+$z^\top\Phi_j^\top H_j\Phi_j z$, proving
+\eqref{eq:clock} by smoothness also in $r$.
+
+At radius one the extra time after $T_j$ in
+this clock is at least a constant times
+$T_j\rho(T_j)^{-h}$ by the radial equation and
+Lemma~\ref{lem:geom} after normalizing the
+remaining polynomial by $\lambda_j$.
+Thus \eqref{eq:drop} and \eqref{eq:clock}
+imply $M_j$ is positive definite, as required.

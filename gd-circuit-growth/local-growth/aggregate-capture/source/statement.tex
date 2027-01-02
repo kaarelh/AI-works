@@ -1,0 +1,97 @@
+
+\subsection{Setting}
+
+Take $p\ge1$ independent uniform signs $X$,
+$b\ge1$ independent standard normal signal variables
+$G$, and another standard normal $Z$, all independent.
+Let $P$ denote orthogonal projection on the odd
+total degrees at least $k$, for fixed odd $k\ge3$,
+in the Walsh--Hermite basis. Its elements are products
+of $\chi_S=\prod_{i\in S}X_i$ and normalized
+probabilists' Hermite polynomials $H_j$ in the
+individual Gaussian variables. The degree is $|S|$
+plus the sum of Hermite orders. The same notation
+applies to functions independent of $Z$. Write
+$\cV$ for the range of $P$ in $L^2(X,G)$.
+
+For a label $F\in\cV$ and $\phi=\tanh$ minimize
+in $\theta=((a_j,w_j,u_j,r_j))_{j=1}^s$
+\[
+ \begin{split}
+          \J_F(\theta)&=\tfrac12\|P\Phi-F\|_2^2,\qquad
+       \Phi=\sum_{j=1}^s a_j\phi(z_j),\\
+       z_j&=w_j^\top X+u_j^\top G+r_j Z .
+ \end{split}
+\]
+All parameters are free. Call a fit \emph{active}
+if the readouts are nonzero and the projected
+gates $P\phi(z_j)$ are linearly independent. A
+\emph{pure} fit has $r_j=0$ for all $j$. A stable
+fit is a pure stationary point with positive definite
+full Hessian, and a strict saddle here means a
+stationary point with at least one negative Hessian
+eigenvalue. A strict local minimum is necessarily
+active by variation of readouts and unused weights.
+
+Use labels
+\begin{equation}\label{eq:label}
+ F=P\left(f_0+\sum_{n\ge1} c_n U_n\psi_n\right)
+\end{equation}
+as in \cite{hermite}. The bounded smooth functions
+$\psi_n(X,G)$ with bounded derivatives have dense
+linear span in $L^2(X,G)$, $c_n>0$ are summable
+against their $C^j$ norms for every fixed $j$,
+and the independent $U_n\in[-1,1]$ have densities.
+Take $f_0$ bounded smooth with bounded derivatives.
+The argument only uses square integrability and
+the ability to vary independent scalar directions
+of dense span. It applies also to a fixed
+square-integrable $f_0$.
+
+\paragraph{A derivative test for the higher degrees.}
+For $k\ge7$ impose the following on the fits under
+consideration. At each row with $u_j=0$ and at
+least $k$ nonzero sign weights, require
+\begin{equation}\label{eq:test}
+              \E_Z\phi'(w_j^\top X+r_j Z)
+                    \quad\text{to have Walsh degree at least } k-1 .
+\end{equation}
+For $k=3,5$ this always holds by the smoothed
+one-neuron test of \cite{heat}. It is vacuous
+at every $k$ if $p<k$.
+
+\begin{theorem}\label{th:main}
+With probability one in \eqref{eq:label}, the
+following hold simultaneously for every finite
+number $s$ of neurons and every fit satisfying the
+stated derivative test.
+\begin{enumerate}
+\item Every active local minimum is stable.
+In particular every strict local minimum is stable.
+\item Every active stationary point is stable or
+a strict saddle when $k\ge5$, or when $k=3$ and
+$p\ge s-1$. The same conclusion holds without this
+size bound when all rows have $u_j\ne0$.
+\item At every stable fit the aggregate weights
+$u_j$ are all nonzero and distinct up to sign.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:flow}
+In the setting of Theorem~\ref{th:main}, any negative
+gradient trajectory with an active local minimum as
+an accumulation point, subject to the derivative
+test there, converges to a stable fit. Under the
+size conditions in part 2 an active accumulation
+point with positive semidefinite Hessian and the
+derivative test suffices. In particular for one
+neuron at $k=3,5$ a bounded trajectory achieving
+strict gain over the zero predictor either converges
+to a stable fit or has only strict saddles as
+accumulation points.
+\end{corollary}
+
+The same random label may be used at every stage
+of a recursion. These statements do not supply
+boundedness or avoidance of saddles by the selected
+entrance trajectories.

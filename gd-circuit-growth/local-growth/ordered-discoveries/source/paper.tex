@@ -1,0 +1,114 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Identical residuals, arbitrary discovery orders in gradient descent},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\ang}{\nabla_{\!\sph}}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Identical residuals, arbitrary discovery orders in gradient descent}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\begin{abstract}
+After one hidden neuron has learned a feature, how much
+does the remaining error tell us about what comes next?
+We construct fixed real targets for which training reaches
+the same residual function in the large-width limit,
+yet any prescribed order of subsequent features can
+occur with probability tending to one. The targets
+differ only in the first neuron. Even the asymptotic
+gain obtainable by the best local modification of the
+trained network is the same across the examples.
+A deterministic Boolean version agrees on arbitrarily
+many low Fourier levels. For either type of target
+one can have arbitrarily many small improvements before
+a large one, although a large gain is locally available
+throughout. We train all weights of a one-hidden-layer
+tanh network with Gaussian fan-in initialization by
+full-batch gradient descent on squared loss.
+\end{abstract}
+
+\section{Can the residual predict the order?}
+
+Consider a sequence of distinct features learned one
+at a time. Imagine we are told the residual to arbitrary
+precision at the first fit and can even calculate the
+best gain by small changes to the network. We might
+expect these quantities to tell us which feature will
+be learned next, or at least whether it is among the
+most useful ones.
+
+In the examples here, training selects the next feature
+from the positions of neurons that came close to
+learning the first one. Those positions have a negligible
+effect on the prediction at the first fit, yet a large
+effect on the order of the next several fits. The
+construction uses weak links between groups of five
+input bits. Earlier results use such links to accelerate
+learning \cite{relay} and to put features in any order
+as the link strengths go to zero with dimension
+\cite{cascade}. A choice between a strong and a weak
+feature can even be random for a fixed label rule
+\cite{branch}.
+
+We keep the links \emph{fixed} and the residual the
+same across problems. For each desired order we change
+one feature of the target, always the feature fitted
+first. Every problem has the same limiting prediction
+error function after that fit, and even the same value
+of a local optimization problem with full information.
+Nevertheless each desired order occurs with probability
+tending to one on its corresponding problem. The
+statement concerns limiting residuals. It does not
+assert indistinguishability given the small prediction
+errors at finite width, or given all the trained
+parameters.
+
+\input{theorem}
+\input{targets}
+\input{ranking}
+\input{training}
+\input{optimization}
+\input{consequences}
+
+\small
+\begin{thebibliography}{9}
+\bibitem{relay} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../relay/paper.pdf}{\emph{How a near miss speeds
+up the next discovery in a tanh network}}.
+\bibitem{cascade} Same authors,
+\href{../cascade/paper.pdf}{\emph{How weak links control
+the order of learning in a wide tanh network}}.
+\bibitem{branch} Same authors,
+\href{../random-branch/paper.pdf}{\emph{A weaker feature
+can win half the time in a Gaussian tanh network}}.
+\bibitem{law} Same authors,
+\href{../memory-law/paper.pdf}{\emph{Predicting successive
+feature discoveries from the first near misses}}.
+\bibitem{five} Same authors,
+\href{../five-signs/paper.pdf}{\emph{Recovering a five-bit
+tanh teacher at every readout scale up to one}}.
+\bibitem{opt} Same authors,
+\href{../stage-optimum/paper.pdf}{\emph{How much can a
+trained tanh network gain from local changes?}}
+\end{thebibliography}
+\end{document}

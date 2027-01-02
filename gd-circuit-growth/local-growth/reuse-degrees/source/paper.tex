@@ -1,0 +1,95 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How often can a tanh network reuse an input?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\eps}{\epsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sphere}{\mathrm{sph}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Id}{\operatorname{Id}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\act}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\flow}{\mathcal V}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\oc}{o_{\Pp}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\powh}{2(k-1)}
+\newcommand{\inj}{\mathrm{inj}}
+\title{How often can a tanh network reuse an input?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Consider learning a sum of tanh neurons on independent
+uniform signs, by ordinary gradient descent on a
+single training set. Fix an odd $k=2\ell+1\ge5$ and use
+width slightly above $d^{k-1}$ in input dimension $d$.
+Suppose each hidden rule uses $p$ bits with coefficients
+of equal magnitude, $p$ sufficiently large. How many
+other rules may use the same bits if training is to
+recover the rules one at a time?
+
+If two rules share at most $\ell-1$ bits, there is
+no limit on input reuse. If they may share $\ell$ bits,
+up to $c p^{(k-2)/2}$ uses of each bit suffice for
+every fixed $c<1$, with up to $k-1$ exceptions per
+rule. Examples show both thresholds are sharp. We
+also treat unequal weights and greater overlaps.
+For overlaps up to $k-3$ the timing fluctuations
+match independent competitions. At $k-2$ a
+different phenomenon is possible. Earlier rules
+can change the entire order law for the remaining
+discoveries, even when the residual function is
+identical. These assertions hold for arbitrarily
+large fixed instances as $d$ grows.
+\end{abstract}
+
+\input{setup}
+\input{capture}
+\input{absolute}
+\input{rays}
+\input{energy}
+\input{comparison}
+\input{clocks}
+\input{sharp}
+\input{history}
+\begin{thebibliography}{9}
+\bibitem{degrees} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../successive-degrees/paper.pdf}{\emph{Successive discoveries
+at every odd degree in a wide tanh network}}.
+\bibitem{diffuse} Same authors,
+\href{../diffuse-degrees/paper.pdf}{\emph{Learning several hidden
+tanh rules at any fixed odd degree}}.
+\bibitem{shared} Same authors,
+\href{../shared-order/paper.pdf}{\emph{Successive feature discovery
+in tanh networks with shared inputs}}.
+\bibitem{history} Same authors,
+\href{../history-bias/paper.pdf}{\emph{The same residual can lead
+to arbitrary discovery preferences in gradient descent}}.
+\bibitem{wider} Same authors,
+\href{../wider/paper.pdf}{\emph{Which higher-degree feature
+does a wider tanh network learn?}}.
+\end{thebibliography}
+\end{document}

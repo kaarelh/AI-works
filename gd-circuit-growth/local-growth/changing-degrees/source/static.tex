@@ -1,0 +1,132 @@
+\section{The local threshold at the second fit}
+\label{sec:static}
+
+After the first completion, apart from the
+learned row, the hidden inputs have moved by
+at most $(\log d)^C/\sqrt d$ and their readouts
+have vanishing Euclidean norm and maximum at
+most $d^{-k/2}(\log d)^C$. The last bound uses
+the fitted and damping estimates at the end
+of the first relaxation in \cite{success}.
+The learned neuron agrees with $\old$ to
+inverse-power accuracy. Thus the local optimizer
+can reset all remaining rows to initialization
+well inside the radius in Theorem~\ref{th:two}.
+
+\paragraph{Lower bound on the required radius.}
+Project the competitor onto odd levels at least
+$l$ and use $r=m^{-1/(2l)}$. For a bulk input
+list within $a r$ of the Gaussian starts,
+$0\le a\le2$, and any readout vector $b$,
+the projected output has the form
+\begin{equation}
+            H b + W+E,\quad
+  W=\frac{\E\phi^{(l)}(G)}{\sqrt m}
+       \sum_i b_i \sum_{|S|=l}
+               \chi_S\prod_{j\in S}(v_i)_j,
+      \qquad \|E\|_2\le d^{-c}|b| .              \label{eq:static}
+\end{equation}
+Here $H$ consists of projected initial columns
+and $r v_i$ are the changes from initialization.
+The initial high Gram is within an inverse power
+of a positive scalar times identity and the
+tests of $H$ against any fixed bounded list of
+targets have inverse-power Euclidean norm.
+These are the high frame and decomposition
+estimates of \cite{static} at degree $l$. To
+check the width range, their proofs for these
+particular estimates require only polynomial
+growth $m\ge d^{c_0}$ and $m\le d^{l-c_0}$.
+Indeed the positive Taylor orders $j<l$ after
+the high projection cost, relative to $|b|$,
+at most logarithmic factors times
+$r^j(1+\sqrt{m d^{j-l}})$, an inverse power.
+At order $l$ the centered operator has the extra
+$d^{-1/2}$ saving on the second term. The
+remainder costs $O(\sqrt m r^{l+1})$.
+The proof of the Gram bound uses just the
+upper width bound and polynomially many
+columns. We do not use the conclusion about
+fitting all lower levels at that width.
+
+For completeness $\|W\|_2\le C a^l|b|$.
+Even for $a$ of constant order excessive
+readouts cannot remove their norm cost.
+Split $b=b_S+b_D$ by retaining in $b_S$
+coordinates larger in magnitude than
+$d^{-1/8}|b|$. The contribution to $W$ from
+these is $O(d^{1/8}/\sqrt m)|b|$. Also
+$H b_D$ is orthogonal to $W$ up to
+$d^{-c}|b|^2$ by the diffuse readout lemma
+of \cite{static}, using its proof at degree
+$l$ ($l>2$ and $\sqrt m\,d^{-l/2}$ inverse
+polynomial suffice). Hence bounded loss controls
+$|b_D|$ and then $|b_S|$, up to absorbable
+$d^{-c} |b|$ terms, by first taking the squared
+norm in \eqref{eq:static} and then using the
+Gram lower bound on $H b_S$. This applies
+with the old output subtracted if its readout
+is bounded. For an unrestricted old readout
+with nonzero high projection use its reference
+column together with $H b_S$ in this argument.
+The combined Gram is uniformly positive by the
+fixed-test estimates and the old input movement
+costs $o(1)$ times its coefficient. This proves
+boundedness also in that case.
+
+If $B=0$ then $A$ is orthogonal to $W$.
+If $a=o(1)$ the term $W$ vanishes for bounded
+readouts. In either case the test against $A$
+from all new columns vanishes. The old column
+at the center is orthogonal to $A$ by
+stationarity in the readout. Since $A$ has
+only levels at least $l$, even discarding
+the entire lower odd error cannot give a
+constant improvement over $F_*$.
+
+\paragraph{A feasible change.}
+If $B\ne0$, choose an $l$-set $S$ with
+$\ip{A}{\chi_S}\ne0$. On half the initial
+rows, in whole cycles over $\epsilon\in\{\pm1\}^S$,
+add $r\epsilon/(2\sqrt l)$ on $S$ only and use
+coefficients $\prod_{j\in S}\epsilon_j/\sqrt m$.
+The expectation of the score is a nonzero
+constant times $\chi_S$ up to $o(1)$ in second
+norm. Indeed the initial preactivation is
+standard normal at each input, the alternating
+sum kills every Taylor term before $l$, and
+$\sqrt m r^l=1$. The variance in second norm
+is bounded, and the squared norm concentrates
+about its expectation. To check this last fact,
+center each independent summand before scaling.
+Its covariance has trace $O(1)$ and operator
+norm $o(1)$ by the unshifted odd kernel bound
+$O(1/d)$ of \cite{static} and the $O(r)$ change
+in second norm. In the variance of the squared
+norm of their normalized sum the diagonal
+costs $O(1/m)$ by boundedness, and the
+off-diagonal cost is bounded by a constant
+times the largest covariance operator norm.
+The same estimate for fixed linear tests gives
+concentration of the pairing with $A$.
+A sufficiently small fixed signed multiple
+therefore gives a constant decrease.
+
+On the reserved half keep unshifted inputs
+and fit the original $\lo(f-\Psi(\old))$.
+For instance use the covariance inverse
+construction of \cite{static}: if the desired
+low polynomial is $T$ and $K$ the population
+covariance of one initial feature over its
+weight, use coefficients
+$\ip{K^{-1}T}{Z_i}/M_0$ for initial columns
+$Z_i$ on $M_0$ reserved rows. The expectation
+is $T$ and the mean square fluctuation and
+expected squared readout norm are both bounded
+by $C d^{k-2}/m=o(1)$, using the low eigenvalues
+of $K$. The norm is $o_{\Pp}(r)$ as well since
+$(k-1+\alpha)/l<1$. Omit the actual learned
+index from either construction, costing $o(1)$
+by the readout bounds, and retain the learned
+neuron. Thus all changes in the construction
+respect the radius. This proves item 2.

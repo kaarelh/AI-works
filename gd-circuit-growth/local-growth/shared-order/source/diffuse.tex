@@ -1,0 +1,226 @@
+\section{Geometry with many shared inputs}\label{sec:diffuse}
+
+For the rest of the proof, comparison constants can
+depend on $\beta_-,\beta_+,C,\zeta$. We take
+$\delta$ sufficiently small with $\delta B\le1-\zeta$
+as in \eqref{eq:spread}. By \eqref{eq:rank}
+\begin{equation}\label{eq:bounds}
+     0<a\le\lambda_j/c_j\le A_0<\infty,\qquad
+                  |\theta_j-e_j|\lesssim\delta .
+\end{equation}
+The main issue is that squared projections onto
+the $e_i$ can have a very large sum, for example
+when a single bit is used in every gate. We use
+the fact that the signal is a product of three
+\emph{distinct} coordinates.
+
+\paragraph{Absolute bounds.}
+Put $\bar y=(|y_k|)_k$ and define
+\[
+ s_i(y)=b_i^\top\bar y,\quad
+ \tilde s_i(y)=\tilde b_i^\top\bar y,\quad
+   \psi_i(y)=6\sum_{a<b<l}b_{ia}b_{ib}b_{il}y_a y_b y_l,\quad
+             \psi_\nu=\sum_i\nu_i\psi_i,\qquad 0\le\nu_i\le1 .
+\]
+Write $\psi$ for the sum with all weights one,
+$q_i=Q_i/\lambda_i$ and $\mathcal Q_\nu=\sum_i\nu_i q_i$.
+We have $|q_i(y)|\le(1+O(\delta))\psi_i(\bar y)$ by
+\eqref{eq:triple} and \eqref{eq:rank}. This bound
+also applies to derivatives, taken entrywise in
+absolute value on the left and evaluated at
+$\bar y$ on the right. The comparison is
+coefficientwise.
+
+\begin{lemma}\label{lem:tail}
+On $|y|\le1$ the cubics $\psi(\bar y)$ and
+$\sum_i\tilde s_i(y)^3$ are uniformly bounded.
+The terms of $\psi(\bar y)$ involving any of the
+omitted positions in their own rule sum to
+$O(\sqrt\delta)$. For $u=b_j$ or
+$u=\bar\theta_j$ and $|z|\le1$,
+\begin{equation}\label{eq:tiny}
+          \sum_{i\ne j}\psi_i[u,\bar z,\bar z]
+                                             \lesssim \sqrt\delta ,
+\end{equation}
+using the symmetric trilinear form of each cubic.
+\end{lemma}
+\begin{proof}
+Since supports meet in at most one bit, the Gram
+matrix on a set $D$ of rows $b_i$ differs from
+identity by at most $|D|\delta^2$ in operator
+norm, also for $e_i$. The Gram matrix for the
+$\tilde b_i$ has the same upper bound
+$1+|D|\delta^2$ and differs from identity by
+at most $(2+|D|)\delta^2$. In particular for
+$D=\{i:s_i(y)\ge h\}$ with $h>\delta$,
+\begin{equation}\label{eq:count}
+        |D|\le 1/(h^2-\delta^2),\qquad
+        \sum_{i\in D}s_i(y)^2\le 1+|D|\delta^2.
+\end{equation}
+Taking $h=2\delta$ bounds the sum of cubes on
+$D$. On the other terms
+$\sum_{i\notin D}\tilde s_i^3\le2\delta B$.
+
+Terms with two omitted positions $p_i,l_i$
+contribute at most
+\[
+  6\delta^2\sum_i |y_{p_i}y_{l_i}|\tilde s_i(y)
+             \le 6\delta^2\sqrt B .
+\]
+Indeed the omitted pairs are distinct, so the
+sum of squared coordinate products is at most one.
+For those with exactly one, put
+\[
+ A_p=\sum_{i:\,p\text{ omitted from }i}\tilde s_i(y)^2 .
+\]
+The supports in this sum are disjoint after omission
+because they all shared $p$. Hence $A_p\le1$ and
+$\sum_p A_p\le2B$. The contribution is at most
+$6\delta\sum_p |y_p| A_p\le 6\delta\sqrt{2B}$.
+This proves the stated bounds since the other
+terms of $\psi$ are bounded by the trimmed powers.
+All polynomial bounds on the unit ball give
+corresponding derivative bounds through order
+three by polarization.
+
+In \eqref{eq:tiny} use the same bounds for the
+omitted terms. We have $\|u\|_\infty\lesssim\delta$
+by \eqref{eq:bounds}, so each $\tilde b_i^\top u$
+for $i\ne j$ is $O(\delta^2)$. The remaining
+contribution is at most a constant times
+$\delta^2\sum_i\tilde s_i(z)^2\lesssim\delta^2 B$.
+\end{proof}
+
+In particular \eqref{eq:tiny} bounds the external
+Hessian of all terms other than rule $j$ at
+$\theta_j$ by $O(\sqrt\delta)$, uniformly over $\nu$.
+Every such term has zero value and gradient there,
+and the Hessian has no internal or mixed entries.
+
+\paragraph{The joint Hessian.}
+The Gram matrix of the projected first derivatives
+at any specified fit satisfies the quadratic form
+lower bound
+\begin{equation}\label{eq:gram}
+       a_0\sum_{j\in A} (|\dot a_j|^2+c_j^2|\dot u_j|^2),
+                  \qquad a_0>0 ,
+\end{equation}
+where dots here denote variations.
+The internal derivatives use at least three bits of
+their own support after projection, so are orthogonal
+to all other gates' derivative spaces. Use the
+one-gate Gram bound of Section~\ref{sec:gauss} on them.
+For external directions we use degree five alone.
+The character on four internal bits and the given
+external bit is unique to that derivative. On a
+four-set $D\subset I_j$, the Fourier coefficient of
+$\phi'(\beta_j e_j^\top X)$ is
+\[
+       \left(\prod_{i\in D}e_{ji}\right)
+             \left(\beta_j^4\E\phi^{(5)}(\beta_j G)+O(\delta)\right)
+\]
+by the argument of \eqref{eq:triple}. The expectation
+is strictly positive by the Fourier formula in
+Lemma~\ref{lem:normal}. The sum over these sets of the
+squared products tends uniformly to $1/24$ since
+four independent draws with probabilities $e_{ji}^2$
+have collision probability at most $6\delta^2$.
+This proves \eqref{eq:gram} even if some triples of
+different derivative spaces coincide.
+
+A residual contribution from a second derivative
+of a fitted gate $j$ can only use two distinct external
+positions $k,l$ in an unfitted gate $i$ that meets
+$j$ in a bit $p$. The only matching character is on
+$p,k,l$. Indeed a remaining gate uses at least three
+bits of its support, at most one of which is in $I_j$.
+No term of $R$ can contribute by \eqref{eq:R}.
+The entry from this triple is bounded in magnitude by
+\[
+              C_1 c_j c_i |e_{jp}e_{ip}e_{ik}e_{il}|
+\]
+by \eqref{eq:triple} and a first difference of
+$\phi''$. Since $A$ is a prefix, $\lambda_i\le\lambda_j$,
+hence $c_i\lesssim c_j$ by \eqref{eq:bounds}.
+For a variation $z$ in the external coordinates of
+$j$ its entire residual quadratic form is therefore
+bounded by
+\[
+      C_2 c_j^2\sum_{i\ne j}\psi_i[b_j,\bar z,\bar z]
+                       \le C_3\sqrt\delta c_j^2 |z|^2
+\]
+by \eqref{eq:tiny}. Only within-gate second derivatives
+occur. This bound can be absorbed in \eqref{eq:gram}
+for small enough $\sqrt\delta$. Condition 2 follows.
+
+\paragraph{Maxima.}
+Whenever $\nu_j\ge1/2$, the function
+$\mathcal Q_\nu$ on the sphere has a stationary point
+at $\theta_j$ with a uniform strictly negative upper
+bound on the spherical Hessian, by \eqref{eq:rank}
+and \eqref{eq:tiny}. The derivative bounds above give
+a fixed cap of strict concavity.
+
+Assume $\max\nu_i=1$ and $|y|=1$. By the
+omission estimate
+\[
+       |\mathcal Q_\nu(y)|
+        \le(1+O(\delta))\psi(\bar y)\le
+                      \sum_i\tilde s_i(y)^3+O(\sqrt\delta).
+\]
+Put $h=\delta^{1/4}$, $\tau=\sqrt h$ and
+$D=\{i:\tilde s_i(y)\ge h\}$. Let $N=|D|$ and
+let $S$ be the squared length of the projection
+of $\bar y$ onto the span of the $\tilde b_i$
+in $D$. By \eqref{eq:count}, $N\le2/h^2$
+and the contribution from $D$ is at most
+\[
+      \left(\sum_{i\in D}\tilde s_i(y)^2\right)^{3/2}
+                        \le (1+o(1))S^{3/2}
+\]
+by the Gram bound. On the intermediate range
+$(1+\tau)\delta<\tilde s_i(y)<h$ that bound on
+this new set gives
+$\sum\tilde s_i(y)^2\le1+1/((1+\tau)^2-1)$ there.
+Its contribution is $O(h/\tau)=o(1)$.
+
+Write $y_\perp$ for the component of $\bar y$
+orthogonal to the stated span. For $i\notin D$
+\begin{equation}\label{eq:decouple}
+         |\tilde b_i^\top(\bar y-y_\perp)|
+                            \lesssim\delta^2\sqrt N .
+\end{equation}
+Indeed the projection has a representation in the
+$N$ retained directions with coefficient length at
+most two, and each overlaps $i$ on at most one bit.
+In the weakest range $\tilde s_i(y)\le(1+\tau)\delta$,
+replacing the projections in the cubics by
+$\tilde b_i^\top y_\perp$ thus costs at most
+$C\delta^2\sqrt N B=o(1)$, using the bound $B$
+on the sum of squares at both arguments.
+The new projections on this range are at most
+$(1+o(1))\delta$ in absolute value by
+\eqref{eq:decouple}, so the new sum of cubes
+is at most $(1+o(1))\delta B |y_\perp|^2$.
+Combining the ranges gives
+\[
+        |\mathcal Q_\nu(y)|\le
+                     S^{3/2}+(1-\zeta)(1-S)+o(1).
+\]
+
+If $|\mathcal Q_\nu(y)|\ge1-o(1)$ then
+$S\to1$, all terms outside $D$ contribute $o(1)$,
+and some $\tilde s_j(y)\to1$ since
+$\sum_{i\in D}\tilde s_i(y)^2\le1+o(1)$.
+All other terms in $D$ now contribute $o(1)$ too.
+Hence $\nu_j\to1$, $|q_j(y)|\to1$, and $y$ approaches
+$\theta_j$ or $-\theta_j$ by \eqref{eq:rank}.
+The maximum is at least one by the pure directions.
+Thus for sufficiently small $\delta$ all maximizers
+lie in the stated caps, and strict local concavity
+after orienting gives exactly the pure maximizers
+with $\nu_j=1$. Dividing by the largest remaining
+height gives \eqref{eq:max}, and \eqref{eq:tiny}
+gives \eqref{eq:external}. This proves Condition 3.
+We check positivity of $M_j$ during the global
+comparison, allowing arbitrarily large strength ratios.

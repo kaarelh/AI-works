@@ -1,0 +1,182 @@
+\section{A local gain test for a wider network}
+\label{sec:app}
+
+We apply the count to a tanh network with one
+large hidden layer, on independent signs. In the
+following result the learned features and the
+target can use all $d$ inputs. The assumptions are
+on the present state. No assumption on the route
+by which this state was found is used.
+
+Let $k\ge3$ be fixed and odd, let $\low,\high,\ev$
+be the projections onto the odd levels below
+$k$, the odd levels at least $k$, and the even
+levels, respectively. Write $\phi=\tanh$.
+Take a bounded target $|f|\le1$. The hidden
+rows start iid $N(0,I_d/d)$ and the width $m$
+and local radius $r$ are
+\[
+         d^{k-2+\delta}\le m\le d^{k-\delta},
+            \qquad r=m^{-1/(2k)}
+\]
+for fixed $0<\delta<1$. At observation the
+network has output $F$. Designate $q\le d^{o(1)}$
+neurons as learned, with parameters $(W,a)$
+and output $\Psi$. The other neurons are
+called the bulk. Assume the following.
+\begin{enumerate}
+\item The maximum Euclidean movement of a bulk
+hidden row from initialization is $d^{-1/2+o(1)}$.
+\item $|(W,a)|\le d^{o(1)}$. At these parameters
+the gradient of \eqref{eq:J} has norm at most
+$d^{-c}$ and the Hessian is bounded below by
+$d^{-o(1)}I$. This concerns only the learned
+neurons after separately fitting the lower degrees.
+\item The current test squared error equals
+$\|f-F_0\|_2^2+O(d^{-c})$ where
+$F_0=\low f+\high\Psi$.
+\end{enumerate}
+Use prespecified bounds in all conditions.
+All selections may use the full initial bank and
+any training data. Let $\mathcal G$ be the supremum
+of the reduction in test squared error given
+arbitrary new readouts and movement of each hidden
+row by at most $r$ from its current position.
+
+For a unit vector $v$ let
+\[
+ p_l(v)=\sum_{|S|=l}\left(\prod_{j\in S}v_j\right)\chi_S,
+ \quad
+ A=\high(f-\Psi),\quad
+ \lambda=\max_{|v|=1}|\ip{A}{p_k(v)}|.
+\]
+
+\begin{corollary}[No prescribed list of features]\label{cor:local}
+With probability tending to one, simultaneously
+for all such states,
+\[
+       c_k'\lambda^2-d^{-c}
+           \le\mathcal G\le C_k'\lambda^2+d^{-c}
+\]
+for positive constants depending only on $k$.
+The same statement holds with all learned
+neurons frozen.
+
+In fact let $\remov$ project off the span of the
+learned features $\high\phi(W_{i\cdot} X)$ on the
+higher odd levels, or use the identity if they are
+frozen. For a finite signed measure $\nu$ on the
+Euclidean unit ball put $M_l\nu=\int p_l(v)\dif\nu(v)$,
+using the same polynomial on the full ball.
+Let $c_k=\E\phi^{(k)}(G)$ for standard normal $G$
+and let $\sigma^2$ be the squared error in projecting
+$\phi(G)$ on all polynomials of degree below $k$.
+Then
+\[
+ \mathcal G =
+   \|A\|_2^2-\min_\nu
+       \left(\|A-c_k\remov M_k\nu\|_2^2+
+                     \sigma^2\|\nu\|_{\TV}^2\right)+O(d^{-c}),
+\]
+with $\TV$ denoting total variation and $M_l\nu=0$
+for odd $l<k$.
+\end{corollary}
+\begin{proof}
+Take all the exact stationary points supplied by
+Theorem~\ref{th:count} for the parameter, target
+and curvature bounds, enlarging them as in the
+last claim of that theorem. The total number of
+ordered lists even over the allowed $q$ is at
+most $\exp(d^{o(1)})$. Each list needed here
+is within $d^{-c}$ of one with a positive Hessian
+of at least half the required lower bound by
+the Lipschitz estimate. For such a stationary
+list the readout block is the Gram matrix of
+the projected features, giving smallest singular
+value of the feature map at least $d^{-o(1)}$.
+Stationarity means the readouts are their
+least-squares coefficients for $\high f$.
+These are just the deterministic list and
+regularity requirements of the local optimization
+theorem \cite{static}. That theorem yields both
+claims using the exact stationary parameters,
+including the frozen case.
+
+Replacing these parameters by their observed
+values costs only $d^{-c}$ in second norm of
+the prediction, by Lipschitz continuity. The
+projection also changes by $d^{-c}$ in operator
+norm. Indeed write it using the inverse Gram
+matrix of the columns, whose norm is $d^{o(1)}$
+and which changes by $d^{-c}$ by the resolvent
+identity. The objective changes by an inverse
+power on all relevant measures since the penalty
+bounds their variation by $d^{o(1)}$, using the
+value at zero. Similarly $\lambda$ changes by at
+most $d^{-c}$ since $\|p_k(v)\|_2\le1/\sqrt{k!}$.
+The current loss hypothesis now proves the result.
+\end{proof}
+
+\paragraph{Using sample tests only.}
+Take $|Y|\le1$, $f=\E[Y\mid X]$, and
+$n\le d^{O(1)}$ iid examples independent of the
+initialization. For fixed $\epsilon>0$ assume
+\[
+                    n\ge d^{1+\epsilon} m^{1-1/k}.
+\]
+One may replace the gradient and Hessian checks
+in condition 2 by the corresponding empirical
+checks for $J_n$. One may also replace condition
+3 by
+\[
+                |\Emp(F-Y)^2-2J_n(W,a)|\le d^{-c}.
+\]
+Both conclusions of Corollary~\ref{cor:local}
+still hold, including for the reduction in
+empirical squared loss optimized on this very
+sample. To see this, the sample size suffices
+for Theorem~\ref{th:empirical}, since
+$1+(k-2)(1-1/k)=k-2+2/k>\max(k-2,3/2)$.
+The learned parameters thus meet condition 2
+in population with possibly smaller savings.
+The deterministic list argument now permits
+the uniform transfer theorem at this sample
+size \cite{samples}. It compares raw test and
+training errors for all local moves, including
+the current predictor, up to
+$d^{-c}(1+\E(F-Y)^2)$ at each predictor.
+For the current predictor and all near-minimizers
+that error is inverse polynomial by the displayed
+check. Since $2J_Y(W,a)=\E(F_0-Y)^2$, this
+implies condition 3 and the empirical conclusions.
+
+The gradient condition in this argument is for the
+profiled loss of the learned part. If one wishes
+to use the network gradients, the following
+relationship may help. Let $\Pi_n$ denote empirical
+orthogonal projection onto the lower odd degrees.
+If
+\[
+        \|F-\Psi-\Pi_n(Y-\Psi)\|_n\le d^{-c}
+\]
+in empirical root mean square, the gradient of
+$\tfrac12\Emp(F-Y)^2$ in learned parameters
+agrees with $\nabla J_n$ up to $d^{-c}$. If also $n\ge d^{2+\epsilon'}$ for
+fixed $\epsilon'>0$, the corresponding Hessian block must first be reduced
+by the Gram matrix of $\Pi_n\nabla\Psi$ to obtain
+the same approximation to $\nabla^2 J_n$.
+This follows by differentiating the two losses
+and using the uniform empirical second moments
+of the derivatives from the proof of
+Theorem~\ref{th:empirical}. For this last use of
+second parameter derivatives squared, one needs
+bounded fourth moments of linear forms. They hold
+uniformly under the extra sample condition by the
+same degree-two Gram estimate.
+
+The corollary diagnoses the availability and size
+of a local gain. To conclude that gradient descent
+actually attains a further improvement requires
+a training argument. Examples where such a
+conclusion holds under additional history and
+support assumptions are given in \cite{training}.

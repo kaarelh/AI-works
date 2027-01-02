@@ -21,11 +21,12 @@ def check_output(cwd):
     env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1",
                PYTHONDONTWRITEBYTECODE="1")
     env.pop("PYTHONOPTIMIZE", None)
-    script = "certify" if cwd.name == "monotonicity" else "check"
+    script = {"monotonicity": "certify", "return-barrier": "certificate"}.get(cwd.name, "check")
     command = "verification/" + script + ".py"
     record = "verification/" + script + ".txt"
-    got = subprocess.check_output([sys.executable, command], cwd=cwd,
-                                  text=True, env=env)
+    invocation = (["bash", "verification/check.sh"] if cwd.name == "noise-feature"
+                  else [sys.executable, command])
+    got = subprocess.check_output(invocation, cwd=cwd, text=True, env=env)
     expected = (cwd / record).read_text()
     if got != expected:
         diff = unified_diff(expected.splitlines(), got.splitlines(), lineterm="")

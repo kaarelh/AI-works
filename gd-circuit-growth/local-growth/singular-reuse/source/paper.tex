@@ -1,0 +1,144 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When a near miss helps to learn a higher-degree feature},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{When a near miss helps to learn a higher-degree feature}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\sph}{\mathbb S}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\FF}{\mathcal F}
+\begin{abstract}
+A neuron narrowly misses the first discovery in a
+wide tanh network. It is left unusually large and
+unusually well aligned with the first feature.
+Can this help if both the next correlation and
+its gradient vanish in that direction? We prove
+that it can. When the next degree is higher, the
+radius advantage can outweigh the angular
+contraction. The speedup is a power of the
+logarithm of the width. We give its exponent
+and the law of the waiting time, and exhibit a
+family in which every fixed losing rank has
+positive limiting probability of winning next.
+We also identify a regime in which none of
+these large near misses helps. The results
+are for full-batch gradient descent, with
+no changes to the network, training set or
+step size between discoveries.
+\end{abstract}
+
+\section{Two competing effects}
+
+Consider two successive improvements of a
+regression function on the Boolean cube. A first
+tanh neuron learns the dominant feature. A new
+correlation polynomial of degree $l$ describes
+what another neuron could gain. A population
+optimizer can already improve by a constant
+when allowed to adjust every hidden input
+weight vector by $m^{-1/(2l)}$, where $m$
+is the width \cite{change}. But the size of
+this neighborhood gives little information
+about the time gradient descent needs.
+
+For a nonzero residual correlation at the old
+winning direction, a near miss of the first
+competition can have a large head start. At a
+singular zero, when both the correlation and
+its first derivatives vanish, that advantage
+disappears if the degree stays the same
+\cite{clock}. We study a rise in degree from
+$k$ to $l$. The old angular error is small,
+but the rate of learning increases as radius
+to the power $2l-2$. We find a transition in
+the balance between these effects. In particular,
+a rise from degree three to five can already
+make a singular zero useful.
+
+\input{setup}
+\input{result}
+\input{examples}
+\input{marks}
+\input{motion}
+\input{fast}
+\input{slow}
+\input{transfer}
+\input{refs}
+\end{document}

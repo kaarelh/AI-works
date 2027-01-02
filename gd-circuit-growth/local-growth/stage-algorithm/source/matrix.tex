@@ -1,0 +1,140 @@
+\section{A matrix estimate using two groups of examples}
+\label{sec:matrix}
+
+We use an accuracy parameter $a_0=c_0\eps$ with
+a sufficiently small fixed constant $c_0$.
+For any function $h$ put
+\[
+ (T_h)_{i,S}=\begin{cases}
+       \wh h(S\cup\{i\})&i\notin S,\\
+       0&i\in S,
+ \end{cases}
+ \qquad |S|=k-1,\qquad
+       \wh h(A)=\E h(X)\chi_A(X).
+\]
+This $d$ by $\binom d{k-1}$ matrix has squared
+Frobenius norm $k\|\Pi_k h\|_2^2$. Its largest
+left singular vectors will identify the directions
+to keep. Estimating the entire matrix accurately
+can demand too many samples.
+
+\begin{lemma}\label{lem:product}
+Using $n\ge C a_0^{-2}d^{k/2}\log d$ independent
+examples, a polynomial time estimate $\wh B$
+satisfies with probability tending to one
+\[
+         \|\wh B-T_f T_f^\top\|_{\op}\le a_0^2 .
+\]
+\end{lemma}
+\begin{proof}
+Define $D(X)_{i,S}=X_i\chi_S(X)\mathbf 1_{i\notin S}$.
+The mean of $Y D(X)$ is $T_f$. Use the empirical
+means $T_f+E_1,T_f+E_2$ from disjoint halves of
+the sample. Symmetrize their cross product, with
+the second factor transposed. Independence of
+the halves matters here.
+
+For any fixed matrix $M$ with the shape of $T_f$,
+matrix Bernstein gives with high probability
+\begin{equation}
+       \|M E_j^\top\|_{\op}\le
+                 C\sqrt{d\log d/n}\,\|M\|_{\op}.
+                                                   \label{eq:fixed}
+\end{equation}
+To see this, the matrix $R=Y M D(X)^\top$ has
+\[
+   \|\E RR^\top\|_{\op}\le d\|M\|_{\op}^2,\qquad
+   \|\E R^\top R\|_{\op}\le k\|M\|_{\HS}^2.
+\]
+Use $\E D^\top D\preceq d I$ for the first
+bound. For the second, for each row $u$ of $M$
+and unit $v$, the polynomial
+$\sum_{S,i\notin S} u_S v_i\chi_{S\cup\{i\}}$
+has second norm at most $\sqrt k\,|u|$ by
+at most $k$ representations of each monomial.
+Here and below $\|\cdot\|_{\HS}$ denotes
+Frobenius norm. In particular both variances
+are at most $C d\|M\|_{\op}^2$.
+
+Also $\|R\|_{\op}\le\|R\|_{\HS}\le
+C\sqrt d\|M\|_{\HS}(\log d)^{k/2}$ with
+arbitrarily high polynomial probability. Apply
+cube hypercontractivity at moment $C'\log d$
+to each entry before multiplication by $Y$.
+Truncate there, with negligible bias by the
+second moments. We can restrict to polynomial
+sample size by discarding examples. In matrix
+Bernstein the additional term is thus
+\[
+       C d(\log d)^{1+k/2}\|M\|_{\op}/n ,
+\]
+absorbed since $n/d$ grows by a power.
+This proves \eqref{eq:fixed}.
+
+For the raw matrix error the same inequality
+of Bernstein gives
+\[
+ \|E_1\|_{\op}\le C\left[
+       \sqrt{d^{k-1}\log d/n}
+           +d^{k/2}\log d/n\right]
+     \le C'\sqrt{d^{k-1}\log d/n}.
+\]
+Indeed $\E DD^\top\preceq d^{k-1}I$ and the
+summand norm is bounded by $d^{k/2}$.
+Apply \eqref{eq:fixed} with $M=T_f$ and then,
+conditionally on the first half, with $M=E_1$,
+$j=2$. The resulting error is
+$O(\sqrt{d\log d/n}+d^{k/2}\log d/n)$, at most
+$a_0^2$ for the indicated $n$ since $a_0^{-1}$
+grows at most logarithmically. We use the
+rectangular matrix Bernstein bound in
+\cite{tropp}, in which the logarithm of either
+matrix dimension is $O_k(\log d)$.
+\end{proof}
+
+\paragraph{Other quantities used by the algorithm.}
+In the larger sample bound of Theorem~\ref{th:main},
+with $C$ sufficiently large, we also have the
+following estimates simultaneously.
+\begin{enumerate}
+\item Estimate $\low f$ by sample averages of
+$Y\chi_S$. The second norm error is at most
+$a_0$ with high probability. In fact write
+$D_0=O_k(d^{k-2})$ for the dimension. The centered
+observation vector has norm at most $2\sqrt{D_0}$
+and covariance at most $I$. The squared length
+of the sample mean error has expectation at most
+$D_0/n$ and variance
+$O(D_0^2/n^3+D_0/n^2)$ by expanding the square
+into diagonal and off-diagonal sums.
+\item Uniformly in bounded $w$, the sample mean
+of $Y Z(w)$ differs from its population value
+by at most $a_0$. This follows by Hoeffding on
+a polynomial precision net of log size
+$O(d\log d)$ and the pointwise $\sqrt d$
+Lipschitz bound.
+\item The scalar $Q_f(v)$ can be estimated to
+$O(a_0)$ uniformly on the unit ball. Use sample
+means of $Y\cl_{1/a_0}(p_k(v)(X))$, clipping
+the polynomial to the indicated symmetric
+interval. The bias is at most $a_0$ by its
+second moment. Use the same net argument since
+all derivatives of the polynomial on the ball
+are polynomially bounded and
+$n a_0^4/(d\log d)\to\infty$.
+\end{enumerate}
+These bounds allow both the old positions and
+the test vectors to depend on the examples.
+
+For functions of the known network, e.g.\
+$\low Z(w)$, $T_{Z(w)}$ and pairings of old
+features, we can estimate all needed coefficients
+by independent simulation of the input signs.
+Arbitrary fixed inverse-power precision costs
+polynomial time by boundedness of the individual
+summands and Hoeffding. We always take enough
+precision for an inverse-power error after summing
+over polynomially many coefficients. Only a
+polynomial number of such quantities will be
+needed, and fresh simulations are allowed
+conditional on the algorithm so far.

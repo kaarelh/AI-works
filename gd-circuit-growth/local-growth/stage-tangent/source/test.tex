@@ -1,0 +1,135 @@
+
+\section{Population gain from the trained parameters}\label{sec:population}
+
+Write $\mathsf D=\Emp-\E$ for the sample discrepancy evaluated with the same parameters in both terms. In the bulk put
+\[
+             \nu_i=\mathsf D R_*\wa H_i^0.
+\]
+Parentheses in $\mathsf D$ expressions apply to the entire product. We will show that the only possible leading change in the optimization is a linear term $-2\ip{\nu}h$. It is important here that the starting parameters depend on the same training data used to choose the move.
+
+\subsection{Uniform comparison estimates}
+
+Let $r_0$ be the number of low characters, so $r_0\asymp d^{k-2}$. Write
+\[
+             a_s=\sqrt d\,s/b .
+\]
+In particular $a_s\rho=ps$, $a_s=o(\rho)$ and $d^{o(1)}a_s=o(\sqrt{ps})$.
+
+\begin{lemma}\label{lem:noise}
+With probability tending to one simultaneously for the prescribed centers and bulk sets,
+\begin{equation}
+  |\nu|^2=(\sigma^2\xi+o(1))e^2,\quad
+  |\nu|_\infty\le d^{o(1)}/\sqrt n,\quad
+  |(\wa L^0)^\top\nu|=o(e).
+                                                     \label{eq:nu}
+\end{equation}
+\end{lemma}
+\begin{proof}
+First use the full initialization, independently of the training sample.
+Conditionally on these initial rows let $\Sigma$ be the covariance of the vector $R_*\wa H^0(X)$.
+The trace divided by $m$ tends to $\sigma^2\xi$ up to $o(1)$ error. Indeed the average of the second moments concentrates over the independent rows, with bounded summands by the bounded fourth moments of $R_*$ and of each projected feature. These bounds follow from bounded labels and parameters and hypercontractivity of the low parts. The expectation over one random row of $(\wa H_i^0(X))^2$ is constant in $X$ by sign symmetry. Its value is $\sigma^2+o(1)$ by the diagonal estimate and boundedness. The squared norm of the mean vector is $O(1)$ by the high frame. The covariance has norm at most $\poly$ by truncating $R_*$ at a large logarithmic power and using the same frame. Truncation costs arbitrarily small inverse powers by hypercontractivity and the polynomial pointwise bounds.
+
+The centered vector has fourth norm moment $O(m^2)$, using also the eighth moments of the two factors. Hence the variance of the squared norm of its sample average is
+\[
+           O\big(m^2/n^3+\tr(\Sigma^2)/n^2\big)=o(e^4)
+\]
+by expansion and independence. The maximum bound follows by scalar Bernstein and the same truncation for the features. The conditional mean square of $|(\wa L^0)^\top\nu|$ is at most $\poly\,r_0/n=o(e^2)$ by the covariance bound, the low stack norm and its rank. This suffices for the bounded list of centers. Removing any bounded number of coordinates costs $o(e)$ by the maximum bound and bounded operator norm of the stack.
+\end{proof}
+
+\paragraph{A stack bound for sample errors.}
+We give details because a separate uniform scalar bound at each neuron can lose a power of dimension. Stack the low basis $\chi$, the bulk $\wa H$ and its first scaled derivatives, and the old projected first derivatives $P\Dx\Psi$ at any point within $O(d^{-0.96})$ of $\Omega_*$. Denote this vector of features by $\zz$. Allow any bulk shifts $|Z_i-g_i|\le d^{o(1)}$ at the specified rates, and up to a fixed number of old points. Uniformly,
+\begin{align}
+   \big\|\mathsf D\zz\zz^\top\big\|&\le d^{o(1)}e,\notag\\
+   \sup_{|w|\le C,\ |l|=1}
+      \left|\mathsf D\zz\,(P\Dx h_w[l])\right|&\le d^{o(1)}e .
+                                                        \label{eq:stack}
+\end{align}
+All stack norms themselves are bounded by $d^{o(1)}$.
+
+To see this, use the stack $\zz_0$ at initialization and prescribed centers including all higher derivatives up to a large fixed order $J_0$. For the bulk take scaled derivatives as in \cite[Events for one reused sample]{sample}. Their population frame bounds and pointwise squared sum $O(m)$ hold at each such order, including the projections. For the old row of derivative order $j\ge1$ use the normalization $d^{-(j-1)/2}$ and flatten all derivative indices. Its unprojected squared sum is $O(d)$ and its population operator norm is bounded. Indeed keep the first index as an arbitrary unit test against the linear forms, multiplying by the other $j-1$ bits and a bounded function of the center. For each choice of the latter indices the operator norm before normalization is bounded by the linear covariance. This covers derivatives involving the readout as well, by the same or a smaller bound. Projection is contractive in population and its low part has squared pointwise norm $O(r_0)$ by applying the operator to $\chi(X)$. The resulting stack has bounded population norm, pointwise squared sum $O(m)$ and polynomial dimension, so its Gram discrepancy is $\le\poly\,e$ by matrix Bernstein \cite{tropp}.
+
+For the second estimate first drop $P$ on the single tested derivative, as the low part is covered by the Gram discrepancy. We spell out a symmetrization argument for the supremum. Take a mesh in $w,l$ of log cardinality $O(d\log d)$, with arbitrarily fine polynomial resolution. By the independent copy argument it suffices to bound twice the expected supremum with independent sign multipliers in the sample average: subtract an independent average, use Jensen, exchange each pair symmetrically and use the triangle inequality. Conditional on typical data, the covariance of one such signed vector average has trace $O(m/n)$ by the pointwise stack bound and empirical linear covariance. Its norm is $O(d/n)$ by the full empirical stack bound and $|l^\top X|\le\sqrt d$. For a signed sum $V$ of deterministic vectors of covariance $K$, the bound
+\[
+       \Pp\{|V|^2>C(\tr K+t\|K\|)\}\le e^{-t}
+\]
+holds for a numerical constant. Indeed integrate the sub-Gaussian moment generating bound for $\ip{G'}V$ over an independent standard Gaussian vector $G'$. This bounds $\E\exp(\theta |V|^2)$ by $\det(I-2\theta K)^{-1/2}$ for $0<2\theta\|K\|<1$. Take $\theta=1/(4\|K\|)$ when $K\ne0$. The union bound and tail integration give expected supremum
+$O(\sqrt{m/n}+\sqrt{d^2\log d/n})$. The exceptional conditional data events cost arbitrary inverse powers by the preceding concentration bounds and polynomial envelopes. Since $m\ge d^2$, Markov's inequality with a logarithmic factor, and interpolation on the mesh, prove the result at $\zz_0$.
+
+For the stated adaptive stacks Taylor-expand at those fixed points. Contractions by the individual scaled displacements have operator norm $d^{o(1)}$ on flattened stacks, by their block structure. Choose $J_0$ large in terms of the polynomial bound on $n$. On a bulk row the remaining scaled derivative stack of sufficiently high fixed order has operator norm $O(1/\sqrt n)$ in either second norm. Indeed its unprojected squared operator uses the kernel $(X^\top X'/d)^j$ with bounded multipliers as in \cite{sample}. On the sample the off-diagonal inner products after division by $d$ are $\le \poly/\sqrt d$, and the diagonal costs $1/n$. In population use the uniform row integral of the absolute kernel, $O_j(d^{-j/2})$. Population low projection of the remainder preserves this estimate also on the sample by the low Gram bound. Thus the combined remainder costs at most $d^{o(1)} e$ in operator norm by Cauchy--Schwarz over rows, also when a derivative index is left free. For the old rows the change of each linear form is uniformly $O(d^{-0.46})$ even pointwise, so Taylor remainders can be made negligible. These arguments prove \eqref{eq:stack}.
+
+\paragraph{Scores against the fixed centered label.}
+We need the following refinement:
+\begin{align}
+    |\mathsf D R_*\wa H-\nu| &=o(e),\qquad
+    |\mathsf D R_*\Dx_Z\wa H|\le d^{o(1)}e,           \label{eq:Rhigh}\\
+    |\mathsf D R_*\chi|+
+    \sup_{|w|\le C,\,|l|=1}
+           |\mathsf D R_* P\Dx h_w[l]|&\le d^{o(1)}\sqrt{r_0/n}. \label{eq:Rlow}
+\end{align}
+The second line follows by the low vector bound and a mesh estimate for the unprojected derivative. After truncating the fixed $R_*$ at logarithmic size, use scalar Bernstein with sub-Gaussian linear forms and a mesh of log cardinality $O(d\log d)$, as in \cite{succ}. The second derivative version with two unit directions has $o(1)$ error by the same argument, using subexponential moments of a product of two forms.
+
+For \eqref{eq:Rhigh} start with any single bulk row at initialization and the tensor of scaled derivatives of fixed order $j$. Conditional on initialization,
+\[
+    \E_{\rm sample}
+    \big|\mathsf D R_*\,\Dx_Z^j \wa H_i^0\big|^4\lesssim_j n^{-2}.
+\]
+Indeed the unprojected derivative tensor has bounded pointwise Euclidean norm and its low projection has bounded moments of all fixed orders by coordinatewise hypercontractivity and the triangle inequality in the norm of the sum of squares. Use independence of samples in the fourth moment expansion. Thus the fourth powers averaged over rows are $O_{\Pp}(n^{-2})$ without a logarithmic loss. Taylor-expand through high fixed order as in \eqref{eq:stack}. For every positive order, Cauchy--Schwarz and the vanishing displacement moments from Lemma~\ref{lem:path} make the contraction cost $o(e)$ in full list norm. The same holds for the remainder using the rowwise $O(1/\sqrt n)$ bound times the corresponding powers of displacement. The uncontracted initial term for the derivative stack is $O_{\Pp}(e)$. This proves \eqref{eq:Rhigh} uniformly without requiring independence of the current positions.
+
+
+\subsection{Using the comparison estimates}
+
+Let $U_1=F-F_*$ at the observation. In terms of the stacks just estimated, $U_1$ is a linear combination of $\chi$, $\wa H$ and an integral of projected old derivatives on the segment from $\Omega_*$ to $\Omega$. Its coefficient norm including the integral is at most $\rho\,d^{o(1)}$ by Lemma~\ref{lem:path}. Thus \eqref{eq:stack} applies to discrepancies against $U_1$ with this extra factor.
+
+For an arbitrary move write
+\[
+ P\Delta F=\wa H^\top h+P\Dx\Psi(\Omega)z+
+         \sum_i a_i P\Dx h_{w_i}[u_i]+K.
+\]
+The linear input term uses first scaled derivatives with coefficient norm $\le d^{o(1)}a_s$, and the remainder $K$ has both second norms bounded by
+\[
+     C\big(s|h|+|z|^2+d^{o(1)}s^2/b\big).
+\]
+Here and below a projected remainder has its empirical norm controlled using its unprojected empirical norm and the population low coefficient norm. In particular \eqref{eq:stack} and
+$\ell_n-\ell_\infty=\Gamma^{-1}\Emp\chi P\Delta F$ give
+\begin{equation}
+ |\ell_n-\ell_\infty|\le
+      d^{o(1)}e(|h|+|z|+a_s)
+           +C(s|h|+|z|^2)+d^{o(1)}s^2/b .            \label{eq:lowpair}
+\end{equation}
+Consequently
+\begin{equation}
+    |\mathsf D(\Delta F)^2|=
+       o\big(ps+|h|^2+|z|^2+|\ell_n|^2\big).          \label{eq:quadratic}
+\end{equation}
+Indeed the leading high and low components use the Gram discrepancy and the remainder has second norms $o(\sqrt{ps}+|h|+|z|)$.
+
+We record the linear discrepancy in slightly greater detail for use along the gradient descent path. For some $c>0$ and a quantity $\delta_d=o(1)$,
+\begin{align}
+ |\mathsf D R\Delta F-\ip\nu h|
+ &\le \delta_d e|h|+
+       d^{-c} e\big(|z|+|\ell_\infty|\big)
+            +o(ps+|z|^2).                            \label{eq:linear}
+\end{align}
+Here are the individual estimates.
+\begin{itemize}
+\item On the low and old linear terms use \eqref{eq:Rlow} and \eqref{eq:stack} with $R=R_*-U_1$. Both $\sqrt{r_0/m}$ and $\rho$ vanish by powers. On the old nonlinear remainder the second derivative estimate after \eqref{eq:Rlow} and smallness of $U_1$ give $o(|z|^2)$.
+\item On $\wa H^\top h$ use \eqref{eq:Rhigh} and the same $U_1$ bound. On the simultaneous change $\sum_i h_iP(h_{w_i+u_i}-h_{w_i})$, integrate \eqref{eq:Rlow} and the single derivative test of \eqref{eq:stack}. The sum of coefficient lengths is at most $s|h|$.
+\item The linear bulk input term costs $d^{o(1)}e\,a_s=o(ps)$ by \eqref{eq:Rhigh}, \eqref{eq:stack}, and $e/\rho\le d^{-\epsilon/2}$. Its nonlinear remainder costs $O(d^{o(1)}s^2/b)=o(ps)$ directly.
+\end{itemize}
+
+Combining \eqref{eq:train} and \eqref{eq:lowpair}--\eqref{eq:linear} gives the population gain
+\begin{align}
+ \dd_\infty={}&2\ip Gu+2\ip{T(u)-\nu}h
+      -\sigma^2|h|^2-z^\top J_2 z-|\ell_n|^2
+       +o(ps+e^2+|h|^2+|z|^2+|\ell_n|^2).              \label{eq:pop}
+\end{align}
+
+\paragraph{Finishing the optimization.}
+By \eqref{eq:split} and \eqref{eq:nu},
+\[
+          \sup_{|u|\le s}|\ip{\nu}{T(u)}|
+                      =o(e\sqrt{\terms}).
+\]
+Indeed the restriction of $\nu$ to any $d^{0.9}$ indices has norm $o(e)$, and the complementary test vector is $o(\sqrt{ps})$ after taking out the largest input moves. Complete the square in \eqref{eq:pop}. Nonnegative gains have $|h|^2+|z|^2+|\ell_n|^2=O(\terms+e^2)$. The extra leading improvement possible relative to \eqref{eq:train} is therefore at most $|\nu|^2/\sigma^2=\xi e^2+o(e^2)$ up to $o(\terms+e^2)$.
+
+For attainment use the same training construction with the slack parameter $B_0=\terms+e^2$. Before correcting the low equation subtract $\nu/\sigma^2$ from the readouts of that construction. The correction still costs $o(\sqrt{B_0})$, since $|(L^+)^\top\nu|=o(e)$ by \eqref{eq:nu} and $\|L^+-\wa L^0\|=o(1)$. All other costs are $o(B_0)$ as in Section~\ref{sec:moves}. Finally, for a near-optimal training move, \eqref{eq:near} makes $\ip\nu h=o(e\sqrt{\terms})$, proving the test-gain assertion for such moves. This establishes the variational claims of Theorem~\ref{th:sharp}. Substituting \eqref{eq:simple} gives \eqref{eq:main}.

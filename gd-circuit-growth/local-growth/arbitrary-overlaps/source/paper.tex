@@ -1,0 +1,263 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Recovery of tanh mixtures with arbitrary weak positive correlations},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{Recovery of tanh mixtures with arbitrary weak positive correlations}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\sph}{\mathbb S}
+\newcommand{\old}{\mathcal S}
+\newcommand{\ac}{\mathcal A}
+\newcommand{\HH}{H_{\rm stop}}
+\newcommand{\Qs}{Q_{\old}}
+\newcommand{\Del}{\Delta_{\rm g}}
+\newcommand{\trc}{\mathcal T}
+\begin{abstract}
+Take a fixed number of tanh teachers on dense
+input directions. Suppose their pairwise inner
+products are small and positive, with arbitrary
+fixed positive ratios. We prove that a wide
+one-hidden-layer tanh learner trained by ordinary
+gradient descent on their sum recovers the teachers
+one neuron at a time. Equal strengths and
+conflicting preferences among the teachers are
+allowed. All discoveries have the same leading
+time. A competition among a small fraction of
+the initial neurons determines the order, which
+need not be prescribed beforehand. The proof
+retains the finite-dimensional distribution
+of the near misses in the first competition.
+It controls the probability of following an
+unstable direction through several changes of
+the fitted model, even if a limiting trajectory
+would follow that direction exactly.
+\end{abstract}
+
+\section{Recovery without a prescribed order}
+
+When several features facilitate learning one
+another, even the order of discovery can depend
+on fine details of training. For example, if
+the first learned rule aligns more strongly
+with a third rule than with a fourth, but the
+second learned rule has the opposite preference,
+a point close to winning the second competition
+can favor a different next discovery from a
+point barely affected by that competition.
+Can a learner still recover all the rules?
+
+For a class of positive overlaps, \cite{order}
+proves recovery by establishing a consistent
+order throughout the flow. Here we keep the
+positivity and remove the consistency assumption.
+This requires a different argument for the
+arriving directions. We also remove the condition
+that the strongest rule is unique. The width
+regime and training algorithm are the same.
+
+\paragraph{Data and algorithm.}
+Let $X$ have $d$ independent uniform sign
+coordinates and $Y$ be uniformly bounded with
+conditional mean
+\begin{equation}
+     f(X)=\sum_{i=1}^q c_i\phi(\beta_i u_i^\top X),
+       \qquad \phi=\tanh,\quad c_i,\beta_i>0 .
+                                                      \label{eq:model}
+\end{equation}
+Here $q\ge2$ and the positive parameters are
+fixed. The $u_i$ are unit vectors with
+$\|u_i\|_\infty\le d^{-\gamma}$ for fixed
+$\gamma>0$. Their Gram matrix satisfies
+\begin{equation}
+       u_i^\top u_j=\rho H_{ij},\qquad
+         H_{ij}=H_{ji}>0 \quad(i\ne j)
+                                                      \label{eq:overlap}
+\end{equation}
+with fixed $H$ and fixed $\rho>0$. The learner
+has independent Gaussian entries at initialization:
+\[
+  F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+  a_i^0\sim N(0,1/m),\qquad w_i^0\sim N(0,I_d/d).
+\]
+Take one independent sample of $n$ iid pairs
+and reuse the full sample at every step. Update
+all entries by gradient descent on half the
+sample mean squared error with a single step
+size $\eta$. For each odd integer $k\ge3$, fixed
+as $d$ grows, take
+\[
+  m=\lceil d^{k-1+\alpha}\rceil,\quad 0<\alpha\le1/100,
+  \quad n\ge d^{k+\epsilon},\quad\epsilon>0,\qquad
+  0<\eta\le d^{-200k},\quad n,\eta^{-1}\le d^{O(1)}
+\]
+with fixed exponents. Define
+\[
+ N=\log d,\quad L=\log m,\quad R=\sqrt{2L},\quad
+ \nu=2k-2,\quad v=k\nu\kappa(R^2/d)^{k-1}t.
+\]
+Here $t$ is step count times $\eta$ and
+$\kappa=(\E\phi^{(k)}(G))^2/\sigma^2$
+for standard normal $G$ and squared error
+$\sigma^2$ of the best polynomial approximation
+of degree below $k$ to $\phi(G)$.
+Put
+\[
+  \lambda_i=c_i\beta_i^k
+                |\E\phi^{(k)}(\beta_i G)|/k!,\qquad
+  T=\left[\max_{|y|=1}\sum_i\lambda_i
+                               (u_i^\top y)^k\right]^{-2}.
+\]
+
+\begin{theorem}\label{th:main}
+For \eqref{eq:model}--\eqref{eq:overlap} there
+is $\rho_0>0$ such that for every fixed
+$0<\rho<\rho_0$ the following hold as
+$d\to\infty$.
+\begin{enumerate}
+\item At every fixed $0<v<T$, the test
+prediction converges in second norm in probability
+to the projection of $f$ onto odd Walsh degrees
+below $k$. At every fixed $v>T$ it converges
+to $f$. In the latter case $q$ distinct neurons
+recover the teacher parameters up to permutation
+and simultaneous input and readout sign
+changes, with $o_{\Pp}(1)$ Euclidean error.
+\item Record successive crossings of projection
+norm $R N^A/\sqrt d$ by the input weights on the
+teacher span, omitting each recorded neuron from
+further counts. Take a sufficiently large fixed
+$A$. The first $q$ records are the recovering
+neurons with probability tending to one. In
+$v$ time they occur at
+\[
+        V_1=T+O_{\Pp}((\log N)/N),\qquad
+        0\le V_q-V_1=O_{\Pp}(1/N).
+\]
+There is a fixed $P_0$ such that with probability
+tending to one the gaps exceed $N^{-P_0}$.
+The oriented projection direction of each
+record is within $O(\rho)+o_{\Pp}(1)$ of a
+different teacher.
+\item Between these records, after completing
+each individual fit, a constant further gain
+in test mean squared error is available both to
+continued training and to an optimizer moving
+each hidden row through distance at most
+$m^{-1/(2k)}$ and freely choosing readouts.
+After the last fit neither procedure has such
+a gain.
+\end{enumerate}
+\end{theorem}
+
+The lower bound on gaps is only to distinguish
+successive records from simultaneous growth.
+We do not claim a limiting distribution of
+their order in all these cases. The proof
+does give a prediction of the order and row
+identities from a population competition at
+the given dimension. The constant $\rho_0$
+may depend on all fixed teacher data. In
+particular the theorem does not give uniform
+rates as some $H_{ij}$ vanish. The limit
+$d\to\infty$ is taken with fixed correlations.
+
+\paragraph{Why the finite competition matters.}
+In limiting descriptions using a Poisson process
+of near misses, several survivors may start on
+exactly the same ray \cite{law}. One must then
+check that later evolutions of that ray miss
+unstable critical directions. We retain initial
+directions with small but nonzero dispersion.
+A change of variables controls how often they
+can stay near an unstable critical point for a
+long interval in log radius. To handle the
+dependence of the switch times on the points
+themselves, we run this argument for prescribed
+earlier winning indices before imposing the
+event that they won.
+
+\input{cone}
+\input{precise}
+\input{spacings}
+\input{saddles}
+\input{selection}
+\input{transfer}
+\input{refs}
+\end{document}

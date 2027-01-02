@@ -1,0 +1,112 @@
+\section{Why unrestricted readouts cannot do better}
+\label{sec:risk}
+
+Apply Lemma~\ref{lem:gram} to all template columns and
+to $A$ for all the allowed lists. From \eqref{eq:dec},
+pairing the bulk with $A$ gives
+\[
+             \ip{A}{F_{\rm bulk}}
+                 = L\ip{A}{M_k\nu_b}+O(d^{-c})|b|.
+\]
+The upper bound in \eqref{eq:support} follows by total
+variation. For attainment in the leading term choose
+all $y_i$ equal to one maximizer and take
+$b_i=1/\sqrt{m-q}$ on the bulk, using the slightly
+smaller radius permitted in Lemma~\ref{lem:decompose}.
+
+\paragraph{Controlling all coefficients.}
+For general $b$, split it as $b=b_D+b_S$ where
+$b_S$ retains the coordinates larger than $d^{-1/8}|b|$
+in absolute value. Since at most $d^{1/4}$ such coordinates
+exist,
+$\|\nu_{b_S}\|_{\TV}\le d^{1/8}|b|/\sqrt m\le d^{-c}|b|$.
+Write $\nu=\nu_{b_D}$, so $\|\nu\|_{\TV}\le |b_D|$.
+For all choices at once, \eqref{eq:dec} and the
+Lipschitz property of the old rows give
+\begin{equation}\label{eq:shift}
+ \high F = H b_D + W + O_{L^2}(d^{-c})(|a|+|b|),
+ \qquad W=H b_S+Ua+L M_k\nu.
+\end{equation}
+Here $O_{L^2}$ denotes a bound in second norm. The error
+for the old rows is at most $\sqrt q$ times the largest
+change from a template times $|a|$. By
+Lemmas~\ref{lem:gram} and \ref{lem:diffuse},
+\begin{equation}\label{eq:orth}
+    \|\high F\|_2^2=\sigma^2|b_D|^2+\|W\|_2^2+
+                          O(d^{-c})(|a|^2+|b|^2).
+\end{equation}
+In particular the cross term of $H b_D$ with $M_k\nu$
+is small even though the shifts can depend on every
+initial row.
+
+The near-orthogonality of $H$ to $U$, the Gram bound
+and the singular value hypothesis on $U$ imply
+\[
+   |a|+|b_S|\le d^{o(1)}\|H b_S+Ua\|_2
+            \le d^{o(1)}(\|W\|_2+|b_D|).
+\]
+The second inequality uses $\|M_k\nu\|_2\le
+\|\nu\|_{\TV}/\sqrt{k!}$. Insert this into
+\eqref{eq:orth} and absorb the error to get
+\begin{equation}\label{eq:coerce}
+                 |a|+|b|\le d^{o(1)}\|\high F\|_2.
+\end{equation}
+This bound holds uniformly, including for large
+coefficients. It uses independence of the old projected
+features through the smallest singular value assumption.
+
+\paragraph{A lower bound on the risk.}
+For the infimum in \eqref{eq:value} it suffices to
+treat scores of subpolynomial norm, since the target
+and the value on the right have such a bound. By
+\eqref{eq:coerce} all their coefficients have
+subpolynomial total Euclidean length. For each odd
+$l<k$, $\sqrt m R^l\ge d^c$, so \eqref{eq:decolow}
+and boundedness of the old component give
+\[
+                          \|M_l\nu\|_2\le d^{-c}.
+\]
+We retained only $b_D$ in defining $\nu$. The
+omitted measure has inverse-power size.
+
+For each deterministic template list, fix a minimizer
+$\mu_*$ on the right of \eqref{eq:value} and put
+$V=A-L\remov M_k\mu_*$. These measures have total
+variation at most $\|A\|_2/\sigma\le d^{o(1)}$.
+Apply Lemma~\ref{lem:gram} also to these tests $V$ and
+to $\high f$. They are deterministic and their number
+satisfies the lemma's bound. The same orthogonality
+as in \eqref{eq:orth} gives
+\[
+ \|\high f-\high F\|_2^2
+       \ge \sigma^2\|\nu\|_{\TV}^2+
+                         \|\high f-W\|_2^2-d^{-c}.
+\]
+In the free case $V$ is orthogonal to $U$. In the
+fixed case $\high f-Ua=A+O_{L^2}(d^{-c})$.
+In either case testing the last norm with $V$ gives
+\begin{align*}
+ \|\high f-W\|_2^2
+   &\ge 2\ip{V}{\high f-W}-\|V\|_2^2\\
+   &\ge 2\ip{V}{A-LM_k\nu}-\|V\|_2^2-d^{-c}.
+\end{align*}
+In particular any large individual readouts in $b_S$
+cannot improve this bound, even if they correlate with
+the moment selected by the optimizer.
+
+Use Lemma~\ref{lem:moment} with test $V$ to replace
+$\nu$ by a feasible measure $\mu$ in this lower bound
+and in the penalty, at inverse-power cost. Optimality
+of $\mu_*$ implies
+\[
+ -2L\ip{V}{M_k(\mu-\mu_*)}
+       +\sigma^2(\|\mu\|_{\TV}^2-\|\mu_*\|_{\TV}^2)\ge0 .
+\]
+Indeed compare along the line segment starting at
+$\mu_*$ and bound the squared total variation by
+linear interpolation. Substitution proves that
+$\|\high f-\high F\|_2^2$ is at least
+$\|V\|_2^2+\sigma^2\|\mu_*\|_{\TV}^2-d^{-c}$.
+The even part of the error is fixed and the
+remaining lower levels contribute nonnegatively.
+This proves the lower bound in Theorem~\ref{th:main}.

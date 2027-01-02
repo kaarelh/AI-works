@@ -1,0 +1,189 @@
+\subsection{Regular histories and recursion}
+
+Interpolate the parameters linearly. Start at
+$t_{\rm in}=C_{\rm in}\log d$ for sufficiently large
+fixed $C_{\rm in}$. A regular history has boundedly
+many stages with nested assignments of neurons
+starting with the empty list. Use a center for
+each assigned list. The full list assigned by
+observation is $B_*$. Each main interval except
+the last can be followed by a transition of length
+at most $C_0\log d$ to a new list. One may round
+divisions to integer physical time, coalescing
+neighboring short transitions and increasing
+the fixed constants. Use a specified subpolynomial
+allowance $U_0=d^{o(1)}\ge1$.
+\begin{enumerate}
+\item The assigned parameters in a main interval
+are in a sufficiently small fixed ball about
+their center. The rows in $B_*$ have bounded
+parameters throughout, with input weights within
+$d^{-0.44}$ of the span of $I$ and their joint
+initial input rows. All rows outside $B_*$ stay
+within $U_0/\sqrt d$ of their initial input weights.
+\item In main intervals before assignment, including
+the entire main intervals for rows outside $B_*$,
+parameters are bounded and, for each such row,
+\[
+   j_i=|a_i|+|\dot a_i|+|a_i|\,|\dot w_i|,\qquad
+   \int j_i\,\dif t\le d^{(k-2)/2+0.02},\qquad
+   \int j_i^2\,\dif t\le d^{0.02}.
+\]
+\item Observation occurs in the last main interval
+after all assignments. Throughout a final $C_1\log d$
+of that interval the unassigned $j_i$ are at most
+$U_0/b$, for sufficiently large fixed $C_1$.
+The observation at $t_{\rm in}$ itself is also
+allowed without this last interval.
+\item For $k>3$ require at observation
+\begin{equation}
+ H=1+\max_{i\notin B_*}\sqrt d\,|(w_i)_I|/R,
+             \qquad H^{k-3}=o(N^k).
+                                                     \label{eq:H}
+\end{equation}
+Use any specified rate tending to zero in this
+bound. For instance $H\le N$ suffices.
+\end{enumerate}
+The first two integral bounds allow the usual
+discovery speed $\dot x\asymp x^{2k-1}$ at
+signal radius $x\ge d^{-1/2}$ with readout
+and $j_i$ of order at most $x^k$. The first
+cost is bounded by $C\int_{d^{-1/2}}^1 x^{1-k}\dif x$
+and the second by $C\int_0^1 x\,\dif x$.
+Condition \eqref{eq:H} controls a lower-degree
+correction at the next competition. It holds
+with considerable slack in the applications
+below. It involves only the remaining rows,
+after removing the earlier winners.
+
+We also give a recursive test that produces
+such histories. We state it here to separate
+its hypotheses from the weaker assumptions
+for Theorem~\ref{th:equiv}.
+
+\paragraph{Competition.}
+Keep one point $y_i=\sqrt d\,(w_i^0)_I/R$ for
+each candidate. Evolve them with the current $Q$
+by
+\begin{equation}
+        \frac{\dif y_i}{\dif v}=\frac1{\ek}
+                             Q(y_i)\nabla Q(y_i)
+                                                   \label{eq:ideal}
+\end{equation}
+up to the small lower-degree correction given
+in Section~\ref{sec:profile}. At the first point
+of radius $K_0/R$ remove that point, where
+$K_0=N^{A_0}$ for a sufficiently large fixed
+$A_0$ depending on $k$. Record its index, time
+and unit direction. Give the other points an
+additional time between zero and $N^{-2}$ in $v$
+in the same field and continue, keeping their
+coordinates, under the cubic or higher polynomial
+of the next center. We may switch at integer
+physical times.
+
+\paragraph{Capture.}
+Use the projected gradient flow of one more
+neuron together with all old ones. Use the
+$p$ relevant signs and one independent standard
+Gaussian $G$, and project off odd total degrees
+less than $k$ in the products of Walsh characters
+and Hermite polynomials. This is the meaning of
+$P$ in that flow. The old neurons may also use
+$G$. Use the negative gradient in all parameters
+of
+\[
+      \tfrac12\|f_0-P\Psi(\Omega)
+                 -a P\phi(u^\top X_I+rG)\|_2^2 .
+\]
+Orient the limiting direction $e$ of the removed
+point to give $Q(e)>0$. Require it to be a
+strict local maximum with negative definite
+spherical Hessian. Start at
+\[
+    \Omega=\Oldfit,\quad u=x_0 e,\quad r=1,\quad
+          a=x_0^k c_k Q(e)/\sigma^2 .
+\]
+Take the limiting state as $x_0\downarrow0$ at
+$|u|=s$ for sufficiently small fixed $s>0$.
+We prove existence below. Require the subsequent
+flow to enter the basin of the next center with
+one additional neuron, that is, to enter a small
+strongly convex ball there in finite additional
+time. This specifies the capture test. It allows
+changes in all previous neurons.
+
+\begin{theorem}[A recursion for several discoveries]
+\label{th:rec}
+Consider a bounded number of such competitions
+and captures in bounded $v$ time. Assume the
+following for all allowed delays.
+\begin{enumerate}
+\item At every removal the winner is unique,
+and the maximum radius among the others through
+the delay is $O(N^{1/2})$. Up to each removal,
+omitting the winner thereafter, require
+\[
+        \int(1+\max_i |y_i|)^{2k-2}\,\dif v=O(\log N).
+\]
+One may replace this integral condition by
+the following bounds on unit neighborhoods of
+the retained corrected positions $R y_i$. Here
+$S$ is defined in \eqref{eq:cor} and $1\le h_0\le N^{O(1)}$
+can vary with time:
+\begin{gather*}
+      |S|\lesssim h_0^k,\qquad
+      |\nabla S|\lesssim h_0^{k-1},\qquad
+      (1+|S|)\|\nabla^2 S\|\lesssim h_0^{2k-2},\\
+                 \int h_0^{2k-2}\,\dif\tau=O(\log N).
+\end{gather*}
+\item At every removal the limiting direction
+satisfies the stated maximum and capture tests.
+\end{enumerate}
+One can use a finite tree of possible next fits with
+consistent choices at all limiting directions.
+Then, on events of probability tending to one,
+along every sequence satisfying the tests,
+the predictions, row identities and arrival
+directions of gradient descent agree with these
+calculations up to $o(1)$ for a choice of allowed
+delays. Use the crossings of
+$\sqrt d\,|(w_i)_I|=K_0$ for rows not previously
+recorded. Arrival times agree to $o(N^{-2})$
+in $v$. Predictions agree in test second norm
+with the successive $F_*$ after initialization
+relaxation and outside intervals of length
+$O(N^{-2})$ about the arrivals, through the
+last completed fit. For sufficiently generous fixed history constants and a sufficiently large logarithmic power as $U_0$, each completed stage is
+a regular observation and the next-gain criterion
+applies there.
+\end{theorem}
+
+For the sequential convention on limits above,
+it suffices that every subsequence of schedules
+have a further subsequence with the asserted
+properties and consistent choices of next fits.
+One can also restrict to events of arbitrarily high
+probability with constants depending on that
+restriction, as in \cite{regular}. Either the
+corrected competition or tests uniform under the
+pointwise perturbation bound in Section~\ref{sec:profile}
+suffice. Theorems~\ref{th:equiv} and \ref{th:rec}
+are proved separately below.
+
+\paragraph{Local optimization.}
+At any regular observation giving the stated
+prediction and inverse-power accuracy of the
+old parameters, apply \cite{static}. Its allowed
+width interval contains our width. The actual
+retained displacements are $d^{-1/2+o(1)}$ and
+the old projected features are independent by
+the Hessian on their readouts. The residual is
+orthogonal to those features by stationarity.
+The theorem there bounds the gain above and
+below by positive constant multiples of
+$\max_{|\theta|=1}|Q(\theta)|^2$ up to vanishing
+error, including for frozen original readouts
+of the learned rows. This proves the optimization
+part of Theorem~\ref{th:equiv} once the observation
+estimates are established.

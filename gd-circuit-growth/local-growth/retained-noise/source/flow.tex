@@ -1,0 +1,114 @@
+
+\section{The joint gradient trajectory}
+
+Set $a=\omega\rho^{19} A$. Subtracting the constant
+loss at zero and dividing by $\omega^2\rho^{38}$,
+the objective becomes
+\[
+       E_\rho(A,y,r)=\tfrac12 K_\rho(y,r) A^2
+                                     -A D_\rho(y,r).
+\]
+The limiting objective $E_0$ has a critical point
+\[
+             (A_*,1,1)=(1/\sqrt{K(1)},1,1)
+\]
+with positive definite Hessian. Indeed the readout
+block is positive, and its Schur complement is the
+Hessian of $-S^2/2$ at $(1,1)$, positive definite
+by \eqref{eq:bounds}. Therefore in a small fixed ball
+about that point $E_\rho$ is uniformly strongly
+convex for small $\rho$. It has a unique local
+minimum there at distance $O(\rho^2)$ from the
+limiting point, by \eqref{eq:exp} and the implicit
+function theorem, or by minimizing on the ball
+and using the uniform Hessian bound. Its value
+is $-1/2+O(\rho^2)$.
+
+In time $\tau=\omega^2\rho^{36}t$ write a dot for
+the derivative. With $\epsilon=\omega^2\rho^{36}$
+the unmodified gradient flow in the original
+variables is exactly
+\begin{equation}\label{eq:flow}
+ \begin{aligned}
+  \epsilon \dot A &=D_\rho-K_\rho A,\\
+  \dot y&=A\,\partial_y D_\rho-\tfrac12 A^2\partial_y K_\rho,\\
+  \dot r&=\rho^2(A\,\partial_r D_\rho-\tfrac12 A^2\partial_r K_\rho).
+ \end{aligned}
+\end{equation}
+The flow decreases $E_\rho$. Upon entry into a
+sufficiently small fixed neighborhood of $(A_*,1,1)$,
+it is trapped in the strongly convex ball by the
+strict energy gap to its boundary. It then converges
+to the minimum, since for each fixed $\rho$ the
+mobility matrix $\operatorname{diag}(\epsilon^{-1},1,\rho^2)$
+is positive definite. The size of the entry neighborhood
+can be taken independent of $\rho$. It remains to
+prove this entry from \eqref{eq:start}.
+
+\paragraph{Reaching the ball.}
+Take $\delta>0$ small and fixed. On
+$0<y\le1-\delta$ and a sufficiently small neighborhood
+of $r=1$, \eqref{eq:exp} and positivity of the
+derivative of $S(y,1)$ give fixed bounds
+\[
+ D_\rho\asymp y^3,\quad \partial_y D_\rho\asymp y^2,\quad
+  |\partial_r D_\rho|\le C y^3,\quad K_\rho\asymp1,\quad
+  |\partial_r K_\rho|\le C,\quad
+  |\partial_y K_\rho|\le C\rho^2 y .
+\]
+Here and below these constants can depend on $\delta$.
+The prescribed initial readout in scaled variables
+is exactly
+\[
+                  A(0)=v_3 y_0^3/\sqrt{K(1)},
+                      \qquad y_0=x_0/\rho.
+\]
+For fixed sufficiently small $c>0$ and large $C'>0$,
+the inequalities $c y^3\le A\le C' y^3$ persist.
+Indeed inside this region $\dot y\asymp y^5>0$
+for small $\rho$. At the upper boundary the readout
+decreases, while at the lower boundary
+$\dot A\gtrsim y^3/\epsilon$ is larger than the
+boundary speed $O(y^7)$. Also
+\[
+       |\dot r|\lesssim\rho^2 y^6,\qquad
+       \left|\frac{\dif r}{\dif y}\right|
+                        \lesssim\rho^2 y .
+\]
+Consequently $r=1+O(\rho^2)$ and the trajectory
+reaches $y=1-\delta$ in finite time for every
+sufficiently small $y_0>0$.
+
+On this part of the path, $D_\rho/K_\rho$ has
+bounded derivative in $\tau$. The first equation
+in \eqref{eq:flow} thus implies
+\[
+ \left|A-\frac{D_\rho}{K_\rho}\right|
+         \le C\epsilon+C e^{-c_0\tau/\epsilon}
+\]
+for a fixed $c_0>0$ by integration. The reaching
+time is bounded below by a positive constant for
+small $y_0$. Hence at $y=1-\delta$ the scaled
+parameters are arbitrarily close to
+\[
+       (D(1-\delta,1)/K(1),1-\delta,1)
+\]
+for sufficiently small $\rho$. First choose $\delta$
+to put this triple in the entry neighborhood,
+then take $\rho$ sufficiently small. This proves
+convergence to the specified minimum. The readout
+and input rescalings give the assertions of
+Theorem~\ref{th:main}, including the loss drop.
+
+\paragraph{Stability under changes to the label.}
+For fixed $\rho$, the $C^2$ estimates on the bounded
+sets in use vary continuously in an odd label in
+$L^2$, by Cauchy--Schwarz and the bounded activation
+derivatives with Gaussian moments. At $y=0$, the
+perturbation of $D_\rho$ is $O_\rho(\|f-f_\rho\|_2 y^3)$
+when the linear coefficient stays zero, with
+the corresponding derivative estimates, by
+Taylor's theorem. Thus the entry and trapping
+arguments persist, including the strict initial
+readout inequalities. This finishes the proof.
+\hfill$\square$

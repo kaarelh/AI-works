@@ -1,0 +1,83 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When does gradient descent make the best local move?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\dif}{\mathrm d}
+
+\title{When does gradient descent make the best local move?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\low}{\mathsf L}
+\newcommand{\high}{\mathsf H}
+\newcommand{\ev}{\mathsf V}
+\newcommand{\remov}{\mathsf E}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\BU}{\mathbb B}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wh}{\widehat}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\cl}{\operatorname{clip}}
+
+\newcommand{\sm}{\mathcal S}
+\newcommand{\mov}{\mathcal C}
+\newcommand{\score}{\mathcal T}
+\newcommand{\pr}{\mathcal P}
+\newcommand{\terms}{\mathcal A}
+\newcommand{\ba}{\mathfrak b}
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\Proj}{\Pi}
+\newcommand{\Dx}{\mathrm D}
+\newcommand{\popt}{\operatorname{Opt}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Vv}{\mathcal V}
+\newcommand{\Frob}{\mathrm F}
+\newcommand{\vvv}{\varepsilon}
+\newcommand{\qq}{\sigma}
+\newcommand{\dd}{\mathcal D}
+\newcommand{\zz}{\mathcal Z}
+\newcommand{\wa}{\widetilde}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\Lsum}{L}
+\newcommand{\Astar}{A}
+\begin{abstract}
+How much loss can gradient descent remove for a given change in all the parameters?
+At a stable fit in a wide, Gaussian-initialized tanh network, we compare further training with the best change at the same shrinking Euclidean distance.
+Two quantities of the residual matter. Its total Fourier mass at degree $k$ sets the scale of the gradient. Its largest directional correlation at that degree controls the payoff from concentrating the change on one neuron. When the directional correlation stays positive, gradient descent is asymptotically optimal for small budgets but gets a vanishing fraction of the possible gain for larger ones. We find the critical radius and the split of the budget at that radius.
+We also give a comparison using one-neuron tests on the training data that still works when the directional signal vanishes. All comparisons use the actual trained parameters and allow a fixed number of earlier discoveries.
+\end{abstract}
+
+\input{model}
+\input{results}
+\input{plateau}
+\input{moves}
+\input{test}
+\input{training}
+\input{references}
+\end{document}

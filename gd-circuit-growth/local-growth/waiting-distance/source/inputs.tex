@@ -1,0 +1,79 @@
+
+\section{Local estimates used in the comparison}\label{sec:inputs}
+
+We record the ingredients of the proof, giving the reductions to the trajectory and frame estimates in \cite{phase,critical,tangent}. Inverse powers $d^{-c}$ may have different fixed exponents at each occurrence. In particular they are $o(R^j)$ for each fixed $j>0$ when $R\to0$. Write $\mavg$ for the sum over the bulk divided by $m$, and use the corresponding empirical moments on the list of rows. Put
+\[
+ Z_i=\sqrt d\,w_i,\quad G_i=V^\top g_i,\quad
+ \xi_i=\sigma^2 b a_i/c_k,\]\[
+ u_i=\sqrt d(w_i'-w_i),\quad z_i=V^\top(Z_i+u_i),
+ \qquad v_i'=\sigma^2 b(a_i'-a_i)/c_k .
+\]
+Here $v_i'$ is a change of one readout, distinct from the moment $v_p$. For feasible moves,
+\begin{equation}
+  (\mavg |u_i|^p)^{1/p}\le a,\qquad
+  (\mavg |u_i|^{2k})^{1/(2k)}\le R .                \label{eq:budgets}
+\end{equation}
+Indeed the second inequality follows from monotonicity of the unnormalized list norms.
+
+\paragraph{Starting estimates.}
+At a completed fit, for every fixed finite moment order $j\ge1$,
+\begin{equation}
+ \|Z_i-g_i\|_{L^j(\mavg)}+
+     \|\xi_i-D(G_i)\|_{L^j(\mavg)}=o(1),\qquad
+ \max_i(|Z_i-g_i|+|\xi_i|)\le N^C.                  \label{eq:start}
+\end{equation}
+The old parameters differ from $\Omega_d$ by $O(d^{-c}\rho)$, the low residual norms are $O(d^{-c}\rho)$ in both objectives, and the empirical gradient with respect to the old parameters and bulk readouts has norm $O(d^{-c}\rho)$. These are the estimates of \cite[The trajectory from a completed fit]{critical} and \cite[Information available at a settled state]{tangent}. For all fixed moments in \eqref{eq:start} use the same polynomial approximation to the fitted readout there. The moment correction has coefficient norm $O(N^{1-k})$, and uniform Gaussian moment estimates on its jets on the polynomial schedule grids give vanishing fixed moments after substitution of the current positions. In applying these estimates to \cite{general}, one can use the retained comparison directly through the record. The scaled displacements are at most logarithmic, all fixed displacement moments vanish by the typical displacement bound of \cite{phase}, and the fast errors after relaxation are inverse polynomial in scaled units. The time variable up to a record will be denoted by $\tau$, physical elapsed time divided by $d^{k-1}$.
+
+\paragraph{Bounded $R$.}
+For now assume $R=O(1)$. Any move of nonnegative gain has $L^2(\mavg)$ norm of $\xi_i+v_i'$ bounded, old displacement $w$ from $\Omega_d$ of norm $O(\rho)$ and low residual norm $O(\rho)$ by \cite[A loss expansion]{critical}. Measure both objectives from their respective projected reference losses at $\Omega_d$. The normalized decrease from this reference equals
+\begin{align}
+ &\mavg\big[2(\xi_i+v_i')D(z_i)-(\xi_i+v_i')^2\big]
+ -\frac{w^\top\nabla^2 J_{\rm old}(\Omega_d)w+\mathcal L^2}
+              {\kappa\rho^2}+O(d^{-c}),                   \label{eq:reference}
+\end{align}
+where $J_{\rm old}(\Omega)=\frac12\|P(f-\Psi(\Omega))\|_2^2$ and $\mathcal L$ is the norm of the final low error in the respective objective. For training use the sample-orthogonal projection $\Pi_n$ onto the low characters and the sample second norm. The reference is the squared norm after removing the low levels of $Y-\Psi(\Omega_d)$ in that objective. For the starting predictor the reference decrease is $\E D(G)^2+o(1)$. Also
+\[
+                  \mavg(\xi_i+v_i')M(z_i)=o(1).
+\]
+These statements hold simultaneously by the proof in \cite[Network estimates at the critical radius]{critical}. To see the power saving in \eqref{eq:reference}, the heterogeneous movement bound for the projected column operator in \cite{phase} costs $O(\scrit+d^{-c})$. The initial score tests, including the derivatives through order $k$, have inverse-power accuracy in scaled coordinates by \cite{critical}. The summed remainder in root mean square is $O(N^C\scrit)$. The old Hessian tests there have inverse-power errors by the sample Gram and derivative bounds in \cite{phase}, and the old first derivative error is $O(N^C\sqrt{d^{k-2}/n})=O(d^{-c}\rho)$. Hence all the errors in that expansion are inverse-power in the displayed units. The convergence of the initial reference decrease to its limit need not have such a rate.
+
+\paragraph{A change from the current weights.}
+For the shrinking-$R$ comparison we require a direct difference estimate. With $\Emp$ denoting the training average define the row test
+\[
+    T_i(u)=\frac{b}{c_k}\Emp\!
+       \left[(Y-F_\theta)
+       \left(\phi((Z_i+u)^\top X/\sqrt d)
+                    -\phi(Z_i^\top X/\sqrt d)\right)\right],
+\]
+keeping the residual fixed. For bounded $R$,
+\begin{align}
+   T_i(u_i)&=L_i^\top u_i+
+       \sum_{j=2}^{k-1}A_{ij}[u_i^j]+Q(V^\top u_i)
+                                      +O(d^{-c})|u_i|^k,\notag\\
+ \|L_i\|_{L^j(\mavg)}+\sum_{l=2}^{k-1}\|A_{il}\|_{L^j(\mavg)}
+      &=O(1),\qquad
+ \|\kappa\xi_i L_i-VX_0(G_i)\|_{L^j(\mavg)}=o(1)
+                                               \quad(j\text{ fixed}). \label{eq:jets}
+\end{align}
+Here tensor lengths use operator norm. Indeed the positive-order scaled test derivatives are those of the signed degree-$k$ residual polynomial minus the small fitted low correction, to inverse powers \cite[Settled path]{tangent}. Use the same Wick approximation and moment bounds as in \eqref{eq:start}. The $k$th derivative is the constant tensor of the top homogeneous part up to inverse powers. At the moved points it changes by inverse powers since the residual differs from the reference by $O(\rho)$ in sample norm, the reference has logarithmic sample maximum, the physical change is $O(\scrit)$, and the empirical $2k$ moments of unit linear forms are bounded. This gives \eqref{eq:jets} by Taylor expansion with integral remainder. All coefficients also have logarithmic maximum bounds.
+
+For either objective the normalized gain \emph{from the current fit} is
+\begin{align}
+  \mavg\big[2(\xi_i+v_i') T_i(u_i)-(v_i')^2\big]
+     -\frac{w^\top\nabla^2 J_{\rm old}(\Omega_d)w+\mathcal L^2}
+               {\kappa\rho^2}
+     +O(d^{-c}).                                     \label{eq:increment}
+\end{align}
+First expand the training gain as twice the residual score minus the squared prediction change. The old and readout linear scores at unchanged inputs are $O(d^{-c}\rho^2)$ by the starting estimates. Keep the input scores exactly, including the simultaneous change with the readouts. In projected norm the change from moving the bulk inputs with final readouts has size $O(d^{-c}\rho)$ by \cite[Uniform estimate for heterogeneous changes]{phase}, applied from initialization to both lists. The old and readout quadratic terms give the same positive Hessian and $\sigma^2 I$ Gram as in \eqref{eq:reference}, with the old residual second derivative included. For the old term replace the starting residual by its reference with $O(\rho)$ coefficient cost. The low squares give $\mathcal L^2$ up to $O(d^{-c}\rho^2)$. This proves \eqref{eq:increment} for training. For application to a population competitor, its empirical low residual is also $O(\rho)$ whenever its population low residual is $O(\rho)$ and the readout and old bounds above hold. Indeed evaluate the difference from the projected reference on the sample. Its low population component has empirical norm $O(\rho)$ by the low Gram bound. Its population-projected high changes have empirical norm $O(\rho)$ by the bounded list operator even before empirical projection \cite[Testing the initial columns]{phase}, together with the old tangent bound. The reference itself has much smaller empirical low projection as noted above. This verifies the low error estimate needed for the expansion of the training gain on these competitors.
+
+Finally the projected gains agree with population to $O(d^{-c})$ in normalized units by using \eqref{eq:reference} at the start and end with the low costs omitted; the high estimates hold for any bounded scaled readout norm and $|w|=O(\rho)$ independently of the low residual. Thus the same formula, using the same empirical test $T_i$, holds for the population with its own low cost.
+
+\paragraph{During the wait.}
+Through the record we use the following estimates with $X_i^0=VX_0(G_i)$:
+\begin{align}
+ Z_i(\tau)-Z_i(0)&=\tau X_i^0+o_{L^{2k}(\mavg)}(\tau)
+                                  +O_{L^{2k}(\mavg)}(d^{-c}),\notag\\
+ \|\xi_i(\tau)-\xi_i(0)\|_{L^2(\mavg)}
+                  &\le C\tau+O(d^{-c}).                \label{eq:path}
+\end{align}
+The error factors are uniform. Here is a derivation. The retained comparison in \cite{general,agg,positive} tracks independent input paths at inverse-power accuracy in $d$ in scaled coordinates. The latter have velocity $\kappa S\nabla S$ for the actual bit residual polynomial corrected by the low regression, up to the record. This velocity is $X_i^0+o(1)$ in every fixed list moment, by \eqref{eq:start} applied along the wait and the same Gaussian jet estimates. Use the full bit regression in this assertion, before any approximation by a fixed-dimensional law. Its coefficient derivative in $\tau$ is bounded by the moment estimate in \cite[Before a new neuron grows]{any}. Thus the derivative of the corrected polynomial along the independent paths is bounded in every fixed list moment by the chain rule and H\"older. Integrate these two estimates and use the inverse-power approximation of the actual scaled readouts by the fitted ones to obtain \eqref{eq:path}. The old and low bounds of the starting estimates hold throughout. The same assertions for retained rows continue to the end of the short growth interval, with the changes to the fast errors detailed below.

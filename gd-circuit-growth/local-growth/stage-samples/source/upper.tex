@@ -1,0 +1,179 @@
+\section{Uniform estimates for squared loss}
+
+We prove Theorem~\ref{th:upper}. The issue for raw
+squared loss is that the largest feasible prediction
+on a single example can be large even with a readout
+norm bound. We give a short entropy argument to avoid
+a factor proportional to this largest prediction.
+
+\subsection{A sampling inequality}
+
+Let $\Gc$ be a class of real functions on the example
+space with $\sup_{g\in\Gc}\|g\|_2\le A$ and pointwise
+bound $W$. Assume that for every list of $1\le N\le n$
+examples $t_1,\ldots,t_N$, and independent fair signs
+$\epsilon_i$,
+\begin{equation}\label{eq:rad}
+     \E_\epsilon\sup_{g\in\Gc}
+       \left|\sum_{i=1}^N \epsilon_i g(t_i)\right|
+                         \le W\sqrt N .
+\end{equation}
+We use this for separable parametrized classes.
+
+\begin{lemma}\label{lem:smooth}
+Under \eqref{eq:rad}, for an iid sample of size $n$,
+\[
+ \E\sup_{g\in\Gc}\big|\|g\|_n^2-\|g\|_2^2\big|
+ \le C(A z+z^2),\qquad
+             z=W\log^2(2n)/\sqrt n .
+\]
+\end{lemma}
+\begin{proof}
+Fix the sample. For $0<t\le W$ consider a finite
+packing $\mathcal P$ of its evaluation vectors with
+pairwise maximum-norm distance at least $t$. We claim
+\begin{equation}\label{eq:pack}
+ \log|\mathcal P|\le C(W/t)^2\log^2(C n W/t).
+\end{equation}
+Here is the elementary scale-sensitive counting
+argument. At each coordinate place thresholds on a
+grid of spacing $t/4$ across $[-W,W]$. There are at
+most $Q=CnW/t$ pairs of coordinate and threshold.
+Say a set of such pairs with distinct coordinates is
+realized if every assignment of signs to the pairs occurs
+on some vector with signed differences from the
+thresholds at least $t/4$. Realizing $l$ pairs implies
+$l t/4\le W\sqrt l$ by \eqref{eq:rad} since the
+thresholds have zero mean after multiplying by random
+signs. The number of realized sets including the empty
+set is therefore at most $(2Q)^{C(W/t)^2}$.
+
+Each pair of distinct vectors is separated at some
+grid threshold with margins $t/4$. For any subcollection
+of size $M\ge2$, one threshold separates at least
+$M^2/(4Q)$ pairs. The two sides at margin $t/4$
+therefore have at least $M/(4Q)$ vectors each.
+The number of realized sets before this division is
+at least the sum of the numbers realized by the two
+sides. Indeed a set realized by both cannot use this
+coordinate, and it yields an extra set by adding
+the separating pair, a set realized by neither side
+alone. These extra sets are distinct. Recursing yields
+at least $2^{\lfloor\log_{4Q}|\mathcal P|\rfloor}$
+realized sets, proving \eqref{eq:pack}.
+
+Put $A_n=\sup_{g\in\Gc}\|g\|_n$. Take maximum-norm
+covers by class elements at scales $t_j=2^{-j}W$,
+$0\le j\le\lceil\log_2(2n)\rceil$, of sizes bounded
+by \eqref{eq:pack} using maximal packings. The map
+$g\mapsto g^2$ on the sample has empirical second
+norm difference at most $2A_n\|g-h\|_\infty$
+between $g$ and $h$. Chain each squared evaluation
+vector along the squares of its approximants, starting
+at zero. The expected supremum of absolute Rademacher
+averages over $M$ vectors of empirical norm at most
+$v$ is at most $C v\sqrt{\log(2M)/n}$ by the subgaussian
+bound. Apply this at each link, with $v=C A_n t_j$
+and $M$ bounded by a product of adjacent cover sizes.
+The first link uses $\|g^2\|_n\le W A_n$.
+The remaining error is $O(A_n W/n)$ by Cauchy--Schwarz.
+Summing gives
+\[
+ \E_\epsilon\sup_{g\in\Gc}
+     \left|n^{-1}\sum_{i=1}^n\epsilon_i g(t_i)^2\right|
+                                                  \le C A_n z .
+\]
+For the desired expectation $D$ use symmetrization
+with an independent sample to get
+$D\le 2Cz\,\E A_n\le 2Cz\sqrt{A^2+D}$. Solving
+gives the assertion.
+\end{proof}
+
+\subsection{The class of scores}
+
+Condition on the initial bank. Consider functions
+\[
+ g(X,Y)=\sum_{i=1}^m b_i\phi((w_i^0+h_i)^\top X)
+       +\sum_{j=1}^q a_j\phi(v_j^\top X)+c'Y ,
+\]
+with $|h_i|\le2r$, $|b|\le B$, $|a|\le B'$,
+$|c'|\le1$ and arbitrary $v_j$. We pad either
+list with zeros to allow adaptive omissions.
+An admissible $W$ in Lemma~\ref{lem:smooth} for
+the bound \eqref{eq:rad} is
+\begin{equation}\label{eq:W}
+   W=C\left(1+B\sqrt m\,(1+r\sqrt d)
+                      +B'\sqrt{q d\log(2n)}\right).
+\end{equation}
+Indeed for a single bulk row the absolute supremum
+of the unnormalized signed sum over shifts has
+second moment $O(N(1+r^2 d))$. The unshifted sum
+has second moment at most $N$. For the increments
+subtract the unshifted activation and apply Rademacher
+contraction to the resulting one-Lipschitz maps
+fixing zero. The expected absolute supremum is at
+most $4r\,\E_\epsilon|\sum_i\epsilon_i X_i|
+\le4r\sqrt{Nd}$. For completeness, contraction
+for a signed supremum follows one sign at a time
+from
+\[
+ \sup_{h,h'}(a_h+a_{h'}+f(t_h)-f(t_{h'}))
+ \le\sup_{h,h'}(a_h+a_{h'}+t_h-t_{h'})
+\]
+for one-Lipschitz $f$, by interchanging the two
+indices. Split the absolute supremum into the
+two signs. Bounded differences in the signs bound
+the variance of the original supremum by $O(N)$.
+Cauchy--Schwarz in $b$ gives its contribution to
+\eqref{eq:W}.
+
+For an arbitrary old position write $\tanh$ as
+the average of signs of threshold tests,
+using the probability density $\phi'(t)/2$ for
+the threshold. On $N$ inputs there are at most
+$(2N)^{d+1}$ distinct affine halfspace patterns
+by the VC bound, or the hyperplane arrangement
+bound in parameter space. For ties perturb the
+threshold slightly. Thus the absolute supremum
+for one such row has second moment $O(N d\log(2n))$
+by the subgaussian tail and union bound. Use
+Cauchy--Schwarz for this list as well. This proves
+\eqref{eq:W} including the pointwise bound.
+
+\paragraph{Putting in the actual readout sizes.}
+Consider the normalized residual
+\[
+                g=(F-Y)/(1+\|F\|_2).
+\]
+It has $\|g\|_2\le1$. In the free case, with high
+probability the readout bound in \cite[section on
+unrestricted readouts]{static} gives
+\[
+           |b_{\rm actual}|+|a_{\rm actual}|
+                               \le d^{o(1)}\|F\|_2 .
+\]
+The bound is a constant multiple of $\|F\|_2$ when
+there are no old rows, by the same proof with the
+fixed-radius multiplier one. In the bounded case,
+$|a_{\rm actual}|\le d^{o(1)}(1+\|F\|_2)$ by the
+corresponding argument in \cite[section on uniform
+approximation]{profile}. Briefly, the projected high
+bulk has subpolynomial norm for $|b_{\rm actual}|\le
+s d^{o(1)}$. Use the lower singular value of the
+old columns and absorb the effect of the small
+movements from the templates. These conclusions are
+population estimates conditional only on the initial
+bank. The $2r$ bound accommodates the initial
+displacements.
+
+Thus in both cases all the normalized residuals are
+contained in the larger class used for \eqref{eq:W}
+with $B=s d^{o(1)}$, $B'=d^{o(1)}$, further restricted
+to population norm at most one. This class is fixed
+conditional on the bank. It has $W\le d^{o(1)}\sqrt{\crit}$.
+In the initial-bank setting of Theorem~\ref{th:upper}
+one can take $B=O(s)$, $q=0$ and $W=O(\sqrt{\crit})$.
+Apply Lemma~\ref{lem:smooth} and Markov's inequality,
+using $(1+\|F\|_2)^2\le C(1+\Rc(F))$. This proves
+\eqref{eq:uniform} and the extension to earlier stages.
+\hfill$\square$

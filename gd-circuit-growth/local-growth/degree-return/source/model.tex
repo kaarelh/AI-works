@@ -1,0 +1,69 @@
+\subsection{Model}
+
+Fix odd integers $3\le k<l$ and constants
+$0<\alpha\le0.01$, $\epsilon>0$. With inputs
+$X$ uniform on $\{\pm1\}^d$ and uniformly bounded
+labels $Y$ of mean $f(X)$ given $X$, use
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+ \phi=\tanh,\qquad m=\lceil d^{k-1+\alpha}\rceil.
+\]
+Initially $a_i\sim N(0,1/m)$ and
+$w_i\sim N(0,I_d/d)$ independently. Train all
+entries simultaneously on half the sample mean
+squared error by gradient descent, using the
+same $n$ independent examples at every step.
+Take $n\ge d^{l+\epsilon}$ and a fixed step
+size $0<\eta\le d^{-200l}$, with $n,\eta^{-1}$
+polynomially bounded. Use physical time
+equal to the number of steps times $\eta$,
+interpolating when needed. All gains are in
+test mean squared error without the factor
+$1/2$.
+
+Let $\Pi$ project onto odd Walsh degrees below
+$k$, and $P$ onto all odd degrees at least
+$k$. With Gaussian variables present use total
+Walsh--Hermite degree instead. Suppose $Pf$
+is fixed on a fixed finite set $I$ of signs.
+The set can have arbitrary locations among
+the input bits. At a fit let $\Psi=\Psi(\old)$
+be the sum of the neurons already learned,
+with parameters at their limiting values on
+$I$. The initial fit has $\Psi=0$. Put
+\[
+   F_*=\Pi f+P\Psi,\quad A=P(f-\Psi),\qquad
+   Q_j(y)=(-1)^{(j-1)/2}\sum_{S\subset I,\ |S|=j}
+      \E\left[A\prod_{i\in S}X_i\right]\prod_{i\in S}y_i .
+\]
+A degree $j$ refers to the first nonzero
+$Q_j$, for odd $k\le j\le l$. The quantity
+$F_*$ describes the test prediction just after
+a fit. The low modes are supplied by many
+ordinary neurons. Only a few neurons specialize.
+
+Write $G$ for a standard normal independent
+of all signs. Define
+\begin{align*}
+ L&=\log m,\qquad R=\sqrt{2L},\qquad
+ \nu_j=2j-2,\qquad c_j=|\E\phi^{(j)}(G)|,\\
+ \sigma^2&=\|P\phi(G)\|_2^2,\quad
+ \kappa_j=c_j^2/\sigma^2,\qquad
+ t_j=\frac{(d/R^2)^{j-1}}{j\nu_j\kappa_j},
+ \qquad r_j=m^{-1/(2j)} .
+\end{align*}
+In particular $\sigma^2$ uses the same cutoff
+$k$ for all $j$. Time $t_j$ and distance
+$r_j$ are comparison scales. Neither controls
+the algorithm.
+
+A local change of radius $r$ at the current
+network allows each hidden input vector to
+move Euclidean distance at most $r$ and each
+readout to change by at most $r$. We call a
+radius critical when a gain bounded below by
+a positive constant is possible with probability
+tending to one there and the best gain is
+$o_{\Pp}(1)$ at every asymptotically smaller
+radius. The local optimizer may know the full
+distribution.

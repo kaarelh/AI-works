@@ -1,0 +1,68 @@
+\section{From network gains to signal polynomials}\label{sec:upper}
+
+Write $\mavg v_i=m^{-1}\sum_{i\ \mathrm{bulk}}v_i$. At a fitted state we have the estimates of \cite[Local estimates used in the comparison]{waiting} and \cite[The trajectory from a completed fit]{critical}
+\begin{align}
+ \max_i|\sqrt d\,w_i-g_i|&\le N^C,\qquad
+ \mavg|\sqrt d\,w_i-g_i|^j=o(1)\quad(j\ge1\text{ fixed}),\notag\\
+ \mavg\left|\sigma^2 b a_i/c_k-D(G_i)\right|^2&=o(1),
+              \qquad \max_i b|a_i|\le N^C,             \label{eq:fit}
+\end{align}
+where $N=\log d$ and $G_i=V^\top g_i$. The old parameters and low predictions differ from their reference values by $O(d^{-c}\rho)$, both on the sample and in population, using empirical low projection in the former case. Also, outside a set of relative size smaller than each inverse power of $N$, the scaled shifts in the first line are uniformly $o(1)$ \cite[Following an entire discovery]{phase}. These estimates concern the full fitted network, before changing any of its weights.
+
+For a candidate move set
+\[
+        u_i=\sqrt d\,(w_i'-w_i),\qquad
+        t_i=\sqrt d\,w_i'-g_i,\qquad
+        z_i=G_i+V^\top t_i .
+\]
+The distance constraint gives
+\begin{equation}
+ \|u\|_{L^p(\mavg)}\le a,\qquad \|u\|_{L^{2k}(\mavg)}\le a .
+                                                           \label{eq:budget}
+\end{equation}
+Here the norm uses Euclidean vector length and division by $m$, padding omitted rows by zeros. In particular for $a$ bounded below, $\|t_i\|_{L^{2k}(\mavg)}\le a+o(1)$. The unnormalized $\ell^{2k}$ norm of physical bulk input movements from initialization is at most $t+o(\scrit)$, and the old movement has norm $O(t)$ since the old list is bounded in size.
+
+\subsection{Movements at the scale of initialization}
+
+Suppose $a\to r>0$ finite. We recall the loss formula of \cite[Network estimates at the critical radius]{critical}. For moves with nonnegative gain the final scaled readouts $A_i=\sigma^2 b a_i'/c_k$ have bounded second moment on the list, the old distance from the center and the low residual norm are $O(\rho)$, and
+\begin{align}
+ \frac{\text{gain}}{\kappa\rho^2}
+      &\le \mavg[2A_i D(z_i)-A_i^2]-\E D(G)^2+o(1),
+       &\mavg A_iM(z_i)&=o(1).                         \label{eq:finite}
+\end{align}
+The gain formula is an equality up to the indicated error when the old and low costs in norm are $o(\rho)$ and the readouts have bounded scaled second moment. This follows from the expansion at the reference fit even without the nonnegative gain assumption. Both formulas apply by \eqref{eq:budget}, with $r$ enlarged by a fixed factor if necessary.
+
+For $P_0>2k$ take a weak limit of the joint empirical distributions of $(G_i,u_i^\parallel,A_i)$ for any sequence of moves under consideration, where $u_i^\parallel=V^\top u_i$. Use a subsequence and normalize by the number of bulk rows, which is asymptotic to $m$. The Gaussian marginal converges almost surely in a coupling or on events of probability tending to one, with convergence of each needed fixed moment. Arbitrary deletion of a bounded number of old indices does not affect it by Gaussian tails. In the limit write $Z=G+U$, with $U$ the second coordinate. For any $j<P_0$, $\|U\|_j\le r$ by truncation and \eqref{eq:budget}. Thus $\|U\|_{P_0}\le r$, including the case of essential supremum. Replacing $z_i$ by $G_i+u_i^\parallel$ changes the polynomial tests negligibly in second moment by \eqref{eq:fit} and H\"older. Their squares are uniformly integrable since there is an input moment strictly above $2k$. Hence their products with $A_i$ are uniformly integrable by Cauchy--Schwarz, and any limit $(Z,A)$ satisfies $\E A M(Z)=0$. The term $-\mavg A_i^2$ has upper limit at most $-\E A^2$ by truncation. Applying \eqref{eq:mark} gives the upper bound $J_{P_0}(r)$.
+
+For $P_0=2k$ use the $\ell^{2k}$ ball of radius $t$. The formula of \cite[The optimization over Gaussian positions]{critical} is precisely \eqref{eq:J} by \eqref{eq:mark}. That formula is continuous at positive $r$ by its finite concave dependence on $r^{2k}$. Applying the upper bound at any slightly larger fixed radius in these units proves the claim.
+
+\subsection{Larger movements}
+
+Let $a\to\infty$ with $t=o(1)$, and use new marks and positions
+\[
+       A_i=\frac{\sigma^2\sqrt m}{c_k t^k}a_i',
+          \qquad \zeta_i=V^\top u_i/a .
+\]
+For nonnegative gains we claim
+\begin{align}
+ \mavg A_i^2&=O(1),\qquad \mavg A_iM_0(\zeta_i)=o(1),       \label{eq:moment}\\
+ \frac{\text{gain}}{\kappa t^{2k}}&\le
+                \mavg[2A_i Q(\zeta_i)-A_i^2]+o(1).        \label{eq:large}
+\end{align}
+The gain formula again gives equality up to $o(1)$ for bounded scaled second moment and old and low residual norms $o(t^k)$, measuring the old displacement from its reference center. Indeed the proof for larger radii of \cite{waiting} uses precisely the unnormalized $\ell^{2k}$ input bound $t$. In detail, the list of correlations of the high columns with the projected reference residual differs from $(c_k t^k Q(\zeta_i)/\sqrt m)_i$ by $o(t^k)$ in Euclidean norm. The expansion at initialization there gives this first with $V^\top t_i/a$, and \eqref{eq:fit} permits the replacement. The high Gram differs by $o(1)$ from $\sigma^2 I$ and its mixed block with the old tangent is $o(1)$ by \cite{phase}. The old gradient has norm $o(\rho)$ and old curvature stays uniformly positive. The initial improvement from reference is $O(\rho^2)=o(t^{2k})$. Expanding the loss therefore bounds the final bulk readout norm, old displacement and low residual by $O(t^k)$ using positive curvature, and gives \eqref{eq:large}.
+
+For the moment assertion take a component $M_{0,j}$ of degree $j$ in $M_0$. Let $U_j(X)$ be the degree-$j$ square-free part of $M_{0,j}(V^\top X)$. Its norm is bounded. With $\mu_j=\E\phi^{(j)}(G_1)\ne0$, for the population or sample inner product we have
+\begin{equation}
+ \mavg\left|\frac{d^{j/2}}{a^j}
+       \ip{U_j}{\phi((w_i')^\top X)}
+                 -\mu_j M_{0,j}(\zeta_i)\right|^2=o(1). \label{eq:test}
+\end{equation}
+As in \cite[Which low moments must cancel?]{critical}, expand the population test in $t_i$ through degree $j$. The scaled polynomial before division by $a^j$ is the corresponding entry of $\mu_j M(G_i+V^\top t_i)$, with inverse-power errors in its coefficients at initialization from the random row approximation. Normalization of the Hermite polynomials here is as in \eqref{eq:D}. The remainder after division costs at most
+$C (a/\sqrt d)|t_i/a|^{j+1}$ by Taylor's theorem and the population moments of unit linear forms. This vanishes in squared mean since $j+1<k$ and $a/\sqrt d=t m^{-1/(2k)}$. The lower terms in the polynomial vanish in the same norm since $a$ diverges and $G_i$ have bounded fixed moments on average. The sample discrepancy before scaling is $O(N^C\sqrt{d/n})$ at all bounded weights by the fixed-polynomial net test there. This proves \eqref{eq:test}.
+
+Test the bounded bulk prediction against $U_j$ and use \eqref{eq:test} with Cauchy--Schwarz. The coefficient multiplying the average $\mavg A_i M_{0,j}(\zeta_i)$, up to a fixed nonzero factor and $o(1)$ inside the average, is
+\[
+          \sqrt m\,t^k (a/\sqrt d)^j
+             =m d^{-(k+j)/2}a^{k+j}\to\infty .
+\]
+This gives \eqref{eq:moment}. Taking a weak limit of $(\zeta_i,A_i)$ for $P_0>2k$ as above and using \eqref{eq:mark} gives the upper bound $C_{P_0}$. For $P_0=2k$ complete the square in \eqref{eq:large} and use $\mavg |Q(\zeta_i)|^2\le\lambda^2$ by \eqref{eq:budget}.

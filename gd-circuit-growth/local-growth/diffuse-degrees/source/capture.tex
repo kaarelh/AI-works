@@ -1,0 +1,201 @@
+\section{The attraction test for sign inputs}
+\label{sec:capture}
+
+We apply the recursion theorem of \cite{degrees}.
+It compares an arriving neuron to a joint population
+gradient flow of the new and earlier neurons, with
+an extra independent Gaussian input. All low-degree
+Walsh--Hermite terms are fitted separately. We
+verify the required attraction and Hessian tests.
+
+\paragraph{One rule.}
+For a single teacher write $e=e_j$, $g=g_j$,
+$\delta=\|e\|_\infty$ and suppress the subscript
+$j$. Uniformly for the compact parameter bounds
+we have, through any fixed derivative order
+on the unit ball,
+\begin{equation}
+       Q(y)=\lambda_0(e^\top y)^k+O(\delta),\qquad
+ \lambda_0=\frac{c\beta^k|\E\phi^{(k)}(\beta S)|}{k!}>0
+                                                    \label{eq:rank}
+\end{equation}
+with $S$ standard normal. Indeed, for a set of
+$k$ different coordinates use a centered finite
+difference in each input and the fundamental
+theorem of calculus. The signed coefficient is
+the product of the corresponding $\beta e_i$
+times the average of $c\phi^{(k)}$ with those
+signs replaced by uniforms on $[-1,1]$.
+Restoring signs costs $O(\delta)$ in the average
+and replacing all signs by Gaussians costs
+$O(\sum |e_i|^3)=O(\delta)$ by Taylor expansion.
+The sum against unit $y$ is controlled by
+$\sum |e_i y_i|\le1$. Repeated indices in the
+rank-one power cost $O(\delta^2)$ by
+$\sum e_i^2 y_i^2\le\delta^2$. Derivatives follow
+by polarization. The positive maximum is therefore
+unique, $\theta_j=e_j+O(\delta)$, with a uniform
+strict curvature bound: the rank-one form has
+a fixed gap outside a small cap and uniform
+negative spherical Hessian inside. Each
+$\lambda_j$ lies in a fixed compact positive
+interval for small enough $\delta$.
+
+For comparisons with the Gaussian problem, we
+use the following consequence of the noise
+calculation of \cite[section on projecting off
+several degrees]{degrees}. A pairing of two
+projected features at bounded weights with
+maximum sign coordinate at most $\mu$ changes
+by $O(\mu^{3/2})$ when the signs are replaced
+by independent normals, including its physical
+derivatives of total order at most two in
+arbitrary unit directions. Any existing independent
+Gaussian direction is unchanged. Indeed, at each
+fixed input correlation use the paired-coordinate
+Taylor replacement through order three, with
+error controlled by
+$\sum_i (b_i^4+b_i^3 v_i+b_i^2 v_i^2)=O(\mu^2)$
+for sums of absolute entries $b_i$ of weights
+and $v_i$ of derivative directions. Interpolating
+the correlation series near zero gives its first
+$k$ coefficients up to $O(\mu^{3/2})$, and those
+are the terms removed in projection. All bounds
+are uniform as the number of signs increases.
+Derivatives through any fixed order of the
+projected feature itself have uniformly bounded
+second norm on unit directions, by subgaussian
+moments.
+
+At the teacher, this implies a uniform positive
+Hessian on all coordinates for the isolated loss.
+In the all-Gaussian comparison, outside directions
+orthogonal to the teacher give identical uncoupled
+positive blocks by rotational invariance and
+Lemma~\ref{lem:normal}. The remaining block is
+also positive by that lemma. These bounds are
+uniform on compact positive parameter intervals.
+The sign comparison and bounded third derivatives
+give a fixed ball with uniformly positive Hessian.
+
+\paragraph{Entrance from a small seed.}
+We give details on uniformity in the number of
+bits of the rule. Let $x$ be radius on the rule's
+bits, $\theta$ the angle there, $r$ the coefficient
+on the extra Gaussian and $h=a/x^k$. For the
+single new row the test of its projected feature
+against the teacher has expansion
+\[
+          c_k(r)x^k Q(\theta)+O(x^{k+1}),
+   \qquad c_k(r)=|\E\phi^{(k)}(rG)|.
+\]
+This follows by Taylor expansion at $x=0$, with
+the high projection on the target and the bit
+degree-$k$ coefficient giving exactly the displayed
+term. All fixed derivatives of the normalized
+remainder in $\theta,r$ admit the same bound,
+uniformly by subgaussian moments and projection.
+The projected self norm squared is
+$B(r)+O(x)$ with $B(r)=\|P\phi(rG)\|_2^2$ in
+the same sense. Therefore the small-radius
+equations in \cite{degrees} give
+\begin{align*}
+ V=\dot x/x^{2k-1}&=k c_k(r)h Q(\theta)+O(x),\\
+ \theta'&=k^{-1}\nabla_{\sph}\log Q(\theta)+O(x),
+ \qquad r'=O(x^2),\\
+ h'&=x^{2-2k}(c_k(r)Q(\theta)-B(r)h+O(x))/V-k h ,
+\end{align*}
+with primes in log radius. The remainders here
+are uniform also in first derivatives in bounded
+normalized variables with $Q,h>0$ bounded below.
+For the limiting seed of direction $\theta_j$
+and outside weight one, $h$ stays in a compact
+positive interval, $|r-1|\lesssim x^2$, and
+$|\theta-\theta_j|\lesssim x$ by angular
+contraction near the peak. These bounds hold
+up to a fixed small radius $s$, independently
+of $\delta$.
+
+As $\delta\to0$, the entrance at $s$ converges
+to that of the aligned Gaussian problem, along
+any sequence with $c,\beta$ converging in their
+compact intervals. To see this, use normal
+coordinates at $e$ in a fixed small cap.
+The angular velocity at the center of that
+cap tends uniformly to zero for $x\in[u,s]$
+for any $u>0$, by the pairing comparison and
+the exact axial symmetry in the all-Gaussian
+problem. The comparison uses only weights
+on the teacher axis and the extra Gaussian,
+with arbitrary unit test directions in the
+gradient. The angular derivative with $h,r$
+held fixed has symmetric part at most a
+negative constant by \eqref{eq:rank} and
+the $C^1$ error above. Thus throughout
+$[u,s]$ the deviation from $e$ is bounded by
+its value at $u$ plus a term tending to zero.
+The value at $u$ is $O(u+\delta)$. Sending
+$u$ to zero proves convergence of the angles
+uniformly on compact positive radius intervals.
+The scalar $h,r$ are compact and equicontinuous
+there. Every limit satisfies the corresponding
+Gaussian equations by the pairing comparison
+on the axis and continuity. It is unique:
+for two solutions the difference of $h$ is
+damped at rate at least $c' x^{2-2k}$ in log
+radius, since the leading quotient is
+$1/(kh)-B(r)/(k c_k(r)Q)$.
+Its running supremum is bounded by a constant
+times that of the $r$ difference, which is
+at most $C x^2$ times the sum of both suprema.
+This proves uniqueness for small radii and
+then up to $s$. It also proves existence of
+the Gaussian limiting entrance by the same
+compactness calculation on the axis.
+
+At this positive radius the Gaussian flow
+has strictly improved over zero by positive
+radial speed on approach. By Lemma~\ref{lem:normal}
+it enters the desired convex ball in finite
+additional time. Along that finite segment the
+Gaussian solution stays axial. The pairing
+comparison on the axis and bounded derivatives
+give convergence of the sign flow to it by
+Gronwall. This proves capture for sufficiently
+small $\delta$, uniformly by subsequences.
+Convergence takes place at the actual teacher,
+since the isolated projected loss vanishes
+there.
+
+\paragraph{All earlier neurons retained.}
+For any subset of the rules already learned,
+use the corresponding teacher parameters as
+center. The residual after low projection is
+the sum of the other $P g_j$. A projected
+derivative of a fitted rule uses at least
+$k-1$ bits from its own support and at most
+one outside bit. It is orthogonal to any
+remaining rule, so stationarity is exact.
+Two first derivatives on different rules
+are orthogonal: a common character would
+need at least $k-2$ shared bits. A second
+derivative pairs to zero with any remaining
+rule since it uses at most two outside
+positions. Thus the Hessian is block diagonal
+with the positive isolated blocks.
+At each discovery the new row can follow
+the isolated trajectory while all old rows
+remain at their centers. In verifying this
+claim let the extra Gaussian count as an
+outside position for each old neuron. A
+projected old derivative still needs $k-1$
+old bits and hence cannot match a feature
+on the arriving rule and the Gaussian. The
+new derivatives in any direction use at most
+one position off its support and the Gaussian,
+so all remaining targets drop out. Derivatives
+normal to the new span vanish against its own
+target and current prediction by independence.
+This proves invariance of the isolated trajectory
+and the full joint capture test, independently
+of the order.

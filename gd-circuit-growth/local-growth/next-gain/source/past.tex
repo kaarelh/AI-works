@@ -1,0 +1,199 @@
+\section{Which earlier discoveries are allowed?}\label{sec:past}
+
+Here are trajectory conditions on the \emph{past}. They
+make the meaning of a completed discovery precise.
+All constants, including bounds on numbers of rows
+and stages, are fixed. We can allow any specified
+subpolynomial slack $D=d^{o(1)}\ge1$ in the bounds
+below. Use piecewise linear interpolation of updates.
+Endpoints can be rounded by one step. The auxiliary
+divisions between stages may use integer elapsed times,
+since changing a division by one unit only enlarges
+the short transition region.
+
+Start after the usual initial readout relaxation at
+$t_{\rm in}=C_{\rm in}\log d$ with $C_{\rm in}$ sufficiently
+large. Initially no row has been assigned. A history
+specifies a bounded list $B_*$ of rows assigned by
+observation, nested subsets of this list assigned at
+successive stages, and a center $\Omega_{*,j}$ for each
+subset, starting with the empty list and ending with
+$\Oldfit$. Row signs and order can be chosen using
+the joint sign symmetry of a neuron. The centers come
+from the fixed finite family described above.
+Each stage has a main interval, possibly followed by
+a short transition of length at most $C_0\log d$
+ending with a new assignment. The observation is in
+the main interval of the final stage. We require
+the following.
+\begin{enumerate}
+\item In a main interval the assigned parameters are
+in a sufficiently small fixed ball about their center.
+All rows of $B_*$ have bounded parameters throughout.
+Their input weights stay within $d^{-0.44}$ of
+\[
+       \mathcal S_0=\operatorname{span}
+        \big(\{e_i:i\in I\}\cup\{w_j^0:j\in B_*\}\big).
+\]
+Rows outside $B_*$ stay within $D/\sqrt d$ of their
+initial input weights throughout.
+\item During the main intervals before a row is assigned
+(including all main intervals for a row outside $B_*$),
+put
+\[
+       j_i=|a_i|+|\dot a_i|+|a_i|\,|\dot w_i|.
+\]
+In these intervals each such row has bounded parameters
+and
+\[
+       \int j_i\,dt\le d^{0.52},\qquad
+                    \int j_i^2\,dt\le d^{0.02}.
+\]
+A row about to be assigned may grow in a main interval.
+\item We require a final $C_1\log d$ time before observation
+in the last main interval, with all assignments completed. Throughout this time the unassigned rows have
+$j_i\le D d^{-3/2}$. Take $C_1$ sufficiently large.
+For the initial observation at $t_{\rm in}$ alone
+this condition is unnecessary.
+\end{enumerate}
+The constants in the small-ball condition can be taken
+uniformly over the finite family. The Hessian requirement
+is dimension independent: at a center on $I$, the outside
+coordinates split into copies of one fixed block,
+by independence. The same Hessian results on replacing
+the outside signs by independent standard Gaussians.
+The hypotheses do not require a gap between the next
+arrivals or any conclusion about future weights.
+
+\paragraph{Sizes of the bounds.}
+A row with $j_i\le d^{-3/2+o(1)}$ over $O(t_0)$ time
+uses at most $d^{1/2+o(1)}$ in the first integral
+and $d^{-1+o(1)}$ in the second. A growing row with
+radius $x$ on the relevant coordinates, $j_i\lesssim x^3$
+and $\dot x\asymp x^5$, moving from at least $d^{-1/2}$
+to a small constant, costs at most
+\[
+         C\int_{d^{-1/2}}^1 x^{-2}\,dx=O(\sqrt d),
+                \qquad C\int_0^1 x\,dx=O(1).
+\]
+Thus growth from a small seed needs no special treatment
+in applying the integral bounds. Bounded changes of
+parameters for logarithmic time are also allowed.
+Parameter velocities are bounded on bounded parameter
+sets for any fixed row by the loss and sample covariance
+bounds.
+
+For instance the regular histories include the completed
+stages of the disjoint and overlapping sums in
+\cite{seq,overlap} and the fixed weak-link examples
+of \cite{relay}, allowing time for relaxation.
+For clarity we detail the tube and integral bounds
+in applying those proofs. Use the span of \emph{all}
+relevant bits, since a bound on distance from the
+smaller span of one gate can be weaker. In the growth
+episodes of those papers the full relevant norm is
+$O(x)$, where $x$ is the growing norm on the designated
+bits and $\dot x\asymp x^5$. Start at
+$\sqrt d\, x$ of at least a sufficiently high
+logarithmic power. The bulk estimates there give
+a bound, up to logarithmic factors, of
+$d^{-3/2}+d^{-0.44}x^3$ on each other unassigned
+$j_i$. Indeed the scaled readout and low errors
+are bounded by $C(d^{-c}+d^{3/2-0.44}x^3)$ and
+the subtracted readout equation gives the same
+bound on the scaled derivative up to logarithmic
+powers. This suffices for both integrals.
+Between episodes the $d^{-3/2}$ scale up to
+logarithms suffices after relaxation.
+
+To see the tube estimate even for \cite{overlap},
+reapply the perpendicular comparison in
+\cite[section on joint discovery]{clean} in the
+larger span, leaving the front of growing
+coordinates unchanged. In the notation of that
+argument the translated old displacement is
+$O(x^3+d^{-c}/d^{3/2})$ by the existing tracking
+bound. Provisionally assume the tube up to the
+current point. For perpendicular distances $P_*$
+of the growing row and $P_o$ of the translated old
+list, old damping and the second-order tangent
+cancellation on all relevant bits give
+\[
+ P_o\lesssim x^3(\sup P_*+d^{-0.48})+d^{-c}/d^{3/2},
+ \qquad
+ \dot P_*\lesssim x^6 P_*+
+    x^5(P_o+d^{-0.46}+d^{-c}/y+N^3/y^2),
+\]
+where $y=\sqrt d\, x$ and $N=\log d$. These also
+follow from the single growing row case of
+Sections~\ref{sec:joint}--\ref{sec:transfer}
+below. The comparison to the projected Gaussian
+equations there uses only the upper bound $O(x)$
+on the full scale and the lower logarithmic
+cutoff for $y$. Integration in $x$ gives
+$P_*\lesssim d^{-0.46}+N^3/\sqrt d$ including
+the initial off-support error. This improves
+the provisional tube. The normal bound continues
+over the bounded part of a transition by invariance
+of the Gaussian equations, and thereafter by
+contraction in the joint fit. During the logarithmic
+restart, even the weaker $d^{-0.23}$ mixed estimate
+of \cite{overlap} gives at most $O(d^{0.85})$
+forcing on the scaled old displacement from the
+$O(d^{1.08})$ fast errors. The initial distance
+$O(d^{-0.63})$ at the new center therefore stays
+$o(d^{-0.44})$ in physical parameters. This
+verifies the claims with the same Hessian tests
+as in those papers.
+
+\paragraph{The local comparison.}
+At a regular observation suppose for now that the old
+neurons are within an inverse power of their center and
+$F=F_*+o(1)$. Take the radius $\rad$ in the theorem.
+By the trained-state optimization theorem \cite{static}
+the best population gain is between
+$c\max_{|\theta|=1}|Q(\theta)|^2-o(1)$
+and $C\max_{|\theta|=1}|Q(\theta)|^2+o(1)$.
+Its hypotheses hold since the inactive displacement is
+$d^{-1/2+o(1)}$, and the projected old features are
+linearly independent by the Hessian in the readouts.
+Stationarity gives orthogonality of $A$ to those features.
+
+Here is also a short argument using only the initial
+local calculation \cite{local}. The inactive rows
+are available within radii $(1\pm o(1))\rad$ about
+initialization by the triangle inequality. For a lower
+bound, hold the old rows fixed, subtract their output
+and use the lower construction of \cite{local} for
+$f-\Psi(\Oldfit)$. One may remove any bounded
+number of rows from that construction. For the
+unshifted lower-degree fit the coefficient per row
+is bounded by $O(d/m)$ from the norm of the inverse
+linear kernel, and the remaining construction uses
+$O(1/\sqrt m)$ per row. The error from these removals
+is $o(1)$ even for adaptive choices. For the converse
+take $Q=0$. On the high subspace orthogonal to the
+bits, the norm of the combined output bounds the
+lengths of both readout lists up to constants. To see
+this, the inactive list alone has this property by the
+high-degree readout estimate \cite{tensors}. Its cross
+inner products with each fixed old projected feature
+are $O(1)$ in Euclidean list norm by the correlation
+estimate in \cite{local}. To exclude cancellation
+one can instead first project above any fixed degree
+larger than $p$, where the same readout estimate applies
+and the limiting old features vanish. The old list
+on the high subspace has smallest singular value
+bounded below by independence, but the inactive list
+on that subspace need not be bounded in operator norm.
+Testing against each limiting old projected feature
+and using the preceding $O(1)$ cross bounds controls
+the old readouts by a constant times the output norm
+plus the inactive readout length, since the old rows
+converge. The projection above degree $p$ now absorbs
+the $o(1)$ leakage of the old rows and bounds both
+lengths. It suffices to consider outputs of bounded
+norm. The inactive correlation with $A$ is $o(1)$
+by \cite{local} and $Q=0$, and that of the old list
+is $o(1)$ by stationarity. Expanding the error about
+$F_*$ proves the converse.

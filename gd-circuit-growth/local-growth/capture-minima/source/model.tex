@@ -1,0 +1,62 @@
+
+\subsection{The fitting problem}
+
+Let $X$ consist of $p\ge1$ independent uniform signs
+and let $G$ be an independent standard normal.
+Use the population $L^2$ norm. For a subset $S$ of
+the bits write $\chi_S=\prod_{i\in S}X_i$, and let
+$H_l$ denote the probabilists' Hermite polynomial
+normalized to unit second norm. The product
+$\chi_S H_l(G)$ has total degree $|S|+l$.
+
+Fix an odd $k\ge3$. Let $P$ project off odd total
+degrees strictly below $k$. On odd functions this
+keeps just total degrees at least $k$. The target
+$F$ is in the space $\cV$ of odd functions on
+the signs with no terms below degree $k$. Thus $F$
+does not depend on $G$. For $s$ neurons take
+\[
+   \Phi(X,G)=\sum_{j=1}^s a_j\phi(w_j^\top X+r_jG),
+       \qquad \phi=\tanh,\qquad
+   \cJ=\tfrac12\|P\Phi-F\|_2^2 .
+\]
+All $a_j,w_j,r_j$ are trainable. The projection
+corresponds to optimizing a separate lower-degree
+predictor. Call $r=(r_j)$ the noise weights. At
+$r=0$ the \emph{objective on the bits} is the same
+loss with just $a_j,w_j$ varied. A stable fit means
+a stationary point with positive definite Hessian.
+A strict saddle is a stationary point with a strictly
+negative Hessian eigenvalue, allowing other eigenvalues
+to be zero.
+
+\begin{theorem}\label{th:heat}
+For any $F$ and any number of neurons the following hold.
+\begin{enumerate}
+\item At any local minimum, the neurons with nonzero
+noise weights together have zero projected output.
+In particular $r=0$ at a strict local minimum or at
+any local minimum with nonzero readouts and linearly
+independent projected features.
+\item At a stationary point with $r\ne0$ the Hessian
+has a nonpositive direction. An explicit sum of
+squares in Section~\ref{sec:heat} gives a sufficient
+condition for a strictly negative direction.
+\item At $r=0$ stability on the bits implies stability
+for the full objective. The least eigenvalue of the
+full Hessian at such a fit equals that of the Hessian
+on the bits.
+\end{enumerate}
+\end{theorem}
+
+The theorem also works with several independent
+Gaussian inputs. For part 1 apply the argument to
+each Gaussian, treating the others as additional
+variables and keeping the same total degree convention.
+At all noise weights zero the Hessian blocks for
+the different Gaussian inputs are identical and
+uncoupled by independence. The same extra block
+appears at zero weights on each unused independent
+input sign. This last observation concerns the
+Hessian at zero, without asserting part 1 for
+discrete noise.

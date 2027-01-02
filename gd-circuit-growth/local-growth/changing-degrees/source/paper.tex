@@ -1,0 +1,212 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Successive discoveries at different degrees in one tanh network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{Successive discoveries at different degrees in one tanh network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\lo}{\Pi}
+\newcommand{\hi}{P}
+\newcommand{\epsi}{\varepsilon}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\old}{\Omega_*}
+\begin{abstract}
+Can the same network trained without any change
+of hyperparameters learn one feature at degree
+three and then find another at degree five?
+We give a positive answer for every pair of
+fixed odd degrees $3\le k<l$. A wide tanh
+network learns a teacher and later makes a
+further constant improvement on a residual
+whose first odd degree is $l$. The two gains
+match two different thresholds for the size of
+a local weight change. If the residual depends
+on fresh bits the delay is of order
+$(d/\log m)^{l-1}$, where $m$ is the width
+and $d$ the input dimension. If it uses the
+same direction, a near miss in the first
+competition can shorten the delay by a factor
+of order $(\log m)^{(l-1)/(k-1)}$. We give the
+limiting law and examples of both behaviors.
+The proof requires cancellation of specified
+lower coefficients at the first fit. Every
+gradient step uses the same training set.
+\end{abstract}
+
+\section{Two clocks for an unchanged learner}
+
+A hidden layer of width slightly above $d^{k-1}$
+can fit all the lower odd levels on the Boolean
+cube and then discover features associated with
+degree $k$ \cite{first,success}. The prediction can
+remain essentially constant for a long time
+when the residual degree-$k$ polynomial vanishes.
+Does the network start learning again if it
+trains much longer? A result for a larger
+network at degree $l>k$ does not answer the
+question. The narrower learner cannot be assumed
+to fit all the levels below $l$ and it has
+already moved.
+
+We study this problem after a fit that leaves
+an odd residual starting at degree $l$. We keep
+the same low levels in the training calculation
+at all times. Only the size of the residual
+correlations and the induced time scale change.
+We prove a transfer to actual gradient descent
+and use it in two cases with rather different
+timings. In one, the next neuron that grows
+large begins on fresh signal coordinates. In
+the other, it is the runner-up of the original
+competition. We also identify the radius at
+which a local optimizer can detect the remaining
+signal.
+
+\subsection{Model}
+
+Write $\phi=\tanh$. Inputs $X$ are independent
+uniform signs in $d$ coordinates. A bounded
+response $Y$ has conditional mean $f$.
+On one independent training set of $n$ iid
+pairs train
+\[
+          F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X)
+\]
+by simultaneous gradient descent in all entries
+on half the sample mean squared error, using
+one fixed step size $\eta$. All initial entries
+are independent with $a_i^0\sim N(0,1/m)$,
+$w_i^0\sim N(0,I_d/d)$. Fix odd integers
+$3\le k<l$ and take
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\quad
+ 0<\alpha\le0.01,\quad n\ge d^{l+\epsilon},\quad
+ \epsilon>0,\qquad 0<\eta\le d^{-200l},
+       \qquad n,\eta^{-1}\le d^{O(1)}
+\]
+for fixed exponents. Use time $t$ equal to
+step count times $\eta$. In particular the
+sample assumption for this result is larger
+than the parameter count.
+
+Let $\lo$ project onto odd Walsh levels below
+$k$, and $P$ onto odd levels at least $k$.
+For the Gaussian comparison use the same
+convention in total Walsh--Hermite degree.
+The even part of $f$ is unrestricted within
+the response bound. Suppose $Pf$ is a fixed
+function of the signs in a fixed finite set
+$I$ (its position can vary). For $j=k,l$ put
+\begin{align*}
+ N&=\log d,\quad L=\log m,\quad R=\sqrt{2L},
+ \quad b_j=d^{j/2},\quad D_j=d^{j-1},\quad \nu_j=2j-2,\\
+ c_j&=|\E\phi^{(j)}(G)|,\qquad
+     \sigma^2=\|P\phi(G)\|_2^2,\quad
+     \kappa_j=c_j^2/\sigma^2,\qquad
+     t_j=\frac{D_j}{j\nu_j \kappa_j R^{\nu_j}} .
+\end{align*}
+Here $G$ is standard normal. The variance
+$\sigma^2$ always removes only degrees below
+$k$, including when $j=l$. The constants
+$c_j$ are positive by the sine integral of
+tanh \cite{first}. For a residual $A$ on $I$
+define
+\[
+ Q_j(A;y)=(-1)^{(j-1)/2}\sum_{|S|=j}
+                \E[A\chi_S]\prod_{i\in S}y_i,\qquad
+ \chi_S(X)=\prod_{i\in S} X_i .
+\]
+Use second norms for functions and Euclidean
+norms for parameters. All gains refer to
+test mean squared error. Changing from $Y$
+to $f$ in test loss subtracts $\E\operatorname{Var}(Y\mid X)$,
+which cancels in gains.
+
+\input{main}
+\input{examples}
+\input{static}
+\input{equations}
+\input{response}
+\input{fit}
+\input{fast}
+\input{entrance}
+\input{arrival}
+\input{refs}
+\end{document}

@@ -1,0 +1,136 @@
+\section{The gain at a fixed distance}\label{sec:value}
+
+Let $X$ consist of $d$ independent uniform signs,
+and let $f$ be a deterministic target with
+$\|f\|_2\le C$, where $\|\cdot\|_2$ denotes
+population second norm. We evaluate test squared
+error against $f$. If $f$ is a conditional mean,
+label noise adds a constant which cancels in gains.
+Use $\phi=\tanh$ and $Z(w)=\phi(w^\top X)$.
+All parameter distances are Euclidean, denoted
+by $|\cdot|$, including the Frobenius norm on
+matrices and lists.
+
+Fix an odd integer $k\ge3$ and $0<\delta<1$.
+Take
+\[
+           d^{k-2+\delta}\le m\le d^{k-\delta}
+\]
+hidden rows in a network with one hidden layer,
+linear output and no biases. Write $\Pi_j$ for
+the projection onto degree $j$ in the Walsh basis
+$\chi_S(X)=\prod_{l\in S}X_l$. Write $\low$ for
+the odd levels below $k$, $P$ for the odd levels
+from $k$ up, and $\ev$ for the even levels. We
+refer to these as the low, high and even parts.
+We also use the same projections on functions
+of $X$ and a finite list of standard Gaussian
+variables independent of each other and of $X$.
+There use total degree in the product Walsh
+and orthonormal Hermite basis.
+
+\subsection{The current network}
+
+The initial input rows $g_i$ are iid $N(0,I_d/d)$.
+We distinguish at most a fixed number $q$ of
+learned neurons from the remaining \emph{bulk}
+neurons. Use $\Omega_0$ for a list of parameters
+of the learned neurons at a reference fit, with
+input rows $W_j$ and readouts $a_j^0$. Write
+$\Psi(\Omega)$ for the output of such a list.
+Use empty lists when $q=0$. The reference
+prediction and residual are
+\[
+       F_0=\low f+P\Psi(\Omega_0),\qquad
+                A=P(f-\Psi(\Omega_0)).
+\]
+Allow the designation of neurons and the
+reference parameters to be adaptive. Assume
+throughout that $|\Omega_0|\le C$ and, for
+some fixed $\zeta>0$,
+\begin{equation}
+       |W_j^\top g_i|\le d^{-\zeta}
+           \qquad (i\text{ in the bulk},\ 1\le j\le q).
+                                                     \label{eq:alignment}
+\end{equation}
+For example this holds with high probability
+on any prescribed collection of polynomially many
+bounded lists, for $\zeta<1/2$.
+
+Call the current parameters $\theta$ and their
+prediction $F_\theta$. Require the following,
+with specified bounds as $d$ grows.
+\begin{enumerate}
+\item The learned parameters are within $d^{-\zeta}$
+of $\Omega_0$. The current bulk readouts have
+total Euclidean norm at most $d^{-\zeta}$.
+\item The current bulk input rows $z_i$ satisfy
+$\max_i|z_i-g_i|\le d^{-1/2+o(1)}$.
+\item The low feature map
+$\LL b=\sum_{i\ {\rm bulk}} b_i\low Z(z_i)$ obeys
+\[
+                    \LL \LL^*\succeq d^{2\zeta} I
+\]
+on the low space. The adjoint uses the population
+inner product and the standard Euclidean product.
+\end{enumerate}
+The third condition ensures that low components
+can be fitted by negligible changes of readouts.
+It is needed here because resetting many input
+rows to initialization could be expensive in
+total distance. The conditions apply in particular
+at quiet periods of gradient descent described
+in Section~\ref{sec:training}. We write $O(d^{-c})$
+for an inverse power whose exponent can decrease.
+
+\subsection{Fresh neurons in the comparison problem}
+
+For $h\ge0$ take $G$ a standard Gaussian in $\R^h$
+and define a comparison network
+\[
+      \Phi=\sum_{j=1}^{q+h} b_j
+                    \phi(u_j^\top X+v_j^\top G).
+\]
+Use ordinary Euclidean costs with the following
+anchors:
+\begin{align}
+ \mathcal C={}&\sum_{j=1}^q\big(
+  (b_j-a_j^0)^2+|u_j-W_j|^2+|v_j|^2\big)\notag\\
+ &+\sum_{i=1}^h
+       \big(b_{q+i}^2+|u_{q+i}|^2+|v_{q+i}-e_i|^2\big).
+                                                    \label{eq:cost}
+\end{align}
+Thus a fresh neuron starts with zero readout
+and on its own Gaussian coordinate. Even the
+learned neurons can start using these coordinates.
+At radius $s$ put
+\begin{equation}
+     V(s)=\inf_{h,\ \mathcal C\le s^2}
+                          \|P f-P\Phi\|_2^2 ,
+       \qquad \GG(s)=\|A\|_2^2-V(s).               \label{eq:costvalue}
+\end{equation}
+The infimum is over arbitrary finite $h$ and
+all parameters in the display.
+
+\begin{theorem}[Total movement]\label{th:value}
+For any fixed upper radius $s_{\max}$ there is
+$c_0>0$ such that, with probability tending to
+one, at every state above and simultaneously for
+$d^{-c_0}\le s\le s_{\max}$,
+\begin{equation}
+ \inf_{|\theta'-\theta|\le s}\|F_{\theta'}-f\|_2^2
+               =\|\ev f\|_2^2+V(s)+O(d^{-c}).      \label{eq:value}
+\end{equation}
+In particular, if $\|F_\theta-F_0\|_2\le d^{-\zeta}$,
+the best decrease in test squared error is
+$\GG(s)+O(d^{-c})$.
+\end{theorem}
+
+The comparison problem can depend on $d$ through
+the distribution and the learned fit. For $s$
+bounded, a bounded number of fresh neurons suffices
+for any fixed positive accuracy, uniformly in $d$.
+The required number can depend on the accuracy.
+We prove this and Theorem~\ref{th:value} in
+Sections~\ref{sec:random}--\ref{sec:proof}.
+We first analyze the comparison problem directly.

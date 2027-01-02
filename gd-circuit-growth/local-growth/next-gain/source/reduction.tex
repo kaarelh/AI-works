@@ -1,0 +1,676 @@
+\section{Proof of the small-row comparison}\label{sec:reduction}
+
+We use the fixed-sample estimates of \cite{sample,first},
+the fit with old neurons in \cite{seq}, and the moving
+old-neuron comparison in \cite{clean}. We give the
+estimates and changes here. There are three important
+differences. We use a truncated \emph{initial} list,
+we need error bounds in integral rather than maximum
+norm during the history, and in the shell we use
+scalar equations without any Gronwall estimate on their
+solutions. This last distinction lets us handle an
+arbitrary new residual.
+
+Throughout, powers $d^{-c}$ can depend on the fixed
+width and sample exponents. All such savings used to
+choose $\rho$ below come from estimates at logarithmic
+displacements on the interior, fixed orders of Taylor
+expansion, or the displayed strict numerical powers.
+We first choose $\rho$ small enough to absorb fixed
+powers of $K$ in those error terms, then $\chi$ small
+enough for the finite losses in the proofs. Write
+$\pl$ for inequalities up to a fixed power of $N$.
+
+\subsection{A fit on the interior}
+
+Use empirical inner products on the sample, and put
+\[
+ \Gm=\Emp XX^\top,\quad
+ \pi_n f=\Gm^{-1}\Emp Xf,\qquad P_n f=f-X^\top\pi_n f,
+ \qquad M=m/d .
+\]
+For each full scaled row $Z_i$ define the feature $h_i=\phi(Z_i^\top X/\sqrt d)$,
+the projection $H_i=P_n h_i$ and the coefficient vector $L_i=B^{-1}\pi_n h_i$. We use
+$B^2=m\E_{Z_i^0}(\E_X X_1h_i^0)^2\asymp M$ and
+$J_0=B^{-2}\Gm^{-1}$. On the interior list $Z$ let
+$H,L$ be the matrices with these rows. In the following
+fit $Y_0=Y-\Psi(\Oldfit)$ with the center of the current
+stage. For a scaled old displacement $V$ define
+\[
+    \Psi_V=b(\Psi(\Oldfit+V/b)-\Psi(\Oldfit)),\qquad
+    T(V)=P_n\Psi_V,\qquad C(V)=B^{-1}\pi_n\Psi_V .
+\]
+The letters $B,T,C$ in fit expressions denote these
+objects, distinct from the bounds on times. The local
+empirical fit $(U,V,p_0)$ solves
+\begin{align}
+ (H,\ T'(V)^*)_{\rm stack}\,\mathcal B+
+                    (L,\ C'(V)^*)_{\rm stack}\,p_0&=0,
+          \quad\mathcal B=H^\top U+T(V)-bP_nY_0,\notag\\
+          L^\top U+C(V)-J_0p_0&=b B^{-1}\pi_nY_0.
+                                                   \label{eq:fit}
+\end{align}
+The stacks mean vertical concatenation. Thus $U$ is
+the fitted interior readout multiplied by $b$. The
+equations eliminate the empirical linear part with a
+multiplier $p_0$ and express stationarity in readouts
+and all old parameters. Define the scalar test
+\[
+ G(Z_i)=-\ip{H_i}{\mathcal B}_n-L_i^\top p_0,\qquad
+     \Velo_i(Z)=U_i\nabla G(Z_i),
+\]
+holding the list and the fit fixed in the test
+derivatives. Let $\Zr$ solve $Z'=\Velo(Z)$ in $\tau$
+time from the initial interior list with the prescribed
+switches and no jumps in $Z$.
+
+The comparison process used here includes the small
+linear correction in \cite{seq}. In the $p$ relevant
+coordinates solve
+\[
+  \zeta'=\kappa S(\zeta)\nabla S(\zeta),\quad
+  S(z)=Q(z)-\ell^\top z,\qquad
+  \ell=(\E\zeta\zeta^\top)^{-1}\E\zeta Q(\zeta)
+\]
+from a fresh standard Gaussian, with a smooth cutoff
+on the velocity at a sufficiently large multiple of
+$R$ in initial radius or displacement, equal to one
+throughout the bounded interior comparison. The other
+coordinates stay fixed. Use the full Gaussian law
+including tails in these expectations; switches are
+fixed before forming the process. Set $l=\ell/R^2$.
+For $\tau=O(N^{-2})$, $|\ell|=O(N^{-2})$ with
+bounded $\tau$ derivative within each stage. Indeed
+the original mixed moment vanishes for every
+multilinear cubic. For $|\zeta(0)|\le N^{1/8}$ the
+movement is $O(N^{-2}(1+|\zeta(0)|^5))$ by continuation
+while $|\ell|\le1$. The remaining Gaussian tail times
+any fixed power of $N$ is negligible. Applying this
+to the covariance, mixed moments for every next cubic,
+and their derivatives proves the bounds and keeps the
+inverse well-defined. The cutoff problem is locally
+Lipschitz in bounded displacements there. When $Q=0$
+the field and correction vanish identically. On dividing
+by $R$ the corrected process follows \eqref{eq:pert}
+with zero error. On the interior the bounded-solution
+hypothesis and continuous dependence give the claimed
+cutoff choice and $o(1)$ comparison to \eqref{eq:ideal}.
+
+\paragraph{Profile estimates.}
+For clarity we list precisely the inputs used below.
+With probability tending to one, uniformly over the
+stated bounded interior schedules,
+\begin{align}
+ &|U|+|p_0|\pl\sqrt m,\quad |V|\le d^{0.54},
+ \quad \max_i|U_i|+\max_i|\nabla G(Z_i)|\pl1,\notag\\
+ &\|HH^\top-\sigma^2{\rm Id}\|+
+      \|H_1\|+\|(\pi_n-\pi)h\|_{\rm stack}\lesssim d^{-0.48},
+      \qquad L^\top L={\rm Id}+o(1), \label{eq:profile}\\
+ &|\delta(U,V,p_0)|\lesssim h_0^2|\delta Z|,\qquad
+                 |\delta\Velo|\lesssim h_0^4|\delta Z|.\notag
+\end{align}
+Here $\pi$ denotes population linear coefficients,
+$H_1$ stacks all scaled derivatives of the rows,
+$h_0=C R$ for a fixed sufficiently large $C$, or
+$h_0=1$ up to a constant on a zero-field stage.
+The high matrix bounds hold in population as well.
+The first scaled derivative stack of $L$ weighted
+by $1+|U_i|$ is bounded in operator norm. These
+estimates hold on $\Zr$ and inverse-power Frobenius
+neighborhoods of it. On $\Zr$ the maximum row distance
+from the corrected process is inverse polynomial, and
+the fitted coefficient and derivative tests there are
+\[
+  U_i=c_3 S(z_i)/\sigma^2+O(d^{-c}),\qquad
+  \nabla^j G(Z_i)=c_3\nabla^j S(z_i)+O(d^{-c})\quad(j=1,2),
+\]
+\[
+        |p_0-c_3\sqrt m\,\ell|\le\sqrt m\,d^{-c}.
+\]
+Embed $\ell$ in the full bit space and use operator
+norm for Hessians. On the shell we will need a
+related test. For $i\in\Ex$ and
+$|Z_i-Z_i^0|\le 3K$, put
+\[
+  \mathcal R_i=b\ip{H_i}{Y_0}_n-
+       \ip{H_i}{H^\top U+T(V)}_n-L_i^\top p_0 .
+\]
+Then
+\begin{equation}
+       \mathcal R_i=c_3 S(z_i)+O(d^{-c}),\quad
+       \nabla_{Z_i}\mathcal R_i=c_3\nabla S(z_i)+O(d^{-c}).
+                                                     \label{eq:shelltest}
+\end{equation}
+These tests also hold in any fixed inverse-power
+neighborhood of the interior path with a possible
+decrease of the savings.
+
+\paragraph{Justification and uniformity.}
+Here are the changes to the local fit and reduced-path
+lemmas of \cite{seq}, with the arbitrary residual
+Hessian as in \cite[section on empirical quantities]{clean}.
+\begin{enumerate}
+\item The sample frames in \cite{sample} hold for
+the high matrices of the full bank at arbitrary
+logarithmic scaled movements. Restriction preserves
+these bounds. For the low matrix we use that typical
+rows move by $o(1)$ in scaled coordinates, while
+the exceptional Gaussian tail absorbs fixed
+logarithmic powers. This follows first on the
+Gaussian paths and then with any uniformly $o(1)$
+scaled row error in the continuation. For the low
+frame each removed row has squared length $O(1/M)$,
+so even $d^\chi$ such rows cost $o(1)$. The weighted
+low derivative estimate uses bounded moments on
+typical rows and logarithmic powers times the Gaussian
+tail on the rest, exactly as in \cite{sample}. The
+reference movements below $N^{1/8}$ are $o(1)$.
+For the signal test against $Y_0$, use the
+centered-label estimate of \cite{first}. Its cubic
+is the present $Q$, with no other dependence on the
+positions of the bits; the even part pairs to zero
+in population. The linear part is removed empirically.
+The low residual in the trial fit
+$(c_3 S/\sigma^2,0,c_3\sqrt m\,\ell)$ uses
+$\E\zeta S(\zeta)=0$. Removing the shell costs
+$\pl d^\chi/\sqrt M$ in this equation since each
+$|S|$ is logarithmically bounded at the cutoff.
+This is negligible even compared with the allowance
+$\sqrt m d^{-c}$. The low target has norm at most
+$O(b/\sqrt M)=O(\sqrt m\,d^{-\alpha})$.
+The old gradient at the center before testing the
+bulk correction is $O(b\sqrt{d/n}\,\poly)$ in scaled
+units by stationarity. Its Hessian includes the
+residual second derivative; the empirical Hessian
+differs by $o(1)$ from the positive population one,
+by the estimates in \cite{clean}. The mixed block
+has norm at most $d^{-0.48}$ up to a constant, by
+the high stack test at the center. Thus the same
+Schur complement has a bounded inverse. In particular
+$|V|\pl b\sqrt{d/n}+d^{-0.48}|U|+M^{-1/2}|p_0|$.
+\item In the mean and individual path comparisons
+of \cite[lemma on reduced paths]{seq}, the Lipschitz
+bounds on $S,\nabla S$ use
+$\|\nabla^j S\|\lesssim h_0^{3-j}$ on unit
+neighborhoods. Here $\int h_0^4\,d\tau=O(1)$, also
+on adjoining a final zero-field interval to $\tau=1$.
+The mean Euclidean error allowance is
+$\sqrt m d^{-c}$, and removal of one more row costs
+$\pl d^{-0.48}$ in the retained fit and restricted
+velocity. Hence Gronwall in the differential bounds
+of \eqref{eq:profile} gives the same allowance in the
+mean comparison and an inverse-power omission error.
+To use a test independent of a given initial row,
+omit that row before constructing the interior list
+and apply the shell cutoff in initial norm separately
+to every other row. Thus the held-out initial row
+is independent of this restricted path given the
+sample, without conditioning on its membership.
+This applies also when the held-out row itself
+belongs to the shell. Use broad stops depending only
+on retained rows as in \cite{seq}. On restoring one
+interior row, the zeroth order self-test contributes
+$(\sigma^2+O(d^{-0.48}))U_i$ and the derivative tests
+cost $O(d^{-1/2}|U_i|)$, closing the coordinate
+estimates by the same rowwise comparison.
+No union over arbitrary collections of $d^\chi$ deleted
+indices is used in this argument. The choices of $B_*$,
+centers, integer switching times and an extra omission
+form a polynomial family. Fine polynomial time meshes
+suffice between switches by the fit differential.
+\item For a shell row there is no restored self-term.
+At its initial point, the tests of $H^\top U+T(V)$
+against $H_i$ and its first two scaled derivatives
+cost $\pl\sqrt m/b$, by the held-out tests in
+\cite{sample}. The tests of $p_0-c_3\sqrt m\,\ell$
+against $L_i$ and its first derivative cost $d^{-c}$.
+Taylor expansion to $3K$ costs fixed powers of $K$.
+The next directional derivatives are bounded by
+$C d^{-3/2}\sqrt m$ and $C d^{-1}M^{-1/2}\sqrt m$
+respectively, from the sixth sample moment bound.
+For the centered label and the deterministic low shift
+use their initial derivative tests through order two
+as in \cite{first}. More explicitly, in the former
+the empirical error, after scaling by $b$, in derivatives
+through order two at initialization is
+$\pl b/\sqrt n$ plus the correction for empirical
+projection as in that paper. For its continuation
+one can use the uniform physical first derivative
+error $\pl\sqrt{d/n}$, which costs
+$\pl b/\sqrt n$ in the scaled gradient, then integrate
+from the initial value. For the population test the
+Taylor expansion in the coordinates on $I$ starts
+at degree three, with the error from Gaussian replacement
+of the other coordinates bounded by $d^{-1/2}$ times
+fixed powers of $K,N$. This follows also by the
+replacement argument of Section~\ref{sec:transfer}.
+For the deterministic low shift the initial value
+and derivative approximations in \cite{first} and
+the second derivative bound just used suffice.
+This proves \eqref{eq:shelltest} on the path.
+Changes of the fitted test vectors on short segments
+are inverse polynomial by \eqref{eq:profile}.
+\end{enumerate}
+
+\subsection{Tests on a larger subspace}
+
+Put $\mathcal S=\mathcal S_0+\operatorname{span}
+\{w_i^0:i\in\Ex\}$. In bounded sets within $2d^{-0.44}$
+of this space let $D(w)=P_n\phi(w^\top X)$. For
+physical derivatives and interior rows we use
+\begin{align}
+  \|H D^{(l)}(w)\|&\lesssim d^{-0.44}
+                                  &&(0\le l\le2),\notag\\
+  \max_i\|\ip{H_i}{D^{(l)}(w)}_n\|&\lesssim d^{-0.88}
+                                  &&(0\le l\le1).
+                                                    \label{eq:tube}
+\end{align}
+Norms take a supremum over unit derivative directions.
+For the individual bounds an index may instead be
+a shell row moved at most $3K$ in scaled coordinates,
+provided the span omits that row. In the latter case
+we also need the same individual bounds with one
+scaled derivative on $H_i$.
+
+We detail the larger union in the tube argument of
+\cite{clean}. Condition on the sample and the prescribed
+spanning rows, omitting the tested rows. For every
+list of at most $2d^\chi$ indices one can mesh the
+bounded part of its span with $I$ at inverse-polynomial
+scale with total log cardinality $O(d^\chi N)$
+including all index choices. At each mesh point
+the physical order-$l$ derivatives are covered by
+bounded coefficient balls on the $O(d^l)$ tests
+$P_n[\phi^{(l)}(w^\top X)\chi_S(X)]$, $|S|\le l$.
+Their operator norm is bounded by the empirical
+Walsh frame through degree two. In the Gaussian
+held-out tests of \cite[section on events for one
+sample]{sample}, replace the moment order comparable
+to $N$ by a power of two near $d^{2\chi}$.
+The test bound $b^{-1}$ now loses at most
+$d^{C\chi}$ for a fixed $C$: each of a fixed
+number of iterations of the Gaussian norm moment
+inequality costs at most $C' d^{2\chi}$, with the
+same last derivative operator estimate at a fixed
+order. This gives tails $\exp(-c d^{2\chi})$ after
+a constant-factor enlargement. Thus each initial
+test vector has norm at most $C d^{l/2+C\chi}/b$,
+including a fixed number of scaled derivatives on
+the tested row. For the order-zero row stacked
+over all tested indices the covariance bound
+$O(b^{-2})$ in operator norm from \cite{sample}
+is unchanged. Truncate at the individual bound
+and apply matrix Bernstein to the independent
+outer products with this same failure probability.
+The stack bound is at most
+$C d^{C'\chi}(\sqrt m+d^{l/2})/b$.
+Restricting to the actual interior only decreases
+the stack norm.
+
+These bounds on the span give the estimates on
+the tube as in \cite{clean}. To see the slack,
+changes of the interior stack cost $\pl d^{-0.48}$
+by the scaled derivative stack, and the estimate on
+the span is $O(d^{-0.47})$. Individual changes to
+the tested row through $3K$ cost at most fixed powers
+of $K$ on the initial derivative tests through order
+two and a third-order remainder. With derivative
+order $l$ in $w$, directional derivatives of order
+$j\le3$ in the scaled test argument have norm
+$O(d^{-j/2})$ by Cauchy--Schwarz and the sample
+moment bounds. Thus the individual test on the
+span costs $O(d^{-0.97})$ for $l\le1$, and
+$O(d^{-0.47})$ for $l=2$, also with one scaled
+derivative left free by Taylor expansion to the
+same total order in the tested row. For the changes
+in $w$ use the first-order Taylor formula with
+remainder $O(d^{-0.88})$, using the $l=2$ test
+in its linear term when $l=1$. This proves
+\eqref{eq:tube}. All nets can be filled using the
+uniform norm bounds through three physical derivatives.
+Individual test estimates between two different shell
+rows thus also hold while both have moved at most $3K$
+in scaled norm.
+
+\subsection{Damping and integral control of the interior}
+\label{sec:damping}
+
+Let $\mathfrak a$ be the scaled interior readout,
+$W=b(\Omega-\Oldfit)$ for the currently assigned rows,
+and define
+\[
+ E_b=\mathfrak a-U,\qquad E_o=W-V,\qquad
+ E_p=p-p_0,\quad p=b B\Gm\,\pi_n(F-Y).
+\]
+Let $D_{\rm ext}$ be the actual output of the shell
+and of the rows of $B_*$ not yet assigned. Set
+\begin{align*}
+ \mathcal T&=T(W)-T(V)+bP_n D_{\rm ext},\\
+ \mathcal C&=C(W)-C(V)+b B^{-1}\pi_n D_{\rm ext},\\
+ J&=1+b\sum_{i\ {\rm external}} j_i .
+\end{align*}
+We interpolate linearly in the original parameters.
+Errors from evaluating the physical ODE at interpolated
+parameters can be bounded by $d^{-90}$ in our equations.
+Indeed the loss decreases on a ball of radius $d^{12}$
+through time $d^2$, by the same polynomial derivative
+bounds through two orders ($d^{60}$ suffices) and
+length bound from descent as in \cite{seq}. The length
+is at most the square root of twice elapsed time times
+initial loss, up to an inessential factor, and the step
+bound absorbs the polynomial scalings and derivatives.
+
+For most of this subsection we allow $J\le b d^{2\chi}$
+and
+\begin{equation}
+       \int J\,dt\le d^{2.04},\qquad
+       \int J^2\,dt\le d^{3.04}.                      \label{eq:load}
+\end{equation}
+This follows for the past from Section~\ref{sec:past}
+and Cauchy--Schwarz, absorbing constants and bounded
+logarithmic intervals. For the future before $K$ provisionally
+impose $b j_i\le K^5$ for the shell, and $|Z_i-Z_i^0|\le3K$,
+with the assigned list in the same small neighborhood
+and tube as in the history. In particular \eqref{eq:load}
+holds. On the short transitions of the past we use
+$J=b d^{2\chi}$ to cover the old motion also.
+Below we also permit the first few units of the
+future comparison with a fixed large multiplier on
+the $K^5$ allowance.
+
+Subtracting the fit as in \cite[section on joint
+transition equations]{clean} gives
+\begin{align}
+  J_0 E_p&=L^\top E_b+\mathcal C,\notag\\
+  \dot E_b&=-HH^\top E_b-L E_p-H\mathcal T-\dot U,\notag\\
+  J_0\dot E_p&=-L^\top L E_p-L^\top(HH^\top E_b+
+                H\mathcal T+\dot U)+\dot L^\top E_b+
+                \dot{\mathcal C}.                    \label{eq:fast}
+\end{align}
+Dots denote physical time. Use the provisional
+bounds $|E_b|+|E_p|\le d^{1.10}$,
+$|E_b|_\infty\le d^{0.73}$ and inverse-power
+Frobenius distance from $\Zr$.
+With $J_o=J+|E_o|$ we obtain
+\begin{align}
+ |H\mathcal T|&\lesssim d^{-0.44}J_o,\qquad
+ |H\mathcal T|_\infty\lesssim d^{-0.88}J_o,\notag\\
+ |\mathcal C|+|\dot{\mathcal C}|&\lesssim
+        M^{-1/2}(J_o+|E_b|+|E_p|+|\dot V|)
+                                                        \label{eq:force}\\
+ |Z'-\Velo(Z)|&\pl
+ (1+|E_b|_\infty)(|E_b|+|E_p|+d^{-0.48}J_o)+d^{-70}.
+                                                        \label{eq:vel}
+\end{align}
+Here $'$ denotes $\tau$ derivative. Use \eqref{eq:tube}
+integrated on the segment between the actual and fitted
+old parameters. The endpoint at $V$ is within $d^{-0.96}$
+of the center. For the low derivative use the old
+gradient equations after subtracting stationarity of
+the fit, which bound $|\dot W|$ by
+$C(J_o+|E_b|+|E_p|)$ on bounded sets. In a short
+transition use bounded physical velocities and the
+enlarged $J$ instead. In \eqref{eq:vel} the additional
+high test uses the first derivative stack against
+$H^\top E_b+\mathcal T$. The low test uses the
+weighted first derivative stack against $E_p$.
+The term from changing just the multiplier of the
+fitted test uses $\max_i|\nabla G(Z_i)|\pl1$.
+In particular
+$|\dot Z|\pl d^{-2}(\sqrt m+d^{1.83})$, so by the
+differential bounds
+\[
+                |\dot U|+|\dot V|+\|\dot L\|\le d^{-0.15}.
+\]
+
+On the main intervals the old projected Hessian is
+bounded below at the center, and remains so in the
+small fixed ball. The empirical bound follows from
+\cite{clean}: the fixed-label tests through two
+derivatives and products of two first derivatives
+have uniform error $\pl\sqrt{d/n}$ by a net of
+log size $O(d\log d)$, Bernstein and the sample moment
+bounds. For a label with its population linear part
+subtracted, truncate that linear part at $N^2$, at
+negligible cost by the subgaussian tail. The other
+interior high output has norm
+$O((|U|+|E_b|)/b)=o(1)$ and the scaled low multiplier
+has negligible Hessian cost. Place the full external
+term on the right of the old equation. By
+\eqref{eq:tube}, the fit subtraction and convexity
+then give, with positive constants $c,C$,
+\[
+ \frac{d|E_o|}{dt}\le-c|E_o|+
+       C(J+d^{-0.44}|E_b|+M^{-1/2}|E_p|+d^{-0.15}).
+\]
+The rough $J$ bound here uses only the norm of the
+external output times $b$. In a short transition one
+simply has $|E_o|\lesssim J$.
+
+Write $q_0=\sqrt M|J_0^{1/2}E_p|\asymp |E_p|$.
+Equations \eqref{eq:fast} and \eqref{eq:force} imply
+\begin{align*}
+ \dot q_0&\le M[-c q_0+
+       C(d^{-0.14}(1+|E_b|)+d^{-0.44}J_o)],\\
+ \frac{d|E_b|}{dt}&\le -c|E_b|+
+                   C(q_0+d^{-0.44}J_o+d^{-0.15}),\\
+ \frac{d|E_b|_\infty}{dt}&\le -c|E_b|_\infty+
+     C(d^{-0.48}|E_b|+M^{-1/2}q_0+
+                           d^{-0.88}J_o+d^{-0.15}).
+\end{align*}
+For the first inequality use
+$L^\top HH^\top E_b=\sigma^2(J_0 E_p-\mathcal C)
++O(d^{-0.48}|E_b|)$. The term $M^{-1/2}|E_p|$
+inside the forcing is absorbed. Norm derivative
+inequalities here and below can be interpreted by
+upper right derivatives.
+
+At a switch the multiplier $p$ itself is unchanged.
+$U,p_0$ can jump by $\pl\sqrt m$ and $U$ by
+logarithmic powers per coordinate. $E_o$ on the
+new list can start at $O(b)$, which suffices.
+At $t_{\rm in}$ use the initial transient of
+\cite[section on putting the episodes together]{seq}
+and \cite{first}: with all rows in the fit and no
+old list, the scaled input list is within an inverse
+power of its initial list in Frobenius norm, the
+scaled readout and multiplier errors from that
+fit are inverse polynomial, and the individual fitted
+readouts have logarithmic size in scaled units.
+Removing $B_*\cup\Ex$ from this fit costs
+$\pl d^\chi d^{-0.48}$ in retained equations by the
+high Gram column and low row estimates. The bounded
+inverse gives the initial errors for the interior
+fit. This invocation of the transient is legitimate
+for bounded labels by the same argument as in
+\cite{seq}. The reduced interior movement up to that
+time is inverse polynomial in Frobenius norm by
+\eqref{eq:profile}.
+
+For use in the shell comparison we give the integrated
+forms of the bounds. There is a nonnegative envelope
+$J_1$, with
+\[
+  \|J_1\|_\infty\le b d^{3\chi},\qquad
+  \int J_1\,dt\le d^{2.05},\qquad
+  \int J_1^2\,dt\le d^{3.05},
+\]
+such that
+\begin{align}
+ |E_o|&\lesssim J_1,\qquad
+ |E_b|+|E_p|\lesssim d^{-c}+d^{-0.44}J_1,\notag\\
+ |E_b|_\infty&\lesssim d^{-c}+d^{-0.88}J_1 .
+                                                   \label{eq:fastenv}
+\end{align}
+Indeed include in $J$ pulses of height $C b$ during
+one time unit before and after every switch (or
+a one-sided pulse at an endpoint). Integrate the
+three damped inequalities and the old inequality.
+Each integration uses a kernel bounded by a constant
+times $a e^{-ca t}\mathbf1_{t\ge0}$ with $a=1$ or
+$M$. For a jump use a decaying exponential from
+the jump time, placing its cost in $J_1$. The
+\emph{factors} $d^{-0.44}$ and $d^{-0.88}$ allow
+the quoted jumps since $b d^{-0.44}=d^{1.06}$
+and $b d^{-0.88}=d^{0.62}$. For a direct verification
+divide the old, sum and maximum estimates by
+$1,d^{-0.44},d^{-0.88}$ respectively for the portion
+driven by these loads. After this division the
+couplings from the old bound to $q_0$ and the bulk,
+and from $q_0$ to the bulk, are bounded, and the
+reverse couplings are inverse polynomial. The
+maximum bound uses only earlier bounds. Thus
+iterating the integral inequalities gives kernels
+of bounded total mass, also after weighting by
+$e^{c't}$ for small $c'>0$, by a geometric series.
+For initial and additive inverse-power errors use
+the same argument without division. A bounded number
+of restarts preserves these properties. Taking the
+sum of the load envelopes, including $J$, gives the
+claimed bounds by Young's inequality. In particular,
+on an interval of logarithmic length ending with
+$J\le d^{\chi+o(1)}$ throughout, the envelopes at the
+end are $O(d^{\chi+o(1)})$ if the length constant is large
+enough. A nondecreasing future upper bound for $J$
+may be used directly in \eqref{eq:fastenv} up to
+constants, adding the decaying initial errors.
+
+These estimates improve the provisional fast stops.
+The extra cost in \eqref{eq:vel} integrated in $\tau$
+is inverse polynomial, since
+\[
+   d^{-2}\int(d^{-0.44}J_1+
+                     d^{-1.32}J_1^2)\,dt=o(d^{-0.2}).
+\]
+Gronwall with \eqref{eq:profile} gives inverse-power
+Frobenius tracking of $\Zr$. In these statements and
+the subsequent continuation, take the neighborhood
+power smaller than the established savings, so the
+bounds hold strictly at a putative first exit.
+At observation this proves the old parameter estimate.
+Thereafter while $b j_i\le C K^5$ on the shell, the
+old displacement from the center is bounded by
+$(d^{0.54}+O(d^\chi K^5))/b$, improving both the
+small ball and the tube conditions. The interior high
+prediction has negligible norm by its population
+frame and the bound on $\mathfrak a/b$. The external
+output is now negligible as well. The empirical linear
+coefficient is
+$\pi_nY+B^{-1}\Gm^{-1}p/b$. Its difference from the
+population linear coefficient is negligible, using
+\eqref{eq:profile} for interior features and the
+bounded-parameter estimates for the other rows.
+These bounds prove the prediction conclusions
+subject to the shell continuation.
+
+\subsection{Actual shell paths}
+
+Set $A_i=b a_i$ here only, and keep all derivatives
+with respect to the full $Z_i$. Separating the self-term,
+the equations for each shell row have the form
+\begin{align}
+       \dot A_i&=c_3 S(z_i)-\sigma^2 A_i+e^a_i,
+              \notag\\
+       Z_i'&=A_i(c_3\nabla S(z_i)+e^w_i)+O(d^{-70}),
+                                                    \label{eq:shsys}\\
+ |e^a_i|+|e^w_i|&\lesssim
+         d^{-c}+ d^{-0.88}J_1+d^{-0.48}|A_i| .        \notag
+\end{align}
+Use $|\Delta Z_i|\le 3K$ about initialization.
+The prime is a $\tau$ derivative and the dot a physical
+one. For \eqref{eq:shsys} take \eqref{eq:shelltest}
+and subtract the interior errors, the change of old
+parameters, the other external rows and the self-term.
+The interior high test and its derivative against
+$E_b$ cost $O(d^{-0.47}|E_b|)$ by the high Gram
+and derivative stacks at the interior plus this row.
+The logarithmic-movement stack proof in \cite{sample}
+applies to these tests up to $3K$: Taylor expansion
+uses only fixed orders with power savings, and $K$
+is a sufficiently small fixed power. Alternatively
+use the initial off-diagonal column and the individual
+scaled derivative norm $O(d^{-1/2})$ for the additional
+move. The low tests cost $O(M^{-1/2}|E_p|)$.
+The old and other external tests use the individual
+bound in \eqref{eq:tube} on a span excluding the
+tested row. This exclusion is why the narrower tube
+about $\mathcal S_0$ was specified in the history.
+For future times through $K$ the same exclusion holds
+by the old estimate just proved. For the self-term
+use the diagonal Gram error and the single-row
+derivative bound. The resulting estimates give the
+display even during a transition by using the larger
+load there. Errors from interpolation in the input
+equation may be treated as additive even at $A_i=0$.
+
+Scalar damping now implies
+\[
+       |A_i|\lesssim K^3+d^{-0.88}J_2,\qquad
+        |Z_i'|\lesssim K^5+K^3 d^{-0.88}J_2+
+                                    d^{-1.76}J_2^2 ,
+\]
+where $J_2$ includes $J_1$ and one additional
+exponential convolution of the same size. To estimate
+the tracking error of $A_i$ from $(c_3/\sigma^2)S(z_i)$
+in $L^1(d\tau)$, use its differential equation
+on each piece. The forcing $e^a_i$ costs an inverse
+power since
+$d^{-2-0.88}\int J_2\,dt\le d^{-0.83}$.
+Differentiating the center costs at most
+\[
+       C d^{-2}\left(K^3+K^2\int|Z_i'|\,d\tau\right)
+\]
+including jumps of $S$ and the initial value, also
+inverse polynomial. In the input equation the
+multipliers of $e^w_i$ cost at most a constant times
+\[
+   K^3 d^{-c}+K^6 d^{-0.48}
+        +d^{-2}\int(K^3 d^{-0.88}J_2+
+                         d^{-1.76}J_2^2)\,dt .
+\]
+Thus the integrated error from replacing the shell
+velocity by $\kappa S\nabla S$ is inverse polynomial,
+including for the coordinates outside $I$ where this
+velocity is zero. The factors $K$ here and in the
+readout tracking estimate are absorbed by the choice
+of $\rho$. Conversion to $v$ gives \eqref{eq:pert},
+with any discrepancy over a short transition handled
+by its duration. In particular a Gronwall estimate
+for the shell all the way to $K$ was not used.
+
+At observation the final low-load interval ensures
+that in \eqref{eq:shsys} and \eqref{eq:fastenv} the
+earlier large loads have decayed. Thus the same
+tracking bounds for the readout error hold pointwise
+to inverse powers. Indeed apply scalar damping on
+the latter half of that interval, where all the loads
+in $J_2$ are at most $d^{\chi+o(1)}$, $S$ has no jump and its
+physical derivative is $O(K^7/d^2)$ up to constants.
+At the initial observation use the initial fitted
+readout estimate instead. Under the provisional
+future conditions $J\lesssim d^\chi K^5$, so we have
+$|A_i|\lesssim K^3$, $|\dot A_i|\lesssim K^3$,
+$|\dot w_i|\lesssim K^5 d^{-5/2}$ and the same
+pointwise tracking by damping. This improves the
+$K^5$ bound on $b j_i$. The off-$I$ estimate and
+$|z_i|\le K$ close the $3K$ displacement stop
+and prove \eqref{eq:read}. At a hit we also have
+\begin{equation}
+ |E_b|+|E_p|+|E_o|+|Z-\Zr|\le d^{-c}.
+                                                    \label{eq:hitfit}
+\end{equation}
+For the old term in this last estimate use
+the old damping inequality with the sharper external
+forcing $O(d^{-0.88}J)$ in place of $O(J)$.
+Indeed at the unperturbed old center the derivative
+test against a shell row is $O(d^{-0.88})$ by
+\eqref{eq:tube} for an individual row. Changing
+to the actual old list costs $O(|W|/b)$, which
+is absorbed in damping or in $d^{-0.96}J$ from
+$V$. The required smallness holds after the final
+relaxation interval, including through $K$.
+For $Q=0$, $S=0$ on the final interval. The same
+integrals apply through $\tau=1$ and show that all
+shell rows move by inverse powers in scaled units
+from observation. Thus there is no hit in this case,
+completing Lemma~\ref{lem:comparison}. \hfill$\square$

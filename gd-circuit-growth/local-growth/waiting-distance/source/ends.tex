@@ -1,0 +1,56 @@
+
+\section{Smaller and larger radii}
+
+\subsection{Smaller than the critical radius}
+
+Suppose $R\to0$. We first bound the nonlinear contributions in \eqref{eq:increment}. For each integer $2\le j<2k$ and row weights $W_i$ with bounded moments of every fixed order,
+\begin{equation}
+             \mavg |W_i|\,|u_i|^j=o(\power).        \label{eq:middle}
+\end{equation}
+Indeed $\|u\|_{L^2(\mavg)}\le a$ and $\|u\|_{L^{2k}(\mavg)}\le R$. Interpolate at $j(1+\delta)$ with a sufficiently small fixed $\delta>0$ to absorb $W_i$ by H\"older. The resulting bound is $O(a^b R^{j-b})$, where
+\[
+                  b=\frac{2k/(1+\delta)-j}{k-1}.
+\]
+At $\delta=0$ one has $2kb+j-b>2k$ since $j<2k$, and this remains true at sufficiently small $\delta$. Splitting at $a=R^{2k}$ proves \eqref{eq:middle}: for $a\le R^{2k}$ substitute that upper bound, and otherwise divide by $a$ and use $R^{2k}\le a\le R$ according to the sign of $b-1$.
+
+By \eqref{eq:jets} and \eqref{eq:middle},
+\begin{align}
+       2\mavg\xi_i T_i(u_i)
+            &=\frac2\kappa\mavg\ip{X_i^0}{u_i}+o(\power),
+                 \qquad X_i^0=V X_0(G_i),\notag\\
+       \mavg T_i(u_i)^2
+            &=\mavg Q(V^\top u_i)^2+o(\power).       \label{eq:scores2}
+\end{align}
+The linear replacement uses Cauchy--Schwarz with $\|u\|_{L^2}\le a$. The top squared test has error $O(d^{-c})R^{2k}$. Completing the square in the $v_i'$ gives the sum of the two displayed leading terms as an upper bound up to $o(\power)$.
+
+Split off $I=\{i:|u_i|>\sqrt R\}$ and call the fraction of the $p$th power budget used on these rows $x^p$, counting just the input moves. The cardinality fraction tends to zero, so the linear term on $I$ is $o(a)$ by uniform integrability of the squared velocities. On its complement the nonlinear term is at most $C R^{k-1}a^2=o(\power)$. The nonlinear term on $I$ is at most $\lambda^2R^{2k}x^{2k}$ by the same norm inequality as in \eqref{eq:budgets}. The linear term on the complement is bounded by
+$2(v_{\qdual}+o(1))a(1-x^p)^{1/p}/\kappa$
+by H\"older. All empirical moment estimates used with varying exponents follow by truncation and uniform continuity on compact intervals of exponents, followed by the fixed higher moment bounds. This proves the upper bound in \eqref{eq:small}.
+
+For a lower bound spend input length $x s$ on one row in the direction of a maximizer and distribute the rest on the other rows using $u_i$ proportional to
+\[
+            X_i^0 |X_i^0|^{\qdual-2}.
+\]
+Use zero at a zero velocity. One may first set this vector to zero at velocities above a fixed large cutoff. Normalize to empirical $L^p$ norm $a(1-x^p)^{1/p}$ on the full list with the exceptional row omitted. This achieves the linear bound up to an arbitrarily small constant times $a$ by taking the cutoff large. The distributed moves have $|u_i|\le C a$ for fixed cutoff. Set $v_i'=T_i(u_i)$ on the single row and zero on all others before low correction. This gives the full one-row nonlinear term by \eqref{eq:jets}. The omitted distributed squared score is $o(\power)$ by \eqref{eq:middle} and the bound on their lengths.
+
+Here are details of compensation, since a low residual merely tending to zero can exceed the desired gain. Use the low map of \cite{tangent}, normalized as in Section 4 by $\sqrt{d^j/m}$ at degree $j$, in the relevant objective. The starting stack of normalized low columns has bounded operator norm and its adjoint is bounded below. On the distributed rows its change in operator norm is $O(a)$, by integrating the scaled derivative stack along the segment. That derivative stack has bounded norm on these segments by the refinement for typical displacements in \cite[High and low stacks]{sample} as used in \cite{tangent}: the typical shifts from initialization in scaled units are uniformly $o(1)$, and exceptional rows have logarithmic shifts on a Gaussian tail with probability smaller than every inverse logarithm. At the present observation the exceptional set can be taken as $|G_i|>N^\delta$ for sufficiently small fixed $\delta>0$ by \cite[Movement of the surviving list]{phase}. Removing one normalized column costs $O(\sqrt{d^{k-2}/m})$ by the single-row bound. Therefore the distributed rows still give a bounded right inverse.
+
+The normalized change on the distributed rows costs $O(a\rho)$ using the current readouts. The one-row contribution costs $O(d^{-c}\rho)$ since its physical readout is $O(\rho)$ by \eqref{eq:jets}. We can restore the old low prediction by a readout change of norm $O((a+d^{-c})\rho)$. Its squared cost divided by $\rho^2$ is $o(\power)$. The square completion in \eqref{eq:increment} therefore loses $o(\power)$ by Cauchy--Schwarz. All readout changes have Euclidean norm $O(\rho)=o(s)$ by the restriction on $R^{-1}$. The construction can spend a factor $1-o(1)$ of the stated input lengths to leave slack for them. Let the fixed cutoff grow after taking large dimension. This proves \eqref{eq:small}.
+
+\subsection{Larger than the critical radius}
+
+Suppose $R\to\infty$ but $s=R\scrit=o(1)$. Here precision relative to $s^{2k}=\rho^2R^{2k}$ suffices. We give the details since a dimension-dependent error at a fixed power could be too large for slowly growing $R$.
+
+The input changes from initialization have $\ell^{2k}$ norm at most $s+o(\scrit)$ by \eqref{eq:start}. Thus the projected Gram and old tangent estimates of \cite{phase} still have $o(1)$ errors, in either objective. For the list of projected tests against the reference residual, the leading term at index $i$ is
+\[
+       c_k Q\left(V^\top(w_i'-w_i^0)\right),
+\]
+and the vector error has length $o(s^k)$. Indeed in the expansion at initialization of \cite[High components]{critical}, each degree $j<k$ has length at most $C\rho(1+R)^j$ by H\"older using the Gaussian derivative moments and the $2k$th movement bound. The degree-$k$ approximation incurs inverse-power relative scale error $O(d^{-c}s^k)$. The activation remainder costs $O(s^{k+1})$ in the list norm. For the empirical inner product use H\"older with the bounded empirical $2k$ moment of a directional form and the bounded empirical moment of order $2k/(k-1)$ of the fixed reference residual. The latter follows by the law of large numbers and uniformly bounded higher moments. This avoids a logarithmic multiplier on $s^{k+1}$. The correction from the fixed residual's empirical low projection costs $O(d^{-c}\rho)$ by the same column bound.
+
+Repeating the quadratic estimate \eqref{eq:reference} in physical units gives an upper bound $(\kappa\lambda^2+o(1))s^{2k}$ on the unnormalized gain. Explicitly, for total bulk readout length $b'$ the upper bound from the high score and Gram after absorbing the old cross term is
+\[
+      2(c_k\lambda+o(1))s^k b'-(\sigma^2-o(1))(b')^2+o(s^{2k}).
+\]
+The old gradient is $o(s^k)$ and old curvature is positive. The starting improvements from reference are $O(\rho^2)=o(s^{2k})$. Optimize in $b'$.
+
+For attainment move one row nearly $s$ in a maximizing direction and give it the best leading readout $c_k Q(e_*)s^k/\sigma^2$. Keep other inputs unchanged. The needed normalized low correction on the other rows is $o(s^k)$, by their bounded normalized right inverse and the one-row bound. Hence all readout changes cost $O(s^k)=o(s)$, and the leading quadratic bound is attained. This proves Theorem~\ref{th:opt}.

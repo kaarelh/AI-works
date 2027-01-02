@@ -1,0 +1,154 @@
+\section{The optimum on the training examples}
+\label{sec:sample}
+
+For labels uniformly bounded almost surely with
+conditional mean $f$, denote by $\mathcal R(F)$
+the loss $\E(F(X)-Y)^2$ and by $\mathcal R_n(F)$
+its raw empirical average. Both include label
+noise. The hypotheses on the odd part of $f$
+are unchanged. Let $V$ denote the right side
+of \eqref{eq:value} without the $o(1)$ term,
+plus $\E\operatorname{Var}(Y\mid X)$.
+
+\begin{theorem}\label{th:sample}
+If the bank is independent of the iid data and
+\[
+              \frac{n}{m d r^2}\longrightarrow\infty ,
+\]
+the minimum empirical loss is $V+o_{\Pp}(1)$.
+Every predictor within $o_{\Pp}(1)$ of that
+empirical infimum has test loss $V+o_{\Pp}(1)$
+as well. This holds simultaneously over the
+states in Theorem~\ref{th:value}, which can
+depend on the examples.
+\end{theorem}
+
+We do not claim two-sided uniform convergence
+for the unbounded squared losses over all
+moves. The proof needs a lower bound uniform
+over moves and an upper bound on a particular
+construction.
+
+\begin{proof}
+Let $D=1+|b|+|a_{\rm old}|$ where the last
+term is the Euclidean norm of the old readouts.
+The proof using \eqref{eq:dec} gave the
+population coercivity estimate
+\begin{equation}
+               D\le C(1+\sqrt{\mathcal R(F)})
+                                                      \label{eq:coercive}
+\end{equation}
+by the same absorption, now retaining the
+population error term. Put $B=1+\sqrt{\mathcal R(F)}$.
+We prove on the high-probability bank events
+that uniformly in these predictors
+\begin{equation}
+  \mathcal R_n(F)\ge
+          \mathcal R(F)-o_{\Pp}(1) B^2 .
+                                                    \label{eq:loweremp}
+\end{equation}
+
+First consider the normalized errors
+$Z_F=(F(X)-Y)/B$ on fresh data. Their squares
+are uniformly integrable in the asymptotic
+sense needed below. To see this, the projection
+$P_{l+2}(F/B)$ differs by $o(1)$ in second
+norm from the corresponding projection of
+the unshifted bulk plus the old part, by
+\eqref{eq:dec} and \eqref{eq:coercive}.
+For any fixed odd $J>l$ the unshifted bulk
+above and including $J$ has second norm at
+most $C\sigma_J+o(1)$ after normalization,
+by the initial Gram estimate at $J$.
+Here $\sigma_J^2$ removes all odd Hermite
+orders below $J$ and tends to zero by Parseval.
+The normalized old part has bounded sup norm
+and differs by $o(1)$ in second norm from a
+bounded function on $I$. Thus for any fixed
+large $J>|I|+l$ we may write $Z_F$ as a
+polynomial in the signs of degree at most
+$J$ with bounded second norm, plus a bounded
+label term and a remainder of second norm
+at most $C\sigma_J+o(1)$. The polynomial
+has bounded fourth moment for fixed $J$ by
+hypercontractivity. Consequently
+\[
+   \sup_F \E[Z_F^2-\min(Z_F^2,K^2)]
+\]
+can be made arbitrarily small with high
+probability by choosing first $J$ and then
+$K$ fixed sufficiently large. For example
+use that the distance of a real value to
+$[-K/2,K/2]$ is 1-Lipschitz and controls its
+absolute value above $K$ up to a factor two.
+
+For fixed $K$, the clipped squares concentrate
+uniformly. Here are details of the complexity
+bound conditional on the bank. By
+\eqref{eq:coercive} it suffices to allow all
+bulk readouts of norm at most $C$, each
+increment from initialization of norm at most
+$2r$, a bounded number of bounded old neurons,
+and labels multiplied by scalars in $[-1,1]$.
+The Rademacher average of these normalized
+functions is
+\[
+       O\left(\sqrt{m/n}+r\sqrt{md/n}
+                                +\sqrt{d/n}\right).
+\]
+Indeed the unshifted bank uses Euclidean
+duality on bounded features. For the increment
+at row $i$, use the supremum of the absolute
+Rademacher average over that row's ball.
+Its expectation is $O(r\sqrt{d/n})$ by
+contraction with the 1-Lipschitz maps
+$t\mapsto \phi((w_i^0)^\top X_j+t)
+-\phi((w_i^0)^\top X_j)$ on the sample, then
+Euclidean duality. Its second moment is
+$O(r^2d/n)$ as well by bounded differences
+in the random signs with summands bounded
+by $2r\sqrt d$. Sum the second moments and
+use Euclidean duality again. The old part
+uses ordinary contraction on a bounded ball,
+and the label term costs $O(1/\sqrt n)$.
+For these standard contraction and
+symmetrization inequalities see \cite{learn}.
+Here $dr^2$ and $mr^2$ both diverge.
+The displayed average therefore vanishes.
+Contraction with the $2K$-Lipschitz clipped
+square, symmetrization and Markov's inequality
+now give the uniform claim. Combining with
+the preceding tail bound and then letting
+the fixed tolerance go to zero proves
+\eqref{eq:loweremp}. In particular bounded
+empirical loss forces bounded test loss with
+high probability.
+
+For the reverse bound use the construction
+before any old indices are deleted, with
+the deterministic old templates included
+as additional features. It depends on the
+bank and independent auxiliary choices alone.
+Its population loss tends to the desired
+value up to vanishing error. For this one
+candidate per template the empirical loss
+also agrees to vanishing error by the same
+tail argument: use bounded concentration
+at fixed clipping and Markov on the expected
+tail. The proof above allows the additional
+bounded templates without removing bulk
+terms. A bounded number of deletions costs
+$o(1)$ even in sup norm. Replacing old
+templates by their actual positions costs
+$o(1)$ in empirical second norm uniformly,
+since $n/d\to\infty$ gives bounded empirical
+input covariance with high probability by
+a net and subgaussian concentration. The
+chosen shrinkage from $r$ to $R$ handles
+the current bulk centers for every state.
+The auxiliary choices can be discarded
+by existence. This proves the upper bound,
+and \eqref{eq:loweremp} and the population
+minimum then give the assertion for all
+empirical near minimizers.
+\end{proof}

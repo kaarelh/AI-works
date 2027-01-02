@@ -1,0 +1,188 @@
+\section{From the second record to the gain}
+\label{sec:gain}
+
+At the second record put $x=|w_I|$,
+$\theta=w_I/x$, and $y=\sqrt d\,x$. Orient
+the row by reversing both signs so that $B$
+is positive at the arriving direction. Its
+readout is
+\[
+       a=x^l(c_l B(e')/\sigma^2+o(1)).
+\]
+The initial outside component is within
+$o(d^{-0.44})$ of its original vector and has
+norm $1+o(1)$. As in \cite{success} compare
+the outside bits in the growing and old
+neurons to independent normal inputs, allowing
+all weights to use them. Use the \emph{same}
+projected loss as before, removing only
+the odd degrees below $k$. Subtract the
+translation $V/b$ from the old increment.
+
+\paragraph{Error bounds.}
+Through a small fixed radius the errors from
+the projected population gradient flow in
+these variables are bounded by
+\begin{equation}
+ |e_a|\lesssim x^l E_0,\qquad
+ |e_w|\lesssim x^{2l-1} E_0,\qquad
+ |e_o|\lesssim d^{-0.46}x^l+d^{-c}/b,\qquad
+ E_0=d^{-0.46}+d^{-c}/y+N^C/y^2 .                  \label{eq:e}
+\end{equation}
+Here $C$ can be taken independent of the
+second record exponent for a sufficiently
+large choice of that exponent. We detail
+the comparison with \cite[applying the growth
+estimate to training]{success}. For the
+response use Lemma~\ref{lem:response}.
+The held-out high test against $H^\top U+T(V)$
+has scaled Taylor coefficients at initialization
+at most $\pl\sqrt m/b_k$ through order
+$k-1$, and the order-$k$ directional remainder
+has the same bound by the empirical moment
+estimate. This term is already scaled, with
+no further $b/b_k$ factor. The low test
+against $p-p_\tau$ has coefficients of
+inverse-power size through order $k-2$
+and remainder coefficient at order $k-1$
+at most $\pl d^{-1/2}$. The normalized low test
+against $p_\tau$ uses the same remainder
+and its lower Taylor terms cost at most
+$O(N^C(1+y)^{k-2})$. These are the low
+bounds of that proof since $M$ and the
+level list are unchanged. In each case
+one may leave a scaled direction free,
+reducing the power of $y$ by one. Conversion
+to physical tests divides by $b$ and in
+derivatives multiplies also by $\sqrt d$.
+All these bounds are within \eqref{eq:e}
+since $l\ge k+2$. The logarithmic factors
+in inverse-power terms are absorbed at fixed
+threshold exponents. The coefficient of
+the last term in $E_0$ can use a power from
+the low polynomial at initialization, independent
+of the second threshold.
+
+The errors from the retained discrepancies are
+bounded in the physical test and its physical
+gradient by
+$C(d^{-0.44}|E_b|+M^{-1/2}|E_p|)/b$ by
+the tube and low estimates. The damped load
+is $O(1+b x^l)$ on this interval since $x$
+increases. For self pairings and the old
+increment from its fitted value use the
+sample-to-population bounds of \cite{success},
+with errors at most
+$C d^{-0.48}(|a|+|E_o|/b)$. Translating the
+old increment costs $O(|V|\,|E_o|/b^2)$.
+In the old equation subtract stationarity
+in \eqref{eq:fit}; changes in the high fit
+pairing cost $O(d^{-0.44}|U||E_o|/b^2)$,
+and the fitted translation and multiplier
+cost $O((|V|+M^{-1/2}|p|)|E_o|/b^2)$.
+The translation velocity costs $O(d^{-0.15}/b)$.
+These estimates give \eqref{eq:e} after
+multiplying fresh input tests by the readout
+where required.
+
+In the tube, Gaussian replacement in projected
+pairings through order two incurs $O(d^{-0.66})$
+as in \cite[projecting off several degrees]{success}.
+In testing the fixed residual $A$, however, use
+the Taylor expansion at signal zero through
+degree $l-1$, all of whose terms vanish.
+Gaussian replacement on the remainder thus
+costs $O(d^{-0.66}x^l)$ in value and
+$O(d^{-0.66}x^{l-1})$ in derivative. This is
+the extra cancellation needed for this
+slower clock.
+
+\paragraph{Growth.}
+The projected fresh column still tests against
+the old tangent at cost $O(x^{k-1})$, with
+derivative $O(x^{k-2})$. This estimate uses
+the projection at degree $k$, even though the
+response starts at $l$. By positive curvature
+and \eqref{eq:e}, the translated old deviation
+satisfies
+\[
+ D_o\lesssim x^{l+k-1}+d^{-0.46}x^l+d^{-c}/b.
+\]
+Indeed the force is $O(x^l(x^{k-1}+D_o))$
+and the $D_o$ term is absorbed in damping.
+In the new test the old change contributes
+$O((x^{k-1}+D_o)D_o)$, and in its gradient
+$O((x^{k-2}+D_o)D_o)$. These are higher
+order than the response and its derivative.
+
+Writing $v_*$ for the outside weight, $r=|v_*|$,
+$h_*=a/x^l$, $c(r)=|\E\phi^{(l)}(rG)|$,
+$V(r)=\|P\phi(rG)\|_2^2$, we obtain
+\begin{align*}
+  \dot a/x^l &=c(r)B(\theta)-V(r)h_*+O(x+E_0),\\
+  \dot x/x^{2l-1} &=l c(r) B(\theta)h_*+O(x+E_0),\\
+  \frac{\dif\theta}{\dif\log x}
+        &=l^{-1}\nabla_{\mathbb S}\log B(\theta)
+                                   +O(x+E_0),\qquad
+  \left|\frac{\dif v_*}{\dif x}\right|\lesssim x+E_0.
+\end{align*}
+Here the self column has bounded variance
+derivative and its signal derivative in the
+squared norm is $O(x)$. As in \cite{success},
+the readout ratio is damped at rate bounded
+below in physical time. The angular field
+contracts near the strict maximum. Thus
+$h_*$ stays positive and bounded, $\dot x$
+is comparable to $x^{2l-1}$,
+$r=1+O(x^2)+o(1)$ and
+$\theta=e'+O(x)+o(1)$. These estimates follow
+by continuation from the record, taking its
+exponent large enough for $E_0=o(1)$ uniformly.
+The same bounds give $|\dot a|\lesssim x^l$ and
+$|\dot w|\lesssim x^{2l-1}$ as used above.
+
+For the tube, let $p_*,p_o$ be perpendicular
+lengths outside the span of $I$ and the initial
+outside direction of the new row, for the
+winner and translated old list. The Gaussian
+problem preserves the zero perpendicular
+subspace. Projecting the old damping inequality
+and differentiating the fresh equation gives
+\[
+ p_o\lesssim x^{l+k-1}\sup p_*+d^{-0.46}x^l+d^{-c}/b,\qquad
+ \dot p_*\lesssim x^{2l}p_*+
+           x^l(x^{k-1}+D_o)p_o+x^{2l-1} E_0
+           +C x^l x^{k-1}D_o p_*.
+\]
+To see the cross terms, the derivative in the
+new outside variable of its pairing with the
+old column, differentiated once in the old
+outside weight at zero, is $O(x^{k-1})$ by
+the covariance expansion of \cite{success}.
+Variance derivatives preserve the power $k-1$.
+A bounded further old derivative costs
+$O(D_o)$ by Taylor expansion from zero old
+outside weight. The same argument with the
+perpendicular new component on the right gives
+the first inequality by damping. After division
+by speed the apparently large factor
+$x^{k-l}$ on $p_o$ is harmless:
+$x^{k-l}x^{l+k-1}=x^{2k-1}$,
+$x^{k-l}x^l=x^k$, and $1/b\le x^l$.
+Also $\int E_0\,\dif x=O(d^{-0.45})$
+on the stated interval. Integration gives
+$p_*,p_o=o(d^{-0.44})$, closing the tube.
+
+The time to $s$ is $O((N^{a_l}/\sqrt d)^{-\nu_l})$.
+The survivor bounds with the prescribed slack
+therefore persist through the delay. At $x=s$
+the new readout is $s^l(c_l B(e')/\sigma^2
++O(s)+o(1))$ by the same damping. The old
+change costs $O(D_o^2+s^l(s^{k-1}+D_o)D_o)$
+in projected loss. The bulk high output and
+the low prediction error vanish by the fast
+bounds and the low multiplier identity of
+\cite{success}, which uses the same low
+normalization and $|p|/b=o(1)$. Substitution
+in the projected squared loss gives the
+stated gain.

@@ -1,0 +1,314 @@
+\section{Random features under arbitrary small moves}
+\label{sec:frame}
+
+The next estimates explain how many small movements
+produce the deterministic term $M_k\nu$.
+They also control the random component of each predictor.
+All operators in this section use population second norm.
+A superscript $ {}^*$ denotes the Euclidean or Hilbert
+adjoint. Let
+\[
+       H b=\sum_i b_i\high Z(w_i^0).
+\]
+We include all $m$ rows. A desired sublist can be
+selected by setting the other coefficients to zero.
+
+\subsection{Covariance bounds}
+
+Here are details of the random matrix estimates to keep
+the normalization explicit. We use a trace version of
+matrix concentration. If independent positive matrices
+$X_i\preceq aI$ have $D=\sum_i\E X_i$,
+then for $s>0$
+\begin{equation}\label{eq:chernoff}
+ \Pp\left(\left\|\sum_i X_i\right\|_{\op}>s\right)
+ \le\frac{\gamma\exp(\gamma\|D\|_{\op})\tr D}{\exp(s/a)-1},
+                  \qquad\gamma=(e-1)/a .
+\end{equation}
+Indeed the trace Laplace bound \cite{tropp}, using
+$\exp(X_i/a)\preceq I+\gamma X_i$, gives
+$\E\tr(\exp(\sum_i X_i/a)-I)\le\tr(\exp(\gamma D)-I)$.
+Bound each eigenvalue on the right by
+$\gamma\exp(\gamma\|D\|_{\op})$
+times the corresponding eigenvalue of $D$. We use
+this also on the full cube, where the ambient dimension
+is exponential but traces are polynomial.
+
+Write $\rho=X^\top X'/d$ for two independent cube points.
+The kernel $\rho^t$ is diagonal on the characters. Its
+eigenvalue at $S$ is the probability that $t$ independent
+uniform coordinate draws have odd-count set $S$.
+On levels at least a fixed $l\ge1$ the eigenvalues are
+zero for $t<l$, at most $l! d^{-l}$ for $t=l$,
+and $O_l(d^{-l-1})$ for all $t>l$.
+Indeed for $l<t<2l+2$ fix one occurrence of $l$
+members of $S$ in at most $t^l$ ways. The remaining
+positive number of independent draws must give a
+prescribed parity pattern. Its probability is at most
+$1/d$ by conditioning on all but one of these draws.
+For $t\ge2l+2$ use
+$\E|\rho|^{2l+2}=O_l(d^{-l-1})$.
+
+For $j\ge0$ let $\mathcal W_j$ be the span of
+$\chi_S$ with $|S|\le j$ and $|S|\equiv j\bmod2$.
+For odd $l$ write $\high_l$ for projection on odd levels
+at least $l$. Denote by $D_{ij}^l$ the map taking
+$V\in\mathcal W_j$ to
+\[
+ \high_l\!\left[V\left(\phi^{(j)}((w_i^0)^\top X)-c_j\right)\right].
+\]
+Thus for $j=0,l=k$ these are the columns of $H$.
+Each map has operator norm bounded by a fixed constant.
+For $0\le j\le l$ we have
+\begin{equation}\label{eq:op}
+  \left\|\E D_{ij}^l(D_{ij}^l)^*\right\|_{\op}
+      \le C_l d^{j-l-\mathbf 1_{j=l}} .
+\end{equation}
+To see this, take $a_s$ to be the orthonormal
+Gaussian Hermite coefficients of $\phi^{(j)}$.
+Before the projections, the covariance kernel is
+\[
+ \sum_{\chi_S\in\mathcal W_j}\chi_S(X)\chi_S(X')
+                  \sum_{s\ge1} a_s^2\rho^s .
+\]
+For each size $b\le j$, the sum of character kernels on
+$b$-sets is bounded in positive semidefinite order by
+$d^b\rho^b$. Expanding this power includes all the desired
+characters with nonnegative remaining coefficients.
+The comparison persists after multiplying by $\rho^s$
+by positivity of products of positive kernels. Now
+apply the eigenvalue bounds above. When $b=l$ every
+exponent $s+b$ is strictly greater than $l$.
+This proves \eqref{eq:op} since $\sum a_s^2$ is bounded.
+
+Write $D_j^l$ for the concatenation of these maps, summing
+over $i$. Apply \eqref{eq:chernoff} with
+$X_i=D_{ij}^l(D_{ij}^l)^*$, using $\tr X_i=O(d^j)$.
+With probability tending to one
+\begin{equation}\label{eq:stack}
+ \|D_j^l\|_{\op}
+ \le C_k\left(\sqrt{\log d}+
+              \sqrt{m d^{j-l-\mathbf1_{j=l}}}\right)
+                    \qquad(0\le j\le l\le k,\ l\text{ odd}).
+\end{equation}
+
+\subsection{The unshifted random component}
+
+We use the high-degree near-orthogonality behind the
+training calculation of \cite{parity}. We give a proof
+including the deterministic tests used below.
+
+\begin{lemma}\label{lem:gram}
+With probability tending to one
+\begin{equation}\label{eq:gram}
+    \|H^*H-\sigma^2 I\|_{\op}\le d^{-c},\qquad
+    |H^*B|\le d^{-c}
+\end{equation}
+for any given deterministic collection of at most
+$\exp(d^{o(1)})$ tests $B$ of second norm at most
+$d^{o(1)}$. For any such collection of tests
+$B\in\Pi_l L^2$, $l$ fixed positive odd, we also have
+\begin{equation}\label{eq:rf}
+    \max_i|\ip{Z(w_i^0)}{B}|\le d^{-l/2+o(1)} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+It suffices first to consider a deterministic unit
+test $B=\high_l B$. Put
+$F(g)=\ip{Z(g/\sqrt d)}{B}$ with $g$ standard
+Gaussian in $\R^d$. Then
+\[
+  \E\|\nabla^j F(g)\|_{\Fr}^2\lesssim_l d^{-l}
+                               \quad(0\le j\le2l).
+\]
+Indeed, squaring the derivative gives the kernel
+$\rho^j\sum_{s\ge0}a_s^2\rho^s$, now using all ordered
+derivative indices and the Hermite coefficients of
+$\phi^{(j)}$. The eigenvalue bounds apply as before.
+Moreover $\|\nabla^{2l}F(g)\|_{\Fr}\lesssim_l d^{-l/2}$
+for every $g$. The derivative entries are the Fourier
+coefficients of $B\phi^{(2l)}(g^\top X/\sqrt d)$
+times $d^{-l}$ with multiplicity at most $C_l d^l$
+by pairing the repeated indices. Use Parseval.
+
+For dyadic $p\ge2$, Gaussian Poincar\'e applied to
+powers of a tensor norm gives
+\[
+ \big\||T|\big\|_{L^p}\le
+        \big\||T|\big\|_{L^2}+Cp\big\||\nabla T|\big\|_{L^p}.
+\]
+Indeed application to $|T|^{p/2}$ and H\"older give the
+inequality first with $L^{p/2}$ on the right, then
+iteration gives $L^2$. Here tensor lengths are Frobenius
+norms. Applying this through order $2l$ gives
+$\|F\|_{L^p}\le C_l p^{2l}d^{-l/2}$.
+Markov's inequality with $p=d^{o(1)}$ chosen to dominate
+the logarithm of the number of tests and rows proves
+\eqref{eq:rf} and the second estimate of \eqref{eq:gram}.
+
+The diagonal entries of $H^*H$ have expectation
+$\sigma^2+O(1/d)$. For odd $l<k$ the kernel of
+$\E Z(w_i^0)\otimes Z(w_i^0)$ has eigenvalue
+$c_l^2 d^{-l}+O(d^{-l-1})$ on level $l$, by the
+Hermite expansion, Gaussian integration by parts and
+the eigenvalue estimates for $\rho^t$. Subtract the
+sums over these levels from $\E\phi(G)^2$.
+Each squared norm of a high column is $2/\sqrt d$-Lipschitz
+in $g$ by isotropy, boundedness and the Lipschitz
+property of $\phi$. Gaussian concentration therefore
+controls all diagonals to inverse-power error.
+
+For the off-diagonal part $T$ split the columns by
+independent fair coins into $I,J$. Conditional on
+the split and the columns in $I$, the columns $C_j$
+of $H_I^*H_J$ are independent and have second moment
+matrices bounded by
+$C d^{-k}\|H_I\|_{\op}^2 I_{\rm id}$ by \eqref{eq:op},
+where $I_{\rm id}$ is the identity. The moment estimate
+above, with $p$ of order $\log d$, permits truncation
+of each $C_j$ to zero beyond length
+$\sqrt{m d^{-k}}(\log d)^{C_k}$ with probability of
+any truncation at most $d^{-10k}$.
+Apply \eqref{eq:chernoff} to the truncated outer
+products. The ratio of the expected trace sum to
+the truncation length squared is polynomial, by the
+norm bound on each term, so except with another
+$d^{-10k}$ probability,
+\[
+    \|H_I^*H_J\|_{\op}
+       \le \sqrt{m d^{-k}}(\log d)^{C_k'}
+                                    (1+\|H_I\|_{\op}).
+\]
+Here the threshold on the squared norm is a sufficiently
+large constant times the sum of the expected operator
+bound and the truncation length squared times $\log d$.
+Conditional on the whole bank, the expectation over
+splits of the oriented off-diagonal block embedded in
+the full matrix is $T/4$. By Jensen, using the bound
+$m$ on the norm on the exceptional event,
+\[
+  \E\|T\|_{\op}\le
+    C\sqrt{m d^{-k}}(\log d)^{C_k'}
+         (1+\sqrt{1+\E\|T\|_{\op}})+O(m d^{-10k}),
+\]
+since $\|H\|_{\op}^2\le1+\|T\|_{\op}$.
+Absorb this bound and use Markov's inequality.
+\end{proof}
+
+\subsection{A decomposition valid for every shift}
+
+For a list of vectors $y_i\in\bbB$ and a radius $R$
+with $R/r=1+O(d^{-c})$ define
+\[
+       B_R=\sum_i b_i Z(w_i^0+R y_i),
+        \qquad \nu_b=m^{-1/2}\sum_i b_i\delta_{y_i}.
+\]
+Here $\delta_y$ is a unit point mass.
+We have $\|\nu_b\|_{\TV}\le |b|$.
+Every bulk move in the theorem admits this representation
+by padding $b$ with zeros and increasing $r$ by the maximal
+distance between the bulk centers and initial rows.
+Conversely moves with $R$ decreased by that distance are
+allowed in every bulk state with those indices.
+
+\begin{lemma}\label{lem:decompose}
+With probability tending to one, uniformly for these lists,
+\begin{align}
+ \left\|\high B_R-Hb-LM_k\nu_b\right\|_2
+                                      &\le d^{-c}|b|,\label{eq:dec}\\
+ \left\|\frac{\Pi_l B_R}{\sqrt m R^l}-c_l M_l\nu_b\right\|_2
+                         &\le d^{-c}|b|\qquad (l<k\text{ odd}).
+                                                    \label{eq:decolow}
+\end{align}
+\end{lemma}
+\begin{proof}
+For an odd cutoff $l\le k$ expand the shifted activations
+through order $l$. The second norm of the summed
+remainder is $O(\sqrt m R^{l+1}|b|)$ by bounded
+derivatives, Cauchy--Schwarz and the bounded
+moments of each $y_i^\top X$. Apply $\high_l$.
+The constant-in-$w$ part of the Taylor coefficients
+at order $j$ uses $c_j$, so all such terms vanish
+under projection except at $j=l$, which gives
+$\sqrt m R^l c_l M_l\nu_b$.
+For $j<l$ the remaining part at order $j$, divided by
+$\sqrt m R^l$, has second norm at most
+\[
+ C_k|b|\left(\frac{\sqrt{\log d}}{\sqrt m R^{l-j}}
+                       +(dR^2)^{(j-l)/2}\right)
+\]
+by \eqref{eq:stack} acting on the list
+$b_i(y_i^\top X)^j/j!$ of total squared second norm
+$O(|b|^2)$. For $j=l$ the bound instead has second
+term $1/\sqrt d$. These errors are inverse powers
+times $|b|$ since $dR^2\ge d^{\delta/k-o(1)}$,
+except at $l=k,j=0$ where we retain $Hb$ exactly.
+Use $\sqrt m R^k=u^k+O(d^{-c})$ and project onto
+level $l$ if $l<k$.
+\end{proof}
+
+The error in \eqref{eq:dec} holds in the full function
+norm. However, $Hb$ can correlate strongly with the
+span of the new moments. For example, one can take a
+unit vector in the direction of an initial row.
+We need to control this effect for readouts spread
+over many neurons.
+
+\begin{lemma}\label{lem:diffuse}
+Fix any $\zeta>0$. With probability tending to one,
+for all $|b|\le1$ with $\max_i |b_i|\le d^{-\zeta}$,
+\[
+            \sup_{v\in\bbB}|\ip{Hb}{p_k(v)}|\le d^{-c}.
+\]
+\end{lemma}
+\begin{proof}
+For each $v$, arrange $|(w_i^0)^\top v|$ in
+decreasing order $t_s$. With high probability
+simultaneously for all such $v$,
+\begin{equation}\label{eq:sort}
+ t_s\le C\left(s^{-1/2}+\sqrt{(\log d)/d}\right).
+\end{equation}
+Indeed every $s$-row submatrix has operator norm
+at most $C(1+\sqrt{s\log d/d})$ by a union bound
+over at most $m^s$ choices and $1/4$-nets on the
+two unit spheres of sizes at most $9^s,9^d$.
+Each bilinear form has Gaussian variance $1/d$.
+Use the submatrix of the largest $s$ projections.
+
+With high probability every $w=w_i^0$ also satisfies
+$|w|\le2$ and $|w|_\infty\le(\log d)/\sqrt d$.
+We claim
+\[
+       |\ip{Z(w)}{p_k(v)}|\le
+          C_k\left(|w^\top v|+\frac{\log d}{\sqrt d}\right)^k .
+\]
+Use the sine integral in Section~\ref{sec:model}.
+For $0<t\le(\log d)^2$ the pairing with
+$\sin(tw^\top X)$ is, up to a sign,
+\[
+      t^k\prod_j\cos(tw_j)\,
+                 \sum_{|S|=k}\prod_{j\in S} v_j
+                                     \frac{\tan(tw_j)}{t}.
+\]
+Writing $z_j=\tan(tw_j)/t$, we have
+$|z-w|\le C(\log d)^6/d$.
+The first power sum of the entries $v_j z_j$ thus
+has absolute value at most $|w^\top v|+C(\log d)^6/d$.
+For power $l\ge2$ the absolute value is at most
+$(2\log d/\sqrt d)^l$ since $\sum_j|v_j|^l\le1$.
+Newton's identities give the required bound for
+the elementary symmetric polynomial. Integrate
+using the exponential tail of $1/\sinh(\pi t/2)$,
+bounding the sine pairing above $(\log d)^2$
+by $\|p_k(v)\|_2$.
+
+Order the $b_i$ by the same projections as in
+\eqref{eq:sort}. Combining the two inequalities gives
+\[
+ |\ip{Hb}{p_k(v)}|
+   \le C_k d^{-\zeta}\sum_{s\ge1}s^{-k/2}
+                 +C_k\sqrt m \left(\frac{\log d}{\sqrt d}\right)^k
+            \le d^{-c}.
+\]
+Here the summability uses $k>2$.
+\end{proof}

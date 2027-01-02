@@ -1,0 +1,32 @@
+
+\section{Checking the two constants at length one}
+\label{sec:numbers}
+
+The proof uses
+\[
+             0<a<1,\quad 0<b<1,\quad 5b>3,\qquad
+                           a-5b+4b^{5/4}>0 .
+\]
+For reproducibility we give a finite rational calculation in \texttt{verification/certificate.py}. The computation uses only standard Python integer and fraction arithmetic in the tests. Floating point is used in the displayed output only.
+
+Write $T=\tanh g$, $D=1-T^2$, $S=gD$. With probabilists' Hermite polynomials let $A_j'=\E\He_j(g)T$, $C_j'=\E\He_j(g)S$ here, using primes as labels for unnormalized signed pairings. Put
+\begin{align*}
+   v &=\E T^2-\sum_{j=1,3}(A_j')^2/j!,&
+   w &=\E TS-\sum_{j=1,3}A_j'C_j'/j!,\\
+   u &=\E S^2-\sum_{j=1,3}(C_j')^2/j!,&
+   d &=\E D^2-\sum_{j=1,3}j(A_j')^2/j! .
+\end{align*}
+The two-by-two projection and derivative Parseval formulas give
+\[
+       a=\frac{(A_5')^2u-2A_5'C_5'w+(C_5')^2 v}{120(vu-w^2)},\qquad
+           b=\frac{5(A_5')^2}{120d}.
+\]
+All expectations are ratios of integrals on the positive half-line with weight $\exp(-x^2/2)$, including that weight's own integral as denominator.
+
+Use composite Simpson integration on $[0,12]$ with $2^{16}$ equal subintervals and enclose each unnormalized integral by the computed value plus or minus $10^{-9}$. We justify this radius.
+\begin{enumerate}
+\item Beyond $12$ every integrand is bounded in absolute value by $1000x^6 e^{-x^2/2}$, whose integral is below $10^{-20}$ by integration by parts.
+\item The fourth derivative of each integrand is bounded by $4\cdot10^6$. Indeed on the complex disk of radius $1/2$ about $x\ge0$ put $X=x+1/2$. There $|\tanh z|\le1$, $|1-\tanh^2 z|\le2$, $|z|\le X$ and $|e^{-z^2/2}|\le2e^{-X^2/4}$. For $0\le j\le6$ the maximum of $X^j e^{-X^2/4}$ is below $110$. Using $\He_5(z)=z^5-10z^3+15z$ gives a bound below $10^4$ for the integrands, for instance by using the sharper maxima $(2j/\mathrm e)^{j/2}$ for $j=2,4$. Cauchy's estimate gives the derivative bound. The Simpson error is at most $12(4\cdot10^6)(12/2^{16})^4/180<4\cdot10^{-10}$.
+\item At each node the code uses scale $Q=2^{180}$ and floors products after dividing by $Q$. For $0\le y\le72$ it approximates $e^{-y}$ by $(1-y/2^{90})^{2^{90}}$ via repeated squaring. The real approximation error is below $2y^2/2^{90}$ for $y>0$ by the logarithm series, and initial and squaring roundoffs cost below $2^{92}/Q$ by the Lipschitz bound two on $[0,1]$. Thus both exponentials have errors below $10^{-22}$. With $r=e^{-2x}$ the computed $T=(1-r)/(1+r)$ and $D$ have errors below $10^{-20}$. The grid nodes and displayed Hermite polynomials there are exactly representable at scale $Q$. Using $x\le12$ and $|\He_j(x)|<3\cdot10^5$ gives pointwise error below $10^{-12}$ in all the weighted products, including the remaining floors. The quadrature weights are nonnegative and sum to twelve.
+\end{enumerate}
+Rational interval operations after these enclosures give $0.917<a<0.920$ and $0.621<b<0.624$. Using the computed rational endpoints directly verifies $(5b_{\rm upper}-a_{\rm lower})^4<4^4 b_{\rm lower}^5$ and $5b_{\rm lower}>3$.

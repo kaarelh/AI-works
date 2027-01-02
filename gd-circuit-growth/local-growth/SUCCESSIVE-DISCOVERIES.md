@@ -1,0 +1,101 @@
+# What determines the next feature?
+
+[Reading guide](README.md) · [General theorem](general-discoveries/paper.pdf) · [Three possible delays](second-clock/paper.pdf) · [How much of the optimum?](phase-distance/paper.pdf) · [Changing degrees](degree-return/paper.pdf) · [Optimal local gain](late-optimum/paper.pdf) · [Verification](verification/)
+
+Suppose one neuron in a very wide network has learned a useful rule. Can the network find another? There are several questions here. **Can training still improve? When? Which feature will it learn? How good a choice is that?** They have different answers.
+
+## A test for further improvement
+
+Take independent uniform sign inputs in dimension $d$. The network predicts
+
+$$
+F(x)=\sum_{i=1}^m a_i \tanh(w_i^\top x)
+$$
+
+with no biases. The initial entries are independent Gaussians with variance $1/d$ in the hidden layer and $1/m$ at the readout. We train every parameter simultaneously by full-batch gradient descent on half the mean squared error. Each update uses the same set of $n$ independent labeled examples.
+
+Fix an odd $k\ge3$. The main regime has $m=\lceil d^{k-1+\alpha}\rceil$ for $0<\alpha\le0.01$, $n\ge d^{k+\epsilon}$ for fixed $\epsilon>0$, and a very small shared inverse-polynomial step size. In particular one may have more parameters than examples. The assumptions on training are asymptotic and the exponents are impractical. All elapsed times below count updates times step size.
+
+After the fast initial fit the ordinary neurons collectively account for the odd Fourier levels below $k$. Later a few neurons move much farther and specialize. When these neurons have settled, write $\Psi$ for their joint prediction and $f$ for the conditional mean label. The other neurons fit the lower levels of $f-\Psi$. Let $A$ be the remaining odd residual, including all levels from $k$ up. Form the polynomial
+
+$$
+ Q(u)=\frac{1}{k!}\mathbb E\left[A(X)(u^\top X)^k\right],
+ \qquad \lambda=\max_{\lVert u\rVert_2=1}|Q(u)|.
+$$
+
+Its coefficients on products of $k$ distinct inputs are exactly the residual Walsh coefficients. The overall sign used to orient a neuron can vary between papers and is immaterial for this test.
+
+Under the [general recursion theorem](general-discoveries/) these three statements are equivalent after **each** of any fixed number of completed fits.
+
+1. The limiting residual polynomial is nonzero.
+2. An optimizer with access to the distribution can lower test mean squared error by a constant by moving every hidden row at most $m^{-1/(2k)}$ from its **current** position and adjusting readouts freely.
+3. Continuing gradient descent lowers test mean squared error by a constant in a further $O((d/\log m)^{k-1})$ time.
+
+Here a constant can depend on the fixed task. The local optimizer and gradient descent use different resources. The optimizer can coordinate all the neurons using full information. Training sees examples and can move one neuron much farther. The radius comes from the size of the first useful Taylor term. If shifts of size $r$ produce correlations of order $r^k$ per neuron, their combined effect at bounded readout norm can be of order $\sqrt m\,r^k$.
+
+The theorem allows a fixed number of distinguished input bits and dense weighted sums of the remaining bits. It requires checks on the critical directions of the residual polynomial and on where the old and new neurons settle when fitted jointly. It proves separation of the arrivals under these tests. For [arbitrary bounded targets](unrestricted-directions/), there is a separate next-improvement result with quantitative conditions on the preceding training history. These conditions matter. With [a weakening signal](weak-trigger/), a neuron already partway through growth can learn a feature even when the local optimizer's gain tends to zero.
+
+## Why the residual does not determine the next winner
+
+Before the first neuron grows large, other neurons move too. Some narrowly lose the race. Their input weights still point partly toward the first feature even when the corresponding label correlations have disappeared. One must keep these starting positions for the next competition.
+
+For example, there are learning problems with [the same remaining target and the same optimal local gain](ordered-discoveries/) in which one can prescribe **any order** of the remaining rules by choosing which feature is learned first. Even the probabilities can be controlled. [Changing only signs in earlier rules](history-bias/) can make either of two remaining features win with probability above 99%.
+
+The population calculation has two steps. Between fits, to leading order, a small candidate at scaled position $y$ follows a velocity proportional to $Q(y)\nabla Q(y)$. A correction accounts for the lower degrees the network is continually fitting. Once one row has moved far enough, a joint gradient flow for that neuron and the earlier ones describes the fit. The older neurons are free to change. Recompute $Q$ and continue with the surviving positions. The [main theorem](general-discoveries/source/main.tex) specifies when this procedure follows training. The [competition equation](general-discoveries/source/equation.tex) gives the corrections, which can affect the winner.
+
+## How long does a second discovery take?
+
+After a stable first fit with nondegenerate first maxima, the [second discovery theorem](second-clock/) needs no regularity assumption on the second residual polynomial $B$. Put $L=\log m$. Evaluate $B$ at the directions maximizing the first polynomial, identifying simultaneous sign reversals.
+
+| Test | Additional time relative to the first discovery scale |
+|---|---|
+| $B$ is nonzero at some first peak | Order $1/L$ |
+| $B$ vanishes at all first peaks and has nonzero gradient at one | Order $(\log L)/L$ |
+| $B$ and its gradient vanish there, and $B$ is nonzero elsewhere | Constant order |
+| $B$ is identically zero | No constant improvement in any fixed multiple of this scale |
+
+In the first case an earlier near miss is already moving along a useful direction. In the second, training amplifies a small angular deviation. In the third, even the most advanced candidates can remain effectively stationary. The fastest remaining trajectory can then be found by optimizing over the positions reachable at the first fit. The paper gives limiting laws for the three delays.
+
+## Can the next degree go down?
+
+Yes. A [Boolean example](degree-return/) gives three successive constant gains with the same training set and step size.
+
+| What the next neuron learns | Critical distance per hidden row | Time to the next gain, up to factors of constant order |
+|---|---|---|
+| A tanh rule on one block | $m^{-1/6}$ | $(d/\log d)^2$ |
+| A signal starting at degree five on a second block | $m^{-1/10}$ | $(d/\log d)^4$ |
+| The cubic error introduced by fitting that signal | $m^{-1/6}$ | $(d/\log d)^2/\sqrt{\log d}$ |
+
+The last neuron is the runner-up from the degree-five competition with probability tending to one. The last delay has a random leading factor. The example works for every fixed pair of odd degrees $3\le k<l$ in the order $k,l,k$. It proves three improvements and leaves open the eventual accuracy on the whole truth table.
+
+The [recursion with changing degrees](degree-return/source/tree.tex) gives a broader test. At each fit and each odd $i$ from $k$ through $l$, ask whether **any** residual level from $k$ through $i$ is nonzero. This is equivalent to a constant local improvement at radius $m^{-1/(2i)}$ and to a constant gain from training in additional time $O((d/\log m)^{i-1})$. Here each readout may also change by the stated radius. The example allows free readouts. The theorem requires cancellations among lower coefficients as well as conditions on the directions and joint fits. It uses $n\ge d^{l+\epsilon}$ examples, **more than the parameter count**.
+
+An [increase in degree](changing-degrees/) can change the role of the first near misses. Even a [singular zero](singular-reuse/) can give a logarithmic speedup, with every fixed losing rank having a positive limiting chance to win next. The second field grows faster with radius at the higher degree, which can outweigh the small angular error left after the first competition. At the [boundary](singular-boundary/) a large near miss and a new candidate can both have a chance to win on the same time scale.
+
+## How good a choice does gradient descent make?
+
+Compare the training trajectory with the best move from the previous fit, including movement during the wait. Take the Euclidean distance moved by each neuron, including its readout, and combine these distances across neurons with the $\ell^p$ norm. The [whole-phase comparison](phase-distance/) works for
+
+$$
+ 2(k-1+\alpha)\le p\le 2k.
+$$
+
+At small radius $s$ the best gain has leading term $\kappa\lambda^2s^{2k}$ for an activation constant $\kappa$. If the next neuron arrives along $e$, training attains the fraction
+
+$$
+ \frac{|Q(e)|^2}{\lambda^2}
+$$
+
+to leading order, on the training set and on fresh data. Take large dimension first, then small radius. This is one for [orthogonal dense teachers](aggregate-directions/). It can be arbitrarily small for [three weakly correlated teachers](correlated-rules/), even when training eventually learns all three.
+
+The metric and order of limits matter. In total Euclidean distance, motion of the other neurons during a long wait can use the whole budget [before a feature emerges](stage-tangent/). At [radii comparable to a typical initial projection across the network](critical-distance/), coordinated moves can outperform even a neuron moving in the best direction. And a separate radius on each row gives a [different optimization problem](stage-optimum/).
+
+For a separate radius $r=u m^{-1/(2l)}$ per row, the [optimal local gain](late-optimum/) depends on which lower odd levels of the random prediction can be canceled. At level $t<l$ compare $mr^2$ to $d^{t-1}$. A polynomial excess lets a small reserve of neurons cancel that level. A polynomial deficit leaves an unavoidable cost. At equality one trades off signal and cancellation. For bounded labels, $n/(mdr^2)\to\infty$ suffices for empirical near-minimizers to have near-optimal test loss under the paper's assumptions. At initialization this threshold is [sharp for a guarantee covering every empirical near-minimizer](late-optimum/source/sharp.tex) across all bounded label laws. It is a guarantee about an optimizer restricted to this neighborhood, separate from how many examples ordinary gradient descent needs.
+
+## What still needs explaining?
+
+The strongest recursion needs stable fits. A [counterexample to automatic loss of initial noise](retained-noise/) shows how fitting can complicate the story. An initially diffuse noise direction can [concentrate on a single input bit](bit-selection/) even though that bit has vanishing individual influence on the label. In [one explicit example](noise-feature/) the next neuron helps correct an error involving that bit. A comparison based only on the original signal variables would miss it.
+
+Even when initial noise disappears, a third neuron can [point back toward the first rule](repeated-rule/). In a [degree-five example](return-barrier/) the three-neuron population flow used in the fitting test cannot recover the missing teacher without an increase in loss. The actual wide network still has other neurons available for later discoveries.
+
+The results concern particular training windows and mostly a single hidden layer. They do not give a general distribution on circuits ordered by size, a guarantee for all small circuits, or a characterization at practical step sizes. A central open problem is to replace the conditions on each joint fitting flow by a direct test on the label function.

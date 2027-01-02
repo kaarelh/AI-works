@@ -1,0 +1,129 @@
+\section{Deterministic Boolean labels on few bits}
+\label{sec:boolean}
+
+We give one such construction for each sequence in
+the theorem. Its effective ten-bit target changes
+with $d$. The clean label itself is a fixed Boolean
+function of the inputs in each dimension.
+
+\paragraph{Dyadic values.}
+Take $c,\delta$ rational. Since both weights
+are logarithms of rationals, the teacher and the
+corrections in \eqref{eq:label} have rational
+values on the signs. Multiply $g+\delta H_5$ by
+a single positive rational factor arbitrarily
+close to one to make every value dyadic. For
+example take a common denominator $q$, multiply
+by $qj/2^a$ with $j$ the nearest integer to
+$2^a/q$ and fix $a$ sufficiently large. Absorb
+this factor into $c,\delta$. Stationarity is
+unchanged, and the strict curvature, positivity,
+first capture and bounds persist. The ray $e$
+and $C_*$ are unchanged by this scaling.
+
+For a common denominator $q'$ for $H_3$, round
+$\epsi_d$ to the nearest multiple of $q' 2^{-M}$
+with $M=\lceil (b_1+3)\log_2 L\rceil+a$.
+This changes it by relative $o(1)$ and preserves
+a positive inverse-logarithmic lower bound up to
+a constant. The ten-bit value $f$ now has denominator
+dividing $2^M$. Use $M+1$ new independent signs,
+each the product of a disjoint group of 61 new
+input bits. Let them be the digits, in sign coding,
+of $U-1$, where $U$ is uniform on
+$\{1,\ldots,2^{M+1}\}$. Set
+\[
+        Y=1\quad\text{if}\quad
+          U\le 2^{M+1}(1+f)/2,\qquad Y=-1\quad
+          \text{otherwise}.
+\]
+This is deterministic and odd, since negating
+the inputs sends $U$ to $2^{M+1}+1-U$.
+Its conditional mean on $I$ is $f$. It uses
+$O(\log L)$ inputs and even has a Boolean circuit
+of that order in size: compute the products and
+compare the resulting bits to a stored threshold
+for each of the $2^{10}$ possibilities.
+
+\paragraph{Why the extra bits do not affect the training proof.}
+One cannot simply replace these deterministic
+labels by noisy labels at the same ten-bit mean.
+The network trains weights on all the extra bits.
+For any point with all outside weights of size
+at most $d^{-0.43}$, and any two unit directions,
+the population value and first two weight
+derivatives of
+\[
+                \E[(Y-f)\phi(w^\top X)]
+\]
+are $O(d^{-23})$ uniformly for large $d$.
+To see this, expand $Y-f$ in the independent
+products, conditional on $I$. There are
+$2^{M+1}=L^{O(1)}$ terms, each with coefficient
+bounded by one and containing a whole group.
+Average first over a group of 61 signs appearing
+in that term. With up to two derivative directions,
+expand their linear forms on this group plus their
+complements. Each resulting monomial removes at
+most two of the signs from the product, and the
+remaining complementary forms have bounded second
+moments. For each of at least 59 signs the centered
+difference of a smooth function gives a factor
+of that weight times a bound using one further
+derivative. Thus each term is at most
+$C(d^{-0.43})^{59}$ in absolute value. All needed
+fixed derivatives of tanh are bounded. The same
+argument applies at order three, with the analogous
+power and bounded moments. The linear and cubic
+coefficients of $Y-f$ vanish exactly.
+
+All small-row paths, the two growing rows and
+the fitted old row in the training proof are
+within this coordinate range, by Gaussian maxima,
+their logarithmic scaled displacements or their
+$d^{-0.44}$ tube about the relevant coordinates
+and the diffuse initial outside direction. The
+range can be imposed provisionally with slack.
+Consequently all population value, derivative
+and Hessian label tests used in Sections~\ref{sec:race}
+and \ref{sec:growth} have the same leading terms.
+For the old center they agree exactly. In the
+sample estimates use the actual bounded label
+$Y$: the empirical deviations from its own
+population value obey the same fixed-label
+concentration estimates of \cite{first,next}.
+The support hypothesis in the small-row proof
+is used for the population Taylor test and its
+derivatives, which we have just supplied, and
+for the corrected competition on $I$. The nominal
+Gaussian comparison uses $f$ on $I$ after this
+negligible change of tests. The same argument
+removes the extra label in the final test-error
+difference, since the retained high norm vanishes
+and its linear test is zero. Thus the proof
+transfers including the inverse-power accuracy
+at the first plateau.
+
+For local optimization use the full deterministic
+target directly in \cite{static}, which allows
+arbitrary bounded labels. Its old projected
+readout fit and residual cubic agree exactly
+with those calculated on $I$. This proves the
+last case of Theorem~\ref{th:main}.\hfill$\square$
+
+\paragraph{Interpretation.}
+At the first plateau the largest retained signal
+radius in the normalization $y=\sqrt d\,w_I/R$
+is of order $L^{1/4}$, with a random limiting
+factor. The drift test of \cite{regular} multiplies
+the cubic change by the square of this radius.
+Here that product has scale $\sqrt L\,\epsi_d$.
+Thus the smallness condition of that test is
+sharp as a uniform sufficient condition at a
+vanishing limiting cubic. A useful diagnostic
+in other problems would have to account for
+which directions, as well as which radii, the
+retained neurons have reached. The example also
+requires that the weak direction lead to a
+stronger correlation at larger radius. A small
+cubic alone would give no such implication.

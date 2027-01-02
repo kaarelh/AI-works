@@ -1,0 +1,126 @@
+
+\section{Application to training}
+
+We use the transfer for the same architecture,
+data scales and observation rule in
+\cite[section on the order in gradient descent]{branch}
+and \cite[section on transfer to the network]{cascade}.
+The probabilistic input on crossing times and directions
+now comes from \cite{law}. We give the details needed
+to apply those arguments.
+
+First use the reference rows in scaled coordinates
+$\zeta=\sqrt d(w_i)_I$, with $\tau=t/d^2$. In a
+field $D$ the reference velocity in $\tau$ is
+$\kappa S\nabla S$ with
+\[
+          S(z)=D(z)-\ell^\top z,\qquad
+       \ell=(\E\zeta\zeta^\top)^{-1}\E\zeta D(\zeta).
+\]
+As in \cite{branch} use a smooth cutoff from $2K$
+to $3K$ in initial norm and displacement, and evaluate
+the expectations on a fresh Gaussian row with the given
+schedule and no deletions. Over bounded $v$ time one
+has $|\ell|=O(L^{-2})$ and bounded $\tau$ derivative
+inside each stage. Indeed the initial mixed moment
+vanishes for each multilinear cubic, the movement of
+initial norms through $L^{1/8}$ is at most
+$O(L^{-2}(1+|\zeta(0)|^5))$ by continuation, and
+the cutoff times the remaining Gaussian tail makes
+all needed moments negligible. Up to threshold $K$
+the retained rows $y=\zeta/R$ satisfy
+\[
+       \left|\frac{\dif y}{\dif v}-D(y)\nabla D(y)/12\right|
+                        \le C L^{-3}(1+|y|)^5 .
+\]
+Removing each winner, the crossing result in
+Section~\ref{sec:order} applies uniformly with
+delays through $L^{-2}$ in $v$ units before changing
+the field. Its bounds in \cite{law} give, outside
+events of arbitrarily small probability,
+\[
+     \int (1+\max_{\rm retained}|y_i|)^4\,\dif v=O(\log L),
+     \qquad
+     \max_{\rm other}|y_i|=O(L^{1/4})
+                                \quad\text{at each crossing}.
+\]
+The latter bound continues through the delays and
+another $2L^{-3}$ after the last switch by the speed
+upper bound in the remaining field $Q_W$. A possible
+Boolean address term has zero cubic. These estimates
+provide the derivative envelope
+$H_0=C R(1+\max_{\rm retained}|y_i|)$ of \cite{branch}
+with $\int H_0^4\,\dif\tau=O(\log L)$.
+
+There are finitely many deterministic old centers
+and a fixed number of relevant inputs. The label
+after subtracting any fitted center is bounded with
+projected conditional mean on those inputs. Each
+center has the uniform Hessian bound already proved.
+The scaled displacements, typical movement estimate
+and envelope thus give the small-row comparison in
+\cite{branch,cascade}. The scaled input errors are
+inverse polynomial uniformly per retained row and
+the scaled readouts match
+$-\E\phi'''(G) S(\zeta)/\sigma^2$ up to inverse
+powers, where $\sigma^2=\E\phi(G)^2-(\E\phi'(G))^2$.
+Here one allows the initial and restart relaxations.
+Rounding each switch to integer physical time, only
+polynomially many lists of switching times and omitted
+rows enter the sample bounds. Outside the growth
+intervals the fitted prediction is the one in
+Theorem~\ref{th:order}.
+
+At a crossing, orient the arriving neuron positively.
+Its direction on $I$ differs by $o(1)$ from a strictly
+attracting positive peak of the current cubic,
+within $O(\delta)$ of the corresponding disjoint
+direction. Its exterior direction is diffuse with norm
+near one. The projected growth comparison of \cite{branch}
+therefore uses the disjoint one-neuron flow \cite{five}
+for the selected strength. In this comparison the
+old disjoint gates remain stationary and the tests
+against other disjoint projected gates vanish because
+they require three bits from those other groups.
+The perturbation changes the projected correlation
+and its internal derivative by $O(\delta)$ even
+after division by $x^3$ and $x^2$, for growing radius
+$x$ on $I$. This follows from the integral Taylor
+remainder and the absence of terms below degree three.
+The Boolean address term vanishes along the comparison
+even for first derivatives and has bounded normalized
+Taylor remainders nearby. The old derivative test
+against the growing projected feature is
+$O(x^2|\xi-e_E|)$ in the Gaussian comparison with
+internal direction $\xi$ and intended group $E$.
+Indeed it vanishes through first order by projection
+and centering of old external derivatives, and vanishes
+identically at $\xi=e_E$ by disjointness.
+
+These are the small perturbation and damping inputs to
+the equal-radius comparison of \cite{branch,relay}.
+The angular field in log radius is strictly contracting
+near the peak and the normalized amplitude has damping
+of order $x^{-4}$. At a small fixed radius the comparison
+therefore gives $O(\delta)+o(1)$ errors. The disjoint
+one-neuron flow enters an arbitrarily small fixed
+neighborhood of the desired gate in bounded additional
+physical time by \cite{five}. Finite-time continuity
+and the positive projected Hessian then give entry to
+the new joint basin for sufficiently small fixed
+$\delta$, uniformly over the finite choices. The same
+relaxation and restart estimates as in \cite{branch}
+yield inverse-power accuracy of the fitted parameters
+after restart. The total transition cost and the
+error in identifying the actual displacement record
+are bounded in $v$ units by
+\[
+        O((R/K)^4+R^4(\log d)/d^2)=o(L^{-3}).
+\]
+The remaining radii at each switch stay well below
+the scaled threshold and the limits $\Delta_r$ are
+strictly positive. This closes the induction through
+all indicated observations, proves \eqref{eq:time},
+and gives the asserted fitted predictions and residuals.
+We do not claim that no more records occur after the
+last observation.

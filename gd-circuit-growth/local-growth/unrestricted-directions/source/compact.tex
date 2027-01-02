@@ -1,0 +1,189 @@
+\section{The competition in bounded regions}
+\label{sec:compact}
+
+\paragraph{Polynomial estimates.}
+For a symmetric tensor $T$ of order $k$ let
+$\mathcal W T$ denote its Gaussian Wick polynomial,
+obtained by applying $\exp(-\Delta/2)$ to
+$T(z,\ldots,z)$. Thus $Q=\mathcal W Q$ because
+it is multilinear. Wick polynomials commute
+with orthogonal embedding and nest under
+differentiation. These facts and
+$\E|\mathcal W T(g)|^2=k!\|T\|_{\HS}^2$ follow
+by expanding $\exp(t^\top g-|t|^2/2)$ or its
+paired expectation in $t$.
+For $T$ of bounded Hilbert--Schmidt norm and
+$\zeta=\|T\|_{\inj}$, at a standard Gaussian $g$
+we have with arbitrarily high polynomial
+probability
+\begin{equation}
+ \|\partial^j\mathcal W T(g)\|_{\op}
+       \lesssim R^{k-j}\zeta+R^{k-j-1},
+                         \quad 0\le j< k.          \label{eq:jets}
+\end{equation}
+Use the injective norm on derivatives. In fact
+the expectations of these norms are bounded by
+the second moments of their Hilbert--Schmidt
+norms, bounded by the Wick identity. Gaussian
+$L^p$ Poincar\'e bounds the $p$th norm of a
+centered scalar function by $C\sqrt p$ times
+that of its gradient norm. One proof compares
+two independent Gaussian arguments by rotating
+one into the other and integrating: the velocity
+is an independent standard Gaussian at each
+angle. For each derivative norm the gradient
+is bounded by the next operator norm, by the
+triangle inequality, also using smooth approximation
+if needed. Iterate to order $k$ and take
+$p=C\log d$. This proves \eqref{eq:jets} by
+Markov's inequality.
+
+\paragraph{Compact limit for a list of tensors.}
+Consider any sequence of the prescribed lists
+with length fixed along a subsequence. For
+each $d$ choose nested coordinate subspaces
+spanned by the leading left singular vectors
+of the combined one-slot flattenings of the list.
+In the complement of the first $l$ vectors each
+flattening has operator norm $O(l^{-1/2})$ by
+the squared norm bound. Projecting \emph{all}
+slots to those vectors therefore costs
+$O(l^{-1/2})$ in injective norm. Include the
+fixed representation vectors of \eqref{eq:shape}
+first if needed. Take $E_d$ to project to the
+first $\lfloor\sqrt N\rfloor$ such coordinates,
+padding the basis arbitrarily. In these coordinates
+embed the tensors by zeros in $\ell^2$. By a
+diagonal argument they converge along a further
+subsequence in injective norm to homogeneous
+polynomials $Q_\infty$ with bounded Hilbert--Schmidt
+tensors. In particular gradients send weakly
+converging bounded sequences to strongly converging
+sequences, by finite-dimensional truncation.
+The same applies to the limiting velocities
+$Q_\infty\nabla Q_\infty/(2k(k-1))$.
+
+Uniformly on bounded $u$ and on the sampled
+rows, along this subsequence,
+\begin{equation}
+        P_i(u)=Q_\infty(E_d g_i/R+u)+o(1)
+                            \quad\text{in }C^2 .     \label{eq:limit}
+\end{equation}
+To see this, project $Q$ first onto a fixed
+number $l$ of coordinates. The Wick corrections
+in that space cost $O_l(R^{-2})$ after scaling
+on bounded sets, since $|E_d g_i|/R\le1+o(1)$
+simultaneously by Gaussian tails. For the
+remainder Taylor-expand at $g_i$ and use
+\eqref{eq:jets} to get cost $O(l^{-1/2}+R^{-1})$.
+Apply \eqref{eq:low} and then let $l$ increase.
+We can impose the jet bounds simultaneously
+for all $l\le\sqrt N$ and all lists of centers.
+The projections $E_d g_i/R$ fill the open unit
+ball in the following sense. Every fixed vector
+of norm below one in a fixed finite coordinate
+space has a diverging number of representatives
+in every fixed norm neighborhood. Indeed the
+probability for one row is at least $m^{-a}$
+for some $a<1$, by integrating the density
+in those coordinates and using the vanishing
+typical norm in the remaining projected
+coordinates. Apply binomial concentration,
+a union over the $d^{o(1)}$ lists and a
+diagonal argument on rational balls. This
+also gives approximations to any point of
+the infinite-dimensional open ball.
+
+\paragraph{Removal of the interior bound.}
+Pass also to converging switch, observation
+and stopping times in bounded $v$. Use the
+piecewise limiting equation
+\[
+             \dot y=Q_\infty(y)\nabla Q_\infty(y)/
+                                      (2k(k-1))
+\]
+from the closed ball of radius $1-\delta$.
+On every bounded trajectory interval solutions
+from weakly converging initial data have uniformly
+converging \emph{displacements} in norm up to
+any time before explosion of the limit. Indeed
+on adding the initial difference to the limiting
+trajectory the velocities converge uniformly by
+the compact gradient property. Apply local
+Lipschitz continuity on bounded balls and
+Gronwall. The same reasoning covers converging
+switch times. Weak compactness implies uniform
+boundedness before the first explosion, and
+attainment of a finite first explosion time
+by taking a weak limit. Equation \eqref{eq:limit}
+now gives the required bounds on the independent
+interior paths on any compact interval before
+that time. The logarithmic cutoff is inactive
+by the derivative and displacement bounds.
+
+We record why an outer row must reach $K$
+strictly before an interior explosion. Some
+stage of positive duration contains the first
+explosion, using the incoming polynomial in case of
+an explosion at its end. Increase the
+exploding stage-start value by a factor slightly
+larger than one. Backward solution in the earlier
+stages keeps its preimage strictly inside the
+unit ball by continuity. The explosion is strictly
+earlier by homogeneity. Thus this preimage lies
+outside the closed interior ball. Immediately
+before the earlier explosion the radius is large
+and the absolute angular signal is bounded below,
+since in polar coordinates
+\[
+ \dot r=\frac{r^{2k-1}Q_\infty(\theta)^2}{2(k-1)},
+ \qquad
+ \dot\theta=\frac{r^{2k-2}}{2k(k-1)}
+             Q_\infty(\theta)\nabla_{\sph} Q_\infty(\theta).
+\]
+Take a sufficiently large fixed radius. There
+is still a fixed positive time left in the stage
+and before the alleged first interior explosion.
+Some sampled outer points approximate this
+trajectory to that radius by \eqref{eq:outer}
+and \eqref{eq:limit}, unless the stop occurs
+earlier. To continue past this fixed radius,
+use displacement coordinates $u=r\theta$.
+There $P_i(u)=Q(u)+O(r^{k-1})$ with derivative
+error $O(r^{k-2})$ by \eqref{eq:jets} and
+\eqref{eq:low}. The angular signal of $Q$
+is initially bounded below by the limiting
+one up to $O(1/r)+o(1)$. On doubling from
+radius $r$ its possible loss is at most
+$C(1+\int |e_i|\,\dif v)/r$, and time costs
+$O(r^{2-2k})$, by the displayed polar equations
+and the two error bounds. More explicitly,
+stop temporarily if the signal halves or
+the radius drops below $r/2$. The radial lower
+bound up to $|e_i|$ gives the time bound and
+excludes the lower radius, and integration of
+the angular equation excludes halving on summing
+the geometric series. Hence the sampled points
+reach $K/R$ in displacement before the interior
+explosion. In the history this is impossible
+by the unassigned movement bound. This proves
+the needed interior estimates through the stop.
+The argument uses the estimates of
+Section~\ref{sec:early} only on compact intervals
+before an alleged interior explosion, where
+their hypothesis has already been verified.
+
+For $\lambda\ge\lambda_0$, the limiting polynomial
+at observation has a maximizing unit direction
+with absolute value at least $\lambda_0$ by
+weak compactness and homogeneity. At observation
+give it radius $(1-\delta)/2$. Its preimage is
+inside the closed interior ball by backward
+radial monotonicity. Its remaining lifetime is
+at most $(2/(1-\delta))^{2k-2}/\lambda_0^2$.
+Taking a larger horizon forces a hit.
+All subsequence arguments can be applied
+to violating sequences on the simultaneous
+events above, using a diagonal choice over
+fixed interior bounds. Thus the conclusions
+are uniform.

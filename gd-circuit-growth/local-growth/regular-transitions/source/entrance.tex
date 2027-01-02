@@ -1,0 +1,299 @@
+\section{The limiting trajectory of a new neuron}
+\label{sec:entrance}
+
+We prove the entrance assertion in Section~\ref{sec:flow},
+including the stability needed for training. This is
+the step where the direction supplied by the competition
+is used. The positive maximum need not be a global one.
+In this section the notation $O(\cdot)$ on the limiting
+vector field may also be differentiated in the bounded
+normalized variables indicated below.
+
+\subsection{The small-radius equations}
+
+Allow a vector of independent outside Gaussians in place
+of $G$ and write $v_*$ for the outside weights of the fresh
+row. For the limiting trajectory it suffices to use the
+coefficient $r$ on its initial direction. Set
+\[
+       x=|u|,\quad \theta=u/x,\qquad h=a/x^3,\quad
+       D_o=|\Omega-\Omega_*|,\qquad y=\sqrt d\, x .
+\]
+Write $c(r)=-\E\phi'''(rG)$ and
+$B(r)=\|P\phi(rG)\|_2^2$. We work near $r=1$, where
+both are positive, and near the indicated maximum
+$e$ with $Q(e)>0$. In the finite-$d$ comparison use
+$c(|v_*|),B(|v_*|)$, the center and polynomial at
+that dimension and their corresponding Gaussian
+objective.
+
+For application to perturbed trajectories, take
+$x_0=(1+o(1))K/\sqrt d$ at entry. Assume that
+$\theta\to e$, $h\to c_3 Q(e)/\sigma^2$,
+$|v_*|=1+o(1)$ and $D_o\le d^{-c}/b$ there, where
+$b=d^{3/2}$ and $c>0$. We permit perturbations of the
+negative gradient in physical time bounded by
+\begin{align}
+ |e_a|&\lesssim x^3 E(y),&
+ |e_{u,v_*}|&\lesssim x^5 E(y)+d^{-80},&
+ |e_o|&\lesssim d^{-0.70}x^3+d^{-c}/b,             \label{eq:err}\\
+ E(y)&=d^{-0.46}+d^{-c}/y+L^4/y^2 .                \notag
+\end{align}
+Small fixed inverse powers in error estimates can
+decrease from line to line. We will only need
+$x\le s$ in these bounds, for $s$ sufficiently small
+and fixed. A term $d^{-80}$ in this range will always
+be absorbed. The ideal comparison uses the same
+analysis with zero errors and $x_0\downarrow0$.
+
+Here are the estimates underlying the equations.
+The fresh feature tested against $A$ gives
+$c(|v_*|)x^3 Q(\theta)+O(x^4)$ by expansion on the
+bits, with the remainder $O(x^3)$ for its internal
+derivative and $O(x^4)$ for its outside derivative.
+The fresh feature's squared norm is
+$B(|v_*|)+O(x)$ with bounded derivatives. The test
+of the fresh projected feature against any old
+tangent at the center is $O(x^2)$. In an old
+readout or internal direction it starts at order
+three by projection and oddness. In an old outside
+direction, Gaussian integration by parts gives
+a covariance of two even bit functions, one varying
+from a constant by $O(x^2)$. The first internal
+derivative of a tangent test is thus $O(x)$, and
+the first outside derivative $O(x^2)$. All statements
+are uniform in unit directions, by bounded moments
+of Gaussian linear forms. At distance $D_o$ from
+the center the tests and derivatives change by
+$O(D_o)$.
+
+Suppose provisionally that $x$ is increasing at
+speed comparable to $x^5$, $\theta$ is near $e$,
+$|v_*|$ is near one and $h$ lies in a positive
+compact interval. Strong convexity in the old list
+and the tangent estimate give
+\begin{equation}
+       D_o\lesssim x^5+d^{-0.70}x^3+d^{-c}/b .
+                                                     \label{eq:D}
+\end{equation}
+Indeed the forcing is at most
+$C x^3(x^2+D_o)+|e_o|$, and exponential damping
+integrates this with a bounded kernel against
+nondecreasing bounds. In the fresh tests the old
+change therefore costs
+$O(D_o(x^2+D_o))$ in value,
+$O(D_o(x+D_o))$ in internal gradient and
+$O(D_o(x^2+D_o))$ in outside gradient.
+These bounds and Euler's identity give
+\begin{align}
+ \dot a/x^3
+       &=c(|v_*|)Q(\theta)-B(|v_*|)h+O(x+E(y)+d^{-c'}),\notag\\
+ V:=\dot x/x^5
+       &=3c(|v_*|)h Q(\theta)+O(x+E(y)+d^{-c'}),\notag\\
+ \frac{\dif\theta}{\dif\log x}
+       &=\tfrac13\nabla_{\sph}\log Q(\theta)
+                              +O(x+E(y)+d^{-c'}), \label{eq:small}\\
+ \left|\frac{\dif v_*}{\dif x}\right|
+       &\lesssim x+E(y)+d^{-c'} .                 \notag
+\end{align}
+In the last estimate the $d^{-c'}$ can be absorbed
+into $x+E(y)$ by \eqref{eq:D}. The error in the
+third equation is inside the tangent space. The
+normalization of the angular equation uses both the
+radial velocity and the gradient's tangential part.
+In particular it loses no constant factor when
+$h$ varies.
+
+Choose the amplitude interval with slack around the
+nearby ratios $c Q/B$. The first equation points
+inwards for $h$ at its two ends because the extra
+term in $\dot h$ is $-3h x^4 V$. The second then
+gives $V$ bounded above and away from zero. The
+last keeps $v_*$ within $O(x^2)+o(1)$ of its initial
+vector. These choices improve the provisional bounds
+for small $s$, provided the angular equation stays
+in its neighborhood.
+
+\subsection{Stability at a local maximum}
+
+Put $q=\frac13\log Q$ for the limiting polynomial
+near $e$, $g=\nabla_{\sph}q$, and $u_0=q(e)-q\ge0$.
+In the $\log x$ clock write the angular equation as
+$\theta'=g(\theta)+\Delta$. In addition to the error
+in \eqref{eq:small}, $\Delta$ includes $O(\delta_d)$,
+where $\delta_d$ is the difference in cubic coefficients
+from the limit. On every interval of length at most one
+in this clock, the perturbation is bounded by a constant
+times
+\[
+    x_{\rm right}+d^{-c'}+\delta_d+
+            d^{-c}/y_{\rm left}+L^4/y_{\rm left}^2 .
+\]
+If $e$ is a strict maximum, take a small closed ball
+where it is the unique maximizer. Inside that ball,
+levels $u_0=\lambda$ sufficiently close to zero have
+$|g|$ bounded below by a positive constant depending on
+$\lambda$. This follows, for example, from the analytic
+gradient inequality \cite{loja}
+\begin{equation}
+        |g|\ge c_0 u_0^{1-\beta}\quad (u_0>0)
+                                      \label{eq:loja}
+\end{equation}
+near $e$ for some $\beta\in(0,1/2)$.
+Such a level separating $e$ from the boundary is
+inward pointing for any sufficiently small perturbation.
+This proves confinement and shows that every limit
+path tends to $e$ as $x\downarrow0$, by choosing
+arbitrarily small balls.
+
+Here is a length argument that also handles a
+nonstrict local maximum. For an interval $[a_0,a_1]$
+of length at most one in log radius on which
+$|\Delta|\le D$, put
+$H=u_0+2D^2(a_1-\log x)$. Then
+\[
+ H'\le-\tfrac12 |g|^2-D^2,\qquad
+ H^{1-\beta}\le C(|g|+D^{2-2\beta}).
+\]
+For $D\le1$ this gives $-(H^\beta)'\ge c |g|$
+where $H>0$, also by a limit for $D=0$.
+The path length on the interval is at most
+\[
+      C_1(u_0(a_0)^\beta-u_0(a_1)^\beta)+C_2 D^{2\beta},
+\]
+where the common constant on the difference is
+obtained by integrating the preceding inequality.
+Partition into unit intervals and a final shorter
+one. The terms from $x$ and $1/y$ sum geometrically.
+Those from $d^{-c'}+\delta_d$ sum to $o(1)$ by the
+inverse-power requirement at a nonstrict maximum.
+Thus the distance to $e$ is at most
+$C x^{2\beta}+o(1)$. This closes the estimates and
+gives the same power for every limit path. At a
+strict maximum one obtains the power for a \emph{limit}
+path by applying this argument to that path starting
+at any positive radius, with $\Delta=O(x)$, then
+sending its starting radius to zero. The strict
+case therefore allows arbitrary convergence rates
+of the polynomial coefficients.
+
+These arguments by continuity hold throughout
+$[x_0,s]$ and give elapsed physical time $O(x_0^{-4})$.
+They apply to absolutely continuous paths with
+the stated errors, so bounds on velocities are
+needed only almost everywhere.
+
+\subsection{One outside direction and uniqueness}
+
+Take the outside axis to be the normalized outside
+part of the initial input row. Suppose the fresh
+perpendicular distance at entry is $O(d^{-0.48})$,
+as will hold here. Orthogonal invariance implies
+that the Gaussian gradient field preserves the
+subspace using this one outside direction.
+Let $P_*,P_o$ be perpendicular distances of the
+fresh outside vector and the old list. In the small
+ball \eqref{eq:D} and strong convexity give
+\[
+ P_o\lesssim x^5\sup_{\xi\le x}P_*(\xi)
+                         +d^{-0.70}x^3+d^{-c}/b .
+\]
+Indeed compare to projection onto the axis. With
+the old list on the axis the normal force from
+the new feature is bounded by
+$C x^3(x^2+D_o)P_*$, by the outside tangent test.
+For the fresh perpendicular speed we have
+\[
+ \dot P_*\ \le\ C x^6 P_*+C x^5 P_o+C x^5 E(y).
+\]
+For this bound the residual and the self norm depend
+on the outside vector only through its squared norm.
+The old change at zero perpendicular old component
+can also use the covariance with its axial component,
+which has zero derivative in a perpendicular direction.
+Its variance derivative costs $O((x^2+D_o)D_o)$
+by Gaussian differentiation of the tangent estimate.
+The perpendicular old increment uses the same tangent
+test. Dividing by $\dot x$ and integrating yields
+$P_*=O(d^{-0.46}+L^4/\sqrt d)$ by Gronwall, since
+\[
+      \int_{K/\sqrt d}^s E(\sqrt d\,x)\,\dif x
+                         =O(d^{-0.46}+L^4/\sqrt d).
+\]
+An initial error $o(d^{-0.44})$ would likewise remain
+$o(d^{-0.44})$. These estimates also justify
+identifying limits with trajectories for one Gaussian.
+
+On each compact positive interval of small radii,
+the projected parameters are uniformly Lipschitz
+in $x$, and any subsequential limit solves the
+unperturbed equations for the limiting coefficients.
+In particular it has $|\theta-e|\lesssim x^{2\beta}$,
+$|r-1|\lesssim x^2$, $D_o\lesssim x^5$ and $h$
+in a fixed positive compact interval. We verify
+uniqueness for these bounds, since simply applying
+a Lipschitz estimate from the initial radius could
+lose a large power.
+
+For a limit solution put $Z=(\Omega-\Omega_*)/x^5$
+and use primes for derivatives in $\log x$. Smooth
+Taylor expansion, on bounded sets of $Z$, gives
+\begin{align*}
+ V&=3c(r)h Q(\theta)+O(x),\\
+ \theta'&=g(\theta)+O(x),\qquad r'=O(x^2),\\
+ h'&=\frac{x^{-4}}{V}
+          (c(r)Q(\theta)-B(r)h+O(x))-3h,\\
+ Z'&=\frac{x^{-4}}{V}
+         (-H_o Z+h T(\theta,r)+O(x))-5Z .
+\end{align*}
+Here $H_o$ is the positive old Hessian, and
+$T$ is the negative of the order-two coefficient of the fresh
+feature against the projected old tangent at
+the center. Each remainder has the indicated
+order in $C^1$ in $\theta,r,h,Z$. This follows
+by Taylor's formula in $x$ after substitution
+of $\Omega=\Omega_*+x^5 Z$ and $a=x^3h$;
+all fixed derivatives are bounded under the
+Gaussian integral. In particular the leading
+angular field has no $h,r,Z$ dependence.
+
+For two solutions denote running suprema up to
+radius $x$ of differences in their four variables
+by $D_\theta,D_r,D_h,D_Z$, and their sum by $D$.
+The equation for $h$ has first derivative in $h$
+bounded above by $-c x^{-4}$, since the leading
+quotient is $1/(3h)-B(r)/(3c(r)Q(\theta))$.
+The $Z$ equation has symmetric derivative in
+$Z$ at most $-c x^{-4}$ in quadratic form.
+The other derivatives give, by integrating
+these two damped inequalities from zero,
+\[
+ D_h\le C(D_\theta+D_r+xD_Z),\qquad
+ D_Z\le C(D_\theta+D_r+D_h),\qquad
+ D_r\le C x^2 D .
+\]
+The homogeneous terms from any smaller starting
+radius tend to zero because the damping has
+divergent integral. Hence $D\le C D_\theta$.
+In normal coordinates at $e$ the leading angular
+field has nonpositive symmetric derivative at
+the origin because $e$ is a local maximum.
+Along the segment between the two trajectories
+its upper bound is $O(x^{2\beta})$. Thus integration
+of the difference in angle, starting at zero,
+gives $D_\theta\le C x D$, since the integrating
+factor is bounded by
+$\exp(C\int_0^x t^{2\beta-1}\dif t)$.
+For small $x$ this proves equality. Ordinary
+uniqueness continues the path to $s$.
+
+We have proved the desired limiting assertion
+both for \eqref{eq:start} and for the perturbed
+system \eqref{eq:err}. In the limit as $x\to0$
+the loss is $J(\Omega_*)$. At positive small $x$
+the radial velocity is positive and the loss is
+strictly decreasing along the limiting flow.
+Consequently capture gives a strict decrease
+between limiting fits. This argument uses no
+independence between the arrival direction and the
+earlier trajectory.

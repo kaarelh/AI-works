@@ -1,0 +1,131 @@
+
+\subsection{Model}
+
+Let $X$ be uniform on $\{-1,1\}^d$, $Y=f(X)$ with
+$|f|\le1$, and let $f$ be odd on a fixed set $I$
+of relevant bits. One can also take sign labels of
+conditional mean $f$. The network and initialization are
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+ \phi=\tanh,\qquad
+ w_i^0\sim N(0,I_d/d),\quad a_i^0\sim N(0,1/m).
+\]
+All entries are initialized independently, and all
+parameters train by gradient descent with step
+size $\eta$ on half the average squared error on
+a single independent sample of $n$ iid pairs. Take
+\[
+ m=\lceil d^{2+\alpha}\rceil,\quad 0<\alpha\le1/100,
+ \qquad n\ge d^{3+\epsilon},\quad
+             0<\eta\le d^{-600},\quad n,\eta^{-1}\le d^{O(1)}
+\]
+for fixed $\alpha,\epsilon>0$. Use $t$ equal to the
+number of updates times $\eta$, and
+\[
+ L=\log m,\quad R=\sqrt{2L},\quad K=(\log d)^{200},
+ \qquad v=\frac{12\kappa R^4 t}{d^2},\qquad
+ \kappa=\frac{(\E\phi'''(G))^2}
+              {\E\phi(G)^2-(\E\phi'(G))^2}
+\]
+for standard normal $G$. Round observation times to
+updates. In $v$ units record each neuron once at its
+first displacement $|w_i-w_i^0|\ge K/\sqrt d$.
+Write $V_0,V_1,\ldots$ for these times in increasing
+order. Observe the network at $V_j+L^{-3}$, so the
+recorded neuron has time to finish fitting.
+
+Use test mean squared error on an independent pair
+and population norms on the input cube. Let $\Pi$
+project onto the span of its linear coordinates
+and $P=1-\Pi$. At each observation define a local
+gain $\mathcal D(u)$ for fixed $u>0$. It is the
+current MSE minus the infimum attainable by moving
+each input row through Euclidean distance at most
+$u m^{-1/6}$ and optimizing all readouts. We also
+consider keeping the recorded neurons fixed, and
+using empirical instead of test MSE in this definition.
+
+\subsection{A family with a common residual}
+
+Fix $q\ge2$, any finite list of permutations
+$\pi_1,\ldots,\pi_H$ of $\{1,\ldots,q\}$, and strengths
+\[
+         0<c_j<c_0,\qquad c_0+\sum_{j=1}^q c_j<1 .
+\]
+Use $H+q$ disjoint groups of five inputs, called
+$A_1,\ldots,A_H$ and $B_1,\ldots,B_q$. For a group
+$E$ let $S_E$ be the sum of its bits and put
+\[
+   \psi_E=\phi((\log 2)S_E),\qquad
+   g_{0h}=c_0\psi_{A_h},\qquad
+   g_j=c_j\psi_{B_j},\qquad V=\|P\psi_E\|_2^2>0 .
+\]
+
+\begin{theorem}\label{th:order}
+There is an arbitrarily small, fixed, odd correction
+$W$ in uniform norm, independent of $h$, such that
+for each target
+\[
+            f_h=g_{0h}+\sum_{j=1}^q g_j+W
+\]
+the following hold with probability tending to one.
+\begin{enumerate}
+\item The first $q+1$ recorded neurons fit the specified
+gates in order
+\[
+                g_{0h},\quad g_{\pi_h(1)},\ \ldots,\
+                                       g_{\pi_h(q)} .
+\]
+The gaps exceed $2L^{-3}$. At each observation the
+recorded parameters agree up to $o(1)$ in Euclidean
+norm, allowing simultaneous negation of each pair.
+If $S$ is the set of fitted indices among $1,\ldots,q$,
+the prediction at that observation is
+\[
+       \Pi f_h+P\left(g_{0h}+\sum_{j\in S}g_j\right)
+                                                      +o(1)
+\]
+in test second norm. Each new gate $g_j$ lowers
+test MSE by $V c_j^2+o(1)$.
+\item Thus at matching sets $S$ the limiting residual
+is the same function for all histories,
+\[
+                   A_S=P\sum_{j\notin S}g_j+W .
+\]
+In particular this holds after just the first fit.
+\item For any fixed $u>0$ the local gain
+$\mathcal D(u)$ at matching sets agrees up to $o(1)$
+across histories. This holds with test or empirical
+MSE and with recorded neurons free or fixed. At the
+first fit all four versions agree up to $o(1)$.
+At every observation with $S$ proper, for either
+convention,
+\[
+           \mathcal D(1)\ge c\max_{j\notin S} c_j^2-o(1)
+\]
+for an absolute constant $c>0$.
+\end{enumerate}
+The initial cubic and the joint waiting-time law will
+be given below. After the first fit the rescaled gaps
+$L(V_j-V_{j-1})$ have jointly finite, strictly positive
+limits in distribution.
+\end{theorem}
+
+All asymptotics are simultaneous for the fixed menu.
+The optimizer with free old neurons and the
+one with old neurons held fixed may have different
+values at nonempty $S$.
+
+\begin{theorem}[Boolean version]\label{th:bool}
+For any fixed positive integer $k$ and any tolerance,
+one can approximate the strengths within that tolerance
+so that deterministic odd Boolean targets on finitely
+many input bits have the same conclusions, with the
+residual equality restricted to Walsh levels through
+degree $k$. The agreement of local gains is unchanged.
+\end{theorem}
+
+The number of relevant bits is fixed as $d$ tends to
+infinity but can depend on the menu and the accuracy
+requirements. In particular, realizing all $q!$ orders
+in this construction uses a separate $A_h$ for each.

@@ -1,0 +1,69 @@
+
+\section{Two ways to improve a fitted network}
+
+Imagine an overparameterized network just after one neuron has learned a feature.
+The other neurons are still close to initialization. Suppose we can spend a small amount of squared displacement, summed over \emph{all} parameters, to improve this predictor.
+One option moves almost every hidden row along its gradient. Another rewrites a single neuron to compute part of the residual. The latter can be much better even when the budget tends to zero. For example,
+in the cubic case with a strong signal the two options first compete at distance about $d^{-0.3}$, up to a small change in exponent due to the width. Gradient descent takes the first option throughout this range of distances.
+
+This question differs from asking whether training ever finds another feature \cite{succ,unrestricted}.
+A later fast arrival can itself make highly efficient use of displacement measured from the start of that arrival \cite{distance}. We measure from the settled state \emph{before} the waiting period.
+We give exact leading gains in training and population loss and separate the value of correcting previous fitting to the particular sample.
+
+\subsection{Distribution, training and fitted states}
+
+Let $X$ be uniform on $\{\pm1\}^d$, $Y$ uniformly bounded and $f=\E[Y\mid X]$, possibly varying with $d$. Use $n$ independent pairs and write $\Emp$ for their average. Train
+\[
+ F=F_\theta=\sum_{i=1}^m a_i h_{w_i},\qquad
+ h_w(X)=\phi(w^\top X),\qquad \phi=\tanh
+\]
+by simultaneous gradient descent on $\frac12\Emp (Y-F)^2$, reusing the sample at every step. All coordinates have the same learning rate $\eta$. Start at independent $w_i^0\sim N(0,I_d/d)$, $a_i^0\sim N(0,1/m)$ independent of the sample. Fix an odd $k\ge3$ and take
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\quad 0<\alpha\le1/100,\qquad
+ n\ge d^{k+\epsilon},\quad \epsilon>0,\qquad
+ 0<\eta\le d^{-200k},\quad n,\eta^{-1}\le d^{O(1)} .
+\]
+The exponents are fixed. Denote by $\Pi$ orthogonal projection in population second norm onto odd Walsh degrees below $k$, and put $P=1-\Pi$. For a standard normal $G$ write
+\[
+ c_k=|\E\phi^{(k)}(G)|,\qquad
+ \sigma^2=\min_{\deg h<k}\E(\phi(G)-h(G))^2,\qquad
+ \kappa=c_k^2/\sigma^2.
+\]
+Both $c_k$ and $\sigma^2$ are positive \cite{first}.
+
+A fixed number of neurons with parameters $\Omega$ contribute $\Psi(\Omega)$ to the output. Allow a bounded deterministic list of centers $\Omega_*$, including the empty center. Each has bounded norm, can depend on $d$ and is stationary with Hessian $\ge cI$ for a fixed $c>0$ in the objective
+\[
+ J(\Omega)=\tfrac12\|P(f-\Psi(\Omega))\|_2^2 .
+\]
+The even part adds only a constant. At a center write
+\[
+ F_*=\Pi f+P\Psi(\Omega_*),\qquad R_*=Y-F_*,\qquad \xi=\E R_*^2 .
+\]
+The fit has removed the low odd levels, so the first possible odd level of the residual is $k$. Record it in the homogeneous polynomial
+\[
+ Q(z)=\frac{(-1)^{(k-1)/2}}{k!}\E R_*(z^\top X)^k
+     =(-1)^{(k-1)/2}\sum_{|S|=k}\E\!\left[R_*\prod_{i\in S} X_i\right]\prod_{i\in S}z_i .
+\]
+
+\paragraph{When we make the comparison.}
+We use the regular histories of \cite{unrestricted} with the above bounded list of centers.
+Here are the precise conditions. Time $t$ is step number times $\eta$, with linear interpolation. Write
+\[
+ b=d^{k/2},\quad D=d^{k-1},\quad
+ v=2k(k-1)\kappa(2\log m)^{k-1}t/D.
+\]
+From $t_{\rm in}=C_{\rm in}\log d$ through observation at bounded $v$, use a bounded number of main intervals with nested assigned lists starting empty, allowing transitions of length at most $C_0\log d$ between intervals. Take switches at integer physical times as in \cite{unrestricted}.
+Denote by $B_*$ the final list and call its complement the bulk.
+Use a specified $1\le U_0=d^{o(1)}$.
+\begin{enumerate}
+\item In each main interval the assigned neurons are in a sufficiently small fixed ball about a prescribed center. The rows of $B_*$ have bounded parameters throughout and $|w_i^\top w_j^0|\le d^{-0.44}$ for $i\in B_*$ and $j$ in the bulk. The bulk rows have $|w_i-w_i^0|\le U_0/\sqrt d$.
+\item Before assignment in main intervals (including throughout for the bulk), parameters are bounded. With $j_i=|a_i|+|\dot a_i|+|a_i||\dot w_i|$, the integrals in these intervals obey
+\[
+        \int j_i\,\dif t\le d^{(k-2)/2+0.02},
+        \qquad
+        \int j_i^2\,\dif t\le d^{0.02}
+\]
+for each such row.
+\item Observe in the last main interval after at least $C_1\log d$ time there with $b j_i\le U_0$ on the bulk leading up to observation. Observation at $t_{\rm in}$ itself is allowed without this last requirement. Take $C_{\rm in},C_1$ sufficiently large.
+\end{enumerate}
+All history constants are fixed. The conclusions below hold with probability tending to one simultaneously at these observations, without conditioning the initialization or sample on a history. They cover the initial settled readouts and can be applied again whenever more neurons have learned features and settled in this sense. They do not imply that a specified center is ever visited.

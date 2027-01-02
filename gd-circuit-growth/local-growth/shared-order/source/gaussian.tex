@@ -1,0 +1,363 @@
+\section{Why a single spread-out rule is learned}
+\label{sec:gauss}
+
+We turn to Theorem~\ref{th:diffuse}. Several uniform
+estimates below concern a family of \emph{finite}
+problems. In these estimates the number of bits per
+gate and the number of gates may vary. The estimates
+establish a single threshold $\delta_0$ in the theorem.
+Only after fixing an instance do we take the training
+limit $d\to\infty$.
+
+Consider one gate, writing $S=e^\top X$, $\delta=\|e\|_\infty$,
+$g=c\phi(\beta S)$ and $\bar Q=Q[g]/c$. Constants are
+uniform for $\beta\in[\beta_-,\beta_+]$ and $0<c\le C$.
+For $Z$ standard normal set
+\[
+             k_\beta=-\beta^3 \E\phi'''(\beta Z)/6>0 .
+\]
+The sign follows as for $c_3$.
+On the unit ball,
+\begin{equation}\label{eq:rank}
+       \bar Q(y)=k_\beta(e^\top y)^3+O(\delta)
+\end{equation}
+through three derivatives in operator norm. Indeed on
+each distinct triple $a,b,h$ the Fourier coefficient
+of $\phi(\beta S)$ is
+\begin{equation}\label{eq:triple}
+           e_a e_b e_h(-6 k_\beta+O(\delta)).
+\end{equation}
+Use the sign differences as in Section~\ref{sec:transfer},
+then replace the three uniforms by signs and the signs by
+normals. The first error costs $O(\delta)$ in the smooth
+expectation, and second-order Taylor replacement costs
+$O(\sum|e_i|^3)=O(\delta)$. Summation against $y_a y_b y_h$
+costs at most the cube of $\sum|e_i y_i|\le1$.
+Repeated indices in the cube cost $O(\delta^2)$.
+Derivative bounds follow by polarization. Thus $\bar Q$
+has a unique maximizing direction $\theta_0=e+O(\delta)$
+with a uniform negative spherical Hessian bound. Indeed
+the rank-one cubic has a uniform gap away from any
+fixed cap and is uniformly strictly concave on a small
+cap. Denote the maximum by $\bar\lambda$.
+
+\paragraph{A two-dimensional Gaussian flow.}
+First let $S,G$ be independent standard normals.
+Write $p=(p_1,p_2)$, $U=p_1 S+p_2 G$, $\rho=|p|$
+and $z=p_1/\rho$ when $\rho>0$. Here $P$ removes
+the linear terms in both normals. Put
+\[
+   H_p=P\phi(U),\quad H_\beta=P\phi(\beta S),\quad
+   D(\rho)=\|H_p\|_2^2,\quad T(\rho,z)=\ip{H_\beta}{H_p},
+       \quad J(b,p)=\tfrac12\|H_\beta-bH_p\|_2^2 .
+\]
+Use $b=a/c$ and time scaled by $c^2$ relative to
+physical time. The one-neuron dynamics are
+\begin{equation}\label{eq:BG}
+    c^2\dot b=T-bD,\qquad
+             \dot p=b\nabla T-\tfrac12 b^2\nabla D .
+\end{equation}
+At $c=0$ use instead $b=T/D$ at every time, with
+the same $p$ equation. This is gradient flow on
+the profiled loss $\min_b J$.
+
+\begin{lemma}\label{lem:normal}
+For $c>0$, from any start with $b>0$, $z>0$ and
+$J<\|H_\beta\|_2^2/2$, the solution converges to
+$(1,(\beta,0))$. The same holds at $c=0$ starting
+from $z>0$ with the profiled readout.
+\end{lemma}
+\begin{proof}
+By rotational invariance $D$ is radial. It is positive
+for $\rho>0$ since tanh is nonlinear. For positive
+$z$ both $T$ and $T_z$ are positive. To see this,
+use the orthonormal Hermite expansion of
+$\phi(h Z)$ with coefficients $a_l(h)$. The odd
+coefficients have signs $(-1)^{(l-1)/2}$ for $h>0$,
+and even coefficients vanish. Indeed Gaussian integration
+by parts gives
+$a_l(h)=h^l \E\phi^{(l)}(h Z)/\sqrt{l!}$.
+The Fourier transform of $\phi'=\sech^2$ at angular
+frequency $t$ is $\pi t/\sinh(\pi t/2)$, positive
+by continuity also at zero. This formula follows
+by substituting $u=e^{2x}$ and using the beta integral
+and the reflection identity for the gamma function.
+Differentiating this transform's inversion an even
+number of times and integrating against the Gaussian
+gives the asserted strict signs. The Hermite covariance
+identity yields
+\[
+             T=\sum_{l\ge3,\ l\ {\rm odd}}
+                        a_l(\beta)a_l(\rho)z^l.
+\]
+The differentiated series converges also at $z=1$
+by Cauchy--Schwarz and the square-integrable derivatives
+of the functions. Hence
+$\dot z=b(1-z^2)T_z/\rho^2\ge0$. Loss decreases and
+\[
+       0<\|H_\beta\|_2^2/2-J
+              =b\sqrt D\, (T/\sqrt D)-b^2 D/2 .
+\]
+Thus $z$ stays above a positive constant and $b\sqrt D$
+remains bounded above and away from zero. These facts
+also hold on the profiled flow.
+
+We show the trajectory stays in a compact set of
+$\rho>0$. For large $\rho$, $D'(\rho)\gtrsim \rho^{-2}$
+and $T_\rho=O(\rho^{-3})$ uniformly in $z$, so
+$\dot\rho<0$. Indeed write
+$D=1-\E\sech^2(\rho Z)-(\E Z\phi(\rho Z))^2$.
+The negative derivative of the middle expectation
+is asymptotic to $\sqrt{2/\pi}/\rho^2$ by scaling
+and dominated convergence, and
+$\E Z^2\phi'(\rho Z)=O(\rho^{-3})$.
+For $T_\rho$ condition on $U/\rho$. The conditional
+expectation of $H_\beta$ is an odd uniformly Lipschitz
+function of this variable, giving the same bound.
+
+For small $\rho$, put $q=T/\sqrt D$ and
+$\gamma(\rho)=\rho D'/(2D)$. Then $\gamma\to3$ and
+$q_\rho\gtrsim\rho$ uniformly when $z$ is bounded
+away from zero. Indeed writing $\mathsf{He}_l$ for monic
+Hermite polynomials,
+\[
+ \frac{P\phi(\rho Z)}{\|P\phi(\rho Z)\|_2}
+      =-\frac{\mathsf{He}_3(Z)}{\sqrt6}
+        +\frac{2\rho^2 \mathsf{He}_5(Z)}{5\sqrt6}+O_{L^2}(\rho^4).
+\]
+Taylor expansion gives the remainder also with one
+derivative at cost $O(\rho^3)$. Pair the displayed
+terms with the target at correlation $z$ and use the
+strict signs above. When $c=0$, the profiled radial
+velocity $q q_\rho$ is positive there. When $c>0$,
+on this small-radius region,
+\[
+ \frac{\dd}{\dd t}\left(\int_0^\rho \frac{x}{\gamma(x)}\,\dd x
+                                      -\tfrac12 c^2 b^2\right)
+       = b\sqrt D\,\rho q_\rho/\gamma(\rho)>0
+\]
+in the time of \eqref{eq:BG}. At entry $b$ is bounded,
+either by its initial value there or by $b\sqrt D$
+on a fixed boundary. The displayed inequality bounds
+$b$ throughout every visit for each fixed $c>0$,
+excluding $\rho\downarrow0$.
+
+All limit points are now critical by gradient descent
+in a fixed positive metric on a compact set, or by
+profiled gradient flow at $c=0$. For example the squared
+gradient is integrable and uniformly continuous there.
+Necessarily $z=1$ and $b=T/D$. It remains to check that
+$q_\rho(\rho,1)$ has the sign of $\beta-\rho$.
+We adapt the determinant calculation of \cite{vote}.
+Tilt the law of $|S|$ by $S^2$ and write
+$Y'=1/|S|$, $P_h(y)=y\phi(h/y)$ under this law.
+Then
+\[
+       T=\Cov_*(P_\beta(Y'),P_\rho(Y')),
+                 \qquad D=\Var_*(P_\rho(Y')) .
+\]
+Write $A=P_\rho$, $B=P_\beta$, $V=\partial_\rho P_\rho$.
+The sign sought is the sign of
+\[
+     \Var_*(A)\Cov_*(B,V)-\Cov_*(A,B)\Cov_*(A,V).
+\]
+This is one sixth of the expected product of the
+determinants with columns $(1,A,B)$ and $(1,A,V)$
+on three independent draws, by expansion.
+
+Here $P_h'(y)=h_0(h/y)>0$ with
+$h_0(u)=\phi(u)-u\phi'(u)$. Put
+$k(u)=u h_0'(u)/h_0(u)$. This is strictly decreasing,
+since
+\[
+       u h_0''(u)/h_0'(u)=1+2u/\sinh(2u)-2u\tanh u
+\]
+is strictly decreasing and thus
+$1/k(u)=\int_0^1 h_0'(tu)/h_0'(u)\,\dd t$
+is strictly increasing. Consequently
+$\dd V/\dd A=k(\rho/y)/\rho$ is increasing.
+The logarithmic derivative in $y$ of
+$\dd B/\dd A=h_0(\beta/y)/h_0(\rho/y)$ is
+$k(\rho/y)-k(\beta/y)$ with respect to $\log y$.
+Thus $V$ is strictly convex in $A$ and $B$ is
+strictly convex or strictly concave in $A$ according
+as $\beta>\rho$ or $\beta<\rho$. On every triple
+of distinct points the determinant product has
+the claimed sign. This proves uniqueness of the
+critical point in the specified region and hence
+convergence.
+\end{proof}
+
+\paragraph{Approximation on a plane.}
+Return to fair signs $X$ and an independent normal $G$.
+Write $\mathcal P=\operatorname{span}\{(e,0),e_G\}$.
+Use $D,T,J$ also for the same expressions with
+$U=p^\top(X,G)$, projecting off all the linear terms.
+Equation \eqref{eq:BG} in ambient coordinates still
+applies, with $D$ no longer radial. On bounded parts
+of $\mathcal P$ these functions and their first
+derivatives along the plane differ by $o(1)$ from
+the Gaussian ones, and the normal derivatives are
+$o(1)$ in norm, as $\delta\to0$.
+
+Here and below the following elementary replacement
+estimates justify convergence in the changing dimension.
+For a smooth $F(S,G)$ with bounded derivatives through
+order five up to polynomial growth, expectations
+converge to the Gaussian ones by replacing one sign
+at a time through second order. The costs are uniform
+in families with common bounds, using uniform moments
+of all linear forms of bounded length. Moreover,
+\[
+ \E X_i F=e_i \E F_S+O(e_i^2),\qquad
+ \E X_iX_l F=e_i e_l(\E F_{SS}+O(\delta))
+                                             \quad(i\ne l)
+\]
+by central differences. For $Z=\sum v_iX_i$, $|v|=1$,
+$v\perp e$, it follows that
+\begin{align*}
+ \E Z F&=o(1),\qquad
+ \E Z^2 F=\E F+o(1),\\
+ \E X ZF&=v \E F+o(1)
+\end{align*}
+uniformly, with vector errors in Euclidean norm.
+For example, the off-diagonal part in the last line
+has leading entries $-v_i e_i^2 \E F_{SS}$ and errors
+bounded by $C\delta |e_i|\sum_l |v_l e_l|$.
+These estimates also handle the linear projections
+in the definitions of $D,T$. Apply them to the
+features and to derivatives such as $Z\phi'(U)$,
+using the formulas with $G F$ for the $G$ coefficient.
+Third derivatives of $J$ on bounded parameter balls
+are uniformly bounded in operator norm by the same
+moment estimates.
+
+At the exact normalized fit $(b,p)=(1,(\beta e,0))$
+the Hessian of $J$ is bounded below uniformly by a
+positive constant for small enough $\delta$. It is
+the Gram matrix of projected derivatives. In the
+Gaussian limit the two aligned derivatives
+$\phi(\beta S),S\phi'(\beta S)$ are independent modulo
+linear functions. Indeed a linear combination equal
+to a multiple of $S$ must have that multiple zero by
+boundedness, then the first coefficient vanishes by
+taking $S\to\infty$, and the second vanishes too.
+Every orthogonal direction contributes the same positive
+variance of $\phi'(\beta S)$ and is orthogonal to both
+aligned derivatives and to all other orthogonal
+directions in an orthonormal basis. The preceding
+replacement estimates give convergence of the quadratic
+forms uniformly over unit directions. Use compactness
+in $\beta$ for the fixed lower bound. Thus a fixed
+ball around the normalized fit has positive curvature
+uniform in $\delta$ and $\beta$. Entry in a sufficiently
+small concentric ball forces convergence. Indeed a small
+sublevel component is trapped by the lower curvature
+bound and the loss then decreases exponentially by
+\eqref{eq:BG}, since $c^{-2}\ge C^{-2}$.
+
+\begin{lemma}\label{lem:seed}
+Condition 1 holds whenever $\delta$ is sufficiently
+small depending only on $\beta_-,\beta_+,C$.
+\end{lemma}
+\begin{proof}
+It remains to reach the small ball just obtained.
+First follow the seed to a fixed small displacement
+$s$. Write $p=e_G+x\theta$, $|\theta|=1$, and take
+$A=b/x^3$, $M=T/x^3$, $L=\nabla_\theta M-A\nabla_\theta D/2$,
+$V=\theta^\top L$. The gradients in $\theta$ use
+ambient variations with $x$ held fixed.
+Equation \eqref{eq:BG} in the clock $\log x$ gives
+\[
+ \theta'=L/V-\theta,\quad
+   A'=c^{-2}x^{-4}\frac{M-AD}{A V}-3A,\quad
+                   \dot x=x^5 A V .
+\]
+Here the dot uses the time of \eqref{eq:BG}.
+Taylor expansion gives
+$M=c_3\bar Q(\theta)+O(x)$ and $D=\sigma^2+O(x)$
+through two angular derivatives, ignoring the
+Gaussian coordinate in $\bar Q$. Indeed orthogonality
+to linear terms and oddness kill all terms before
+order three in $T$. Bounded moments make this
+expansion uniform.
+
+The initial angle is $\theta_0$ padded by zero and
+the initial $A$ is $A_0=c_3\bar\lambda/\sigma^2$.
+On a fixed small cap there, with $A_0/2\le A\le3A_0/2$,
+$V$ is bounded above and bounded below away from zero.
+The leading angular field $\nabla\bar Q/(3\bar Q)-\theta$
+has strictly negative symmetric derivative there, by
+\eqref{eq:rank} and the corresponding property of
+$(e,0)/\ip{(e,0)}{\theta}-\theta$ at $(e,0)$.
+Thus $|\theta-\theta_0|\lesssim x$ by damping, and
+$M/D=A_0+O(x)$ gives inward derivatives at both
+amplitude bounds, also for arbitrarily small $c$.
+Taking $s$ small proves continuation to $x=s$
+with these bounds.
+
+At this crossing the distance to $\mathcal P$ tends
+to zero with $\delta$, uniformly in the starting
+radius below $s$. To see this, at $\theta\in\mathcal P$
+the angular field normal to the plane tends to zero
+uniformly for $0<x\le s$. On $x\ge s'>0$ this follows
+from the replacement estimates, also for nearby
+$\theta$ of length close to one in the plane.
+On $x<s'$ it follows up to $O(s')$ from the Taylor
+expansion and \eqref{eq:rank}. Let $s'\downarrow0$.
+Compare the angular field to its value at the
+orthogonal projection of the current angle with
+$A$ held fixed. The negative symmetric derivative
+gives an upper derivative of normal distance at most
+a fixed negative multiple of this distance plus $o(1)$
+in the $\log x$ clock. The initial distance is
+$O(\delta)$, proving the claim.
+At $x=s$ we also have $p^\top(e,0)\ge s/2$, $b>0$
+bounded away from zero for this fixed $s$, and
+\[
+      \tfrac12\|H_\beta\|_2^2-J
+             =s^6 A(M-AD/2)\gtrsim s^6.
+\]
+
+Suppose entry into the small ball within bounded
+further scaled time failed uniformly as $\delta\to0$.
+Pass to a sequence with $\delta\to0$ and no entry on
+time intervals tending to infinity. Extract limits of
+$\beta,c$, the two plane coordinates at the crossing
+and $b$ there. If $c$ has positive limit, on every
+fixed additional interval the flow tracks the Gaussian
+solution from the limiting state to $o(1)$ in all
+coordinates, identifying $\mathcal P$ with the plane
+of that solution. This follows from the uniform field
+comparison on the plane, the uniform Lipschitz bound
+on bounded balls, and Gronwall, stopped on exit from
+a ball with slack around the limiting trajectory.
+
+If $c\to0$, use the limiting profiled flow.
+On a fixed time interval the limiting trajectory stays
+away from $\rho=0$ by Lemma~\ref{lem:normal}, so in
+a fixed tube around it $D$ is bounded below by a positive
+constant $a_0$ for all sufficiently large indices.
+The readout stays bounded there by its equation, giving
+bounded hidden velocity and thus bounded time derivative
+of $T/D$. Consequently, measuring time from the crossing,
+\[
+        |b(t)-T/D|\le C_1 e^{-a_0 t/c^2}+C_1 c^2.
+\]
+The integrated error in the hidden equation tends to
+zero. Gronwall for the profiled field now gives
+the same tracking on fixed intervals for $p$ and
+at fixed positive times for $b$, again excluding
+exit from the tube.
+
+In both cases Lemma~\ref{lem:normal} gives entry into
+a strictly smaller ball in a fixed positive time,
+contradicting the assumed failure. Hence entry and
+convergence hold for sufficiently small $\delta$.
+Every earlier fixed displacement $\rho<s$ needs only
+bounded additional time to $s$ since $\dot x\gtrsim x^5$.
+Converting back to physical time costs a constant
+depending on the fixed gate, as allowed in Condition 1.
+The Hessian assertion in that condition also follows
+from the normalized one by invertible rescaling.
+\end{proof}

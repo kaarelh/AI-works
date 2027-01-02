@@ -1,0 +1,175 @@
+\section{Testing the small rows on unknown features}
+\label{sec:stack}
+
+Use $P_n$ for empirical projection off the same
+low characters. Write $h_w=\phi(w^\top X)$ and
+$D_w=P_n h_w$. A derivative of $D_w$ here is
+in physical units, tested in any unit direction.
+Use the empirical inner product. For a stack
+$\mathcal H$ of such features let $\mathcal H D$
+be the column of pairings with $D$.
+
+\begin{lemma}\label{lem:stack}
+With high probability, take any sublist of initial
+rows $g_i=w_i^0$ and move each to $\widetilde g_i$
+within a fixed logarithmic power times $d^{-1/2}$.
+Take any bounded $w$ with
+$|w^\top g_i|\le 2d^{-0.44}$ on the sublist.
+For the stack $\mathcal H$ of $D_{\widetilde g_i}$,
+\begin{align*}
+ |\mathcal H D_w|&\lesssim d^{-0.44},&
+         \|\mathcal H D_w'\|&\lesssim d^{-0.36},\\
+ |\mathcal H D_w|_\infty&\lesssim d^{-0.95},&
+  \max_i\|\ip{D_{\widetilde g_i}}{D_w'}_n\|
+                   &\lesssim d^{-0.86}.
+\end{align*}
+The entry estimates hold also for individual
+$\widetilde g_i$ within $3d^{-1/2+\rho}$ for
+sufficiently small $\rho>0$, and the derivative
+in the last estimate can be taken on either row.
+\end{lemma}
+
+\begin{proof}
+We detail the population cancellation. For
+bounded $u,w$ set $\mu=|u|_\infty$ and
+$l=\mu+|u^\top w|$. Then
+\begin{equation}
+ |\ip{Ph_u}{Ph_w}|\le C(l^3+\mu^2),\qquad
+ |\nabla_{u,w}\ip{Ph_u}{Ph_w}|\le C l^2 .       \label{eq:cap}
+\end{equation}
+Use two copies of the cube with paired correlation
+$t$ and otherwise independent coordinates.
+The unprojected pairing $C(t)$ is the polynomial
+whose $j$th coefficient is the level-$j$ pairing.
+Its third derivative sums over ordered distinct
+triples of indices the paired expectation of
+the two triple differences, where a difference
+is half the difference between evaluations
+at $+1$ and $-1$. Indeed this holds on characters.
+On the $u$ side the triple difference equals
+$u_i u_j u_h$ times the average of $\phi'''$
+after replacing those signs by independent
+uniform variables on $[-1,1]$. In the expectation
+one may use $\phi'''(u^\top X)$ instead, with
+cost $C(u_i^2+u_j^2+u_h^2)$ before multiplication.
+The opposite difference is independent of these
+three signs, and both first moments vanish.
+The resulting total error is $O(\mu^2)$ using
+$\sum |u_i w_i|\le C$. This estimate can be
+differentiated with error $O(\mu^2)$ in $w$
+and $O(\mu)$ in $u$ by Taylor's formula.
+In the latter case terms differentiating an
+offset contain $\sum_i |u_i w_i|\,|u_i e_i|
+\le C\mu^2$ for the unit direction $e$.
+Terms differentiating the product also keep
+the $O(\mu^2)$ bound, so the total derivative
+error in fact costs $O(\mu^2)$.
+
+On the $w$ side keep $w_i w_j w_h$ and expand
+the translated $\phi'''(w^\top X')$ by writing
+each of the three translations as identity plus
+difference. For a subset $J$ of positions using
+differences the translated factor costs
+$C\prod_{j\in J}|w_j|$ by bounded derivatives.
+It depends on the selected indices and the full
+untranslated form, independently of the indices
+in the other positions. Sum the other positions
+with their signs. An unrestricted index gives
+$u^\top w$. Excluding at most three marked indices
+costs $O(\mu)$, and the exclusions among the free
+indices use $\sum |u_i w_i|^2=O(\mu^2)$ and
+$\sum |u_i w_i|^3=O(\mu^3)$. Thus the free sum
+costs $O(l^{3-|J|})$ by inclusion-exclusion.
+The marked sum pays $\sum |u_i| w_i^2=O(\mu)$
+per position. A derivative loses at most one
+factor $l$ in the combined bound, using the same
+product estimates with one unit vector substituted,
+or bounded first moments for a differentiated
+untranslated form. This proves the required
+bounds for $C'''$.
+
+For each fixed coefficient of order $j\ge3$
+to be subtracted use the identical argument for
+$C^{(j)}(0)$ with $j$ positions, replacing the
+free sums of order $r$ by $O(l^r)$ through
+inclusion-exclusion ($\sum |u_i w_i|^a=O(\mu^a)$
+for $a\ge2$). Integrate the third derivative,
+discard the first three Taylor terms and subtract
+the indicated coefficients. This proves
+\eqref{eq:cap}.
+
+For clarity on sample accuracy, unprojected
+pairings through one derivative have uniform
+error $\pl\sqrt{d/n}$ by Bernstein and a mesh
+of log size $O(dN)$. In the projected product
+the individual low coefficient errors are
+$O(d^{-0.48})$ including first derivatives
+by \cite[empirical estimates]{succ}. The low
+Gram error is $\pl d^{-1-\epsilon/2}$.
+At a fixed initial row the low coefficient error
+is $\pl d^{-1-\epsilon/2}$, by the vector
+estimate without a net. Its first derivative
+has the same error by matrix Bernstein without
+a net on $\chi\phi'(g_i^\top X)X^\top$,
+where $\chi$ lists the low characters. The
+two matrix variances per sample cost
+$O(d^{k-2})$ and the pointwise norm costs
+$O(d^{(k-1)/2})$. Moving by
+$3d^{-1/2+\rho}$ adds at most $C d^{-0.98+\rho}$
+by integration. For the pairing between the
+initial row's true low polynomial and the
+opposite coefficient error, truncate the
+fixed polynomial at a large logarithmic power
+by hypercontractivity and apply the scalar
+net bound. Its change on moving the initial
+row costs $O(d^{-0.98+\rho})$ as well.
+The same fixed-polynomial estimate applies to
+a derivative on the initial row: use the vector
+of true low projections of $\phi'(g_i^\top X)X$.
+Its Euclidean norm is $O(\sqrt d)$ up to logs
+with overwhelming probability by coordinatewise
+truncation, while every unit projection has
+bounded second moment. Scalar Bernstein on unit
+projections and bounded opposite features costs
+$\pl(\sqrt{d/n}+d^{3/2}/n)$. Moving this derivative
+uses the second-derivative low error estimate.
+Together these give the entry estimates by
+\eqref{eq:cap}, since a moved row has $\mu\le
+d^{-0.49}$ and $l\lesssim d^{-0.44}$.
+All uses of a fixed row allow a union over
+the initialization indices.
+
+To prove the stack estimates before moving
+rows, condition on the sample. At any fixed
+bounded $w$ and fixed unit direction, cap the
+absolute pairing with an initial row at
+$d^{-0.96}$ for the value or $d^{-0.875}$
+for the derivative. The conditional second
+moments before capping are at most $C/b^2$
+by the empirical covariance estimate in
+\cite{sample}. Bernstein for the sum of the
+capped squares gives bounds $d^{-0.89}$ and
+$d^{-0.725}$ respectively with failure at most
+$\exp(-d^{1.019})$ for large $d$. Indeed the
+means total $O(m/b^2)$ and the variance is
+bounded by the mean times the squared cap.
+A polynomial precision net of log size $O(dN)$
+and polynomial Lipschitz bounds suffice. No
+entry on the sublist exceeds its cap by the
+preceding proof, which gave the stronger
+$O(d^{-0.98+\rho})$ and $O(d^{-0.88})$ up to
+logs. Restriction only decreases the capped
+sums. Finally the stack change costs
+$\pl d^{-0.48}$ by integration of the scaled
+derivative stack bound in \cite{sample}.
+\end{proof}
+
+At a prescribed center we will also use the
+sharper stack bound $O(d^{-0.47})$ through
+two derivatives and individual first-derivative
+bound $O(d^{-0.97})$. These follow directly
+from the fixed-feature testing argument in
+\cite[tests in the comparison span]{succ},
+including logarithmic scaled movements of
+the stack and a union over the indicated
+centers.

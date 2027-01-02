@@ -1,0 +1,254 @@
+\section{Successive crossings}\label{sec:cross}
+
+The clocks used fixed switch times and kept tied
+competitors active. We next justify these choices for
+the dynamics with switches depending on the same
+initial rows. An important issue is the fate of a
+row that came close to winning an earlier gate.
+
+\paragraph{Reference rows with a schedule.}
+Use $\tau=t/d^2=v/(12\kappa R_0^4)$ and $\zeta$ for
+scaled input weights. On any schedule with a fixed
+active set between switches, let $Q$ sum the actual
+cubics of the gates still active. Use the reference
+equation from \cite[section on which neuron reaches a
+rule first]{overlap}
+\begin{equation}\label{eq:ref}
+ \frac{\dd\zeta}{\dd\tau}=\kappa\omega S(\zeta)\nabla S(\zeta),
+ \qquad S(\zeta)=Q(\zeta)-\ell^\top\zeta,\qquad
+ \ell=(\E\zeta\zeta^\top)^{-1}\E\zeta Q(\zeta).
+\end{equation}
+The expectation is over a fresh standard Gaussian
+start for this fixed schedule. The smooth cutoff
+$\omega$ is one up to initial norm on $I$ and movement
+both $2K$ and vanishes when either reaches $3K$.
+Omitting a row affects only the list on which this
+evolution is evaluated, leaving the expectation
+unchanged. Only coordinates in $I$ move. Uniformly
+on fixed bounded $v$ intervals, $|\ell|=O(N^{-2})$
+and $|\dd\ell/\dd\tau|=O(1)$ between switches by the
+reference estimate of \cite{overlap}. It uses bounded
+support size, bounded coefficients and zero initial
+cross moment for every cubic here. In brief, for
+initial relevant norm at most $N^{1/8}$ the movement
+is $O(N^{-2}(1+|\zeta_I(0)|^5))$ by integration up
+to movement one while $|\ell|\le1$. The complement
+costs less than any inverse power of $N$ in fixed
+moments by the cutoff. Thus the covariance and
+cross moments change by $O(N^{-2})$, closing the
+estimate. Differentiation gives the derivative bound.
+The field is zero once no rule is left.
+
+Until the cutoff, $y=\zeta_I/R_0$ satisfies
+\[
+ \frac{\dd y}{\dd v}
+        =\tfrac1{12}(Q(y)-l^\top y)(\nabla Q(y)-l),
+              \qquad l=\ell_I/R_0^2=O(N^{-3}).
+\]
+For such rows the initial points are exactly the $y_i$
+of Section~\ref{sec:clock}.
+
+\begin{lemma}\label{lem:cross}
+Order gates by $B_j^*$. For any prefix in this order
+take switches removing its gates within $2\Delta$ of
+their respective minima in $v$ time and omit the
+corresponding winners by their first crossing or by
+the switch, whichever occurs first. With high probability
+uniformly for all these choices, the next crossing of
+$|\zeta_I|=K$ is on the next gate $j$ at
+$v=B_j^*+o(\Delta)$ and uses winner $i_j$. Its direction
+on that gate tends to $\pm\theta_j$, and the norm of its
+other coordinates in $I$ is $O(N^{16})$ in $\zeta$.
+All other retained rows have $|\zeta_I|=o(K)$
+at this crossing and throughout the next $\Delta$
+of elapsed $v$ with the winner removed. This holds
+also if $j$ is dropped during the extension.
+
+On these segments there is an envelope $h_0$ between
+$R_0$ and $CK$ with $\int h_0^4\,\dd\tau=O(\log N)$
+until the last switch such that, in unit neighborhoods
+of retained rows,
+\begin{equation}\label{eq:env}
+ |S|\lesssim h_0^3,\quad |\nabla S|\lesssim h_0^2,\quad
+               (1+|S|)\|\nabla^2 S\|_{\op}\lesssim h_0^4.
+\end{equation}
+\end{lemma}
+\begin{proof}
+With high probability all initial $y_i$ have norm
+at most $1+C b_N$ by the fixed-dimensional tail.
+Use the events of Lemma~\ref{lem:exp}. Outside small
+fixed neighborhoods of all signed maxima the paths
+stay bounded in $y$ on the relevant segments. Indeed
+Condition 4 gives uniform boundedness on the closed
+part of the unit ball away from the rays by compactness
+and continuous dependence. Slight enlargement of the ball,
+the $O(1/L)$ changes of strengths and the $O(b_N)$
+mismatches in switch times preserve this. For the last
+point, on a bounded region switch discrepancies change
+a bounded vector field only on intervals of total length
+$O(b_N)$. Use Gronwall up to the next expected switch
+plus the allowed extension, with no scheduled removals
+beyond the prefix.
+
+\paragraph{Candidates near a particular ray.}
+Write $y=(u,z)$ on and off $I_j$, put $r=|u|$,
+$b_0=|z(0)|$ and $E=Q-(1+\xi_j/L)Q_j$ while $j$
+is active. The one-bit overlap gives
+\begin{equation}\label{eq:mix}
+ |E|\lesssim r|z|^2+|z|^3,\qquad
+ |\nabla_u E|\lesssim |z|^2,\qquad
+ |\nabla_z E|\lesssim r|z|+|z|^2 .
+\end{equation}
+After dropping $j$ the entire cubic satisfies the same
+bounds. Before and slightly beyond the last strictly
+earlier switch, the clock comparison near this ray is
+on a compact region with $r$ bounded away from zero.
+The same holds under the allowed perturbations. On
+this part any transverse growth is by at most a fixed
+factor. In particular $|z|\lesssim b_0+N^{-3}$ since
+$z=0$ is invariant for every schedule with $l=0$.
+Every initial neighborhood can be chosen small enough
+to ensure entry into a prescribed small angular cone
+once the stronger gates are gone.
+
+From then until its own switch or crossing, Condition 3
+applies at every remaining choice of other switches.
+The cone estimates of \cite[section on the dynamics
+near one direction]{overlap} give
+\begin{equation}\label{eq:cone}
+                r'\asymp r^5,\qquad
+        |z|\le C(b_0+N^{-3})r^{0.515},
+\end{equation}
+where the prime is in $v$. To recall the calculation,
+in $\log r$ the leading transverse matrix at the
+positive ray is $\nabla_z^2 E(\theta_j)/(3\lambda_j)$
+up to $O(1/L)$ and has the same bound on the negative
+ray. Continuity and \eqref{eq:mix} give an upper
+derivative of $|z|$ at most
+$0.51|z|+C|z|^2/r+O(N^{-3}/r)$.
+The equation for $u/r$ is the contracting single-gate
+angular field with error $O(|z|^2/r^2+N^{-3}/r^2)$.
+Together these estimates close a small cone around
+each ray, giving \eqref{eq:cone} and convergence of the
+internal direction to the signed maximum as $r$
+diverges. The radial estimate follows by homogeneity.
+The initial choice of a small neighborhood also works
+on the earlier bounded part by continuous dependence.
+In particular $|y|/r\to1$ as $r$ diverges.
+
+\paragraph{Comparing times.}
+Write $D_j(v,y)$ for the remaining time to infinity
+in the comparison defining $B_j$, starting at $(v,y)$.
+Along the candidate tube it is comparable to $r^{-4}$,
+with
+\[
+          |\nabla_u D_j|\lesssim r^{-5},\qquad
+          |\nabla_z D_j|\lesssim |z|r^{-6}.
+\]
+Indeed \eqref{eq:rem} gives smooth dependence on the
+cone after the last earlier switch, and
+$\nabla_z D_j=0$ on $z=0$ by \eqref{eq:mix}.
+Transport through the earlier bounded intervals
+preserves the latter property, since the $u$ motion
+has no first-order dependence on $z$ there. These facts
+and homogeneity on the final autonomous piece give the
+bounds throughout. Up to the smaller of the switch
+and crossing, and at most to $v=T_j+O(b_N)$,
+\begin{equation}\label{eq:clock-error}
+       |v+D_j(v,y(v))-B_j(y(0))|
+            \lesssim N^{-3}+b_N(b_0+N^{-3})^2 .
+\end{equation}
+In fact the left expression before taking absolute values
+has zero derivative in the comparison flow. The correction
+$l$ changes the field by $O(N^{-3}r^3)$. Differences in
+the set of other active gates occur on length $O(b_N)$.
+They change the field in $u,z$ by $O(r^3|z|^2)$ and
+$O(r^4|z|)$, respectively, by \eqref{eq:mix}. Pair
+against the two gradients and use \eqref{eq:cone}
+to obtain the estimate.
+
+Lemma~\ref{lem:local} gives
+$B_j(y(0))\ge T_j+c b_0^2-C b_N$ for these starts.
+Thus a candidate reaching $r=N^{0.30}$ by
+$T_j+O(b_N)$ has $b_0^2=O(b_N)$, since
+$D_j=O(N^{-1.20})$ and the $b_N b_0^2$ error is
+absorbed. This sharper bound holds also for the
+minimizing row by the clock bound directly.
+In these cases \eqref{eq:clock-error} costs $o(\Delta)$.
+A minimizing row for a gate kept active must reach
+$|y|=K/R_0$ by $B_j^*+o(\Delta)$ since remaining time is
+nonnegative. At such a crossing $D_j=o(\Delta)$,
+so Lemma~\ref{lem:exp} identifies the winner and
+excludes any other crossing through the extension.
+In fact, for every other candidate still on its
+active ray we have $r\lesssim N^{0.30}$ at that
+crossing and through the extension. A candidate for
+a later separated time is in its bounded region,
+and any candidate for the current leading time
+reaching $N^{0.30}$ must have $D_j=o(\Delta)$
+with the same $o(\Delta)$ comparison errors for
+its own gate. This contradicts the gaps. The external
+norm bound for the winner follows from
+$R_0\sqrt{b_N}(K/R_0)^{0.515}\lesssim N^{16}$.
+
+
+\paragraph{Near misses.}
+At a switch dropping $j$, consider any retained
+candidate for that rule. The same comparison gives
+\[
+           r\lesssim\Delta^{-1/4},\qquad
+                   b_0^2\lesssim r^{-4}+b_N.
+\]
+For the first inequality it suffices to consider
+$r\ge\Delta^{-1/4}$, where $b_0^2=O(b_N)$ by
+\eqref{eq:clock-error} as above. There
+$D_j\ge 8\Delta-o(\Delta)$ by the clock gap.
+For the second, use \eqref{eq:clock-error} directly,
+absorbing the term $O(b_N b_0^2)$.
+By \eqref{eq:cone} the product $r(|z|+N^{-1})$
+can be kept arbitrarily small at this switch.
+For large $r$ it is bounded by
+\[
+        C r^{-1+0.515}+
+                  C \Delta^{-(1+0.515)/4}\sqrt{b_N}
+\]
+where the second term tends to zero. At bounded
+$r$ shrink the starting neighborhoods. The constants
+used here apply on one fixed larger neighborhood.
+
+With $r_*$ now denoting $r$ at the switch, the
+remaining field satisfies
+\[
+ |z'|\lesssim r_*^2(|z|+N^{-1})^3,\qquad
+ |u'|\lesssim r_*(|z|+N^{-1})^4
+\]
+while $r\asymp r_*$ and $r_*(|z|+N^{-1})$ is small.
+Indeed the entire cubic satisfies \eqref{eq:mix},
+$r_*$ stays bounded below and $l=O(N^{-3})$.
+Integration over the bounded $v$ horizon keeps these
+conditions valid, by the comparison equation for
+$r_*(|z|+N^{-1})$ with a constant times its cube.
+Thus no retained candidate crosses a cutoff after
+its rule is removed.
+
+\paragraph{Envelope.}
+On each segment ending at $v_e$ take
+\[
+       h_0=C R_0\left(1+\min\!\left\{K/R_0,
+                                     (v_e-v)^{-1/4}\right\}\right).
+\]
+Split a segment also at a winner's omission if this
+precedes the switch. For bounded paths and candidates
+for still active rules this dominates $|\zeta_I|$
+by \eqref{eq:cone}, integrating $r'\gtrsim r^5$
+forward while in the growing cone. Hence it gives
+\eqref{eq:env}. For a removed rule's candidates
+$r(|z|+N^{-1})=O(1)$, an estimate valid also in
+unit $\zeta$ neighborhoods with $N^{-1}$ replaced
+by $1/R_0$ since $r=O(N^{1.15/4})$. Thus the remaining
+cubic at $y$ is $O(1/r)$ with gradient $O(1)$ and
+second derivative $O(r)$. Scaling by $R_0$ gives
+\eqref{eq:env} there too, including the small linear
+correction. Integrating $h_0^4$ in $\tau$ now gives
+$O(\log N)$ since there are boundedly many segments.
+\end{proof}

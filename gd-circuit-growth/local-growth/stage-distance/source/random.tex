@@ -1,0 +1,222 @@
+\section{Removing rows with small changes}
+\label{sec:random}
+
+We turn to Theorem~\ref{th:value}. All high
+probability events in the proof concern the
+initial Gaussian rows, with the target fixed.
+Constants in uniform estimates can depend on
+the fixed upper bounds in that theorem.
+
+\subsection{Uniform tests against one neuron}
+
+Put $H_i=P Z(g_i)$ and $H b=\sum_i b_i H_i$.
+We need the following two facts. First, replacing
+$g_i$ in $H_i$ by any $z_i$ within
+$d^{-1/2+o(1)}$ changes the operator $H$ by
+$O(d^{-c})$ in norm, uniformly with probability
+tending to one. This follows directly from the
+random feature expansion in \cite{row}. In that
+expansion, take displacement radius $m^{-1/(2k)}$.
+The deterministic term is $c_k$ times the
+degree-$k$ moment of the normalized shifts with
+weights $b_i/\sqrt m$. For our much smaller
+shifts it is $O(d^{-c})|b|$ since
+$\sqrt{m}\,d^{-k/2+o(1)}\le d^{-\delta/2+o(1)}$.
+The random error there already satisfies this
+type of bound.
+
+Second, for any fixed $\eta>0$, with probability
+tending to one, uniformly for $|b|\le C$ with
+$\max_i|b_i|\le d^{-\eta}$,
+\begin{equation}\label{eq:ridge}
+ |\ip{H b}{f}|+
+ \sup_{|w|\le C}
+   \left(|\ip{H b}{Z(w)}|+
+                  \big|\nabla_w\ip{H b}{Z(w)}\big|\right)
+                  \le d^{-c}.
+\end{equation}
+Here and below norms of gradients mean testing
+arbitrary Euclidean unit directions. We give
+details as the test $w$ can be adaptive.
+
+For any fixed test $B=P B$ of norm at most one
+let $Y(g)=\ip{Z(g/\sqrt d)}{B}$ with $g$ standard
+Gaussian in $\R^d$. For $0\le j\le k$,
+\begin{equation}\label{eq:jet}
+      \E\|\nabla^j Y\|_{\HS}^2\le C_k d^{-k},
+             \qquad \|\nabla^k Y\|_{\op}\le C_k d^{-k/2}.
+\end{equation}
+The second bound is deterministic by
+Cauchy--Schwarz and bounded moments of products
+of unit linear forms. For the first, with $X,X'$
+independent and $\rho=X^\top X'/d$, the squared
+derivative norm in expectation pairs $B(X)B(X')$
+against the kernel
+$\rho^j\sum_{\ell\ge0}a_\ell^2\rho^\ell$,
+where $a_\ell$ are the orthonormal Gaussian
+Hermite coefficients of $\phi^{(j)}$.
+The characters diagonalize every power $\rho^t$.
+Its eigenvalue at a subset $S$ is the probability
+that the odd-count set of $t$ uniform coordinate
+draws equals $S$. At $|S|\ge k$ this is
+$O_k(d^{-k})$: for $t\le 2k$ prescribe one
+occurrence of each of $k$ specified coordinates,
+and for $t>2k$ use
+$\E|\rho|^{2k}\lesssim_k d^{-k}$. Summing proves
+\eqref{eq:jet}.
+
+For $p\ge2$ the Gaussian moment inequality gives
+\[
+ \big\|\|\nabla^j Y\|_{\op}\big\|_{L^p}
+  \le C_k d^{-k/2}+C\sqrt p\,
+               \big\|\|\nabla^{j+1}Y\|_{\op}\big\|_{L^p}
+                      \qquad (j<k).
+\]
+Indeed the gradient length of each operator norm
+is bounded by the next operator norm. For a
+Lipschitz scalar function $h$, subtract an
+independent copy by Jensen and integrate along
+$\cos(t)g+\sin(t)g'$ for $0\le t\le\pi/2$.
+The velocity is an independent standard Gaussian
+at every $t$, giving the factor $C\sqrt p$ on
+the $L^p$ norm of the gradient by Minkowski.
+This argument also applies to the absolute value
+at $j=0$. Hence
+\[
+                   \|Y\|_{L^p}\le C_k (p/d)^{k/2}.
+\]
+
+For each point on a $d^{-3k}$ net of the bounded
+weight ball and the fixed target, apply this
+estimate to the corresponding high test, after
+normalization. Order its absolute pairings with
+$H_i$ decreasingly as $t_1,t_2,\ldots$.
+With probability tending to one, for all these
+tests and all $j$,
+\[
+          t_j\le C (\log d)^{k/2}
+                              (j^{-k/2}+d^{-k/2}).
+\]
+Indeed take moment order $C' (1+d/j)\log d$,
+apply Markov to each row at $e$ times the norm
+bound, and use independence and a union over
+at most $m^j$ choices. The resulting probabilities
+cover a net of log size $O_k(d\log d)$ for
+sufficiently large $C'$. For $|b|\le C$ and
+$\max_i |b_i|\le d^{-\eta}$, summing the first
+term costs $O((\log d)^{k/2}d^{-\eta})$ since
+$k>2$. The second costs at most
+$C (\log d)^{k/2}\sqrt m d^{-k/2}$. This proves
+the value bounds, extending from the net by
+the Lipschitz property. The first derivative
+bound follows by a finite difference with step
+a sufficiently small inverse power, on a ball
+enlarged by one. The second derivative is bounded
+by $C\|H b\|_2$ by bounded fourth moments, and
+$\|H\|_{\op}=O(1)$ by the Gram estimate of
+\cite{row}. This proves \eqref{eq:ridge}.
+
+\subsection{First derivatives on different rows}
+
+Write $D_i[\Delta]=P((\Delta^\top X)\phi'(g_i^\top X))$.
+Then with probability tending to one, for all $i\ne j$,
+\begin{equation}
+     |\ip{D_i[\Delta]}{D_j[\Delta']}|
+                      \le d^{-c}|\Delta|\,|\Delta'|.  \label{eq:cross}
+\end{equation}
+We explain this consequence of the substitution
+lemma proved in Section~\ref{sec:lift}. Replace
+the two nearly orthonormal initial directions
+by two Gaussian variables $G_1,G_2$. In their
+span take an orthonormal basis within $O(d^{-c})$
+of those directions. The replacement changes the
+pairings by $O(d^{-c})$ on unit tests, including
+the replacement of the two corresponding vectors
+by the exact coordinate vectors. The resulting
+first derivative on row one is the high projection
+of $\phi'(G_1)$ times an arbitrary linear form
+of the joint inputs. It has Hermite degree at
+least two on $G_1$ and at most one on $G_2$:
+$\phi'$ is even and the total degree must be
+at least three after projection. The reversed
+conditions hold on row two. This proves
+\eqref{eq:cross}.
+
+\subsection{Deleting the small changes}
+
+Fix any sufficiently small $\eta>0$. For a candidate
+at distance at most $s_{\max}$ call a bulk row
+active if its hidden change $\Delta_i=w_i-z_i$
+has length above $d^{-\eta}$ or its new readout
+has magnitude above $d^{-\eta}$. The remaining
+bulk rows are inactive. The number of active rows
+is $O(d^{2\eta})$ by the total budget and the
+small center readouts. Let $b$ list the inactive
+readouts, padded with zeros. We have
+\begin{equation}
+   \left\|\sum_{i\ {\rm inactive}} b_i P Z(w_i)
+                        -H b\right\|_2=O(d^{-c}).   \label{eq:delete}
+\end{equation}
+Indeed the unshifted replacement uses the first
+fact of this section. For the shifts use Taylor
+through first order. Changing the first derivatives
+from $z_i$ to $g_i$ costs at most
+$C\max_i |z_i-g_i|\sum_i |b_i|\,|\Delta_i|$
+by second derivative bounds. The Taylor remainder
+costs $C\sum_i|b_i|\,|\Delta_i|^2=O(d^{-\eta})$.
+Finally \eqref{eq:cross} bounds the squared norm
+of the sum of first derivatives by
+\[
+  C\sum_i b_i^2|\Delta_i|^2+
+              d^{-c}\left(\sum_i |b_i|\,|\Delta_i|\right)^2
+                         =O(d^{-c}).
+\]
+
+The inactive high output can be dropped for a
+lower bound on risk. Its pairing with $f$ and
+with the learned part is $O(d^{-c})$ by
+\eqref{eq:ridge}. To compare with the active
+rows, first use the Gram estimate
+$\|H^*H-\sigma^2 I\|_{\op}\le d^{-c}$ for the
+original rows and disjoint readout supports.
+The unshifted comparison from $g_i$ to $z_i$
+again costs an inverse power. The active shifts
+cost at most $d^{-c}\sum |b_i^{\rm act}|\,|\Delta_i|$
+by \eqref{eq:ridge} integrated on their segments.
+All relevant high outputs have bounded second
+norm since the original map has bounded norm
+and shifts cost at most the product of the
+readout norm and the norm of the shift list.
+Thus the error of deletion in this lower bound
+is $O(d^{-c})$.
+
+\paragraph{In the Gaussian problem.}
+The same deletion works there, with threshold
+$0<\tau<1$ on fresh changes and readouts instead
+of $d^{-\eta}$. The high columns $P\phi(G_i)$
+are exactly orthogonal and have zero pairing
+with $f$. Each such column has pairing at most
+$C |v_i|^k$ in absolute value with a test
+$\phi(u^\top X+v^\top G)$ by Taylor in $v_i$
+through order $k-1$. Thus for bounded readouts
+of maximum magnitude $\tau$ the analogue of
+\eqref{eq:ridge} costs $O(\sqrt\tau)$, by summation
+using $\sum_i|v_i|^k\le C$ and taking a finite
+difference. The first-derivative cross terms
+are exactly zero. This proves a deletion bound
+$O(\sqrt\tau)$ by the same argument.
+
+There remain at most $C\tau^{-2}$ active fresh
+rows. Keep their Gaussian coordinates and rotate
+the others to leave at most $q+C\tau^{-2}$ further
+coordinates used in all remaining forms. This
+is possible by dimension of their joint span.
+Rotation preserves the total degree projections
+and all costs for remaining rows. Give each
+extra retained coordinate its own dummy neuron
+at its anchor with zero readout. The resulting
+comparison in \eqref{eq:costvalue} uses at most
+$q+C'\tau^{-2}$ fresh rows. This proves the
+fixed-accuracy assertion and also gives inverse-power
+accuracy with $O(d^{2\eta})$ fresh rows on
+taking $\tau=d^{-\eta}$.

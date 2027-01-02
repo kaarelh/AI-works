@@ -1,0 +1,179 @@
+\section{A certificate from one training set}
+\label{sec:empirical}
+
+So far the list of possible stationary points was
+defined using the population target. We now show
+when a test of stationarity and curvature using
+the training data gives the same conclusion.
+In particular, these data may already have been
+used to choose the parameters under consideration.
+
+Take sign inputs, an odd network, and an odd
+degree $k\ge3$. Remove only the lower odd levels
+and let $\Pi$ denote their projection. Write
+$\chi$ for the vector of the corresponding Walsh
+characters and $D$ for its length, of order
+$d^{k-2}$. Let $Y$ be bounded by $B$ with
+$f=\E[Y\mid X]$. Use $n$ independent examples
+$(X,Y)$ and let $\Emp$ denote the empirical average.
+Define
+\[
+  J_n(W,\beta)=\min_{\lambda\in\R^D}
+           \tfrac12\Emp\big(\Psi+\lambda^\top\chi-Y\big)^2 ,
+  \qquad
+  J_Y(W,\beta)=\min_{\lambda\in\R^D}
+           \tfrac12\E\big(\Psi+\lambda^\top\chi-Y\big)^2 .
+\]
+The latter has the same gradient and Hessian as
+\eqref{eq:J}. Throughout this section $B=d^{o(1)}$
+is a bound fixed in advance, and $d^{-c}$
+denotes some fixed inverse power of $d$, whose
+exponent can decrease between uses.
+
+\begin{theorem}[Uniform comparison]\label{th:empirical}
+For fixed $\epsilon>0$ let
+\[
+         d^{\max(k-2,3/2)+\epsilon}\le n\le d^{O(1)} .
+\]
+With probability tending to one, simultaneously
+at all parameters of norm at most $B_0$,
+\[
+           \max_{0\le j\le 2}
+      \|\nabla^j(J_n-J_Y)\|_{\op}\le d^{-c}.
+\]
+The norms for orders zero and one are absolute
+value and Euclidean length. In particular every
+point there with empirical Hessian gap at least
+$1/B$ and gradient norm at most a given inverse
+power lies within an inverse power of a stationary
+point with population gap at least $1/(4B)$.
+Positive definiteness at the empirical point
+gives positive definiteness at the population point.
+\end{theorem}
+
+\begin{proof}
+Use the residual $\Psi-Y$ and its first and
+second parameter derivatives on arbitrary unit
+directions as test functions $h$. For fixed
+parameters and directions
+\[
+  \|h\|_{L^r}\le C B^C r\quad(r\ge2),\qquad
+  |h|\le B^C d .
+\]
+These follow by the same linear-form bounds as
+in Lemma~\ref{lem:hess}. Products of two tests
+of total derivative order at most two obey the
+same bounds, since only two linear factors are
+needed. We can use nets of log cardinality
+$d^{1+o(1)}$ throughout: take mesh
+$d^{-2k-10}$ on parameter balls and unit direction
+spheres and use the first three derivative
+bounds. Even after multiplication by $\chi$,
+pointwise Lipschitz constants are at most
+$d^{k+3}$ for large $d$, using $|X|=\sqrt d$.
+
+By scalar Bernstein on the nets, uniformly for
+the indicated products,
+\[
+             |(\Emp-\E)h h'|\le d^{-c}.
+\]
+The low Gram matrix $\Gamma=\Emp\chi\chi^\top$
+satisfies $\|\Gamma-I\|_{\op}\le d^{-c}$ by matrix
+Bernstein \cite{tropp}, since $|\chi|^2=D$ and
+$\E\chi\chi^\top=I$. It remains to show
+\begin{equation}\label{eq:lowcoeff}
+                  \sup_h |(\Emp-\E)\chi h|\le d^{-c}.
+\end{equation}
+Indeed a projected empirical pairing of two tests
+is
+\[
+      \Emp hh'-(\Emp\chi h)^\top \Gamma^{-1}\Emp\chi h' .
+\]
+Population coefficients have length at most the
+second norm of the test. The displayed pairing
+then differs by an inverse power from its
+population counterpart. Differentiating the
+projected squared norms uses just these pairings
+of total order at most two.
+
+\paragraph{The linear correction, $k=3$.}
+Here $\chi=X$. Add another net over unit vectors
+$u\in\R^d$. At a fixed test and fixed $u$, the
+variable $Z=(u^\top X)h$ satisfies
+\[
+    \E|Z|^r\le d^{(r-2)/2}
+       \big(\E|u^\top X|^4\big)^{1/2}\|h\|_{L^{2r}}^r
+       \le d^{(r-2)/2}(C B^C)^r r!
+                   \quad (r\ge2,\ r\text{ integral}).
+\]
+Use $|u^\top X|\le\sqrt d$ on all but two
+factors. The scalar Bernstein exponent at error
+$t\le1$ is at least $n t^2/(B^C(1+\sqrt d\, t))$,
+absorbing constants. At $t=d^{-c}$ with sufficiently
+small $c>0$ this dominates the log cardinality.
+Thus \eqref{eq:lowcoeff} holds by the union bound.
+
+\paragraph{Higher levels, $k\ge5$.}
+The low space can have much higher dimension
+than the parameter count. We prove
+\eqref{eq:lowcoeff} without taking a net there.
+We use that $n\ge d^{3+\epsilon}$ in this case.
+On the test net $\mathcal T$, the expectation
+of the left side of \eqref{eq:lowcoeff} is at
+most twice
+\[
+  \E\max_{h\in\mathcal T}
+       \left|\sum_{s=1}^n \varepsilon_s
+                  \chi(X_s) h(X_s,Y_s)/n\right|
+\]
+for independent signs $\varepsilon_s$. This is
+the usual symmetrization by subtracting an
+independent copy and randomly exchanging
+corresponding observations.
+
+Condition on a sample with $\|\Gamma\|_{\op}\le2$
+and with the Gram matrix of all characters through
+degree two of norm at most two. The complement
+has probability smaller than any inverse power,
+by the same matrix Bernstein estimate. Thus
+$\Emp h^2\le B^C$ uniformly, since unit linear
+forms have bounded empirical fourth moments by
+the second Gram bound. For fixed $h$ let $M_h$
+map the sign vector to the displayed sum. We have
+\[
+        \|M_h\|_{\HS}^2\le B^C D/n,\qquad
+        \|M_h\|_{\op}^2\le B^C d^2/n,
+\]
+the second using $\max |h|$ and $\|\Gamma\|_{\op}$.
+For any fixed matrix $M$ and independent sign
+vector $\varepsilon$,
+\[
+  \E_\varepsilon \exp(t|M\varepsilon|^2)
+        \le \exp(2t\|M\|_{\HS}^2)\quad
+            (0\le 4t\|M\|_{\op}^2\le1).
+\]
+Indeed introduce a standard normal vector $G$
+and average $\exp(\sqrt{2t}\,G^\top M\varepsilon)$
+first over the signs. The resulting upper bound is
+$\E_G \exp(t|M^\top G|^2)$ by
+$\cosh u\le e^{u^2/2}$. Multiplying the scalar
+Gaussian integrals gives the claim.
+
+Apply this at a common $t=n/(4B^C d^2)$ and bound
+the exponential of the maximum by a sum. By
+Jensen's inequality the conditional expectation
+of the squared maximum is at most
+\[
+          B^C\big(D+d^2\log(2|\mathcal T|)\big)/n
+                \le d^{-c}.
+\]
+On the exceptional samples the deterministic
+bound is polynomial. Symmetrization and Markov's
+inequality now give \eqref{eq:lowcoeff}.
+
+This proves the uniform bounds. The conclusion
+about nearby population stationary points follows
+from Theorem~\ref{th:count} after increasing the
+constants, using the Hessian Lipschitz bound and
+the small perturbation compared with the gap.
+\end{proof}

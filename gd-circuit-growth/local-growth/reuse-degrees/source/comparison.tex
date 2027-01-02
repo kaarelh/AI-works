@@ -1,0 +1,136 @@
+\section{Why no mixture arrives early}\label{sec:dom}
+
+For the solution $y$ in Proposition~\ref{prop:comparison}
+outside the specified neighborhoods, we now use
+Lemma~\ref{lem:compare}. Let $P_D$ project onto the
+span of the $e_i$ for $i\in D$. Define a linear
+map and its entrywise absolute value by
+\[
+       T y=(U,Z),\qquad U_i=e_i^\top y\ (i\in D),
+       \quad Z=(\Id-P_D)y,\qquad X=(\bar U,\bar Z).
+\]
+Here $X$ is a comparison vector, distinct from
+the sign input. By the Gram bound $T$ preserves
+lengths up to $1+O(n_0\delta^2)=1+o(1)$.
+For $i\notin D$,
+\[
+            b_i^\top\overline{P_D y}
+                         \lesssim\delta^2\sqrt{n_0}\, |y| .
+\]
+Expand $P_D y$ in the retained directions and use
+the Gram bound on coefficient length and bounded
+intersections. Since $\delta^2\sqrt{n_0}=o(t)$,
+the initial vector $X(0)$ satisfies \eqref{eq:init}.
+Start \eqref{eq:pos} there.
+
+Provisionally stop $y$ if its norm or total
+variation reaches a sufficiently large constant.
+We claim on the stopped interval
+\begin{equation}\label{eq:dom}
+    |Q_\nu(y)|\le Q_*(X)+e_w,\qquad
+    \overline{T\nabla Q_\nu(y)}\le\nabla Q_*(X)+g_w,
+                                   \qquad e_w+|g_w|=o(1)
+\end{equation}
+entrywise with least nonnegative errors.
+On $D$, \eqref{eq:coeff} gives
+$\sum_{i\in D}\nu_i q_i(y)=\sum_{i\in D}\nu_i U_i^k+o(1)$
+through one derivative on bounded balls.
+Indeed the coefficient errors on distinct terms
+cost $O(\delta)$ by Lemma~\ref{lem:geom}. Repeated
+indices cost at most a constant times
+$\delta^2\sum_{i\in D}s_i(y)^{k-2}$, which is
+$O(\delta^2)$ on bounded balls by the Gram bound
+there. Use polarization for derivatives. Applying
+$T$ to the gradient of the sum of powers gives
+the desired $D$ terms up to $O(n_0\delta^2)$ in
+norm by the same Gram estimate, after taking
+absolute values.
+
+In Cases 2 and 3 the other terms in absolute
+value are bounded, up to $o(1)$, by
+$\sum_{i\notin D}\nu_i(\tilde b_i^\top\bar y)^k$
+and likewise by its polynomial gradient at
+$\bar y$, using Lemma~\ref{lem:geom}.
+Pairing this gradient with any $b_j$ for $j\in D$
+costs at most
+$C\delta^2\sum_i\tilde s_i(y)^{k-1}\lesssim\delta$
+by \eqref{eq:power}. Thus the combined $U$ projection
+costs $O(\delta\sqrt{n_0})+o(1)=o(1)$ in norm,
+using the Gram bound for the errors. This also
+bounds the cost of projecting this part of the
+original gradient off $P_D$.
+Replacing $\bar y$ by $\bar Z$ in the upper
+polynomial bound changes each projection by
+$O(\delta^2\sqrt{n_0})$, so the cost summed over
+all terms is $O(\delta\sqrt{n_0})$ again by
+\eqref{eq:power}. For the gradient, use the
+same argument against any unit vector $b$,
+with
+$\sum_i \tilde s_i(y)^{k-2}\tilde s_i(b)\lesssim1/\delta$
+by H\"older and \eqref{eq:power}, and similarly
+at $Z$.
+
+In Case 1 the upper comparison off $D$ has
+zero velocity. We verify \eqref{eq:dom} there
+as long as $s_i(y)\le 2t$ for all $i\notin D$.
+These projections do remain small. On the
+stopped interval their derivatives in absolute
+value are bounded by a constant times
+\[
+            |Q_\nu(y)|\big(s_i(y)^{k-1}+\delta^2\big).
+\]
+Indeed test the absolute gradient bound by $b_i$.
+For $j\ne i$ each pairing costs at most
+$C\delta^2\sum_{S\subset I_j,\ |S|=\ell}y_S^2$,
+by the bounded support intersection and using
+two groups of $\ell$ distinct positions in the
+remaining $k-1$ factors as in Lemma~\ref{lem:geom}.
+Their sum is $O(\delta^2)$.
+Since $\int |Q_\nu(y)|\,\dd w\lesssim1$ by
+\eqref{eq:int}, the changes up to threshold cost
+$O(t^{k-1}+\delta^2)=o(t)$. Thus these terms
+contribute $O(t)$ to the polynomial by
+Lemma~\ref{lem:geom}, extending its bound by
+scaling. Their gradient contributes $O(\sqrt t)$.
+To see this, test against a nonnegative unit
+vector $b$. There are $O(1/t)$ indices with
+$s_i(b)>\sqrt t$, each costing $O(t^{k-1})$.
+For the rest apply the weak sum bound at
+$\bar y+b$ with threshold $2t+\sqrt t$, using
+positivity to include the gradient test.
+This proves \eqref{eq:dom}.
+
+By \eqref{eq:int} the integral of $e_w$ and
+that of $|T\nabla Q_\nu(y)|^2$ are bounded.
+Also $\int Q_*(X)\,\dd w\lesssim1$ by the same
+dominating-vector argument. Hence
+\[
+        \overline{(U',Z')}\le W_w(X)+E_w,\qquad
+                        \int |E_w|\,\dd w=o(1).
+\]
+Take $kh E_w=e_w\overline{T\nabla Q_\nu(y)}
++Q_*(X)g_w$ and use Cauchy--Schwarz with
+$\int e_w^2\,\dd w=o(1)$.
+By positivity $W_w(X)\le W_w(x+(X-x)_+)$
+coordinatewise. The Lipschitz bound for $W_w$
+on segments from $x$ to $x+(X-x)_+$ has bounded
+integral as in \eqref{eq:int}, taking a common
+dominating vector for the two paths using the
+stopping conditions and Lemma~\ref{lem:compare}.
+Gronwall for $|(X-x)_+|$ gives supremum $o(1)$.
+Thus $\sup |X|\le\sup |x|+o(1)$ and
+$\int|(U',Z')|\,\dd w\le\int |x'|\,\dd w+o(1)$.
+Since $T$ approximately preserves lengths, the
+stop is excluded by taking its bounds above twice
+those of Lemma~\ref{lem:compare}. This proves
+Proposition~\ref{prop:comparison}.
+\hfill$\square$
+
+A consequence is that over any subset of rules
+the maximum of the absolute sum polynomial is
+exactly the largest $\lambda_j$ there, achieved
+only on the signed peaks of those strongest rules.
+Indeed all hypotheses persist on a subset. A
+different maximizer of equal or greater height
+would give an explosion at or before the first
+removal, contradicting the proposition.

@@ -1,0 +1,183 @@
+\section{Testing the initial columns}
+\label{sec:tests}
+
+Let $H$ have columns $P' Z(g_i)$ and let
+$T$ denote the projected derivative of the old
+prediction at its reference center. Use
+$A'=P'(Y-\Psi(\Omega_*))$, where the population
+space can include $Y$. All estimates below
+hold in both spaces, on a common high probability
+event for all indicated reference lists.
+
+\paragraph{Initial geometry.}
+We use
+\begin{equation}
+   \|H^*H-\sigma^2 I\|_{\op}
+       +\|H^* T\|_{\op}\le d^{-c},
+       \qquad \|T\|_{\op}=O(1).                     \label{eq:initial}
+\end{equation}
+The population Gram bound is the high frame
+lemma of \cite{row}. For the cross block,
+the columns $T$ are from a bounded number
+of neurons and have operator norm bounded
+by isotropy. Each row of $H^* T$ has length
+$\le d^{(1-k)/2+o(1)}$ by the fixed-test
+estimate of the same lemma on $O(d)$ tangent
+columns. Its expected outer product has
+operator norm $O(d^{-k})$ by
+\eqref{eq:moment} at $j=0$, since $T$ is
+bounded. Truncate the rows at the stated
+length and use the trace inequality on their
+outer products. The resulting squared norm is
+$O(md^{-k}+d^{1-k+o(1)})$ with high probability,
+allowing also the union over the lists.
+
+For the empirical version take the joint
+Gram of the population high columns, the old
+tangent columns after population high projection,
+the low characters and $Y-\Psi(\Omega_*)$.
+Its population operator norm is bounded by
+the preceding estimates. Its empirical error
+is inverse polynomial in operator norm. Indeed,
+the high projections subtract degree-below-$k$
+polynomials of bounded second norm from bounded
+functions in each entry. By hypercontractivity
+truncate the individual entries at $d^a$ for
+arbitrarily small fixed $a>0$ with negligible
+bias and no sample truncations with high
+probability. Matrix Bernstein applies since
+the number of entries in a feature list is
+$O(m+d+d^{k-2})$ and
+$d^{2a}(m+d+d^{k-2})/n$ is inverse polynomial.
+Taking the Schur complement against the low
+characters proves \eqref{eq:initial} and
+compares projected baseline losses.
+
+The old projected loss in empirical norm has
+gradient of size $O(d^{-c})$ at the center
+and Hessian bounded below by a fixed positive
+constant. For the remaining Hessian term test
+each second-derivative column against $A'$.
+The raw columns are bounded multiples of
+characters times derivatives of $\phi$.
+The $O(d^2)$ raw scalar tests have error
+$O(\sqrt{\log d/n})$ with high probability
+by Hoeffding. For the low correction take the
+$O(d^2)$ by $O(d^{k-2})$ matrix of their
+pairings with low characters. Its Frobenius
+error is $O(\sqrt{d^k\log d/n})$ by the same
+bound. As a bilinear map on unit parameter
+directions into low coefficients its population
+norm is bounded by the fourth moment inequality.
+The low Gram inverse and the low coefficients
+of the reference residual also have inverse-power
+errors. This proves the Hessian assertion.
+Third derivatives in a bounded ball are bounded
+as multilinear forms, by the uniform sixth
+moment and the fixed old list size. In either
+norm a change of old parameters of length $z$
+sufficiently small therefore increases the
+projected loss by at least $c_0z^2-O(d^{-c})$.
+
+\paragraph{Signal in heterogeneous moves.}
+Put $t_i=|u_i|$ and $\sum t_i^{2k}=S^{2k}$,
+$S\le1$. With the same simultaneous convention,
+\begin{equation}
+ \left|\left(\ip{A'}{Z(g_i+u_i)}-c_k Q(u_i)
+                                       \right)_{i=1}^m\right|
+                       \le C S^{k+1}+d^{-c}.        \label{eq:signal}
+\end{equation}
+We spell out the accumulation over rows.
+In population the derivatives of order $j<k$
+of the scalar test at $g_i$ have operator
+norm at most $d^{(j-k)/2+o(1)}$. This follows
+from the Gaussian derivative estimate in the
+proof of the high frame lemma of \cite{row},
+taking $j$ derivatives in physical coordinates.
+For this use the odd part of $A$ on levels at
+least $k$; no even terms pair with a neuron.
+The term of order $k$ divided by $k!$ on a
+unit direction $h$ is $c_k Q(h)+O(d^{-c})$
+uniformly. Use the single-column Gaussian
+substitution of \cite{any}, testing against
+the high odd residual. In the expansion of
+the $k$th power of the direction only its
+component with no Gaussian factors survives,
+since all others give sign polynomials of
+degree below $k$. Removing the direction's
+projection onto the initial row changes $Q$
+by an inverse power: its tensor contracted on
+one slot against a random initial row has
+Hilbert--Schmidt norm $O(d^{-1/2+o(1)})$
+by Gaussian moments and its bounded tensor
+norm. Radial normalization of that row costs
+an inverse power also.
+
+For empirical tests first use the
+\emph{population}-projected features $PZ$ and
+the response $Y-\Psi(\Omega_*)-
+\low(f-\Psi(\Omega_*))$. This change of the
+response makes no difference after empirical
+projection. Its additional empirical low
+projection has norm
+$O(\sqrt{d^{k-2}/n}\,(\log d)^C)$ by entrywise
+Bernstein against the low characters and Gram
+inversion. Its entire contribution against the
+list of $PZ(g_i+u_i)$ is inverse polynomial in
+Euclidean norm. Indeed this list has bounded
+operator norm in the empirical space, even
+\emph{before} the extra empirical projection.
+For the initial columns this is the joint Gram
+bound above. For changes, Lemma~\ref{lem:weighted}
+works also with $P$ replacing $P'$ in empirical
+norm: in Lemma~\ref{lem:subset} omit the final
+empirical projection of the sampled population
+kernel. The operator bound on individual
+polynomial factors and on Taylor remainders
+survives the subtraction of their population
+low projections, by the population bounds and
+sample low Gram. For small groups the individual
+sample pairings of population-projected features
+have the same accuracy by expanding the
+subtracted low terms in the uniform estimates
+there.
+
+For orders $0\le j\le k$ take ordered coordinate
+partial derivatives of the population-projected
+features at the initial rows. Each entry is
+bounded plus a degree-below-$k$ polynomial with
+bounded second norm. The same applies to the
+response just used. Thus each scalar product has
+bounded variance by hypercontractivity. Truncate
+at a large logarithmic power with arbitrarily
+small polynomial tail and apply Bernstein.
+The change of its order-$j$ tensor from population
+has Frobenius norm $O(\sqrt{d^j\log d/n})$
+simultaneously, by summing the squared errors
+over entries.
+For all $0\le j<k$ the total Euclidean contribution
+of the population or first empirical bounds on
+the terms of order $j$ is at most
+\[
+ C d^{(j-k)/2+o(1)} m^{(k-j)/(2k)} S^j
+           \le d^{-c}
+\]
+by H\"older. At $j=k$ the empirical tensor sampling
+error gives $O(\sqrt{d^k\log d/n}) S^k$.
+The order-$k$ Taylor remainder in population is
+$O(t_i^{k+1})$. Empirically it is
+$O(t_i^{k+1}+d^{-c}t_i^k)$ in second norm:
+the sample moment of order $2k+2$ may be large,
+so use the pointwise bound
+$C t_i^k |h^\top X|^k\min(1,t_i|h^\top X|)$
+for unit $h$. The ordered magnitudes satisfy
+$|h^\top X|_{(l)}\le C\sqrt{d/l}+C\sqrt{\log(en/l)}$
+by subgaussian tails on all subsets of rows
+and a sphere net. Where the first term dominates,
+its $2k$th power sums to $O(d^k)$, and the
+second term has bounded empirical moment of
+order $2k+2$. This proves the stated remainder.
+The same remainder estimate for $PZ$ follows
+by bounding the population low subtraction
+in both norms. Since $\sum_i t_i^{2k+2}\le
+S^{2k+2}$, summing proves \eqref{eq:signal}.

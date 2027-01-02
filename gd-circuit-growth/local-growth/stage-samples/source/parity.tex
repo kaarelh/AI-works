@@ -1,0 +1,143 @@
+\section{Interpolation and the parity example}
+
+\paragraph{Proof of Theorem~\ref{th:lower}.}
+Use the three groups of Section~\ref{sec:prepare}.
+Give group $A$ the label
+\[
+            V_A=(Y-f_<)/2-H_B-H_J,
+\]
+and group $B$ the label
+\[
+            V_B=(Y-f_<)/2-H_A .
+\]
+These two labels sum to $Y-F_0$. The label for
+each group uses only the other groups' initial
+weights. In particular it does not use any reserve
+movements, even though these depend on the weights
+of the whole bank. For each application of
+Lemma~\ref{lem:group} condition on the other groups.
+The input-label pairs are then iid, independent
+of this group's rows. Their conditional mean has
+zero low projection by construction. The needed
+moment bound holds with high probability by
+Lemma~\ref{lem:Lp} and hypercontractivity of $f_<$.
+Thus for either group it fails with probability
+$o(1)$ or, when it holds, the lemma applies with
+the same fixed constants. A union bound suffices
+for the two applications.
+
+Take $\gamma=1$ and $c_*>0$ sufficiently small in
+terms of the constants in \eqref{eq:size}. Each
+group can carry out its adjustment using at most
+$r/2$, and we obtain empirical error $d^{-c}$ by
+the triangle inequality and the fit of $F_0$.
+The movements are $o(r)$ for $n=o(\crit)$.
+The same argument, using Lemma~\ref{lem:group}
+with a common $\gamma$, proves a more general fact.
+For $n\le B_0\crit$ any fixed positive $\gamma\le1$
+with $\gamma\sqrt{B_0}$ sufficiently small
+permits the empirical approximation
+\begin{equation}\label{eq:partial}
+             F=(1-\gamma)F_0+\gamma Y+O_{L^2_n}(d^{-c})
+\end{equation}
+within the same $r/2$ budget. This finishes the proof.
+\hfill$\square$
+
+\paragraph{Size of the initial score.}
+The unmoved positions with readouts $s/\sqrt m$
+mentioned after Theorem~\ref{th:upper} have bounded
+population norm with high probability. Indeed the
+individual rows are independent, centered and bounded
+in second norm. The covariance operator has norm
+$O(1/d)$ by Gaussian Poincar\'e, since testing a
+row against a unit function is one-Lipschitz in its
+physical weights. In the squared norm of their weighted
+sum, diagonal terms total at most one, and cross terms
+have variance $O(1/d)$ since distinct unordered pairs
+are uncorrelated.
+
+\paragraph{Proof of Corollary~\ref{cor:parity}.}
+For $Y=\prod_{j=1}^{k+2}X_j$ the lower odd levels
+and the entire degree-$k$ term vanish. Hence at
+radius $m^{-1/(2k)}$ the population local optimum
+is $1+o(1)$ by \cite{static}. In brief, for bounded
+test loss the readout has bounded length. The high
+part of the new score is, up to vanishing error in
+second norm, a sum of the original high features
+with this readout and a degree-$k$ polynomial.
+The first part has uniformly vanishing correlation
+with the parity by the high Gram and test estimates
+in \cite{static}. The polynomial is orthogonal to it.
+Expanding squared error and using the zero score
+proves the assertion. Theorem~\ref{th:lower} gives
+the interpolation statement directly.
+
+For $n\le B D_1$ it remains to consider
+$n>c_*D_1$, so $n\to\infty$. Take a small fixed
+$0<\lambda\le1$ and use readouts $\lambda/\sqrt m$,
+retaining the free-case radius $r=m^{-1/(2k)}$.
+We explain explicitly how to apply the construction
+at this smaller readout size. Use the same groups as
+above, with $s=\lambda$ in the score definitions and
+$h_i$. The movements in \eqref{eq:size} are bounded
+by
+\[
+               C\gamma r(\sqrt B+d^{-c})/\lambda
+\]
+by that proof since only the scaling factor in $h_i$
+has changed. The label moments are bounded uniformly
+in $\lambda$. In \eqref{eq:t} and the remainder bound
+we may lose fixed powers of $1/\lambda$ without
+affecting convergence. The support bound for repairing
+the lower part also loses only a fixed factor and the
+high part still has inverse-power error. Thus choose
+$\gamma=c'\lambda/(1+\sqrt B)$ for a sufficiently
+small fixed $c'>0$ to obtain \eqref{eq:partial}.
+Here
+\[
+                \|F_0-Y\|_n^2=1+\sigma^2\lambda^2+o(1),
+\]
+where $\sigma^2$ is the squared Gaussian error of
+projecting $\phi$ onto degrees below $k$. For the
+population version use the unshifted high Gram and
+test estimates of \cite{static}, since $F_0$ is just
+the initial high score. Its fourth moment is bounded
+by Lemma~\ref{lem:Lp}, so the empirical estimate
+follows by conditioning on the initial bank.
+By \eqref{eq:partial}, the attained loss is
+\[
+             (1-\gamma)^2(1+\sigma^2\lambda^2)+o(1).
+\]
+For small enough fixed $\lambda$ this is bounded
+strictly below one since $\gamma$ is linear in
+$\lambda$. This proves the corollary. \hfill$\square$
+
+\paragraph{The same obstruction after a fit.}
+Add a fixed list of old neurons as described at
+the end of Section 2, starting at their given
+parameters, and add their score to the parity label.
+Set the old neurons to these values in the empirical
+construction and remove the required slots from
+the bulk. Each removed summand costs at most
+$1/\sqrt m$ pointwise, harmless even for an adaptive
+choice of slots. The bulk moves also remain feasible
+from positions within $d^{-1/2+o(1)}$ of initialization
+by the slack in $r/2$. The population criterion in
+\cite{static} uses the residual after fitting low
+levels and the projected old neurons. This residual
+is exactly the original parity by disjointness.
+Thus no constant gain over error one is possible,
+as claimed.
+
+\paragraph{What remains.}
+Our sampling bounds leave logarithms between sufficient
+and necessary scales. The interpolation construction
+uses the target distribution to isolate the low levels,
+and the local objective allows coordinated changes to
+many neurons. Learning these changes by a particular
+optimization rule can be a different problem. In
+particular the equivalence to gradient descent in
+\cite{next} uses $n\ge d^{3+\epsilon}$ examples.
+The smaller threshold here for the local optimization
+alone does not establish that trajectory comparison
+with fewer examples.

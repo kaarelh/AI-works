@@ -1,0 +1,25 @@
+
+\section{Parity gives a one-dimensional calculation per neuron}\label{sec:example}
+
+Take $Y=X_1\cdots X_k$ at the first fit. Then $D(z)$ is $\prod_i z_i$ up to a sign, $\Phi(0)=1$ and $\lambda^2=k^{-k}$. The positive local maxima after orientation all give $\lambda$: all coordinates have magnitude $1/\sqrt k$. Their spherical Hessian is negative definite by differentiating the sum of log magnitudes. The first arrival comparison of \cite{general} only needs the angular tests to reach a small radius, so the calculation applies whether or not a later stable fit exists.
+
+Sign symmetry and uniqueness imply $l=0$ in \eqref{eq:dual}. Indeed changing the sign of one coordinate preserves the law of $G$ and changes the sign of $D$; the minimizing coefficient on any monomial missing that coordinate must be its own negative. Every low monomial misses at least one coordinate. At fixed $\gamma>k^{-k}$ use the positive magnitudes $g_i=|G_i|$ for this calculation. A maximizing $z$ keeps the Gaussian signs since this only reduces the distance cost, and the optimal magnitudes are positive almost surely. They strictly exceed the corresponding $g_i$ by stationarity. The same equation gives
+\[
+   |z_i|(|z_i|-g_i)=t^2,\quad
+   B_i=\frac{g_i/t+\sqrt{(g_i/t)^2+4}}{2},\quad
+   |z_i|=t B_i,\qquad
+   \gamma=\frac{\prod_i B_i^2}{k(\sum_i B_i^{-2})^{k-1}} .
+\]
+The last expression decreases strictly from infinity to $k^{-k}$ as $t$ runs from zero to infinity, giving one scalar solve. The corresponding radius follows from $r^{2k}=\E |z-G|^{2k}$. For that radius the normal equations and the pointwise maximum give equality in \eqref{eq:weakdual}.
+
+Here are illustrative numerical values for $k=3$. The gain is in units of $\kappa m/d^k$ and the fraction compares the ideal arriving neuron with the optimum. We integrate over three half-normal magnitudes using product Gauss--Legendre quadrature on $[0,10]^3$, with 22 and 32 nodes per coordinate as a consistency check. These decimals have no certified error bound.
+\[
+ \begin{array}{r|r|r|r}
+    \gamma/\lambda^2 & r & \Phi(r)-1 & \text{fraction}\\ \hline
+    100 & 1.228 & 29.54 & 0.00431\\
+    10  & 3.226 & 651.5 & 0.06404\\
+    2   & 12.86 & 3.844\cdot 10^5 & 0.43585\\
+    1.1 & 99.91 & 4.130\cdot 10^{10} & 0.89195
+ \end{array}
+\]
+Thus even a perfect choice of arrival direction can capture very little of what the network could achieve at the same cost. At each fixed $r$ this comparison concerns gains that themselves vanish in large dimension. It does not imply a comparable gap in final accuracy after the feature has finished growing.

@@ -1,0 +1,88 @@
+\section{What a per-neuron cap costs for one aggregate}
+
+Take the first fit for $Y=\tanh(d^{-1/2}\sum_i X_i)$. The signal polynomial uses one diffuse variable and is $Q(y)=\lambda y^k$ with $\lambda=c_k/k!$ by Gaussian integration by parts. The first arrival can be used without any later capture hypothesis. The coefficient in Theorem~\ref{th:comparison} for $a\to\infty$ loses a factor $4^{k-1}$ at $p=\infty$ relative to ignoring the lower-level fit. For $k=3$ we can solve the whole interpolation exactly by two scalar roots.
+
+Write $P_0=2q$ with $3<q<\infty$. Divide out $\lambda^2$. We wish to maximize over $\E|Z|^{2q}\le1$ the squared prediction error remaining after regressing $Z^3$ on $Z$. For $\eta_0>0$ let
+\[
+                  R_{\eta_0}(x)=x(x-1)^2-\eta_0 x^q
+                                 \qquad (x\ge0).
+\]
+There is a unique $\eta_0$ giving two equal global maxima $u\in(0,1/3)$ and $v>1$. Indeed the maximum on $[0,1]$ is positive and occurs uniquely there at the root $u$ of
+\[
+                (x-1)(3x-1)=q\eta_0 x^{q-1}.
+\]
+On $[1,\infty)$ the maximum tends to infinity as $\eta_0\downarrow0$ and reaches zero at
+$\eta_0=\max_{x\ge1}(x-1)^2/x^{q-1}$. It decreases strictly faster than the first maximum, by comparing the penalty at locations in the two intervals. Thus there is a unique tie by continuity. The positive maximum on the second interval is unique since $(x-1)(3x-1)/x^{q-1}$ increases then decreases there. Its logarithmic derivative times $x$ equals $x/(x-1)+3x/(3x-1)-(q-1)$, which decreases strictly through zero.
+
+Let $T$ take values $u,v$ with
+\[
+    \Pp(T=v)=\frac{u(1-u)}{u(1-u)+v(v-1)},\qquad
+    l=(\E T^q)^{-1/q},\qquad Z=\sqrt{lT}.
+\]
+Then $\E |Z|^{2q}=1$ and $\E Z^2(Z^2-l)=0$, so $l$ is the best regression coefficient. This law attains the maximum since every feasible $Z'$ satisfies
+\[
+ \min_{l'}\E|(Z')^3-l' Z'|^2
+       \le \E|(Z')^3-l Z'|^2
+       \le l^3 R_{\eta_0}(u)+\eta_0 l^{3-q},
+\]
+with equality for $Z$. The upper bound follows by evaluating $R_{\eta_0}$ at $(Z')^2/l$.
+
+The following values illustrate the two magnitudes of a profitable movement. Finite exponents use numerical bisection without certified rounding. At infinity the extrema $1/2,1$ of the normalized Chebyshev error on nonnegative inputs give the indicated mixture.
+\[
+\begin{array}{r|rrrr}
+ P_0 & C_{P_0}/\lambda^2 & \sqrt{lu} & \sqrt{lv}
+                       & \text{probability of larger move} \\ \hline
+  8 & 0.25698 & 0.496 & 1.532 & 0.033\\
+ 12 & 0.13253 & 0.505 & 1.191 & 0.123\\
+ 20 & 0.09242 & 0.503 & 1.081 & 0.211\\
+ 40 & 0.07472 & 0.501 & 1.033 & 0.275\\
+ \infty & 0.06250 & 1/2 & 1 & 1/3
+\end{array}
+\]
+The probability in the table can be interpreted as a fraction of active neurons. To retain a fitted linear part a nearly optimal assignment balances two kinds of contributions, with opposite readout signs at the smaller and larger movements. This differs from the one-neuron allocation made by gradient descent during the rapid growth of the next feature.
+
+\section{The optimizer changes as the network learns more rules}
+
+Consider the actual successive recovery theorem of \cite[Recovery of several global rules]{agg} at $k=3$ with
+\[
+            Y=\sum_{j=1}^q\tanh(v_j^\top X)
+\]
+for fixed orthonormal diffuse directions, with $q$ fixed. At a stage with $b_0$ rules remaining, the limiting cubic is $\lambda\sum_{i=1}^{b_0} z_i^3$ with $\lambda=c_3/6$. All teachers have the same arrival strength and the next growing neuron achieves $Q(e)=\lambda$, whatever the order of discovery. In the interval $d^{-1/2}\ll s\ll m^{-1/6}$ the best improvement under the per-neuron cap is asymptotic to $\kappa m s^6 C_\infty$.
+
+We show how this coefficient changes during training. In the rest of this section put $j=b_0$ and $F_j=C_\infty/\lambda^2$. Despite the identical strengths, the coefficient for the last remaining teacher can be much smaller than that for the first. We have
+\begin{equation}
+      F_1=1/16,\qquad F_j=\frac{(j-2)^2}{j(j-1)}
+                              \quad (j\ge7).          \label{eq:equal}
+\end{equation}
+For $2\le j\le6$, the coefficient is determined by the scalar crossing below. Illustrative values are
+\[
+ \begin{array}{r|rrrrrrrr}
+       j &1&2&3&4&5&6&7&20\\ \hline
+       F_j&0.0625&0.1733&0.2838&0.3817&0.4652&0.5357&0.5952&0.8526 .
+ \end{array}
+\]
+
+\begin{proof}
+Use \eqref{eq:cheb}. Additional inactive variables can be set to zero for the lower bound and ignored for the upper bound. The case $j=1$ is the Chebyshev case. For $j\ge2$ use uniform linear approximation with equal coefficients $3u$, which suffices by permutation averaging. Because the polynomial is odd, its maximum absolute error is its maximum signed error
+\[
+                 H_u(z)=\sum_{i=1}^j (z_i^3-3u z_i),
+                            \qquad |z|\le1.
+\]
+We compute this maximum for $0<u\le1/j$. An interior maximum has $z_i=-\sqrt u$ for all $i$ by the first and second derivative tests. Its value is $I(u)=2j u^{3/2}$. At a boundary maximum there is a multiplier $\eta_1\ge0$ with
+$3(z_i^2-u)=2\eta_1 z_i$. Hence coordinates are either $A>0$ or $-B<0$ with $AB=u$ and $A\ge B$. Two positive coordinates would permit a tangent variation supported on them with strictly positive second variation $6A-2\eta_1=3(A+B)$ times its squared length. If all coordinates are negative, $B=1/\sqrt j$ forces $u=1/j$ and the value is again $I(u)$.
+
+In the remaining case there is just one positive coordinate, so
+\[
+       A^2=\frac{1+\sqrt{1-4(j-1)u^2}}{2},
+       \qquad B=u/A.
+\]
+Indeed $A^2+(j-1)B^2=1$. The other root for $A^2$ is smaller than $u$ for $u<1/j$, by evaluating $x^2-x+(j-1)u^2$ at $x=u$. At $u=1/j$ the smaller root can give $A=B=1/\sqrt j$. That value of $H_u$ is bounded by $I(u)$. Thus the maximum is the larger of $I(u)$ and
+\[
+                S(u)=A^3-(j-1)B^3-3u(A-(j-1)B).
+\]
+For $0<u<1/j$ one has $S'(u)=-3(A-(j-1)B)<0$ by stationarity and $A^2>(j-1)u$. At zero $S$ tends to one. At $1/j$ it equals $(j-2)/\sqrt{j(j-1)}$, whereas $I(1/j)=2/\sqrt j$. The first is at least the second precisely for $j\ge7$. In that case the permutations of $(A,-B,\ldots,-B)$ at $1/j$ average to zero and give the displayed maximum, so no other linear correction can improve it. This proves \eqref{eq:equal}.
+
+For $2\le j\le6$ there is a unique crossing $I(u)=S(u)$ in $(0,1/j)$. The permutations of the one-positive vector then have positive average in each coordinate. Mix these with the all-negative interior vector to get zero mean. Since all active points have the same value of $H_u$, no other linear approximation improves this value. Hence $F_j=I(u)^2$ there.
+\end{proof}
+
+For $j\ge7$ the leading optimal gain is therefore available using movements that mostly follow one remaining rule while including small opposite components along the others. This lets the optimizer maintain the learned linear part by balancing contributions across different directions. The single-rule problem instead requires balancing different movement lengths. The comparison is for each fixed $q$ as dimension grows. No uniform approximation for growing $q$ is claimed.

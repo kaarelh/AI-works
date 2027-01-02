@@ -1,0 +1,13 @@
+
+\section{How far training goes for the same budget}
+
+Assume $g\ge g_0>0$. Throughout the continuation in Lemma~\ref{lem:path}, the negative gradient of half training loss differs by $o(p)$ in Euclidean norm from the \emph{same} vector,
+\[
+           \left(\frac{\kappa p}{\sqrt m}
+                (Q(g_i)\nabla Q(g_i))_{i\ \mathrm{bulk}},0,0\right),
+\]
+where the two zeros are for readouts and old parameters. Its norm is $pg+o(p)$. The linear interpolation of gradient descent has this velocity up to $o(p)$ uniformly, by the estimates at step endpoints or the negligible interpolation error in \cite{succ}. Integration shows that the first crossing of distance $s$ occurs at elapsed time $(1+o(1))s/(pg)$, within the allowed continuation for sufficiently large fixed $C$. Each step has length $O(\eta p)=o(s)$. The derivative of training mean squared error is $-2p^2g^2+o(p^2)$ almost everywhere on this segment, so the training gain is $2pgs+o(ps)$.
+
+For the test gain the general $o(\terms+e^2)$ precision could be insufficient. Instead use \eqref{eq:fastdelta} to obtain $|h|+|z|+|\ell_n|\le d^{o(1)}a_s$ on the actual move. The same bound holds for $|\ell_\infty|$ by \eqref{eq:lowpair}. Since $d^{o(1)}ea_s=o(ps)$ and $d^{o(1)}a_s^2=o(ps)$, equations \eqref{eq:quadratic} and \eqref{eq:linear} show that the two gains differ by $o(ps)$. This proves the training assertions of both theorems.
+
+The comparison concerns the first exit from a ball about a quiet state. It does not estimate the length or the gain of the entire later trajectory. In particular a favorable directional signal can eventually produce a much larger gain by the growth mechanism of \cite{unrestricted}. The cost of waiting for the growing neuron then includes motion on a large population of other neurons.

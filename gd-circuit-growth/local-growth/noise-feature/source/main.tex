@@ -1,0 +1,162 @@
+\section{A bit absent from the teacher's description}
+
+Consider independent uniform signs $X_i$.
+The teacher in this paper uses only their
+normalized sum. A trained neuron will give
+one particular sign an input weight bounded
+away from zero. A second learned feature will
+depend on the same sign, and helps remove a
+component of the first fit. Before this sequence
+can occur, an apparently stable Gaussian fit
+must lose its diffuse noise.
+
+We use two results on that intermediate
+problem. The first \cite{pick} gives the
+initial concentration of a nonzero noise
+weight on one bit. The second \cite{after}
+describes the trajectory through that event
+and proves that the ordinary successive
+discovery calculation applies again if this
+trajectory converges to a stable fit with no
+remaining diffuse noise. We construct an
+example where the latter condition holds
+and the chosen bit persists. The construction
+is based on the initial mixed fit of \cite{mixed}.
+
+\subsection{Training and result}
+
+Use $g=d^{-1/2}{\bf 1}$, and a bounded response
+$Y$ of conditional mean $f(g^\top X)$. Train
+the network
+\[
+  F=\sum_{j=1}^m a_j\phi(w_j^\top X),\qquad
+       \phi=\tanh,\quad w_j^0\sim N(0,I_d/d),\quad
+           a_j^0\sim N(0,1/m)
+\]
+from independent initial entries. Use the
+same independent sample of $n$ iid pairs
+at each update. Apply ordinary simultaneous
+gradient descent to all parameters on half
+the sample mean squared error with one step
+size $\eta$. Assume
+\[
+        m=\lceil d^{2+\zeta}\rceil,\quad
+         0<\zeta\le10^{-4},\quad n\ge d^6,\quad
+      0<\eta\le d^{-600},\qquad
+            n,\eta^{-1}\le d^{O(1)}
+\]
+with fixed exponents. Physical time equals
+step count times $\eta$. Test loss is half
+the population mean squared error relative
+to the conditional mean. Write
+$D_d=(d/\log d)^2$.
+
+\begin{theorem}\label{th:learn}
+There is a fixed odd smooth compactly
+supported $f$ with $\sup|f|\le1$ for which
+the following occur with probability tending
+to one.
+\begin{enumerate}
+\item Within time $O(D_d)$ the first growing
+neuron reaches a fit with positive signal
+and noise weights, both bounded away from
+zero, and diffuse noise direction. The other
+input rows have moved by at most logarithmic
+powers times $1/\sqrt d$.
+\item In further time of order $d/\log d$
+the same neuron settles near a fit with a
+nonzero coefficient on a single randomly
+chosen bit. More precisely, orient the row
+to start with positive projection on $g$.
+There are positive constants $a,u,b$ such
+that, up to $o(1)$ in Euclidean norm, the
+readout and input row at this fit are
+\[
+       a,\qquad u\,g'+b\,\epsilon d_i,\qquad
+            g'=(g-d_i/\sqrt d)/\sqrt{1-1/d}
+\]
+for some index $i$ and sign $\epsilon$, with
+$d_i$ the coordinate unit vector. The index
+can be predicted from the initial noise
+direction and is uniform by symmetry. The
+loss drops by a fixed positive amount and
+the other input rows are still as close to
+initialization as in part 1.
+\item A second neuron grows and lowers test
+loss by another fixed positive amount within
+additional time $O(D_d)$. It is the original runner-up in absolute
+correlation with $g$. Its arriving direction
+on $(g',\epsilon d_i)$ has both components
+bounded away from zero. Theorem~\ref{th:delay}
+gives the waiting time and direction.
+At each of the two fits a population optimizer
+can lower loss by a fixed positive amount
+moving each input row by at most $m^{-1/6}$
+and changing the readouts freely.
+\end{enumerate}
+\end{theorem}
+
+The example is an existence result with
+small constants. The sample assumption is
+larger than the parameter count. The teacher
+can return its mean directly, or use bounded
+binary responses with the indicated mean.
+
+\subsection{Reduction to two fitting problems}
+
+Use independent standard normals $G,Z$ and
+an independent uniform sign $B$. Write $P$
+for projection off linear functions in each
+space of odd functions, with population second
+norm. Define
+\begin{equation}\label{eq:loss}
+   \JJ(a,u,b,r)=
+       \tfrac12\|P(f(G)-a\phi(uG+bB+rZ))\|_2^2 .
+\end{equation}
+First use $b=0$ and follow the negative gradient
+in $(a,u,r)$ from the small-signal entrance
+of \cite{pick}. This means starting at
+\[
+    u=x_0,\qquad r=1,\qquad
+       a=x_0^3|\E\phi'''(G)|\,\lambda/\|P\phi(G)\|_2^2,
+    \qquad \lambda=-\tfrac16\E f(G)(G^3-3G)>0,
+\]
+then taking the limit as $x_0\downarrow0$
+at small fixed $u$ and continuing the trajectory.
+The mixed fit condition is convergence to a
+stationary point with $r>0$ and positive definite
+Hessian in these three coordinates.
+
+For a second fit use all four coordinates of
+\eqref{eq:loss} and take the trajectory with
+$b,r>0$ leaving the mixed stationary point in
+forward time. Equivalently its limit in backward
+time is that point. It is unique up to translation
+of time by \cite{after}. We will show that it
+converges to a stationary point with $u,b>0$,
+$r=0$ and positive definite Hessian in all four
+coordinates. We call this a pure fit, in the
+sense that the diffuse noise $Z$ has disappeared.
+
+At a pure fit with $a,u,b>0$, the residual
+$A=P(f(G)-a\phi(uG+bB))$ has
+\[
+       \E[A(G^2-1)B]=-a u^2\E[B\phi''(uG+bB)]\ne0
+\]
+by integration by parts and strict decrease
+on the positive half-line of $\phi'$ convolved
+with a centered Gaussian. Thus the polynomial
+$Q(y,z)=-\E[A(yG+zB)^3]/6$ has a nonzero
+$y^2z$ term and otherwise at most a $y^3$ term.
+Every positive local maximum on the circle
+has both coordinates nonzero. Theorems on
+training in \cite{pick,after} now give
+Theorem~\ref{th:learn} except for the
+runner-up identification, with the time to
+a small fixed weight on the sign given in
+\cite{pick}, the further logarithmic time to
+the second fit and the criterion for the
+next growing neuron in \cite{after}. The
+loss drop follows already from strict motion
+on the second trajectory. It remains to
+construct $f$ and prove both fitting claims.

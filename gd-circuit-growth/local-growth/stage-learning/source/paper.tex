@@ -1,0 +1,162 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning the best local move in a wide tanh network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\dif}{\mathrm d}
+
+\title{Learning the best local move in a wide tanh network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\low}{\mathsf L}
+\newcommand{\high}{\mathsf H}
+\newcommand{\ev}{\mathsf V}
+\newcommand{\remov}{\mathsf E}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\Rcal}{\mathcal R}
+\newcommand{\Lear}{\mathcal L}
+\newcommand{\Kset}{\mathcal K}
+\newcommand{\bbB}{\mathbb B}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\KL}{\mathrm{KL}}
+\begin{abstract}
+Suppose we may move each hidden row of a width-$m$
+tanh network a distance $m^{-1/(2k)}$ and choose
+all output coefficients freely. How many labeled
+examples suffice to learn a predictor close in test
+error to the best such predictor? For every fixed
+odd $k\ge3$, on $d$ independent signs with bounded
+labels, the sample threshold is $d^{k-2}$ for an
+interval of widths between $d^{k-2}$ and $d^k$.
+This is polynomially smaller than the sample size
+needed to trust raw empirical loss minimization
+over the same networks. We give a different learning
+rule and determine its minimax rate up to constants
+and an additive inverse power of $d$. A sharp lower
+bound at degree three uses a family of equally
+exposed cubic moments to encode many parameters.
+The upper bound also applies after training when
+a few neurons have learned features.
+\end{abstract}
+
+\section{Two different sample sizes}
+
+Consider the function class obtained by moving every
+hidden row a little from Gaussian initialization.
+There are two ways to ask how many examples are
+needed to make use of this class.
+\begin{enumerate}
+\item When can one trust the empirical square loss of
+a good fit selected on the training data?
+\item When is there \emph{some} rule, using just the
+examples and the network, that attains almost the
+best population squared error in the class?
+\end{enumerate}
+These questions can have very different answers.
+For example at degree three with $m=d^2$ the
+sample size for the first question has exponent
+$7/3$ in $d$ \cite{samples}. We show that the
+answer to the second has exponent one. We give
+the dependence on accuracy as well.
+
+A reason for the difference is that a prediction
+can fit individual observations by moving many
+parameters in the directions of those inputs.
+Its genuine correlation with the regression
+function is much more constrained. We estimate
+that correlation uniformly using the size of
+the movements and the joint structure of each row
+and its readout. The procedure is information
+theoretic. It requires a global optimization
+and can involve sums over the whole input domain.
+
+\subsection{Model}
+
+Fix an odd integer $k\ge3$ and $0<\delta<1$.
+Let $X$ have $d$ independent uniform sign coordinates,
+let $|Y|\le1$ and let $f(X)=\E[Y\mid X]$.
+Take
+\[
+ d^{k-2+\delta}\le m\le d^{k-\delta},\qquad
+              r=m^{-1/(2k)},\qquad
+       \phi=\tanh,\quad Z(w)(X)=\phi(w^\top X).
+\]
+Draw $W^0=(w_i^0)_{i\le m}$ independently of
+the labeled examples with entries iid $N(0,1/d)$.
+Use the local class
+\[
+ \Kset(W^0)=
+ \left\{F=\sum_{i=1}^m b_i Z(w_i):
+          |w_i-w_i^0|\le r,\quad b_i\in\R\right\}.
+\]
+A learner receives the bank $W^0$ and $n$
+independent examples of $(X,Y)$ and returns
+parameters of a network in the class. The test
+loss $\Rcal(F)=\E[(F(X)-Y)^2]$ is evaluated on a
+new example. Write $\|\cdot\|_2$ for population
+second norm, $|\cdot|$ for Euclidean length.
+Use the expected excess risk
+\begin{equation}\label{eq:regret}
+ \E\left[\Rcal(F)-\inf_{F'\in\Kset(W^0)}\Rcal(F')\right],
+\end{equation}
+where the outer expectation includes the initial
+bank, sample and any randomness used by the learner.
+The minimax risk $\mathfrak R_{d,m,k}(n)$ is the
+infimum over learners of the supremum of
+\eqref{eq:regret} over all such label laws. The
+label law can vary with $d$.
+
+\begin{theorem}\label{th:main}
+For $n\ge1$ there are constants $c,C,\gamma>0$
+depending only on $k,\delta$ such that for sufficiently large $d$
+\begin{align}
+   c\,\psi_k(n,d)-d^{-\gamma}
+   \ \le\ \mathfrak R_{d,m,k}(n)
+   \ \le\ C\,\psi_k(n,d)+d^{-\gamma},               \label{eq:main}\\
+ \psi_k(n,d)=
+ \begin{cases}
+    \min(1,\sqrt{d/n}) & k=3,\\
+    \min(1,d^{k-2}/n) & k\ge5 .
+ \end{cases}                                      \notag
+\end{align}
+The bounds also hold for the minimax risk restricted
+to deterministic Boolean labels.
+\end{theorem}
+
+Thus the excess risk tends to zero precisely when
+$n/d^{k-2}\to\infty$. For $n$ near this threshold,
+the rate at degree three is a square root. At higher
+degrees the cost of estimating the large space of
+lower terms accounts for the rate, to the stated
+accuracy. For example at $k=3$ the result gives
+order $d/\varepsilon^2$ samples for excess
+$\varepsilon$ above the additive error scale.
+The error $d^{-\gamma}$ is a limitation on the
+precision of this calculation. The bounds make no
+claim about the sharp rate beneath this scale.
+
+\input{local}
+\input{estimator}
+\input{low}
+\input{cubic}
+\input{boolean}
+\input{references}
+\end{document}

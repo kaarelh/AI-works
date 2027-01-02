@@ -1,0 +1,206 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A finite-dimensional procedure for successive discoveries in a wide tanh network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{A finite-dimensional procedure for successive discoveries in a wide tanh network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\sph}{\mathbb S}
+\newcommand{\calJ}{\mathcal J}
+\newcommand{\calS}{\mathcal S}
+\newcommand{\calE}{\mathcal E}
+\begin{abstract}
+We give a procedure for predicting several successive
+discoveries in an ordinary one-hidden-layer network
+trained by full-batch gradient descent. It applies
+to a fixed number of relevant bits with unobserved
+positions. Each stage uses two calculations. A
+homogeneous cubic extracted from the current residual
+moves a population of small candidate neurons. The
+winner initiates a low-dimensional gradient flow in
+which all previously learned neurons can change.
+We prove this description under arrival and attraction
+conditions on the two calculations, using a single
+training set and a single step size. The passage from
+one calculation to the other works even at nonisolated
+local maxima of the cubic. Under additional conditions
+a marked Poisson process replaces the large population,
+giving a limiting distribution on orders, delays and
+fitted predictors. At every resulting stable fit a
+nonzero residual cubic characterizes the possibility of
+a further constant gain, both by continued training and
+by local optimization with full knowledge of the target.
+\end{abstract}
+
+\section{What changes when a neuron is learned?}
+
+Suppose a target has a strong feature on a few bits.
+One neuron discovers it and the error falls. How should
+we predict the next improvement? A tempting procedure
+would compute a residual and apply a first-feature
+calculation anew to that residual. Two changes matter.
+First, some neurons were close to finding the previous
+feature. Their unusually large weights can determine
+which feature comes next. Second, as another neuron
+starts growing, the neurons already learned can move
+enough to change the residual by a constant.
+
+We handle both effects. In our procedure the candidate
+neurons keep their positions from one stage to the
+next. Whenever one of them grows large, we optimize it
+jointly with the old neurons by a specified gradient
+flow. This second calculation also specifies which
+residual to use next. For example, if the first fitted
+neuron is close to, but different from, one hidden
+unit of a two-unit teacher, its change on fitting
+the second unit can be essential for exact recovery.
+
+The procedure is for analysis. It uses the target,
+its support and the initial Gaussian sample. Training
+itself is unmodified. Earlier results analyze particular
+combinations of these two calculations, including
+disjoint rules \cite{seq}, partially overlapping rules
+\cite{overlap} and teachers with small cross weights
+\cite{relay,cascade}. We give a common sufficient
+test for such reductions. This separates an arrival
+problem involving homogeneous polynomials from a
+nonlinear fitting problem with just one extra Gaussian
+input. We also give a version with a random limiting
+tree. It permits the subsequent arrival and fit tests
+to depend on each realized branch.
+
+\subsection{Model}
+
+The input $X$ consists of $d$ independent uniform signs,
+$|Y|\le C$ and $f=\E[Y\mid X]$. Write $\Pi$ for population
+linear projection on the input coordinates, $P=1-\Pi$,
+and $f_0=(Pf)_{\rm odd}$. We assume $f_0$ is a function of
+a fixed number $p$ of bits $I$, with $\|f_0\|_2=O(1)$.
+It may vary with $d$ but must converge on these bits.
+The linear part can use any coordinates. Oddness here
+means antisymmetry under simultaneous sign reversal.
+The even part of $f$ drops out of all population risk
+differences.
+
+Train
+\[
+     F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+     \phi=\tanh,\qquad w_i^0\sim N(0,I_d/d),\qquad
+     a_i^0\sim N(0,1/m)
+\]
+using independent initial entries. Take simultaneous gradient steps
+of size $\eta$ in \emph{all} entries on
+$(2n)^{-1}\sum_{j=1}^n(F(X_j)-Y_j)^2$.
+Draw $n$ iid examples independently of the initialization
+and use this same set at every step. Our asymptotics are
+\[
+ m=\lceil d^{2+\alpha}\rceil,\quad 0<\alpha\le1/100,\qquad
+ n\ge d^{3+\epsilon},\quad \epsilon>0,\qquad
+ 0<\eta\le d^{-600},\quad n,\eta^{-1}\le d^{O(1)} .
+\]
+The exponents $\alpha,\epsilon$ are fixed. The step
+bound is chosen for the proof. There is a range of
+these parameters where the number of free weights
+is polynomially larger than the sample size.
+
+Use the clocks and constants
+\[
+ \begin{split}
+ L&=\log m,\qquad R=\sqrt{2L},\quad K=L^{30},\quad
+ t=\eta\cdot\#\text{steps},\qquad
+ v=t/t_0,\quad t_0=d^2/(12\kappa R^4),\\
+ c_3&=-\E\phi'''(G)>0,\qquad
+ \sigma^2=\E\phi(G)^2-(\E\phi'(G))^2>0,\qquad
+ \kappa=c_3^2/\sigma^2
+ \end{split}
+\]
+for $G$ standard normal. The positivity of $c_3$
+also follows by integration by parts, since
+$\phi'(G)$ decreases strictly with $G^2$.
+We use continuous interpolation and may round records
+to the nearest update.
+
+\input{procedure}
+\input{entrance}
+\input{transfer}
+\input{branch}
+\input{examples}
+\input{refs}
+\end{document}

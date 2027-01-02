@@ -1,0 +1,236 @@
+\section{Other stages where the readout distribution is known}
+\label{sec:more}
+
+\subsection{The first improvement without a support restriction}
+
+The same reasoning applies before the first nonlinear
+discovery for arbitrary Boolean targets. No fixed
+support is needed for this result. Take labels in
+$\{\pm1\}$, possibly noisy, with mean $f$, and the
+training rule above with
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\qquad n\ge d^{k+\epsilon},
+        \qquad 0<\eta\le d^{-200k}.
+\]
+Again $n,\eta^{-1}$ are polynomial. Take no old
+rows and write
+\[
+ Q_k(g)=\sum_{|S|=k}\widehat f(S)\prod_{i\in S}g_i,
+ \quad s_0=\sqrt m\,d^{-k/2},\qquad
+                  \lambda_d=\max_{|g|=1}|Q_k(g)|.
+\]
+All quantities can vary with $d$. Observe the learner
+at $C\log d$ time for sufficiently large $C$.
+
+\begin{corollary}\label{cor:first}
+Suppose $\liminf_d\lambda_d>0$. The common multiplier
+and fixed-readout conclusions \eqref{eq:GDscalar}
+and \eqref{eq:GDfix} hold here with $Q_k$ on a full
+standard Gaussian in place of $Q$ on $G_I$.
+The two radii are respectively
+\[
+              u m^{-1/(2k)},\qquad u(m d^{-k/2})^{-1/k}.
+\]
+Both allow constant gain for fixed $u>0$, with no
+constant gain at smaller orders. If $\lambda_d\to0$,
+neither radius allows a constant gain. Thus the
+criteria for a constant improvement agree with the
+first-improvement test of \cite{first}.
+\end{corollary}
+\begin{proof}
+Use the initial relaxation and readout comparison
+of \cite[section on fitting the low modes]{first}.
+It gives displacement $d^{-1/2-c}$ from initialization
+per row and prediction $\low f+O_{L^2}(d^{-c})$
+at the observation. In its notation the readout in
+units $d^{k/2}$ is given by the signed degree-$k$
+polynomial with factor $|c_k|/\sigma^2$ and a
+lower-level correction. In ours this yields
+\begin{equation}\label{eq:generalshape}
+ d^{k/2} a_i^{\rm cur}=(c_k/\sigma^2)Q_k(\sqrt d\,w_i^0)
+                                        +O(d^{-c})
+\end{equation}
+uniformly. Indeed the correction coefficients are
+zero at initialization and their derivative in
+$t/d^{k-1}$ is bounded, so their Euclidean length
+at observation is $O((\log d)/d^{k-1})$. A polynomial
+on the lower monomials with this coefficient bound
+costs $O(d^{(k-2)/2}(\log d)/d^{k-1})$ on rows of
+length $O(\sqrt d)$ in scaled units. The change in
+$Q_k$ before observation is an inverse power by
+expanding in the movement. The derivative tensors
+of each order at the initial Gaussian have bounded
+second moments by multilinearity and Parseval. Their
+norms are at most polylogarithmic simultaneously by
+fixed-degree hypercontractivity and a union bound.
+
+Taking $b=a^{\rm cur}/s_0$, this proves the analogues
+of \eqref{eq:shape}. The laws of large numbers needed
+for the triangular arrays have bounded fourth moments
+by hypercontractivity. If $\lambda_d$ is bounded below,
+so is $\|\Pi_k f\|_2$ since
+$\|p_k(y)\|_2\le1/\sqrt{k!}$ on the ball. The ratio of
+the first absolute moment to root mean square of $Q_k$
+is bounded below by a positive constant depending only
+on $k$ by interpolation and hypercontractivity.
+For the second radius, the last expression in
+\eqref{eq:radius} with $s=s_0$ is of order
+$d^{1/k+(1-1/k)\alpha}$ so the theorem applies.
+
+Now use Theorem~\ref{th:fixed} and Corollary~\ref{cor:scalar}
+as for Theorem~\ref{th:trained}. To get strict gain
+uniformly, place a fixed interpolation stencil on the
+multiples of a maximizing direction to keep the top
+moment and kill the lower ones. Its variation is bounded
+in terms of $k$ by ordinary Vandermonde inversion.
+A sufficiently small signed multiple has the required gain.
+When $\lambda_d\to0$, the free-readout upper bound on
+gain in \cite{static} applies to the common multiplier.
+The lower bound in \eqref{eq:diff} applies at the
+second radius even for vanishing $\rho(b)$. The largest
+cross term is bounded by $2|L|\lambda_d\rho(b)=o(1)$.
+\end{proof}
+
+\subsection{How much does a single multiplier cost on a large vote?}
+
+Return to $k=3$ and divide $5q$ hidden bits into $q$
+disjoint groups of size five, with $q\to\infty$ and
+$q\le(\log d)^{1/100}$. Here $q$ counts groups, so
+there are at most $q$ old rows. Take
+\[
+ V_j=\tanh\Big((\log 2)\sum_{i\in I_j}X_i\Big),\quad
+ g_j=\frac{\high V_j}{\|\high V_j\|_2},\quad
+                        Y=\sign\Big(\sum_j g_j\Big)
+\]
+with a fixed tie convention. Use the regime and the
+quiet stages of \cite{clean} between discoveries,
+including the stage after the initial relaxation.
+That paper proves that gradient descent discovers
+one rule per transition. The best free-readout gain
+at radius $m^{-1/6}$ is asymptotic to $28.84\%$ of
+the gain from one more discovery when the number
+of remaining rules diverges \cite{static}.
+Let
+\[
+ \rho_\infty=\sqrt{2/\pi},\qquad
+ \omega=\frac{10\cdot289^2}{10\cdot289^2+531^2},\qquad
+                    \lambda_*=\sqrt{2\omega/25}.
+\]
+Here $\omega$ and $\lambda_*$ are the squared cubic
+mass and maximal cubic correlation of a normalized gate.
+
+\begin{corollary}\label{cor:vote}
+Suppose $J\to\infty$ groups remain to be discovered.
+The next discovery improves squared error by
+$\Delta=(1+o(1))2/(\pi q)$. Allowing a single
+multiplier on the current bulk readouts, the best
+gain at radius $m^{-1/6}$ divided by $\Delta$ is
+\[
+                   \kappa\lambda_*^2\rho_\infty^2+o(1),
+\]
+about $0.184$. With frozen readouts the gain at this
+radius is $o(\Delta)$. For the same frozen readouts,
+the best
+gain at radius $u(m d^{-3/2})^{-1/3}$ divided by $\Delta$
+is
+\[
+       (1+o(1))\,2\kappa\lambda_*\rho_\infty\sqrt{J\omega}\,u^3
+\]
+for $J^{-1/6}\le u\le 1$. This ratio stays bounded
+away from both zero and infinity at $u=J^{-1/6}$.
+These conclusions hold with high probability, for
+population and training squared error, with old
+readouts free or fixed.
+\end{corollary}
+\begin{proof}
+We specify the required accuracy in the readout
+estimates. By the joint-fit calculation in \cite{clean}
+as detailed in \cite[section on a growing number of
+discoveries]{static}, for some
+$h=\log 2+O(1/q)$, with $g_j(h)$ defined using $h$
+in place of $\log 2$, we have
+\[
+ \Pi_3 A=t T+O_{L^2}(t/q),\qquad
+ T=\sum_{j\ {\rm remaining}}\Pi_3 g_j(h),\qquad
+ t=(1+O(1/q))\sqrt{2/(\pi q)} .
+\]
+The same calculation gives $\Delta=(1+o(1))t^2$.
+The stage hypotheses here, including inverse-power
+errors in the current predictor and coefficients of
+the old rows relative to the stationary fit, are
+verified there. Write $\omega_h=\|\Pi_3 g_j(h)\|_2^2$
+and $\lambda_h=\max_{|y|=1}|\ip{g_j(h)}{p_3(y)}|$.
+These converge to $\omega,\lambda_*$ respectively.
+
+For $b_i=a_i^{\rm cur}/s_0$ on the bulk and
+$s_0=\sqrt m\,d^{-3/2}$ we claim
+\begin{equation}\label{eq:voteprofile}
+ |b|=(1+o(1))(|c_3|/\sigma^2)t\sqrt{J\omega_h},\qquad
+ \rho(b)=(1+o(1))\rho_\infty |b|,\qquad
+             \max_i |b_i|\le m^{-1/2}d^{o(1)} .
+\end{equation}
+Indeed the schedule, empirical-fit and assembly estimates
+of \cite{clean} give the same scaled readout estimate
+as in \eqref{eq:scaled}, now with root mean square
+error $o(t)$. In detail, use $N=\log d$. The scaled
+readouts and initial cubics are polylogarithmic
+uniformly, and outside an exceptional set of fraction
+smaller than any required inverse logarithm the initial
+relevant norm is at most $N^{1/8}$ by the Gaussian tail
+in $5q$ dimensions. The correction has length
+$O(N^{-1.9})$ and the corresponding movement is
+$O(q N^{-2}(1+N^{5/8}))$ on these typical rows.
+The cubic has bounded coefficient norm, so its change
+there is at most this movement times $O(N^{1/4})$,
+giving $o(t)$ together with the inverse-power comparison
+errors. Initial averages of each absolute and squared
+cubic agree with their Gaussian expectations to inverse
+powers uniformly by bounded fourth moments and the union
+bound over $2^q$ possible completed sets. Removing up
+to $q$ winners costs only an inverse power. Finally
+the Gaussian cubic of $T$ is a sum of $J$ independent
+centered variables with variance $\omega_h$ and bounded
+fourth moments. Its first absolute moment divided by
+root mean square tends to $\rho_\infty$ by the central
+limit theorem and uniform integrability. Replacing
+$tT$ by $\Pi_3 A$ costs only $O(t/q)$ in either norm
+by orthogonality of the Gaussian monomials. This proves
+\eqref{eq:voteprofile}.
+
+For any measure $\nu$ of variation at most one,
+$|\ip{A}{M_3\nu}|\le t(\lambda_h+O(1/q))$ since the
+sum of the cubed lengths of the restrictions of a
+unit vector to disjoint groups is at most one.
+There is such a measure with $M_1\nu=0$ and
+\[
+ |\ip{A}{M_3\nu}|=(1+o(1))t\lambda_h,\qquad
+                            \|M_3\nu\|_2=O(J^{-1/2}).
+\]
+Average the unit maximizing vectors of the $J$ groups,
+orienting each to give positive correlation. Their
+third moments have disjoint support and their mean
+has length $1/\sqrt J$. Cancel this first moment with
+a signed interpolation stencil of variation
+$O(J^{-1/2})$ and zero third moment, then normalize
+the measure.
+
+For the multiplier, optimize the scalar on such
+directions as in \eqref{eq:mult}. The denominator of
+the resulting quotient is at least
+$\sigma^2/\rho(b/|b|)^2$ and our choice attains this
+up to $O(1/J)$. Thus the gain is asymptotic to
+$t^2\kappa\lambda_h^2\rho_\infty^2$. For fixed readouts
+use \eqref{eq:diff}. The linear gain is at most
+$(1+o(1))\,2 |c_3|u^3 \rho(b)t\lambda_h$ and the
+same measure scaled by $\rho(b)$ and oriented suitably
+achieves this to relative error $o(1)$. Its quadratic
+cost $O(u^6\rho(b)^2/J)$ is negligible since $u\le1$
+and $J\to\infty$. The noise penalty is inverse
+polynomial, also negligible. For the smaller radius
+$m^{-1/6}$ with frozen readouts apply just the lower
+bound in \eqref{eq:diff} with scale one and the
+actual readout length $s_0|b|$. It gives gain at
+most an inverse power since
+$\rho(s_0 b)\le s_0|b|\le d^{-c}$.
+This proves the assertions.
+\end{proof}

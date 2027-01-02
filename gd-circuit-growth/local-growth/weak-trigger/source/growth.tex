@@ -1,0 +1,270 @@
+\section{Growth from the weak seed to constant gain}
+\label{sec:growth}
+
+The small-row calculation alone does not imply a
+constant improvement. A cubic of vanishing strength
+could produce only a vanishingly small feature.
+Here we show that the second neuron continues
+growing through the transition between degrees.
+
+\subsection{Signal and direction}
+
+Use $u=x\theta$ for the input vector on $I$ and
+$w_\perp$ for its remaining coordinates. In the
+projected population comparison replace the outside
+bits by independent Gaussians $G_\perp$ and extend
+the projection to remove them. Use
+$\Phi=P\phi(u^\top X_I+w_\perp^\top G_\perp)$.
+Write $r_*=|w_\perp|$ and let
+\[
+     c_3(r_*)=-\E\phi'''(r_*G),\qquad
+     c_5(r_*)=\E\phi^{(5)}(r_*G).
+\]
+Both are strictly positive near one. Indeed the
+Fourier transform of $\phi'=\operatorname{sech}^2$
+is $\pi t/\sinh(\pi t/2)$, positive at all real
+arguments by continuity at zero. This formula
+follows by the substitution $u=e^{2x}$ and the
+beta integral with the gamma reflection formula.
+Multiplying by the Gaussian transform gives
+strictly positive integrals for both stated
+derivatives, with factors $t^2$ and $t^4$.
+
+Write $W(\theta)=E_5(\theta_B)+U_5(\theta)$,
+using the multilinear extension of $U_5$.
+Taylor expansion on the ten bits gives
+\begin{equation}
+ \begin{split}
+  \ip{A_0}{\Phi}={}&
+       c_3(r_*)\epsi x^3 D(\theta)
+       +c_5(r_*)\delta x^5 W(\theta)
+       +O(\epsi x^5+x^7).
+ \end{split}                                           \label{eq:signal}
+\end{equation}
+The remainder has the same bound for one
+angular or outside derivative and one less power
+of $x$ for an internal derivative. The factors
+$3!,5!$ cancel against the numbers of permutations
+of distinct indices. All constants can depend on
+the fixed target. At $e_B$ we have $D=\lambda>0$
+and $W=5^{-5/2}>0$. Both are strictly maximized
+locally there, with negative definite spherical
+Hessian. For $W$ the additional terms have at
+least three $A$ coordinates and vanish together
+with their first two derivatives. For the product
+on $B$ use the strictly negative Hessian of
+$\sum_{j\in B}\log\theta_j$ in the positive
+orthant, and the negative radial correction to
+the spherical Hessian, including directions on $A$.
+Consequently all convex combinations of the two
+positive multiples of $D,W$ in \eqref{eq:signal}
+have uniformly attracting angular direction $e_B$
+in a fixed neighborhood for $r_*$ close to one.
+
+Put $p_x=\epsi+x^2$, $h=a/(x^3p_x)$ and
+\[
+  M_3=c_3(r_*)\frac{\epsi}{p_x}D(\theta),\qquad
+  M_5=c_5(r_*)\frac{\delta x^2}{p_x}W(\theta),
+       \qquad B(r_*)=\|P\phi(r_*G)\|_2^2 .
+\]
+The sums $M_3+M_5$ and $3M_3+5M_5$ stay strictly
+positive there, with uniform lower bounds. We
+will follow the trajectory to a small fixed
+$s>0$ in $x$.
+
+\subsection{The old row and the training errors}
+
+Use $\Omega$ for the translated old row, subtracting
+the local empirical fit displacement as in
+\cite{regular}. Use physical units for the gradient
+flow of
+\[
+           \tfrac12\|P f-P\Psi(\Omega)-a\Phi\|_2^2,
+\]
+where $\Psi$ denotes the old output. From now on
+$c_0$ in inverse powers can decrease. We allow
+additive velocity errors, with $y=\sqrt d\, x$,
+\begin{align}
+ |e_a|&\lesssim x^3 E(y),&
+ |e_{u,w_\perp}|&\lesssim x^5 E(y),&
+ |e_o|&\lesssim d^{-0.70}x^3+d^{-c_0}/b, \notag\\
+       E(y)&=d^{-0.46}+d^{-c_0}/y+L^4/y^2 .      \label{eq:errors}
+\end{align}
+Assume provisionally
+$\dot x\asymp x^5p_x^2$ and $h$ in a compact
+positive interval. For the old displacement
+$D_o=|\Omega-\Omega_*|$ from the teacher,
+the old tangent test is $O(x^2)$, exactly as in
+\cite[small-radius equations]{regular}: internal
+tests have no linear part and an outside test
+pairs through a covariance of even bit functions
+with one varying by $O(x^2)$. Hence strong convexity
+at the center gives
+\begin{equation}
+ D_o\lesssim x^5 p_x+d^{-0.70} x^3+d^{-c_0}/b .
+                                                      \label{eq:old}
+\end{equation}
+The old change costs $O((x^2+D_o)D_o)$ in the
+fresh value and outside gradient, and
+$O((x+D_o)D_o)$ in internal gradient. This uses
+the same tangent test and its derivative along
+the segment from the center. In particular the
+adjustment of the first neuron cannot cancel the
+degree-five driving term in this region.
+
+Here are details verifying \eqref{eq:errors}
+on the training path under the provisional bounds.
+Use the single growing row transfer in
+\cite[comparison with empirical gradient descent]{regular},
+with its tube of distance $d^{-0.44}$ to the
+span of $I$ and the new initial outside vector.
+The signal and the first two derivatives against
+$A_0$ on the Gaussian comparison span are bounded
+as required there. All held-out tests still have
+inverse-power errors in $b$ units. For the retained
+rows use the same load $J_*=C y^3$ on the scaled
+fresh readout, its speed and its product with
+the input speed, and on the translated old distance
+and speed. Indeed \eqref{eq:old} suffices, the
+readout is $O(x^3)$, and its velocity is $O(x^3)$
+by its equation. The fast errors in $b$ units
+are consequently bounded by $d^{-c_0}+C d^{-0.44}J_*$
+in list norm and $d^{-c_0}+C d^{-0.88}J_*$
+in individual retained readout. The integrated
+retained input cost beyond inverse powers is
+bounded up to logarithms by
+\[
+    C\epsi^{-2}\int_{K/2}^{C\sqrt d}
+       (d^{-0.44}y^3+d^{-1.32}y^6)y^{-5}\,\dif y ,
+\]
+still inverse polynomial. This is the only slower
+speed cost in this part of the transfer. The
+duration in $\bar v$ is $O(R^4/K^4)$, so the
+remaining reference paths obey the same envelope
+bounds. Indeed $|y_i|=O_{\Pp}(L^{1/4})$ in the normalized
+ten-bit coordinates of Section~\ref{sec:race}
+for the retained points after this removal.
+The integral of the fourth power of their envelope
+in original $\tau=t/d^2$ units is therefore
+$O_{\Pp}(L^3\epsi^{-2}/K^4)=o_{\Pp}(1)$ during
+growth, enough for the original Gronwall estimate.
+The estimate on the scaled derivative
+of the fitted old translation and the comparison
+of the fresh tests of the retained fit are as
+in \cite{regular}, since the changes of units
+in the previous section were undone. In particular
+the centered low correction is bounded, and its
+contribution is within the $L^4/y^2$ error in
+\eqref{eq:errors}. The sample and Gaussian
+replacement estimates use only bounded derivatives,
+the tube, the old distance and the upper bounds
+just given. They give \eqref{eq:errors}, with
+rounding and interpolation errors absorbed.
+All these estimates can be stopped at a first
+exit of the provisional region.
+
+\subsection{Closing the growth bounds}
+
+Equations \eqref{eq:signal}--\eqref{eq:old} and
+the bounded derivatives of the fresh squared norm
+give
+\begin{align*}
+ \dot a/(x^3 p_x)
+       &=M_3+M_5-B(r_*)h+O(x+\varepsilon_*),\\
+ \dot x/(x^5 p_x^2)
+       &=h(3M_3+5M_5)+O(x+\varepsilon_*),\\
+ \frac{\dif\theta}{\dif\log x}
+       &=\frac{\nabla_{\sph}(M_3+M_5)}{3M_3+5M_5}
+                                   +O(x+\varepsilon_*),\\
+ \left|\frac{\dif w_\perp}{\dif x}\right|
+       &\lesssim x+\varepsilon_*,
+\end{align*}
+where $\varepsilon_*=C\epsi^{-2}(E(y)+d^{-c_0})=o(1)$
+uniformly for $y\ge K/2$. For example the fresh
+value error relative to $x^3p_x$ from changing
+the old row is bounded by
+$C(D_o/x+D_o^2/x^3)/p_x$ by the preceding estimates.
+The $x^5p_x$ term of $D_o$ gives $O(x^4)$ here,
+and the remaining terms are inverse polynomial
+up to logarithms. In the angular derivatives
+$r_*,x$ are held fixed.
+
+Take a small ball at $e_B$. The leading angular
+field points strictly inwards on its boundary
+by uniform negative curvature. At the two ends
+of a sufficiently wide positive interval for $h$
+the first equation points strictly inwards, since
+the correction in $\dot h$ from changing the
+denominator is $O(x^4 p_x^2)$. The second equation
+then bounds the radial speed above and below
+as assumed. The last keeps $r_*$ close to one
+with displacement $O(x^2)+o(x)$ from its initial
+value. The entry estimates give all these bounds
+with slack for small $s$ and large $d$.
+
+For the perpendicular tube let $P_*,P_o$ be
+the new and translated old distances outside
+the span. As in \cite{regular}, invariance of the
+Gaussian field and the tangent test give
+\[
+ P_o\lesssim x^5 p_x\sup_{\xi\le x}P_*(\xi)
+                  +d^{-0.70}x^3+d^{-c_0}/b,
+ \qquad
+ \dot P_*\lesssim x^6 p_x^2 P_*+
+                   x^5p_x P_o+x^5 E(y).
+\]
+For the coefficient of $P_*$ the signal's
+variance derivative is $O(x^3p_x)$ by
+\eqref{eq:signal} and the self term is quadratic
+in $a$. The old change has variance derivative
+$O((x^2+D_o)D_o)=O(x^3p_x)$ by \eqref{eq:old}.
+For the coefficient of $P_o$ use the outside
+derivative of the old tangent test. Dividing by
+$\dot x$ leaves a coefficient $O(x)$ on $P_*$
+and $O(1/p_x)$ on $P_o$. The latter cancels
+the $p_x$ in its leading bound. Finally
+\[
+  \int_{K/(2\sqrt d)}^s p_x^{-2} E(\sqrt d\,x)\,\dif x
+    \ \lesssim\ \epsi^{-2}(d^{-0.46}+L^4/\sqrt d)
+                     =o(d^{-0.44}).
+\]
+The other forcing terms and initial errors are
+smaller than the tube allowance as well, so
+Gronwall closes the tube. This completes the
+continuation to radius $s$.
+
+\paragraph{Gain and delay.}
+The normalized readout can be tracked more precisely.
+Its physical derivative equals
+$M_3+M_5-B(r_*)h+O(x+\varepsilon_*)$.
+The quotient $(M_3+M_5)/B(r_*)$ has physical
+derivative $O(x^4 p_x^2)$ by the velocity bounds
+and the bounded logarithmic derivative of
+$x^2/p_x$. By damping,
+\[
+            h=(M_3+M_5)/B(r_*)+O(s)+o(1)
+\]
+at $x=s$. Expand the projected squared error about
+the old center. The old loss changes by $O(D_o^2)$
+by stationarity, and the cross correction is
+$O(|a|(x^2+D_o)D_o)$. The fresh improvement is
+therefore
+\[
+ x^6p_x^2\left(2h(M_3+M_5)-B(r_*)h^2+O(s)+o(1)\right)
+\]
+at $x=s$, with all old corrections included in the
+error. This is bounded below by a fixed positive
+multiple of $s^{10}$ for small fixed $s$. The
+retained high output has vanishing test norm and
+the full linear part agrees with $\Pi f$ up to
+$o(1)$ by the same fast bounds and coefficient
+comparison as in \cite{regular}. Gaussian replacement
+inside the tube costs $o(1)$ in the population
+square. Thus this improvement transfers to test
+error. No fixed improvement occurred between the
+first completion and the second removal. The time
+from the latter to $s$ is at most
+$C d^2\epsi^{-2}/K^4$, negligible in units of
+$t_0/(L\epsi^2)$. This brackets the first gain
+time for every sufficiently small fixed $g'>0$.
+It proves \eqref{eq:time} for the real labels.

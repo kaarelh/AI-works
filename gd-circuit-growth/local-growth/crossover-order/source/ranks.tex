@@ -1,0 +1,91 @@
+
+\section{Which neurons survive a source record?}
+\label{sec:ranks}
+
+The time sensitivity in Lemma~\ref{lem:fresh} determines the bias on initial projections. It will be important that different schedules can affect both the common center $B_0$ and a linear correction that varies across neurons.
+
+For each rule $j$ and neuron write $g$ for its initial $\sqrt d\,w_h^0$ projected onto the teacher frame. Use the coordinates
+\[
+    Z=\frac{R^2-(u_j^\top g)^2}{2}-\frac12\log(\pi L),\qquad
+            b_*=\sgn(u_j^\top g)\proj_{u_j^\perp}g .
+\]
+The mark $b_*$ is a standard normal vector independent of $Z$. The oriented initial state in the last section has $r_0=|u_j^\top g|/R$, $b_0=b_*/(Rr_0)$.
+
+\begin{lemma}[Spacings and transverse bias]\label{lem:spacing}
+For each prescribed schedule as in Section~\ref{sec:fresh}, on bounded $Z,b_*$,
+\begin{equation}
+        \frac{L(V-B_0)}{pT_j}-\frac12\log(\pi L)
+                = Z+\ip{\tau_j(\mathfrak s)}{b_*}
+                                  +\frac{p^2}{2k}+o(1),
+        \qquad \tau_j(\mathfrak s)=-\sqrt2\,a^p w_j(\mathfrak s).
+                                                      \label{eq:bias}
+\end{equation}
+The limiting point processes of $(Z,b_*)$ relevant for the first finitely many crossings from each of the $q$ neighborhoods are independent Poisson processes, one for each rule. Each has intensity $e^z\,\dif z$ times standard Gaussian probability on marks. The expansion and truncation to bounded points, up to arbitrarily small exceptional probability, hold uniformly over the indicated schedules.
+
+Conditional on a limiting schedule determined independently of rule $j$'s process, write $V_{(n)}$ for increasing test times from the $j$th neighborhoods. For each fixed number of ranks their limiting spacings are
+\begin{equation}
+       \left(\frac{L(V_{(n)}-V_{(1)})}{T_j}\right)_{n\ge2}
+                     \ \Longrightarrow\ (D_{j,n})_{n\ge2}.
+                                                        \label{eq:gaps}
+\end{equation}
+The corresponding limiting marks in rank order are independent normals of mean $-\tau_j(\mathfrak s)$ and identity covariance, independent of the spacings.
+\end{lemma}
+\begin{proof}
+On compact sets of $(Z,b_*)$ the relation \eqref{eq:bias} follows from Lemma~\ref{lem:fresh} by Taylor expansion. Indeed
+\[
+       r_0=1-\frac{Z+\tfrac12\log(\pi L)}{2L}
+                    +O((\log L)^2/L^2),\qquad
+          \rho^p\sqrt L\longrightarrow a^p .
+\]
+The $O(\rho)$ radial derivative correction costs $o(1)$ in these units since $\rho\log L\to0$. The angular Hessian tends to zero.
+
+For $x=z+\tfrac12\log(\pi L)<L$, the density of $Z$ times $m$ is
+\[
+                          e^z(1-x/L)^{-1/2}.
+\]
+On bounded windows in both coordinates this converges to the asserted intensity after including the independent Gaussian mark. Such windows require $g/R$ close to the corresponding signed axis, so windows for different rules are disjoint for large $d$. Independence across neurons and the multinomial limit prove the joint convergence there.
+
+Here is a tail argument allowing schedules to depend on the competition. Fix a constant upper cutoff for the left side of \eqref{eq:bias}. With high probability every $|g|^2\le R^2+C\log L$, by the Gaussian tail in fixed dimension. In our fixed small neighborhood, a point satisfying the cutoff has
+\[
+                     |g|^2\ge R^2+\tfrac12|b_*|^2-C'\log L .
+\]
+For $r_0\ge1$ this is immediate. Otherwise the negative radial derivative, bounded away from zero, gives
+\[
+         1-r_0\le C''\left[\frac{\log L}{L}
+                   +\rho^p|b_0|+\varepsilon|b_0|^2\right].
+\]
+Here $\varepsilon$ can be made arbitrarily small by shrinking the neighborhood, since the transverse Hessian vanishes at the limiting axis. Absorb the linear term at a cost $O(\rho^{2p})=O(1/L)$ and use $|g|^2=R^2r_0^2+|b_*|^2$. Thus $|b_*|=O(\sqrt{\log L})$ and $|r_0-1|=O(\log L/L)$ for possible competitors. On these growing windows the normalized time is bounded below by
+\[
+                        Z-C(1+|b_*|)-o(1)|b_*|^2 .
+\]
+This follows from the same Taylor estimate, using the bounded coefficient of the linear term without assuming any rate for $a$. The density bound $2e^z$ on these windows gives an integrable upper bound on the number in expectation after integration in $z$ up to the permitted value and then against the Gaussian mark law. In particular the probability of a competitor outside a large compact rectangle tends uniformly to zero as the rectangle grows. The cutoff itself can be made large enough to include any fixed number of ranks with arbitrarily high probability, simultaneously for all schedules, by using sufficiently many points in a fixed rectangle in \eqref{eq:bias}. This proves the uniform truncation.
+
+In the limiting process with the independent schedule fixed, change variables to $z'=z+\ip{\tau_j}{b_*}$. Completing the square gives intensity
+\[
+                 e^{|\tau_j|^2/2+z'}\,\dif z'
+                         \quad\text{times}\quad N(-\tau_j,I)
+\]
+on the marks. Hence the ordered $z'$ values are $\log\Gamma_{j,n}-|\tau_j|^2/2$. Subtracting the first value cancels every common shift, proving \eqref{eq:gaps}. In particular, even when the earlier times used for the finite-$d$ test converge only to $o(1)$ accuracy, their effect on the common center has canceled exactly. The tilt on the finitely many relevant points converges by continuity.
+\end{proof}
+
+\paragraph{State at the winning crossing.}
+If this test does supply a source record, track the nearby points until time $V_{(1)}$, before changing the field. Crossing times for the losers refer to the test with the same last field continued. They can be defined by extending the trajectories beyond the winning time with zero further error, since all estimates so far are uniform in that error.
+
+For any fixed finite ranks $n\ge2$ the radii satisfy
+\begin{equation}
+           \frac{z_j}{L^{1/\nu}}\ \Longrightarrow\ D_{j,n}^{-1/\nu},
+                   \qquad \sum_{l\ne j}|z_l|\longrightarrow 0
+                                      \quad\text{in probability}.
+                                                      \label{eq:initial}
+\end{equation}
+These limits are joint with \eqref{eq:gaps}. To see this, within the cap $\dot r$ is bounded above and below by positive multiples of $r^{\nu+1}$. A remaining time of order $1/L$ thus implies $r$ of order $L^{1/\nu}$ at the winning crossing, since the threshold is much larger. For the fixed competing ranks $b_0=o(1)$ and the contracted angular paths stay at $o(1)$. Therefore the remaining time is $T_jr^{-\nu}(1+o(1))$ by \eqref{eq:cap} with the corrected radial equation. This proves the first limit by \eqref{eq:gaps}. The second follows from \eqref{eq:h} and $\rho^pL^{1/\nu}=o(1)$. The same conclusions hold after delays bounded by $N^{-2}=o(1/L)$.
+
+\paragraph{Suppressing the tail.}
+With arbitrarily high probability even the largest surviving radius at a source is at most $CL^{1/\nu}$, by the second spacing and the cap bounds. For ranks beyond a sufficiently large fixed cutoff we can make $r/L^{1/\nu}$ arbitrarily small at that time by \eqref{eq:gaps} at the cutoff, since $D_{j,n}\to\infty$ almost surely. Each such survivor also satisfies \eqref{eq:h}. By choosing narrow initial neighborhoods and then sufficiently many ranks, we can thus make $M$ arbitrarily small after the removal of $j$ for every point in the tail. Here we use boundedness of $\rho L^{1/\nu}$. If a different group learns $j$ at a limiting time strictly below $T_j$, the same conclusion holds for the entire $j$th neighborhoods. In that case the remaining time to the first hypothetical crossing stays bounded below, and every $r$ there is bounded at removal. For this last assertion it also suffices to use continuity at the axial start on the shorter horizon.
+
+Small $M$ remains small through any fixed remaining time if chosen sufficiently small at the start. Indeed on $W\le C L^{1/\nu}$, \eqref{eq:old} and the corrected equation give
+\[
+       |\dot z|\lesssim (M+L^{-1/2})^{\nu+1}
+                                  +O_C(L^{-1+1/\nu}).
+\]
+Increasing $C$ by a fixed factor leaves room for continuation, by the bound on the total displacement while $M$ is small. Removals only decrease $M$ at a fixed point. This keeps every tail point and every disabled neighborhood from producing a late record.

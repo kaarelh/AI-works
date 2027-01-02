@@ -1,0 +1,230 @@
+\section{A low-dimensional description of the hidden weights}
+\label{sec:proof}
+
+We prove Theorem~\ref{th:count}. Throughout the proof
+a polynomial bound denotes a quantity at most $B^C$.
+Write $W_j$ for column $j$ and $g_i,g_{il}$ for the
+first and second $z$ derivatives evaluated at
+$(\beta,WX)$. Put
+\[
+     A=P(\Psi-f),\qquad P_-=P_{\ge k-1},
+\]
+using $P_-=I$ for $k\le1$. The central matrix,
+of order $q$, is
+\begin{equation}\label{eq:M}
+          M_{il}=\ip{P_-g_i}{P_-g_l}+\ip{A}{g_{il}} .
+\end{equation}
+All projections in the proof use full levels. This
+is allowed also for odd networks by the constant
+difference in the loss.
+
+\subsection{Where the target enters}
+
+Write $\mathcal N$ for multiplication by degree in
+the orthonormal polynomial basis. Let $D_j$ be
+the discrete derivative on signs, given by half
+the difference of the two values as $X_j$ changes
+from $-1$ to $1$. On Gaussians use the ordinary
+derivative. On either basis the derivative lowers
+the multi-index $\xi$ at $j$ by one and gives the
+factor $\sqrt{\xi_j}$, with zero when $\xi_j=0$.
+Here $\xi_j\in\{0,1\}$ on signs. Use the deterministic
+operator
+\[
+   T:\R^d\to L^2,\qquad
+           T e_j=(1+\mathcal N)^{-1/2}D_j P f ,
+\]
+where $e_j$ is a coordinate vector. This is defined
+coefficientwise even for a rough target. Indeed
+\begin{equation}\label{eq:HS}
+    \|T\|_{\HS}^2
+     =\sum_{|\xi|_1\ge \max(1,k)}
+              |\widehat f(\xi)|^2
+                     \sum_j\frac{\xi_j}{|\xi|_1}
+     \le B^2 .
+\end{equation}
+The Hilbert--Schmidt norm $\|\cdot\|_{\HS}$ is the
+square root of the sum of squared column norms.
+
+Let $U:L^2\to\R^q$ have as rows the functions
+$(1+\mathcal N)^{1/2}g_i$. Its norm is polynomially
+bounded. In fact
+\[
+    \|(1+\mathcal N)^{1/2}g_i\|_2^2
+       =\|g_i\|_2^2+\sum_j\|D_jg_i\|_2^2
+       \le B^2(1+|W|^2).
+\]
+For signs this uses the mean value theorem.
+For Gaussians it uses the chain rule and the
+derivative identity, which follows for these
+smooth functions by Gaussian integration by parts
+against the polynomial basis.
+
+\begin{lemma}[Gradient]\label{lem:gradient}
+The hidden gradient satisfies
+\[
+                 \nabla_W J=M W-U T+E .
+\]
+For signs $|E_j|\le B^C |W_j|^2$ for each column.
+For Gaussians $E=0$.
+\end{lemma}
+\begin{proof}
+The $(i,j)$ entry of the gradient is
+$\ip{A}{X_j g_i}$. On signs multiplication by
+$X_j$ is $D_j^*+D_j$, as seen on the Walsh basis.
+On Gaussians the same identity holds by the Hermite
+recurrence, with $D_j^*$ denoting the adjoint.
+Consequently this entry equals
+\[
+     \ip{D_j P\Psi}{g_i}+\ip{A}{D_jg_i}-(U T)_{ij}.
+\]
+For a target without a derivative in second norm,
+apply the identity first to polynomial truncations
+and then use \eqref{eq:HS} and the bound on $U$.
+Now $D_j P=P_-D_j$. The chain rule gives
+\[
+ D_j\Psi=\sum_l W_{lj}g_l,\qquad
+ D_j g_i=\sum_l W_{lj}g_{il}
+\]
+exactly on Gaussians, and up to pointwise errors
+$O(B|W_j|^2)$ on signs by Taylor expansion between
+the two values in coordinate $j$. Substitution
+gives the formula.
+\end{proof}
+
+\subsection{Curvature and invertibility of the small matrix}
+
+\begin{lemma}[Hessian]\label{lem:hess}
+Order the hidden parameters by columns and place
+$\beta$ last. The Hessian satisfies
+\[
+ \Big\|\nabla^2 J-
+       \begin{pmatrix} I_d\otimes M & 0\\ 0&0\end{pmatrix}
+                \Big\|_{\HS}\le B^C .
+\]
+In particular, if the Hessian gap is at least $1/(2B)$,
+then for $d\ge B^{C'}$ with sufficiently large $C'$,
+the gap of $M$ is at least $1/(4B)$.
+\end{lemma}
+\begin{proof}
+All parameter derivatives of $\Psi$ through order
+three, on unit directions, have second norms
+bounded by $B^C$. This follows by bounded derivatives
+of $g$ and bounded sixth moments of unit linear
+forms under both input laws. For a matrix direction
+$D$ the sixth norm of $|DX|$ is bounded by $C|D|$
+by the triangle inequality on $|DX|^2$. Thus
+$J$ has polynomially bounded derivatives through
+order three in operator norm. The Hessian rows or
+columns on $\beta$ have polynomial Hilbert--Schmidt
+norm as there are only $p$ of each.
+
+For fixed $i,l$ the remaining $d$-by-$d$ block
+has entries
+\begin{equation}\label{eq:JJ}
+ \ip{P(X_j g_i)}{P(X_h g_l)}
+                  +\ip{A}{X_j X_h g_{il}} .
+\end{equation}
+The second matrix differs from
+$\ip{A}{g_{il}} I_d$ by a matrix with polynomial
+Hilbert--Schmidt norm. This is Bessel's inequality
+on the degree-two coefficients of $A g_{il}$,
+using the monomials $X_j X_h$ for $j<h$ and also
+$(X_j^2-1)/\sqrt2$ on Gaussians.
+
+For the first matrix let $C_i,F_i:\R^d\to L^2$
+have columns
+\[
+       C_i e_j=P(X_jg_i),\qquad
+       F_i e_j=X_j P_-g_i .
+\]
+The operator norm of $C_i$ is at most $B$.
+On signs the difference between these two columns
+is bounded in second norm by $C B |W_j|$: replace
+$g_i$ in both by the value with input $j$ set
+to zero, for which the columns agree by independence.
+This proves $\|C_i-F_i\|_{\HS}\le B^C$.
+On Gaussians first rotate the coordinates so that
+$W$ vanishes outside the first $q$ columns, or
+use all columns if $d<q$. The law, degree projections
+and matrix norms are invariant under this change
+of basis. The two maps agree on the remaining
+coordinates. On the first $q$ the column norms are
+polynomially bounded. Indeed $\|P_-g_i\|_4\le C_k B$,
+by subtracting the fixed lower degrees and using
+the polynomial fourth moment bound under both
+laws \cite{odonnell}. This also proves the claimed
+Hilbert--Schmidt estimate on Gaussians.
+
+It follows that $C_i^*C_l$ and $F_i^*F_l$ differ
+by a matrix of polynomial Hilbert--Schmidt norm,
+by expanding their difference. Apply the preceding
+degree-two argument to $(P_-g_i)(P_-g_l)$, whose
+second norm is polynomially bounded by the fourth
+moment estimate. This compares $F_i^*F_l$ to
+$\ip{P_-g_i}{P_-g_l} I_d$. This finishes the
+proof of the norm bound for \eqref{eq:JJ} and
+hence for the full Hessian.
+
+For any unit $u\in\R^q$ use the $d$ unit directions
+varying just one column of $W$ by $u$. On some
+such direction the Hessian error has length at most
+$B^C/\sqrt d$. Thus $|Mu|\ge 1/(2B)-B^C/\sqrt d$,
+proving the second claim even at saddles.
+\end{proof}
+
+\subsection{Counting by packing}
+
+The Hessian is Lipschitz with constant $B^C$ by
+the third derivative bound. Distinct stationary
+points with Hessian gap at least $1/(2B)$ are
+therefore separated by $\Delta=B^{-C'}$ for
+sufficiently large $C'$. Indeed the linear term
+in a gradient increment has norm at least the
+distance divided by $2B$, and the remainder is
+bounded by a polynomial times the squared distance.
+This works out to radius $B_0+1/2$.
+The last claim in Theorem~\ref{th:count} follows
+as well. At the proposed point let $H$ be the
+Hessian. The map $x\mapsto x-H^{-1}\nabla J(x)$
+is a contraction of the ball of radius $2B\gamma$
+about that point into itself for $\gamma\le B^{-C}$
+with sufficiently large $C$. Its derivative there
+has norm at most $1/2$, and the Hessian at the
+fixed point retains the stated gap.
+
+Take $d$ large enough to use Lemma~\ref{lem:hess}.
+For smaller dimensions the parameter dimension
+is already polynomial in $B$, so ordinary Euclidean
+packing gives a bound $\exp(B^C)$. Given
+$\tau=B^{-C_1}$ with sufficiently large $C_1$,
+let $V$ be the span of right singular vectors
+of $T$ at singular values exceeding $\tau$.
+By \eqref{eq:HS} it has dimension at most $B^2/\tau^2$.
+On signs enlarge $V$ by all coordinate vectors
+$e_j$ for which $|W_j|\ge\tau$ at the stationary
+point under study. There are at most
+$(B_0+1)^2/\tau^2$ such vectors. On Gaussians use
+$V$ unchanged. Write $P_V$ for projection onto
+this possibly enlarged space.
+
+By Lemmas~\ref{lem:gradient} and \ref{lem:hess},
+at stationarity
+\[
+     |W(I-P_V)|
+       \le 4B\big(\|U\|_{\HS}\|T(I-P_V)\|_{\op}
+                         +|E(I-P_V)|\big)
+       \le B^C\tau\le\Delta/8 .
+\]
+Indeed on signs the sum of $|W_j|^4$ on the
+remaining columns is at most $\tau^2 |W|^2$.
+For each choice of space the projected parameter
+vectors $(W P_V,\beta)$ are separated by at least
+$\Delta/2$ and lie in a ball of polynomial radius
+and dimension. Packing disjoint balls of radius
+$\Delta/4$ therefore gives at most $\exp(B^C)$
+points per space. On signs the number of choices
+of additional coordinate columns is at most
+$(2d)^{B^C}$, while on Gaussians there is just
+one space. This proves Theorem~\ref{th:count}.
+\hfill$\square$

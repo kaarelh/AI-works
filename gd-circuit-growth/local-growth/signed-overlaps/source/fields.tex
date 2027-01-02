@@ -1,0 +1,66 @@
+
+\section{The field after each fit}
+\label{sec:fields}
+
+We will compare gradient descent to a competition under successively changing polynomials. We first identify these polynomials, including their dependence on small correlations. Next we prove the competition law, then check the transfer to empirical training.
+
+\paragraph{Gaussian centers.}
+Use an orthonormal frame $V_d$ for the span of the $u_j$ with $\|V_d\|_{\max}=O(d^{-\gamma})$, taking their frame coordinates to vary smoothly with $\rho$ near zero. The directions in $\R^q$ are denoted by the same letters. In the frame replace the input by a standard normal vector in $\R^q$. Project onto odd total Hermite degrees at least $k$, using $P$ for this projection. For a learned set $\I$ use the stationary fit near the corresponding teacher sublist, for half the squared second norm of the projected residual. It exists uniquely locally with a positive definite Hessian, also allowing an additional independent standard normal coordinate for all neurons. At $\rho=0$ the sublist is exact. Orthogonality makes its tangent blocks independent after projection, and second derivatives are orthogonal to each missing rule since they use at most two degrees outside their original direction and $k\ge3$. The single-rule Hessian is positive definite by \cite{dense}. The implicit function theorem gives the fits uniformly for the finitely many sets. Reflection symmetry gives zero weights on the extra coordinate.
+
+The residual polynomial for the active set $\A=\{1,\ldots,q\}\setminus\I$ is
+\begin{equation}
+     Q_\I(y)=\sum_{j=1}^q\lambda_j(u_j^\top y)^k
+       -\sum_{h\in\I}\wh\lambda_h(\wh u_h^\top y)^k ,
+                                                       \label{eq:res}
+\end{equation}
+where hats use directions and strengths at this fit. This follows by Gaussian Hermite integration by parts as in \cite{agg}. The limiting competition vector field in the absence of finite-width corrections is
+\begin{equation}
+            \dot y=Q_\I(y)\nabla Q_\I(y)/(k\nu).
+                                                      \label{eq:motion}
+\end{equation}
+
+\paragraph{Estimates that allow signs.}
+Write $y=\sum z_h u_h$, $t_j=u_j^\top y$, $Q=Q_\I$ and $\nabla Q/k=\sum g_h u_h$. These coefficients $g_h$ need not equal $\partial_{z_h}Q/k$ in the oblique basis. Set
+\[
+     W=\sum_h|z_h|,\qquad
+     M=\sum_{j\in\A}|z_j|+\rho\sum_{h\in\I}|z_h|,\qquad
+                       m_{hj}=\rho H_{hj}z_h .
+\]
+Use $a_h,b_h$ for \eqref{eq:ab} at length $\beta_h$, so $a_1=a$, $b_1=b$. We use the following estimates:
+\begin{align}
+   g_j &=\lambda_j\left[t_j^p-\sum_{h\in\I}b_h m_{hj}^{p}\right]
+                           +O(\rho^{p+1}W^p)
+                                   &&(j\in\A),\label{eq:g}\\
+   \sum_{h\in\I}|g_h|&\lesssim\rho M^p,\label{eq:old}\\
+   Q&=\sum_{j\in\A}\lambda_j
+      \left[t_j^k-\sum_{h\in\I}
+        (a_hm_{hj}^k+k b_hm_{hj}^p(t_j-m_{hj}))\right]+O(\rho M^k).
+                                                         \label{eq:value}
+\end{align}
+The formulas are the fit expansions of \cite{order} before using positivity. We give details on the sign extension. The fitted strength change at $h$ is $a_h\rho^k\sum_\A\lambda_j H_{hj}^k+O(\rho^{k+1})$, and the fitted direction change is
+\[
+     \frac{b_h}{\lambda_h}\rho^p\sum_{j\in\A}
+                 \lambda_j H_{hj}^p(u_j-\rho H_{hj}u_h)+E_h ,
+\]
+where $|E_h|\lesssim\rho^{p+1}$ and
+$|E_h^\top u_l|\lesssim\rho^{p+2}$ for $l\in\I$. These expansions and the inner product refinement are established in the fit and positive progress proofs of \cite{order}. Each extends to signed or zero entries of $H$ directly by Taylor expansion. In an analytic Gram frame the coefficients through the indicated orders are polynomials in the entries of $H$, since the stationary fits are smooth functions of the correlations at the identity Gram matrix. The asserted polynomial identities hold for every positive array in an open set by the same fit calculation, independent of any ordering. They therefore hold for all real arrays. Bounds on remainders are uniform for each fixed array and the finite list of fits.
+
+To substitute, the fitted old directions have their original basis coefficients on the old list up to $O(\rho^{p+1})$, and their linear forms differ from $t_h$ by $O(\rho^p M)$. This gives \eqref{eq:old} by the difference of powers, using $W\le M/\rho$. On active coordinates insert the displayed direction shift, replacing $t_h$ by $z_h$ in fitted powers at cost $O(\rho^{p+1}W^p)$ after the coefficient factor. In \eqref{eq:value}, the inner product error against $y$ is $O(\rho^{p+1}M)$ by the refinement for $E_h$. Multiplying by $W^p$ gives $O(\rho M^k)$. The strength error, replacement of $t_h$ by $z_h$ in the leading fitted changes and quadratic power remainders cost at most
+\[
+       C\big(\rho^{k+1}W^k+\rho^{p+1}W^p M
+                                      +\rho^{2p}M^2 W^{k-2}\big)
+                                     \lesssim \rho M^k .
+\]
+This proves the estimates with arbitrary coordinate signs.
+
+We will also need the consequence
+\begin{equation}
+          \|\nabla^a Q(y)\|\lesssim M^{k-a}
+                            \qquad(0\le a\le k).        \label{eq:der}
+\end{equation}
+Indeed $|t_j|\lesssim M$ on the active list, so \eqref{eq:value} bounds $Q$ on the unit ball in variables $z_j$ for $j\in\A$, $\rho z_h$ for $h\in\I$. Its polynomial coefficients in those variables are bounded by norm equivalence. Differentiate and use the bounded inverse of the oblique basis. The estimate is useful when a surviving neuron has a large component along a rule just learned.
+
+\paragraph{Arrival directions.}
+At the start $Q_\varnothing$ has a unique positive global maximum $e$ on the unit sphere near $u_1$ by the strength gap at orthogonality, compactness and continuation. Its basis coefficients are $1+O(\rho)$ at one and $O(\rho^p)$ at other indices, since at that peak
+$Q_\varnothing z_j=\lambda_j t_j^p$.
+Each active axis in a later field has a nearby strict local maximum with uniformly negative spherical Hessian and positive height. These follow by the same continuation without needing a global strength comparison. In log radius the angular equation of \eqref{eq:motion} is $\nabla_{\sph}\log|Q|/k$ off the zero set. Thus there are fixed small attracting neighborhoods of each of these axes and its negative. In the sequel we verify that each designated trajectory enters such a neighborhood. We do not require a list of other critical points away from these neighborhoods.

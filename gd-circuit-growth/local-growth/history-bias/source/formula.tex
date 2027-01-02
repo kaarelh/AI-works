@@ -1,0 +1,105 @@
+\section{The contribution of a single neighboring gate}
+\label{sec:formula}
+
+Write $S=\sum_{i=1}^5 X_i$ using five independent
+signs and put
+\[
+ C_3=\E X_1X_2X_3\phi(h S)<0,\qquad
+         \lambda_j=-\frac{2}{\sqrt5} c_j C_3,\quad
+                         T_j=\lambda_j^{-2}.
+\]
+The constant $C_3$ differs from the one for a Gaussian
+nuisance direction. For a standard Gaussian $G$ set
+\[
+ c_3=-\E\phi'''(G)>0,\qquad
+ \sigma_G^2=\min_b\E(\phi(G)-bG)^2,\quad
+ t_0=\frac{\sigma_G^2 d^2}{12 c_3^2(2\log m)^2}.
+\]
+For an ordered pair of different gates $j,i$ in the
+same component, write $R=c_i/c_j$ and
+$\sigma=s_{jp}s_{ip}$ for the relative strength
+and relative sign on their shared bit $p$. Let
+\begin{align}
+ s_R&=
+ \begin{cases}
+        +\infty & R\le1,\\
+         -\tfrac14\log(1-R^{-2})&R>1 ,
+ \end{cases}\notag\\
+ D_R(\nu)&=1-4\nu\int_0^{s_R}e^{-(6-2\nu)s}\,\dd s,
+    \qquad
+ F_\sigma(R)=
+ \big[D_R(\sigma R/2)D_R(-\sigma R/6)^3\big]^{-1/2}.
+ \label{eq:F}
+\end{align}
+All four directional factors inside this product
+are strictly positive, as verified in
+Section~\ref{sec:geometry}.
+
+\begin{theorem}[Order for arbitrary strengths]\label{th:order}
+For the gates and training problem of Section 1
+all gates are discovered in separate neurons with
+probability tending to one. The discovery intervals
+are disjoint, with both endpoints
+$(T_j+o(1))t_0$ for gate $j$, and lengths
+$o(t_0/\log m)$. Between these intervals, from
+$C\log d$ for a sufficiently large constant $C$
+through time $d^2$, the predictor is within $o(1)$
+of $F_A$ in test norm, where $A$ consists of the
+completed discoveries. Every row that has yet to
+begin a discovery stays within
+$(\log d)^{O(1)}/\sqrt d$ of its initial hidden
+vector with vanishing readout.
+
+The limiting order first groups the gates by
+decreasing $c_j$. Within each tie the order is
+independent of all other groups and is sampled
+without replacement with weights
+\begin{equation}\label{eq:weights}
+        \omega_j=\prod_{i\ne j:\ I_i\cap I_j\ne\varnothing}
+               F_{s_{jp}s_{ip}}(c_i/c_j),
+                    \qquad \{p\}=I_j\cap I_i .
+\end{equation}
+More precisely, for any times $t_j$ in their
+respective discovery intervals, the variables
+\[
+     \frac{1}{\sqrt{\pi\log m}}\exp\left[
+         \frac{\log m}{2}\left(\frac{t_j}{T_j t_0}-1\right)\right]
+\]
+converge jointly to independent exponential
+variables of rates $(7/9)^2\omega_j$, assigning
+arbitrary values on failure.
+\end{theorem}
+
+We prove Theorem~\ref{th:order} in
+Sections~\ref{sec:energy}--\ref{sec:geometry}
+using the criterion for shared inputs in
+\cite{shared}. The arbitrary strengths allow even
+very short exposures to a stronger neighbor to be
+included in \eqref{eq:weights}. The exact formula
+has a useful interpretation. Near the growing
+direction for $j$ an early gate $i$ alters the growth
+of deviations toward its four private bits. In
+logarithmic radius it acts until $s_R$. One linear
+combination of these four bits and the three
+perpendicular combinations evolve at different rates.
+The product of their four timing factors changes the
+probability that one of the best initial rows heads
+for $j$. After $i$ has been fitted it disappears
+from the leading residual, but the row deviations
+are already changed.
+
+\paragraph{One earlier gate.}
+Take two disjoint late gates and one earlier gate of
+strength ratio $R>1$ adjacent to the first. Use the
+same sign on the shared bit. The first late gate now
+wins with probability tending to
+$F_+(R)/(1+F_+(R))$. At the right limit $R\downarrow1$,
+\[
+       F_+(1)=\left[\frac35\left(\frac{21}{19}\right)^3
+                  \right]^{-1/2}>1 .
+\]
+For sufficiently small fixed $R-1>0$ this gives a
+real preference for the gate with the earlier neighbor.
+The earlier gate in this example is already gone
+from the ideal residual. For a larger effect one
+can exploit the multiplication in \eqref{eq:weights}.

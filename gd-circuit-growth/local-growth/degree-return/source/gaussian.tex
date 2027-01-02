@@ -1,0 +1,116 @@
+\section{A higher-degree rule with a stable fit}
+\label{sec:design}
+
+The main design problem is to give a rule whose
+lower degrees vanish but whose first learned
+neuron introduces a nonzero component there.
+A fit must be stable in all the input directions,
+including the initial noise direction. We first
+work with a standard Gaussian signal $S$.
+
+Let $E_i=(-1)^{(i-1)/2}\operatorname{He}_i/\sqrt{i!}$
+for the probabilists' Hermite polynomials. Use
+the coefficients and normalized profiles
+\[
+ A_i(\rho)=\E[E_i(S)\phi(\rho S)],\quad
+ V(\rho)=\|P\phi(\rho S)\|_2^2,\qquad
+ u_i(\rho)=A_i(\rho)/\sqrt{V(\rho)}.
+\]
+Here $i$ is odd. We record the elementary facts
+needed from \cite[recovery for one Gaussian
+direction]{diffuse}. All $A_i$ are positive
+for $\rho>0$ and $(A_{i+2}/A_i)'>0$.
+Indeed the integral for $A_i$ is
+\[
+ \frac1{\pi\sqrt{i!}}\int_0^\infty
+       x^{i-1}\frac{\pi x/\rho}{\sinh(\pi x/(2\rho))}
+                                e^{-x^2/2}\,\dif x .
+\]
+The log derivative of the middle factor
+is $(t\coth t-1)/\rho$, increasing strictly
+in $x$, with $t=\pi x/(2\rho)$. Weighting
+by $x^2$ raises its mean. Also
+$A_i(\rho)\sim c_i^0\rho^i$ at zero for a
+positive $c_i^0$, and $V(\rho)\sim
+(c_k^0)^2\rho^{2k}$, with differentiated
+asymptotics by Taylor expansion. At infinity
+$A_i$ has a positive limit, $A_i'=O(\rho^{-3})$
+while $V'\sim\sqrt{2/\pi}\rho^{-2}$, by
+differentiating the Gaussian integrals after
+scaling. In particular $u_l'$ is positive
+near zero and negative near infinity. All
+these functions are smooth on the positive
+axis.
+
+Use the target
+\[
+           H=E_l(S)+\delta E_{l+2}(S).
+\]
+For signal weight $x$ and noise weight $r$
+put $\rho=(x^2+r^2)^{1/2}$, $z=x/\rho$.
+The normalized correlation is
+\begin{equation}
+ q(\rho,z)=\frac{\E H\phi(xS+rG)}{\sqrt V}
+        =z^l U(\rho,z),\quad
+ U=u_l(\rho)+\delta z^2 u_{l+2}(\rho).
+                                                     \label{eq:q}
+\end{equation}
+For sufficiently small $|\delta|$, $U$ and
+$lU+zU_z$ are positive at $0\le z\le1$ since
+$u_{l+2}/u_l$ is bounded. Choose the sign of
+$\delta$ equal to that of $u_l'(1)$, positive
+if the latter vanishes. Then $U_\rho(1,z)$
+has this sign for $0<z\le1$, since at any
+zero of $u_l'$ one has $u_{l+2}'>0$ by the
+strict ratio inequality. Take $\delta$ small
+and generic so every root of $U_\rho(\rho,1)$
+is simple. This follows from the one-dimensional
+Sard theorem applied to $-u_l'/u_{l+2}'$
+where defined, since there are no simultaneous
+derivative zeros.
+
+Let $\rho_*$ be the first root from $1$ in
+the direction of the chosen sign. It exists
+by the endpoint signs, which persist for
+small $|\delta|$, and is a strict nondegenerate
+maximum. At that root the ratio inequality
+reads
+\[
+       0<u_l u_{l+2}'-u_l' u_{l+2}
+                      =U(\rho_*,1)u_{l+2}' .
+\]
+Thus $U_\rho(\rho_*,z)=
+\delta(z^2-1)u_{l+2}'(\rho_*)$ points into
+the interval with endpoints $1,\rho_*$
+for $0<z<1$.
+
+\paragraph{The path with the best readout.}
+After optimizing the readout the improvement
+in half squared error is $q^2/2$. The Euclidean
+gradient ascent path for this objective from
+the small positive signal entrance is given
+using $z$ as coordinate by
+\begin{equation}
+ \frac{\dif\rho}{\dif z}
+      =\frac{\rho^2 z}{1-z^2}\,
+                   \frac{U_\rho}{lU+zU_z},\qquad
+              \rho(0)=1 .
+                                                      \label{eq:reduced}
+\end{equation}
+Indeed $|\nabla z|^2=(1-z^2)/\rho^2$ and
+$\nabla z$ is orthogonal to $\nabla\rho$.
+The right side is regular at zero. The
+interval just constructed is invariant.
+The solution tends to $\rho_*$ as $z\uparrow1$,
+since on any closed portion separated from
+$\rho_*$ the numerator derivative eventually
+has fixed inward sign and magnitude bounded
+below and $\int^1(1-z^2)^{-1}\dif z$ diverges.
+This selects a maximum even if other critical
+radii are present. The normalized fit has a
+strict positive loss Hessian at this point
+after restoring the optimal readout: radial
+curvature follows from the simple maximum,
+the angular curvatures from $q_z(\rho_*,1)>0$
+and rotational invariance, and the readout
+curvature from $V>0$ by the Schur complement.

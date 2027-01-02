@@ -1,0 +1,89 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={The same residual can lead to arbitrary discovery preferences in gradient descent},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\eps}{\epsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sphere}{\mathrm{sph}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Id}{\operatorname{Id}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\act}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\flow}{\mathcal V}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\oc}{o_{\Pp}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{The same residual can lead to arbitrary discovery preferences in gradient descent}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+After fitting part of a regression function, can a
+network be analyzed as if it were freshly initialized
+on the residual? We construct examples where a wide
+tanh network has the same limiting residual, the same
+leading times and the same errors at the completed
+stages of training, yet the next rule learned can
+have any prescribed strictly positive probability
+distribution. Even the full limiting gains from local optimization
+can agree. The ambiguity persists even when the
+remaining rules have disjoint inputs and identical
+strength. For any finite list of desired distributions,
+we use teachers differing only in signs of individual
+weights in rules that have already been learned.
+The entire order of the remaining discoveries follows
+weighted sampling without replacement. To prove this
+we give a comparison for rules sharing one bit with
+arbitrary relative strengths, and compute exactly
+how each earlier rule changes the limiting preference.
+\end{abstract}
+
+\input{setup}
+\input{formula}
+\input{balance}
+\input{energy}
+\input{geometry}
+\input{gain}
+
+\begin{thebibliography}{9}
+\bibitem{shared} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\href{../shared-order/paper.pdf}{\emph{Successive feature
+discovery in tanh networks with shared inputs}}.
+\bibitem{five} Same authors.
+\href{../five-signs/paper.pdf}{\emph{Recovering a five-bit
+tanh teacher at every readout scale up to one}}.
+\bibitem{seq} Same authors.
+\href{../successive/paper.pdf}{\emph{How a wide tanh
+network learns one hidden rule after another}}.
+\bibitem{overlap} Same authors.
+\href{../overlap/paper.pdf}{\emph{Learning overlapping
+rules one neuron at a time}}.
+\bibitem{static} Same authors.
+\href{../stage-optimum/paper.pdf}{\emph{How much can a trained
+tanh network gain from local changes?}}
+\bibitem{relay} Same authors.
+\href{../relay/paper.pdf}{\emph{How a near miss speeds
+up the next discovery in a tanh network}}.
+\end{thebibliography}
+\end{document}

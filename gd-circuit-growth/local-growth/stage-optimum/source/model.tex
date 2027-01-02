@@ -1,0 +1,208 @@
+\section{The optimization after learning some features}
+\label{sec:model}
+
+Fix an odd integer $k\ge3$ and fixed $0<\delta<1$. Use
+\begin{equation}\label{eq:scale}
+ d^{k-2+\delta}\le m\le d^{k-\delta},\qquad
+ r_*=m^{-1/(2k)},\qquad r=u r_*,\qquad
+                  \max(u,1/u)\le d^{o(1)} .
+\end{equation}
+Unless specified otherwise $u=1$ suffices. The more
+general choice permits, for example, powers of $\log d$.
+Write $d^{-c}$ for a bound by a fixed inverse
+power whose positive exponent may decrease between
+occurrences. All subpolynomial bounds in assumptions
+are fixed in advance.
+
+Write $\chi_S(X)=\prod_{i\in S}X_i$, let $\Pi_j$ be
+projection onto the characters on $j$ bits and let
+$\low,\high,\ev$ be the respective projections onto the
+odd levels below $k$, the odd levels from $k$ up,
+and the even levels. Thus $\low+\high+\ev=I$.
+Use population inner products and norms $\|\cdot\|_2$
+on the cube with uniform probability and Euclidean
+length $|\cdot|$ in parameter spaces. Let $f$ be any
+deterministic target with $\|f\|_2\le d^{o(1)}$.
+It can depend on dimension. Write $Z(w)(X)=\phi(w^\top X)$.
+
+\subsection{States and moves}
+
+Draw $w_i^0$ independently from $N(0,I_d/d)$. At
+the state of interest let the hidden rows be $z_i$.
+Allow a set of $q\le d^{o(1)}$ of these to have
+learned features. We call these the old rows, and the
+others the bulk. This assignment may be completely
+adaptive. The following are the conditions on the state.
+\begin{enumerate}
+\item Every bulk row satisfies
+\[
+                   |z_i-w_i^0|\le d^{-1/2+o(1)} .
+\]
+In fact any upper bound $d^{-c}r_*$ works.
+\item In some ordering, the old rows are each within
+$d^{-c}$ of vectors $v_1,\ldots,v_q$. These lists
+of vectors, called templates, belong to a deterministic
+collection of cardinality at most $\exp(d^{o(1)})$.
+We allow $q=0$.
+\item The map
+\[
+          U a=\sum_{j=1}^q a_j\high Z(v_j)
+\]
+has smallest singular value at least $d^{-o(1)}$
+if $q>0$.
+\end{enumerate}
+The exponent in the second condition is fixed and
+positive. The admissible lists can include polynomially
+fine nets on all supports of subpolynomial size, with
+subpolynomially many bounded rows. They can also
+include prescribed dense vectors. For a fixed number
+of old rows at a strict local minimum after fitting
+the lower degrees, linear independence is natural.
+The loss is exactly quadratic in the readouts, so a
+dependence among their projected features would give
+a flat direction. Uniform nonsingularity follows, for
+example, on a compact family on finitely many inputs
+with this independence at all limit points.
+
+Let $a^0$ be the unique minimizer of
+$\|\high f-Ua\|_2$. Use
+\begin{equation}\label{eq:baseline}
+       A=\high f-Ua^0,\qquad
+       F_{\rm base}=\low f+Ua^0,\qquad
+       L_{\rm base}=\|\ev f\|_2^2+\|A\|_2^2 .
+\end{equation}
+The baseline is an idealized predictor. When the actual
+state has prediction within $d^{-c}$ of it in second norm,
+its test squared error agrees to that accuracy.
+
+Allow every hidden row to move through distance at
+most $r$ from its \emph{current} position $z_i$.
+The new predictor has form
+\begin{equation}\label{eq:predictor}
+ F=\sum_{i\ \mathrm{bulk}} b_i Z(w_i)
+        +\sum_{j=1}^q a_j Z(\widetilde v_j),
+\end{equation}
+where $w_i$ and $\widetilde v_j$ are the new positions
+in the bulk and old groups respectively.
+Allow arbitrary $b$ and either of two conventions for $a$.
+\begin{itemize}
+\item With \emph{free old readouts}, $a$ is arbitrary.
+Let $\remov$ be the projection in $\high L^2$ onto the
+orthogonal complement of the image of $U$.
+\item With \emph{fixed old readouts}, $a=a^0$.
+Take $\remov$ to be the identity in $\high L^2$.
+The same result holds if the old readouts are
+fixed to any vector within $d^{-c}$ of $a^0$,
+or if $a$ is allowed to vary within this distance.
+\end{itemize}
+In both conventions $A=\remov A$. The optimal value will
+also be unchanged to the stated accuracy if all old hidden
+rows are held fixed at their current positions. We write
+$\mathcal F$ for the resulting local class.
+
+\subsection{The formula}
+
+Let $\bbB=\{v\in\R^d:|v|\le1\}$. For $l\ge1$ write
+\[
+ p_l(v)=\sum_{|S|=l}\left(\prod_{j\in S}v_j\right)\chi_S,
+ \qquad M_l\nu=\int_{\bbB}p_l(v)\,\dif\nu(v)
+\]
+for finite signed measures $\nu$ on $\bbB$. In particular
+$l!p_l(v)=\Pi_l(v^\top X)^l$.
+Use total variation $\|\nu\|_{\TV}$, the sum of absolute
+coefficients for a discrete measure on distinct points.
+The moment constraints are
+\begin{equation}\label{eq:lowzero}
+                     M_l\nu=0
+          \qquad (1\le l<k,\ l\text{ odd}).
+\end{equation}
+One can use positive measures throughout by reflecting
+the vectors carrying negative mass, since all moments
+in use are odd. By finite-dimensional convexity, finitely
+supported measures suffice.
+
+Use a standard Gaussian $G$ and probabilists' Hermite
+polynomials normalized to unit second norm.
+Let $c_l=\E\phi^{(l)}(G)$ and write
+\begin{align*}
+ L&=u^k c_k,\\
+ \sigma^2&=\E\phi(G)^2-
+          \sum_{1\le l<k,\ l\ \mathrm{odd}} c_l^2/l! .
+\end{align*}
+Thus $\sigma^2$ is the squared error in projecting
+$\phi(G)$ onto polynomials of degree below $k$.
+It is positive. The odd $c_l$ are nonzero, as follows
+also by differentiating
+$\tanh x=\int_0^\infty \sin(tx)/\sinh(\pi t/2)\,\dif t$
+and taking the Gaussian mean. This identity follows
+by Fourier inversion for $\operatorname{sech}^2 x$,
+whose transform $\pi t/\sinh(\pi t/2)$ follows from
+the beta integral.
+
+\begin{theorem}[Value of a local move]\label{th:main}
+With probability tending to one, simultaneously for every
+state above,
+\begin{equation}\label{eq:value}
+ \inf_{F\in\mathcal F}\|F-f\|_2^2
+ =
+ \|\ev f\|_2^2+
+ \min_{\nu\ \mathrm{satisfying}\ \eqref{eq:lowzero}}
+ \left\{
+ \|A-L\remov M_k\nu\|_2^2+\sigma^2\|\nu\|_{\TV}^2
+ \right\}+O(d^{-c}).
+\end{equation}
+The conclusion also holds with the additional restriction
+$|b_i|\le r/2$ on every bulk readout.
+\end{theorem}
+
+In particular if the current bulk readouts have maximum
+absolute value $o(r)$, even requiring changes in each
+bulk readout to be at most $r$ gives the same optimum.
+For a single common bound on the Euclidean change of
+each bulk hidden row together with its readout, the proof
+allows slack $d^{-c}r$ in hidden movement and gives
+$|b_i|\le d^{-c}r$ in the construction. Thus this
+variant also works when the initial bulk readouts
+at that state are bounded by $d^{-c}r$.
+The optimal gain in \eqref{eq:value} is
+\begin{equation}\label{eq:gain}
+ \gains(A,\remov,u)=
+ \max_{\nu\ \mathrm{satisfying}\ \eqref{eq:lowzero}}
+ \left\{2 L\ip{A}{M_k\nu}
+   -L^2\|\remov M_k\nu\|_2^2-\sigma^2\|\nu\|_{\TV}^2\right\}
+\end{equation}
+up to an inverse power. The extrema exist by compactness
+of the finite-dimensional image of each total variation
+ball and the positive quadratic penalty.
+
+\begin{theorem}[Using the same data]\label{th:sample}
+Let $(X,Y)$ have $\E[Y\mid X]=f(X)$ and $|Y|\le d^{o(1)}$.
+Use a sample independent of initialization of $n$ iid
+pairs with
+$n\ge d^{k+\epsilon}$ for some fixed $\epsilon>0$
+and $n\le d^{O(1)}$. Then with probability tending to
+one, simultaneously for the states and classes above
+and $F\in\mathcal F$,
+\begin{equation}\label{eq:uniform}
+ \left|\Emp(F-Y)^2-\E(F-Y)^2\right|
+                \le d^{-c}(1+\|F\|_2^2).
+\end{equation}
+Here $\Emp$ takes an average over the sample and the
+second expectation uses a fresh pair. In particular the
+empirical minimum, interpreted as an infimum, agrees
+with \eqref{eq:value} plus $\E(Y-f(X))^2$ to an inverse
+power. Every fit within an inverse power of that infimum
+has test error within an inverse power of the optimum.
+This includes using the sample to choose the current
+state in the first place.
+\end{theorem}
+
+\paragraph{Small inaccuracies.}
+For fixed $q$, bounded $\|f\|_2,u,1/u$ and fixed
+positive lower singular value bound, an $o(1)$
+approximation to the old templates suffices if the
+desired error in \eqref{eq:value} is only $o(1)$.
+The proof below allows this by perturbation. In
+particular the statements compare optima even if
+there is no computationally efficient way of finding
+the minimizing measure or the best local network.

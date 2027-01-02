@@ -1,0 +1,229 @@
+
+\section{Why generic stable fits are regular}
+\label{sec:rank}
+
+Put $J=\dif G_\omega$ and $H=\nabla_\omega^2 J_F$.
+Near any stable fit the analytic implicit function
+theorem gives a branch $\omega(F)$ with
+\begin{equation}\label{eq:jac}
+               \dif\omega=H^{-1}J^\top,\qquad
+               \im \dif\omega+\ker J
+                     =\R^{s(p+1)}.
+\end{equation}
+The sum is direct by positive definiteness. The
+stationary pairs with positive Hessian can be covered
+by countably many such charts with connected open
+label domains. For any fixed label there are only
+finitely many stable fits of given length. Indeed,
+in the variables $\exp(2w_{ji})>0$ and the readouts
+the stationary equations are rational. This follows
+from
+$\phi(w_j^\top X)=(\prod_i\exp(2w_{ji})^{X_i}-1)/
+(\prod_i\exp(2w_{ji})^{X_i}+1)$ and
+$\phi'=1-\phi^2$. The stationary set is semialgebraic,
+hence has finitely many connected components
+\cite{bcr}, and each stable fit is isolated.
+
+The derivative need not have full rank merely because
+$H$ is positive. We use a property specific to the
+tanh parameterization on the cube. First note two
+immediate consequences of positive definiteness.
+The projected gate outputs are linearly independent
+by the Hessian in the readouts. In particular no two
+weight vectors are equal up to sign and no gate
+projects to zero. Also every $a_j$ is nonzero since
+a zero readout would give zero second derivative
+in its weight directions.
+
+\subsection{Independence of exponential tests}
+
+For a finite set $T$ of coordinates and vectors
+$\lambda_b\in\R^T$, $1\le b\le n$, suppose any two
+distinct vectors on this list differ in at least
+$2n-1$ coordinates and there are no repetitions.
+Then the functions
+\[
+      \exp(\lambda_b^\top X_T),\qquad
+         X_i\exp(\lambda_b^\top X_T)\quad(i\in T),
+                                                   \tag{*}
+\]
+over all $b$, are linearly independent on the sign cube.
+To see this, fix $b$ and $i$. For each other $b'$
+choose two coordinates other than $i$ where its exponent
+differs from that at $b$, all the choices disjoint.
+The distance bound allows this greedily. On each
+chosen coordinate apply a linear functional on functions
+of one sign killing the corresponding exponential
+factor for $b'$ and preserving that for $b$ with
+value one. This is possible since the two factors are
+independent. Each competitor vanishes even when
+multiplied by a single bit, since at least one of its
+two killing factors still acts on a plain exponential.
+For $b$, divide out the remaining exponential and
+take the coefficient of $X_i$. This gives zero for
+that coefficient in any linear dependence. All
+single-bit coefficients therefore vanish, and the
+same argument gives the constants. The case $n=1$
+is immediate.
+
+\subsection{A kernel relation on many inputs}
+
+Fix a parameter point with the two immediate properties
+above. Put $W=(w_{ji})$, with $j$ indexing the neurons.
+Suppose
+\[
+                      p>s(2\cdot3^s-1).
+\]
+Split the coordinates into a core $C$ and nonempty
+remainder $T$ as follows. Initially $C$ is empty.
+For $\alpha\in\{-1,0,1\}^s$ form the exponent vector
+\[
+                 \lambda_\alpha=2W^\top\alpha .
+\]
+While two distinct restrictions of these exponents
+to the remaining coordinates differ in fewer than
+$2\cdot3^s-1$ positions, move all their differing
+positions to $C$. Each removal strictly lowers the
+rank of $W$ on the remaining columns, since
+$\alpha-\alpha'$ enters its left kernel. Thus there
+are at most $s$ removals, leaving at least one
+coordinate. The distinct restricted exponents
+satisfy the distance condition of $(*)$.
+
+Take a kernel vector of $J$, consisting of readout
+changes $b_j$ and weight changes $U_j\in\R^p$.
+Projection off the linear terms gives the identity
+\[
+  \sum_j \left(b_j\tanh(w_j^\top X)
+          +a_j(U_j^\top X)\sech^2(w_j^\top X)\right)
+                                     =v^\top X
+\]
+for some $v\in\R^p$. Multiply by
+$\prod_j(1+\cosh(2w_j^\top X))$. The result is
+\begin{equation}\label{eq:expand}
+ \sum_\alpha 2^{-|\mathrm{supp}\,\alpha|}
+    \exp(\lambda_\alpha^\top X)
+    \left(\alpha^\top b+
+            \left(2\sum_{j:\alpha_j=0}a_j U_j-v\right)^\top X
+          \right)=0.
+\end{equation}
+Here $b$ denotes the vector of readout changes.
+Hold $X_C$ fixed and group the terms by equal
+restricted exponents. By $(*)$ each resulting
+affine coefficient in $X_T$ vanishes separately.
+In particular, for any $i\in T$ extract the linear
+coefficient for $X_i$ within each group. Multiply by
+the corresponding exponential at an \emph{arbitrary
+real} vector $z\in\R^T$, sum the groups and divide
+by the original positive product evaluated at
+$(X_C,z)$. This gives
+\begin{equation}\label{eq:real}
+      \sum_j a_j U_{ji}\sech^2(w_{j,C}^\top X_C+
+                                     w_{j,T}^\top z)=v_i
+            \qquad(X_C\in\{-1,1\}^C,\ z\in\R^T).
+\end{equation}
+
+Define $K\subset\R^s$ to be the space of coefficient
+vectors $k=(k_j)$ for which the left side in
+\eqref{eq:real}, with $k_j$ in place of $U_{ji}$,
+is constant over all $X_C,z$. Each tail column of a
+kernel vector lies in $K$.
+
+Group the nonzero vectors $w_{j,T}$ by equality up
+to sign. Within each class $B$ fix signs $\sigma_j$
+so that $\sigma_j w_{j,T}$ is the same vector for
+all $j\in B$. These constraints on $K$ follow:
+\begin{enumerate}
+\item For every $B$, every fixed $X_C$ and every
+value of the shift $\sigma_j w_{j,C}^\top X_C$,
+\begin{equation}\label{eq:classes}
+          \sum_{\substack{j\in B\\
+                        \sigma_j w_{j,C}^\top X_C
+                           =\mathrm{shift}}}a_j k_j=0 .
+\end{equation}
+\item The remaining terms with $w_{j,T}=0$ sum to
+a constant as $X_C$ varies.
+\end{enumerate}
+To prove the first statement restrict $z$ to a line
+with generic direction through zero. The absolute
+slopes are nonzero and distinct across the different
+classes. For a fixed sign pattern on $C$, combine
+terms at identical oriented slope and shift. View
+the line parameter as complex. The terms with largest
+absolute slope have poles closest to the real axis,
+at distance $\pi/(2|\mathrm{slope}|)$, with different
+real parts for distinct shifts. A constant sum cannot
+have such poles. The corresponding coefficients
+vanish by the identity theorem for meromorphic
+functions. Remove these terms and repeat. Since
+$\sech^2$ is even the orientation changes no coefficients.
+This proves \eqref{eq:classes}, and the second
+statement follows at once.
+
+\subsection{Excluding rank loss on fitted branches}
+
+On each of the countably many analytic branches exclude
+the null sets where a coordinate equality $w_{ji}=0$
+or $w_{ji}=\pm w_{ki}$ holds without being an identity
+of that branch. Indeed the zero set of a nonidentically
+zero real analytic function on a connected open set
+has Lebesgue measure zero. This exclusion is legitimate
+before selecting any $C,T$.
+
+At a remaining stable fit, let $E\subset\R^s$ be the
+space of vectors zero on the zero-tail rows and constant
+after the chosen sign changes within each nonzero class
+$B$. For every $i\in T$ the $i$th column of the weight
+part of any vector in $\im\dif\omega$ belongs to $E$,
+since every equality defining $E$ persists on the
+branch. Projecting the sum in \eqref{eq:jac} onto this
+column gives
+\[
+                             E+K=\R^s .
+\]
+This has strong consequences.
+
+There is no zero-tail row. Otherwise the projection of
+$K$ onto such rows would be onto, forcing each
+$\sech^2(w_{j,C}^\top X_C)$ there to be constant
+by the second statement above and $a_j\ne0$. This
+would make $(w_j^\top X)^2$ constant, hence all
+pairwise products of distinct weight entries zero.
+A gate supported on at most one coordinate projects
+to zero, a contradiction.
+
+No nonzero class $B$ contains two different rows.
+In fact its projection of $E$ has dimension one,
+so the projection of $K$ must have dimension at
+least $|B|-1$. For each fixed $X_C$ the independent
+conditions in \eqref{eq:classes} allow this only if
+all shifts coincide, since all readouts are nonzero.
+This must hold for every $X_C$, forcing the full
+weight vectors to coincide up to sign. Independence
+of the projected gates excludes this. Consequently
+$K=0$ by \eqref{eq:classes}.
+
+We finally exclude, in the same way on the analytic
+branches, any accidental relations
+$\sum_j c_j w_{ji}=0$ with $c_j\in\{-2,-1,0,1,2\}$
+not all zero. At each $i\in T$, \eqref{eq:jac}
+and $K=0$ imply that derivatives of this weight
+column are onto $\R^s$. No such relation can be
+an identity near the point. Thus at a generic label
+all exponents in \eqref{eq:expand} are distinct even
+on $T$. Each affine coefficient in that equation
+must vanish identically for every core sign pattern.
+For $\alpha$ having no zeros this first gives $v=0$
+and $b=0$ by varying the signs. For $\alpha$ with
+one zero it gives each $U_j=0$. We have proved:
+
+\begin{proposition}\label{prop:rank}
+If $p>s(2\cdot3^s-1)$, for almost every label every
+stable fit of $s$ neurons has $\ker J=0$.
+\end{proposition}
+
+The exclusions above use the analytic dependence on
+the \emph{label}. An argument based only on the
+measure of a singular set among freely sampled
+weights would miss the issue addressed by
+\eqref{eq:jac}.

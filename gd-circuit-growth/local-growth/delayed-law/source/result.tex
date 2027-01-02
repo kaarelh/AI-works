@@ -1,0 +1,168 @@
+\section{The law for one switch and for a sequence of switches}
+\label{sec:law}
+
+\subsection{Initial field and later fields}
+
+Take a fixed dimension $p\ge2$, $m$ initial rows
+$y_i=g_i/\sqrt{2L}$ with independent $g_i\sim N(0,I_p)$,
+and a fixed number $q\ge1$ of subsequent fields. Time is
+$v$. The stages use homogeneous real cubics
+$Q_m,D_{1,m},\ldots,D_{q,m}$ converging respectively
+to $Q,D_1,\ldots,D_q$ in coefficients with errors
+$O(L^{-\epsilon})$ for some fixed $\epsilon>0$.
+All cubics are deterministic. Fixed coefficients suffice
+for the unbiased case.
+
+Each stage runs until the first row reaches a threshold
+$H_m$ with $L^2\le H_m\le L^C$ for fixed $C$.
+Record the arriving row and remove it. Any delay between
+zero and $L^{-2}$ before switching fields is allowed.
+During a stage and its delay with field $D$ assume the
+retained rows are absolutely continuous and satisfy
+\[
+             |\dot y_i-A_D(y_i)|\le C L^{-3}(1+|y_i|)^5
+\]
+almost everywhere. For example a correction replacing $D$
+by $D-\ell^\top y$ and $\nabla D$ by $\nabla D-\ell$
+is allowed for $|\ell|=O(L^{-3})$.
+Use $V_0$ for the first crossing, $V_j$ for the crossing
+in field $D_{j,m}$, and
+\[
+                          U_j=L(V_j-V_{j-1}).
+\]
+As in \cite{memory}, rank the rows by their unperturbed
+initial times to infinity in field $Q_m$. Give each entire
+row the sign making its initial cubic positive, retaining
+this orientation in later stages.
+
+Assume $Q$ has a unique positive maximizing direction $e$
+on the unit sphere with negative definite spherical
+Hessian. Write $e_m$ for the nearby maximizer of $Q_m$,
+unique for large $m$ by compactness and nondegeneracy.
+Use spherical derivatives on the tangent space at $e$
+to put
+\begin{equation}\label{eq:exponent}
+ H=-\tfrac13\nabla_{\!\sph}^2\log Q(e),\qquad
+ h=\lambda_{\min}(H),\qquad
+ P_h=\text{projection onto the $h$-eigenspace},
+ \qquad
+ \gamma=\frac12+\frac h4 .
+\end{equation}
+In particular $1/2<\gamma\le5/4$. To check the upper bound,
+for any unit tangent $u$ use
+$Q(a e+b u)=\lambda a^3+c a b^2+Q(u)b^3$
+where $\lambda=Q(e)$. Taking $a=1/2$ and averaging
+over $b=\pm\sqrt3/2$ gives $c\ge-3\lambda$ from the
+global lower bound $-\lambda$. Hence
+$u^\top H u=1-2c/(3\lambda)\le3$.
+
+Assume the following for the limiting later fields.
+\begin{enumerate}
+\item Each has a simple zero at $e$. Write
+$g_j^*=\nabla D_j(e)\ne0$ and
+$c_j=|g_j^*|^2/12$. Require $P_hg_1^*\ne0$ and
+$g_j^*\cdot g_{j-1}^*\ne0$ for $2\le j\le q$.
+\item For each $j$ and $\sigma=\pm1$, leave the zero
+by the path
+\begin{equation}\label{eq:leave}
+ z(0)=e,\qquad z'(s)=\sigma\,
+                    \frac{\nabla D_j(z(s))}{|\nabla D_j(z(s))|^2}.
+\end{equation}
+At small fixed $s_0>0$, follow the unperturbed field
+$A_{D_j}$ from $z(s_0)$ until infinity. Assume its limiting
+direction $b_{j,\sigma}$ has negative semidefinite spherical
+Hessian of $\log|D_j|$. In particular any nondegenerate
+local maximum of $|D_j|$ meets this condition.
+\end{enumerate}
+Here $D_j(z(s))=\sigma s$, so this path for $s>0$
+is a time change of the same equation. The direction
+does not depend on the choice of sufficiently small $s_0$.
+The angular limit exists by \cite[section on time and
+direction for one cubic]{memory}.
+
+Allow a bias at the zero. For some $0<r\le\gamma$ suppose
+\begin{equation}\label{eq:bias}
+       L^rD_{1,m}(e_m)\longrightarrow \alpha,\qquad
+       D_{j,m}(e_m)=O(L^{-r})\quad(2\le j\le q),
+\end{equation}
+where $\alpha\ne0$ is required only if $r<\gamma$.
+For fixed coefficients take $r=\gamma$, $\alpha=0$.
+
+\subsection{Predictions}
+
+For a cubic $D$, let $B_D(x)$ be the time to infinity
+of $\dot y=A_D(y)$ started at $x$, using infinity at
+a zero. Define
+\[
+    T=Q(e)^{-2},\quad T_m=Q_m(e_m)^{-2},\quad
+    M=\nabla_{\!\sph}^2 B_Q(e),\quad
+    W=\frac{(4T)^{(p-1)/2}}{\sqrt{\pi\det M}} .
+\]
+Here $M$ is positive definite by the initial peak estimate
+of \cite{memory}. Take independent rate-one exponentials
+with successive sums $S_1,S_2,\ldots$. Independently take
+iid centered tangent normals $N_i$ with covariance
+$2T M^{-1}$. For $i\ge2$ put
+\[
+ a_i=(2\log(S_i/S_1))^{-1/4},\qquad
+ Z_i=\alpha+\ind_{r=\gamma}\,a_i^{-h}g_1^*\cdot P_hN_i,
+ \qquad
+ Z_{ij}= Z_i\prod_{\ell=1}^{j-1}
+    \frac{g_{\ell+1}^*\cdot g_\ell^*}{|g_\ell^*|^2}.
+\]
+In particular every $Z_{ij}$ is nonzero almost surely.
+
+\begin{theorem}\label{th:delays}
+Under the stated assumptions, ranks $1,2,\ldots,q+1$
+win in this order with probability tending to one.
+In a coupling, the first oriented direction tends to $e$ and
+\[
+ \frac{L(V_0-T_m)}{2T_m}-\tfrac12\log L
+                       =\log(S_1/W)+o_{\Pp}(1).
+\]
+For each $1\le j\le q$ the oriented direction on arrival
+of rank $j+1$ differs by $o_{\Pp}(1)$ from
+$b_{j,\sgn Z_{j+1,j}}$, and
+\[
+      \frac{U_j}{\log L}
+            =\frac{2r}{c_j}\log(S_{j+1}/S_j)+o_{\Pp}(1).
+\]
+In particular the limiting scaled gaps are independent
+exponentials with rates $j c_j/(2r)$. With fixed coefficients
+the outgoing signs are independent fair signs, independent
+of the limiting scaled gaps.
+\end{theorem}
+
+The exponential assertion follows since $S_j/S_{j+1}$
+have independent $\operatorname{Beta}(j,1)$ laws.
+For example, conditional on $S_{q+1}$ the earlier
+times are the ordered positions of $q$ independent
+uniform points on $(0,S_{q+1})$. Changing variables
+to successive ratios gives the product of densities
+$j x^{j-1}$ on $(0,1)$. The sign assertion follows
+from the independent Gaussian marks.
+
+The timing formula has a refinement on the scale $1/L$.
+Use $z$ of \eqref{eq:leave} for $D_j$ and $\sigma$ and put
+\[
+ C_{j,\sigma}
+  = B_{D_j}(z(s_0))+\frac{\log s_0}{c_j}
+       +\int_0^{s_0}\left(
+          \frac{12}{|\nabla D_j(z(s))|^2}-\frac1{c_j}
+                         \right)\frac{\dif s}{s}.
+\]
+The integral is finite by smoothness. Differentiating
+in $s_0$ shows that the expression is constant.
+For each $j$ and $i=j+1$ we will prove
+\begin{equation}\label{eq:fine}
+     \sum_{\ell=1}^j c_\ell U_\ell
+       =a_i^{-4}\big(r\log L-\log |Z_{ij}|
+                         +c_j C_{j,\sgn Z_{ij}}\big)+o_{\Pp}(1).
+\end{equation}
+The comparisons hold simultaneously for all delays and
+errors in the stated bounds, also for a fixed finite tree
+of admissible sequences. In a tree the duration and sign
+formulas on a branch use the same underlying $S_i,N_i$
+as all other branches. Unconditional independence for a
+fixed sequence need not persist after conditioning on
+which branch is selected.

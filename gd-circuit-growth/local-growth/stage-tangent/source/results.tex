@@ -1,0 +1,88 @@
+
+\section{Optimal gains and the gains of further training}
+
+At observation let $\popt_n(s)$ be the largest decrease in $\Emp(Y-F)^2$ in the closed Euclidean ball of radius $s$ around $\theta$. Define $\popt(s)$ using population mean squared error from the \emph{same} parameters. Thus both optimizers can change every hidden weight and readout, including those of the assigned neurons. Fix
+\begin{equation}\label{eq:scales}
+ s=d^{-\beta},\quad 0<\beta<(1-\alpha)/2,\qquad
+ p=\frac{\sqrt{dm}}{b^2},\quad e=\sqrt{m/n},\quad \rho=\sqrt m/b .
+\end{equation}
+Constant multiples of $s$ are allowed. Here $p$ is the scale of the gradient and $e=o(\rho)=o(s)$ is the collective scale of sample fluctuations in the readouts.
+
+Let $Z\sim N(0,I_d)$. Use two statistics of the current residual polynomial,
+\begin{equation}\label{eq:stats}
+ \lambda=\max_{|u|=1}|Q(u)|,\qquad
+ g=\kappa\big(\E Q(Z)^2|\nabla Q(Z)|^2\big)^{1/2}
+   =\kappa\sqrt{k/3}\,\|Q(Z)\|_4^2.
+\end{equation}
+The identity follows by Gaussian integration by parts against $Q^3$ since $\Delta Q=0$ and $Z^\top\nabla Q=kQ$.
+By orthogonality and hypercontractivity, $g$ is within fixed factors of the degree-$k$ Fourier mass of $f-F_*$. Both statistics are bounded and $g\ge c\lambda^2$ by Cauchy--Schwarz.
+
+\begin{theorem}[Two uses of a Euclidean budget]\label{th:main}
+Define
+\[
+ W(s)=\max_{0\le x\le 1}
+       \left\{2pgs\sqrt{1-x^2}+\kappa\lambda^2s^{2k}x^{2k}\right\}.
+\]
+At regular observations,
+\begin{align}
+ \popt_n(s)&= W(s)+o(ps+s^{2k}),\notag\\
+ \popt(s)&= W(s)+\xi e^2+o(ps+s^{2k}+e^2).              \label{eq:main}
+\end{align}
+If $g\ge g_0>0$, further ordinary gradient descent first reaches Euclidean distance $s$ after physical time
+\[
+              (1+o(1))s/(pg).
+\]
+It achieves training and population gains \emph{both} equal to
+$2pgs+o(ps)$ at that time. The conclusion holds also at the first discrete step reaching or exceeding $s$.
+\end{theorem}
+
+The term $\xi e^2$ measures how much improvement is available by undoing empirical fitting of the high components of the bulk readouts. It can dominate at sample sizes well above $d^k$. The time in the theorem is polynomial and uses $o(1)$ additional time on the $v$ clock.
+
+\paragraph{A change in the maximizing move.}
+Suppose $\lambda\ge\lambda_0>0$. The approximation to training gain is then relative. Put $a=\kappa\lambda^2s^{2k-1}/(2pg)$. The first change in the maximizing fraction $x^2$ of squared displacement spent on one neuron occurs at
+\[
+                  t_*=1-\frac1{(2k-1)^2},\qquad
+                  a_*=\frac{1-\sqrt{1-t_*}}{t_*^k}.
+\]
+Indeed the first tie with the value at $x=0$ minimizes
+$(1-\sqrt{1-t})/t^k$ over $0<t\le1$, giving $t=t_*$. For $a>a_*$ the unique maximizer has $x^2>t_*$ and solves
+$2ka(x^2)^{k-1}\sqrt{1-x^2}=1$, by differentiation and unimodality of the left hand side.
+Thus, up to fixed factors, the change occurs at
+\[
+           s_*=p^{1/(2k-1)}\asymp d^{-(k-\alpha)/(4k-2)} .
+\]
+Below this scale, $s=o(s_*)$, ordinary training is asymptotically optimal for training gain. Above it, $s_*=o(s)$, it achieves a vanishing fraction. For test gain the same conclusions apply if $e^2=o(W(s))$.
+For the simplest example take $Y=X_1\cdots X_k$ at $t_{\rm in}$. Then $\lambda=k^{-k/2}$, $\xi=1$ and $g=\kappa\sqrt{k\,3^{k-1}}$.
+
+\subsection{A sharper test for diffuse or weak signals}
+
+The two statistics can behave very differently.
+For example, take the majority of $M$ disjoint $k$-bit parities, $M$ odd tending to infinity. At the empty center $Q$ is a sum of their monomials with common absolute coefficient
+$2^{1-M}\binom{M-1}{(M-1)/2}\sim\sqrt{2/(\pi M)}$, by conditioning on the other parities. Thus $g$ stays positive while $\lambda$ is that coefficient times $k^{-k/2}$ by the arithmetic-geometric mean inequality on each block. Here the $o(s^{2k})$ error could hide the answer for large budgets.
+
+One can instead perform a scalar test for each bulk neuron. Hold the current training residual $R=Y-F$ fixed and put
+\[
+ T_i(u)=\Emp R(h_{w_i+u}-h_{w_i}).
+\]
+These tests include all higher degrees. Let
+\begin{align}
+ \mov(r)&=\max\left\{\sum_i T_i(u_i)^2:
+      \sum_i |u_i|^2\le r^2,\quad
+      \#\{i:u_i\ne0\}\le d^{0.9}\right\},\notag\\
+ V(s)&=\max_{0\le r\le s}
+       \left\{2pg\sqrt{s^2-r^2}+\mov(r)/\sigma^2\right\},
+       \qquad \terms=ps+\mov(s).                    \label{eq:V}
+\end{align}
+The indices are in the bulk. Thus the nonlinear part can be evaluated by optimizing individual neurons at each radius and allocating a total squared budget to the resulting scalar curves. This is a variational statement and carries no efficiency claim for finding their maxima.
+
+\begin{theorem}[One-neuron tests]\label{th:sharp}
+At the same observations,
+\[
+      \popt_n(s)=V(s)+o(\terms),\qquad
+      \popt(s)=V(s)+\xi e^2+o(\terms+e^2).
+\]
+Every move in the ball attaining the training optimum to $o(\terms)$ has population gain $V(s)+o(\terms+e^2)$.
+For $g\ge g_0>0$, continued training to distance $s$ gets a positive fraction of optimal training gain if and only if $\mov(s)=O(ps)$. For a positive fraction of optimal test gain one needs and suffices to have $\mov(s)+e^2=O(ps)$.
+\end{theorem}
+
+The final equivalences follow along sequences on the simultaneous high probability events since $g\ge g_0$ implies $\xi\gtrsim 1$ and $V(s)\asymp\terms$. In these tests one may replace $pg$ by the observed norm of the training gradient for half mean squared error, as shown below. If $g$ tends to zero the additive error scales in the theorems remain important.

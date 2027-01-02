@@ -1,0 +1,225 @@
+\section{Proof of the recursion}
+
+\paragraph{The local test.}
+At a completion, the old list converges to the
+stated center, and the remaining rows have
+moved by at most $d^{-1/2}L^{O(1)}$ with
+readouts at most $d^{-k/2}L^{O(1)}$ in
+magnitude and vanishing total second norm,
+as proved below. Use the local threshold
+proof in \cite{change} with the current $j$
+in place of the upper degree there. At
+$j=k$ use the same argument or \cite{stage}.
+For clarity, after projection onto odd levels
+from $j$ up the expansion at radius $a r_j$
+from the Gaussian starts, $a\le2$, consists
+of the initial high columns, a degree-$j$
+polynomial of norm $O(a^j)$ times readout
+norm, and an operator error tending to zero.
+The initial columns have uniformly positive
+Gram matrix and their tests against fixed
+functions vanish in list norm. The diffuse
+readout estimate there prevents the degree-$j$
+term canceling their norm, by first separating
+the readouts larger than $d^{-1/8}$ times
+the list norm. These estimates need just
+$d^{c}\le m\le d^{j-c}$ for fixed $c>0$.
+The bounded number of old rows have bounded
+readouts under the local constraint and
+move by $o(1)$. With arbitrary readouts the
+same argument works if their columns projected
+from degree $j$ up are linearly independent:
+append their reference columns to the sparse
+part of the decomposition, whose Gram lower
+bound then persists by the fixed-function tests.
+
+Consequently competitors of bounded loss
+have bounded readout norm. Since $A$ starts
+at degree $j$ or later and is orthogonal to
+each old column by stationarity, a radius
+$o(r_j)$ gives vanishing gain, even discarding
+the whole lower-degree error. At a stop this
+holds at $r_l$ by orthogonality also to
+degree $l$. For a lower bound at an active
+$j$, pick a nonzero residual character on a
+$j$-set. Use half the initial rows in complete
+sign cycles on those inputs with increments
+$\pm r_j/(2\sqrt j)$, and signed readouts a
+small fixed multiple of $1/\sqrt m$ using
+the product of those signs. The mean isolates
+the character at constant scale by
+$\sqrt m r_j^j=1$. Its pairing concentrates
+and the centered second norm is bounded with
+high probability by the covariance estimate
+in \cite{change}. On the other half use the
+low covariance inverse construction there for
+$\Pi(f-\Psi)$, costing expected squared
+readout norm $O(d^{k-2}/m)=o(r_j^2)$.
+A bounded number of deletions is harmless
+by these same estimates. Resetting the
+remaining rows before the shifts costs
+$o(r_j)$ per row. This proves the claims
+on the radii, by nesting.
+
+\paragraph{Competition.}
+At a state use time $v$ equal to elapsed time
+divided by $t_j$ and coordinates
+$y=\sqrt d\,w_I/R$. For a specified sequence
+of fields and durations keep a representative
+law starting at $z\sim N(0,I_{|I|})$. With
+$\mathfrak m$ the list of signed square-free
+odd monomials of degrees below $k$ on $I$,
+write
+\begin{align}
+ S(z)&=C(z)-\xi^\top\mathfrak m(z),\qquad
+ \xi=(\E\mathfrak m\mathfrak m^\top)^{-1}\E\mathfrak m C,
+ \notag\\
+ C_v(y)&=R^{-j}S(Ry),\qquad
+             \dot y=C_v\nabla C_v/(j\nu_j).
+                                                   \label{eq:comp}
+\end{align}
+Evolve the law by this equation on $z/R$
+with the moment cutoff of \cite{change} at
+sufficiently large logarithmic powers. Retain
+the positions when the field changes.
+Independently for a prescribed schedule evolve
+the actual projected Gaussian starts without
+cutoff in the resulting deterministic fields.
+The first remaining row reaching $|y|=L^b$
+for sufficiently large fixed $b$ is the record.
+Delete that point from the competition only,
+orient by making $C$ positive and select the
+child by the nearest positive local maximum.
+At a stop use $C=0$.
+
+We detail why the separation proof in
+\cite{general} applies with changing degrees.
+All times for the competition are measured
+\emph{within the current stage} in its own
+$v$ units. In the moment equation
+$\xi=O(L^{1-k})$, including a $v$ derivative
+between changes. Indeed a start at
+$|z^0|\le L^{1/8}$ moves by at most
+$O(L^{1-j}(1+|z^0|^{2j-1}))$ on one bounded
+stage, with negligible tails for moments.
+Summing over finitely many stages gives the
+same moment bound at every change. This
+uses the identity initial Gram and orthogonality
+of every $C$ to all the monomials, even after
+a decrease of degree. Dependence on the vector
+of earlier durations is Lipschitz up to fixed
+powers of $L$ independent of the record power:
+as in \cite{general} one may cut the representative
+law at initial norm $L^{1/8}$ with error smaller
+than every inverse power of $L$ and differentiate
+there. The normalized error $r^{-j}C_v(r\theta)
+-C(\theta)$ on $r\ge1/2$ costs
+$O(L^{-(k+j)/2}r^{k-2-j})$, including derivatives
+in log radius, angle and one time derivative.
+On bounded balls the correction is $O(L^{-k})$
+through any fixed number of spatial derivatives.
+
+These are the hypotheses on the perturbations
+used in the competition proof of \cite{general}.
+We recall the induction to specify the
+uniformity required here.
+\begin{enumerate}
+\item A point of radius $1/2$ on a maximizing
+ray has a preimage inside the initial unit
+ball under earlier homogeneous stages, because
+radius is nonincreasing backwards in each.
+The Gaussian starts fill a neighborhood even
+after earlier deletions. This gives a bounded
+horizon at each active stage. Large starts
+there are separated from singular zeros by
+the angular test: a previous growth interval
+ended with positive absolute angular level,
+and intervening small-level waits change angle
+by arbitrarily little. On a waiting interval
+the divergence lower bound is $c r^{\nu_j}$
+and on a growing interval $\dot r\asymp
+r^{1+\nu_j}$. Both follow from
+\eqref{eq:comp} as in the growth lemma there.
+\item With earlier stage budgets and survivor
+powers fixed, the dense-start and time-advance
+lemmas there bound the maximum radius of all
+points initially within $1-C_0\log L/L$ by
+a fixed power independent of $b$. Backward
+transport through an earlier stage of degree
+$i$ costs at most $\exp(C\int(1+r)^{\nu_i}\dif v)$
+in its own units. A product of finitely many
+such factors is polynomial in $L$ under the
+budgets below. Within this stage the angular
+linearization in log radius uses $j^{-1}$
+and the time equation uses $r^{-\nu_j}$.
+This is exactly the single-stage calculation
+there. Likewise the volume exclusion of long
+waits uses $\int r^{\nu_j}\dif v$.
+\item Outside that interior, density times
+$m$ is at most polynomial in $L$. Apply the
+section flux, saddle and gap estimates of
+\cite{general} on this stage, using the same
+transport bound through earlier ones. In the
+union over prior winner starts one prescribes
+the earlier durations, one per stage. The
+possible starts for every such winner have
+total measure times $m$ at most polynomial
+in $L$. Thus with high probability the record
+is separated from all other hypothetical
+hits in the same field by $L^{-P_0}$ or
+more, and its angle approaches a positive
+local maximum. Here $P_0$ is fixed independently
+of sufficiently large $b$. The other radii
+are at most a fixed power independent of $b$,
+using the radial lower bound at large radii
+on growing intervals. On the stage through
+its record one has
+\begin{equation}
+           \int(1+\max |y|)^{\nu_j}\dif v=O(\log L).
+                                                     \label{eq:budget}
+\end{equation}
+Indeed the largest initial radius has at most
+logarithmic integrated cost before strong
+growth, and on a growing interval $r^{\nu_j}$
+is at most a constant divided by remaining
+time. Use the cap as well. For the retained
+list alone the constants are independent of
+$b$ since its smaller cap suffices.
+\end{enumerate}
+All exponents in this induction can use the
+worst of finitely many degrees and branches.
+A state starts below the preceding survivor
+bound. Hence time to the record is also at
+least an inverse power of $L$ in the new units
+by the velocity bound. For a stop the positions
+remain fixed. These estimates are sufficient
+in place of the first angular test if proved
+directly, including stability of the winning
+index and direction under arbitrarily accurate
+inverse-logarithmic errors and short old-field
+delays. Only the reached maxima require a
+capture test in that case.
+
+Crucially, an uncertainty in the instant of
+a switch is charged in the units of the
+\emph{preceding} interval. Each subsequent
+comparison begins at elapsed time zero from
+the retained positions, including the state
+of the representative law. No uncertainty
+in absolute time is multiplied by a ratio of
+two clocks. More explicitly, temporarily stop
+the winner at a power of $L$ well above
+all survivor and attracting-section powers.
+Up to there \eqref{eq:budget} gives a fixed
+power loss in accuracy. The final time to
+threshold and then a small radius is bounded
+by a constant times this temporary radius
+to power $-\nu_j$ in $v$ units. On that
+tail all other velocities are bounded by
+a power independent of the temporary radius,
+and the winner stays in the attracting
+chart. Choose temporary powers backwards
+through the tree as in the timing-margin
+argument of \cite{general}, and choose $b$
+larger still. This handles the delays and
+errors from the training comparison.

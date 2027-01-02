@@ -1,0 +1,157 @@
+\section{The moment problem and adaptive features}
+\label{sec:object}
+
+Write $G$ for a standard Gaussian and define
+\[
+ c_l=\E\phi^{(l)}(G),\qquad
+ \sigma^2=\E\phi(G)^2-\sum_{l<k} c_l^2/l!.
+\]
+Thus $\sigma>0$ and $c_l\ne0$ at odd $l$ by
+the Hermite expansion and sine integral in
+\cite{static}. For a finite signed measure $\mu$
+on the closed Euclidean unit ball define
+\[
+ p_l(v)=\sum_{|S|=l}\prod_{i\in S}v_i\ \chi_S,\quad
+       M_l\mu=\int p_l(v)\,\dif\mu(v),\qquad
+               Q_h(v)=\ip{h}{p_k(v)}.
+\]
+Use $\|\cdot\|_{\TV}$ for total variation.
+Call $\mu$ feasible if $M_l\mu=0$ for each
+odd $1\le l<k$. Consider
+\begin{equation}
+ V=\min_{a,\ \mu\ {\rm feasible}}\left\{
+   \|\high f-Ua-c_k M_k\mu\|_2^2+
+                        \sigma^2\|\mu\|_{\TV}^2\right\}.
+                                                   \label{eq:V}
+\end{equation}
+The empty old list gives $Ua=0$.
+By comparing with zero and using
+$\|p_k(v)\|_2\le1/\sqrt{k!}$ we can take
+$\|\mu\|_{\TV}$ and $|a|$ bounded by a fixed
+constant, using the lower singular value of $U$.
+The minimum exists by finite-dimensional
+compactness of the moment set, since only
+finitely many moments on the unit ball appear.
+
+With deterministic approximations to the old
+features, \cite{static} identifies the best
+risk with
+\begin{equation}
+            \E Y^2-\|\low f\|_2^2-\|\high f\|_2^2+V
+                                                      \label{eq:risk}
+\end{equation}
+to inverse-power accuracy. We will show the
+lower bound in this statement at arbitrary states
+of Theorem~\ref{th:state}. Our algorithm will
+attain \eqref{eq:risk} to the requested accuracy.
+The optimization will take place in a subspace
+of dimension polynomial in $1/\eps$.
+
+\subsection{The random row estimates used below}
+
+Write $H b=\sum_{i\ {\rm bulk}} b_i\high Z(g_i)$.
+We use the high probability estimates of
+\cite[the random feature estimates and decomposition]{static}.
+We state their consequences to make clear where
+adaptivity matters. We have
+\begin{align}
+   \|H^*H-\sigma^2 I\|_{\op}
+               +|H^*\high f|&\le d^{-c},           \label{eq:frame}\\
+   \sup_{|v|\le1}|\ip{Hb}{p_k(v)}|&\le d^{-c}
+       \quad (|b|\le1,\ |b|_\infty\le d^{-\xi})
+                                                    \label{eq:wide}
+\end{align}
+for any fixed $\xi>0$, allowing $c$ to depend
+on it. These are uniform over sublists by
+padding $b$ by zeros. If $F$ is an admissible
+network, write $a$ for its old readouts, $b$
+for the others and $w_i=g_i+R v_i$ on the bulk,
+where $R=r(1+O(d^{-c}))$ is common and $|v_i|\le1$.
+One can always use $R$ slightly above $r$ here.
+Set
+\[
+               \nu_b=m^{-1/2}\sum_i b_i\delta_{v_i}.
+\]
+Uniformly even for adaptive choices,
+\begin{align}
+ \high F&=Ua+Hb+c_k M_k\nu_b+
+                 O_{L^2}(d^{-c})(|a|+|b|),\notag\\
+ \|M_l\nu_b\|_2 &\le d^{-c}(\|F\|_2+|a|+|b|)
+              \qquad(l<k\text{ odd}).              \label{eq:dec}
+\end{align}
+Indeed the old columns change by $O(r)$ each.
+The second bound follows from the low-level
+expansion in \cite{static}, using
+$\sqrt m R^l\ge d^c$ and $q=O(1)$.
+The first line also applies for slightly
+shortened radii used in the construction below.
+
+\subsection{Testing an arbitrary learned feature}
+
+For the additional uniformity needed here we prove
+\[
+                      \|H^*U\|_{\op}\le d^{-c}.      \tag{*}
+\]
+Take a bulk initial row $g$ and any bounded
+vector $w$. Write $\mu_0=|g|_\infty$ and
+$\ell=\mu_0+|g^\top w|$. Assume $|g|\le2$,
+$\mu_0\le 2\log d/\sqrt d$, as holds simultaneously
+with high probability. We claim
+\begin{equation}
+   |\ip{\high Z(g)}{\high Z(w)}|
+                    \le C_k\ell^k+O(d^{-10k}).       \label{eq:pair}
+\end{equation}
+Constants may depend on the bound on $w$.
+Use $\tanh x=\int_0^\infty \sin(tx)/\sinh(\pi t/2)\,\dif t$
+on both sides. We can discard frequencies $t,s$
+above $(\log d)^2$ at negligible cost since
+the second norm of the sine is bounded by the
+minimum of one and a constant times the frequency.
+For the remaining frequencies consider
+\[
+ \prod_j[\cos(tg_j)\cos(sw_j)+
+                        z\sin(tg_j)\sin(sw_j)].
+\]
+At odd degrees the coefficients are exactly
+the degree pairings of the two sines by expansion
+on the cube.
+
+Let $J=\{j:|s w_j|>1/2\}$, and use
+$a_j=\tan(tg_j)\tan(sw_j)$ on its complement.
+For $B=C t s(1+t+s)^4\ell$ we have
+\[
+    \left|\sum_{j\notin J} a_j\right|
+       +\left(\sum_{j\notin J}a_j^2\right)^{1/2}
+       +\sum_{j\in J}|\sin(tg_j)\sin(sw_j)|\le B .
+\]
+Indeed $|J|\le C s^2$, hence the large indices
+cost at most $C t s^2\mu_0$ in the sine products
+or in the removed part of $t s\,g^\top w$.
+For the others use $\tan x=x+O(x^3)$ and
+$\sum |g_j|^3|w_j|\le C\mu_0^2$,
+$\sum |g_j||w_j|^3\le C\mu_0$.
+On $|z|=1/(4B)$ the product is bounded by
+a constant. On $J$ use the last sum, and
+elsewhere discard the cosine prefactors and
+expand $\log(1+z a_j)$ through first order
+using the first two bounds. Cauchy's coefficient
+estimate gives $O_k(B^k)$ for the absolute
+tail starting at $k$ when $B\le1/8$.
+For larger $B$ use the bound one on the sum of
+absolute degree pairings by Cauchy--Schwarz.
+Integration proves \eqref{eq:pair}.
+
+In decreasing order of $|g_i^\top w|$ we have
+\[
+         |g_{(j)}^\top w|\le
+                    C(j^{-1/2}+\sqrt{\log d/d})
+\]
+uniformly by the submatrix estimate in
+\cite{static}. For an old $w$ we also have
+$|g_i^\top w|\le d^{-c}$ on the bulk.
+Thus the sum of the $2k$th powers over that
+list is inverse polynomial, by summing
+$\min(d^{-c},C j^{-1/2})^{2k}$ and using
+$m\le d^{k-\delta}$ on the other term.
+The same holds for the $\mu_0^{2k}$ terms.
+This proves $(*)$ by \eqref{eq:pair}.

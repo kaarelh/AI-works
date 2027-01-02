@@ -1,0 +1,194 @@
+\section{Robustness of the calculation and actual training}
+\label{sec:transfer}
+
+We verify the comparison including the effect
+of delays. Two details require attention.
+The required precision can exceed any prescribed
+small negative power of $N$ such as $N^{-2}$,
+and at a later switch a losing row can already
+have larger than the usual extreme scale.
+
+\paragraph{Early identification of a winner.}
+In stage $j$ of the ideal calculation, stop
+temporarily when its winner reaches $N^{B_j}$,
+where $B_j>D_j+1$ will be taken sufficiently
+large but still smaller than $A$. At that point
+the winner is in a fixed small attracting
+neighborhood with slack. Its remaining time
+costs at most $C N^{-\nu B_j}$ and all other
+points are bounded by $N^{P_{j+1}}$ up to
+fixed factors, using the proof above and
+increasing $P_{j+1}$ for noncandidates.
+Choose $B_j$ also larger than $P_{j+1}+1$
+and with $\nu B_j>P_0+2$.
+
+Compare to a perturbed competition with
+switch-dependent correction, additive errors
+smaller than every inverse power of $N$ before
+removals, and delays $O(N^{-\nu A})$ between
+records and changes of field. Such delays
+continue the old field for the other points.
+The errors may also be integrated errors in
+$v$ with the same bound, provided positions
+are compared up to first exit from the stated
+size bounds. Suppose schedule and position
+errors are at most $N^{-M_j}$ at stage start,
+allowing a time translation to align its start.
+Here we compare all retained rows.
+Through the temporary stop the resulting errors
+are at most $N^{-M_j+C_j'}$ for a fixed $C_j'$
+depending on $B_j$, earlier radius bounds
+and the fixed fields, independent of $A$.
+Indeed switch dependence of the correction
+costs at most a polynomial by
+Section~\ref{sec:precise}. The differential
+Gronwall factor is at most a power of $N$
+by \eqref{eq:int} with $\HH$ replaced by
+$N^{B_j}$, using the bound on the other radii
+and the same radial estimate. This works
+through unit absolute discrepancy by a
+first-exit argument. Take $M_j>C_j'+2$.
+
+The perturbed winner is therefore in the same
+attracting neighborhood. It reaches threshold
+in at most $C N^{-\nu B_j}$ further time by
+radial growth, and its angle converges to the
+same maximum as $N$ grows, since $A>B_j$.
+This last assertion uses contraction in log
+radius over a length tending to infinity and
+the error bound \eqref{eq:normal}. With integrated
+errors, check the same assertion one radial
+doubling at a time: in normalized radius and
+time each doubling takes bounded time with
+velocity error of integral smaller than any
+inverse power; contraction in log radius gives
+a uniformly bounded accumulation. The other
+points change by at most $C N^{C(P_{j+1}+1)-\nu B_j}$
+over the short unaligned portions including
+the delay by their polynomial speed bound.
+They cannot cross in this interval. Thus if
+$\nu B_j>C(P_{j+1}+1)+M_{j+1}+2$ and
+$M_j>C_j'+M_{j+1}+2$, the induction continues.
+These inequalities are achieved by choosing
+$B_j$ and then $M_j$ in \emph{reverse} stage
+order, starting with $M_{q+1}>P_0+2$, and
+finally $A>\max B_j+1$. The initial positions
+can be taken identical. This proves a
+simultaneous comparison for all allowed
+perturbations, with record errors $o(N^{-P_0})$,
+polynomial bounds on retained radii and the
+integral estimate \eqref{eq:int} also on the
+perturbed paths. At each stage the small
+correction is recomputed with the perturbed
+schedule, which is why a comparison only
+in the first interval would not suffice.
+
+\paragraph{Empirical transfer.}
+We now use the proof of the successive discoveries
+theorem of \cite{agg}. We specify exactly the
+extensions to its sufficient hypotheses.
+The target is smooth in $q$ dense orthogonal
+directions, the exact bit centers are
+inverse-power close in $d$ to the embedded
+Gaussian centers, and all maximum and capture
+conditions hold by Section~\ref{sec:cone}.
+Initial relaxation has inverse-power error in
+$d$ in the scaled inputs. In the independent
+retained-row calculation replace the coarser
+tolerance on its projected race by
+Lemma~\ref{lem:precise}. The estimate is
+applicable on logarithmic powers of scaled
+displacement, taking the auxiliary cutoff
+larger than $N^{A+3}$. Equation \eqref{eq:int}
+justifies the comparison through the temporary
+stops by continuation and then through the
+winning angular neighborhood. Thus the
+independent race has the stated errors and
+winner. The empirical fit, omission and
+relaxation estimates of \cite{agg,any} use
+logarithmic powers of displacement and
+\eqref{eq:int}, and hence track these
+independent trajectories to inverse powers
+of $d$ until the predicted threshold.
+One may take any fixed auxiliary powers here,
+since all losses from the integrated differential
+bound are logarithmic powers. In particular,
+schedule discretization errors of inverse
+polynomial size in $d$ are allowed.
+
+The bound $O(N^{1/\nu+1/(100k^2)})$ on other
+radii used in the statement of \cite{agg}
+has two uses for records and one for further
+gains. For records, we have already verified
+both that no nonwinner approaches threshold
+earlier and that the winner enters a neighborhood
+with positive radial speed and contracting
+angle. Indeed large competing points are in
+the region \eqref{eq:cone} up to vanishing
+errors; the points outside the initial
+neighborhoods stay bounded. The other radii
+at removal are $\ll N^A$ by the strict choice
+of exponents and stay there through the delay.
+Thus the actual record is bracketed by
+inverse-power trajectory tracking on the
+incoming part and the positive speed estimate
+for the growing row. The estimate of
+\cite[training comparison]{agg} from threshold
+through joint growth and capture costs
+\[
+         O((N^A)^{-\nu})+O(N/t_0)
+                    =O(N^{-\nu A})
+\]
+in $v$ time, $t_0=(d/R^2)^{k-1}/(k\nu\kappa)$.
+The same bound covers any discrepancy of
+crossing times between the projected independent
+path and actual training near the threshold.
+The retained fit treats a crossing row as
+external from the predicted removal. The
+remaining points continue under the old field
+through this transition, with the integrated
+errors of \cite{agg}. This is within the
+comparison just proved. Strong convexity,
+the Gaussian nuisance estimates and fast
+relaxation there give a completed fit before
+the next record, with all unassigned
+displacements bounded by logarithmic powers
+in scaled units. These are exactly the
+estimates needed to restart, so the induction
+applies to the $q$ records.
+
+For the further-gain statement we do not
+invoke a bounded-seed criterion on the
+intermediate fitted states. Each next fit
+strictly improves the projected objective by
+a constant, by continuity from the orthogonal
+case and the finite number of teacher subsets.
+Each nonterminal field has a nonzero maximum
+by Section~\ref{sec:cone}. Hence the static
+comparison in \cite{stage} at the completed
+states, where old parameters and test
+predictions have converged to the indicated
+centers and the unassigned rows are still
+within logarithmic powers of $d^{-1/2}$,
+gives the local gains. Quantitatively use
+$O((\log d)^C/\sqrt d)$ for the latter bound.
+At the final fit the bit residual is exactly
+zero since the teacher is implemented. Therefore
+the post-fit argument of \cite{any} stays
+at this predictor on any bounded additional
+$v$ interval even with the larger logarithmic
+movements: in its outer equation both $Q_d$
+and the low correction vanish identically.
+In particular there is no need for the
+small-$H$ condition there. The empirical
+readout and old parameter estimates persist.
+This proves Theorem~\ref{th:main}.
+\hfill$\square$
+
+The proof uses all the input parameters of
+the earlier fitted neurons. Freezing them
+at the corresponding teachers before the
+last record would give different residual
+polynomials. Our result concerns the original
+gradient updates with no freezing, selection,
+rescaling or restart performed by the learner.

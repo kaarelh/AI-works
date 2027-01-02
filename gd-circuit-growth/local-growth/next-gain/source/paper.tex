@@ -1,0 +1,252 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When does gradient descent find another feature?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{When does gradient descent find another feature?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\Old}{\mathcal O}
+\newcommand{\Oldfit}{\Omega_*}
+\newcommand{\Ex}{\mathcal E}
+\newcommand{\Rest}{\mathcal B}
+\newcommand{\Zr}{Z^{\rm r}}
+\newcommand{\Gm}{\mathsf G}
+\newcommand{\Velo}{\mathcal V}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\rad}{r_{\rm loc}}
+
+\begin{abstract}
+A wide tanh network has learned several features by
+gradient descent on squared loss. Can it improve again?
+For targets on a fixed number of unknown bits we give
+an equivalence after a regular sequence of discoveries.
+We ask whether an optimizer with access to the truth
+table can improve the test error by a constant by moving
+each hidden row through distance $m^{-1/6}$ at width $m$,
+with unrestricted readouts. This happens exactly when
+ordinary gradient descent on examples can improve by a
+constant in the next $O(d^2/(\log d)^2)$ units of time.
+The criterion is a nonzero cubic correlation in the
+remaining error. If all such correlations vanish, the
+prediction remains unchanged to leading order through
+time $d^2$. We require stable earlier fits and control on
+their approach. For the next improvement we need neither
+a unique direction of discovery nor a gap between the first
+two arrivals. We allow many competing neurons to grow
+together.
+\end{abstract}
+
+\section{A prediction problem after learning has started}
+
+Consider independent uniform signs $X\in\{-1,1\}^d$ and a
+uniformly bounded real label $Y$ with conditional mean $f$.
+Write $\Pi$ for orthogonal projection onto the span of the bits,
+$P=1-\Pi$, and use uniform test second norms. Assume that
+the odd part of $Pf$ is a fixed function on a fixed number
+$p$ of bits $I$. Their positions may vary and are unknown
+to the learner. The linear and even parts can vary with
+dimension. A deterministic Boolean label on $p$ bits is
+one example.
+
+Use the network and training rule
+\begin{align*}
+ F(X)&=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+       \phi=\tanh,\quad
+       a_i^0\sim N(0,1/m),\quad w_i^0\sim N(0,I_d/d),\\
+  (a,w)&\ \gets\ (a,w)-\eta\,\nabla_{a,w}
+         \frac1{2n}\sum_{j=1}^n(F(X_j)-Y_j)^2 .
+\end{align*}
+All initial entries are independent, and a single independent
+sample of $n$ iid examples is used throughout. Take fixed
+$0<\alpha\le1/100,\ \epsilon>0$ and
+\[
+       m=\lceil d^{2+\alpha}\rceil,\qquad
+       n\ge d^{3+\epsilon},\qquad 0<\eta\le d^{-600},
+                        \qquad n,\eta^{-1}\le d^{O(1)} .
+\]
+These choices allow polynomially more parameters than
+examples. Time $t$ counts updates times $\eta$.
+The step bound is very conservative. The natural time
+scale here is
+\[
+ t_0=\frac{d^2}{12\kappa R^4},\qquad
+ R=\sqrt{2\log m},\quad \kappa=c_3^2/\sigma^2,\]
+\[
+ c_3=-\E\phi'''(G)>0,\qquad
+ \sigma^2=\E\phi(G)^2-(\E\phi'(G))^2>0
+\]
+with $G$ standard normal. Write $v=t/t_0$.
+
+\paragraph{The state of the fit.}
+Suppose a fixed number of neurons have emerged and
+settled near a stationary fit $\Oldfit$ of those neurons
+on $I$. Denote their model by $\Psi(\Omega)$, and fit
+the linear part separately when defining stationarity,
+so the objective for these rows is
+\[
+             J(\Omega)=\tfrac12\|P(f-\Psi(\Omega))\|_2^2 .
+\]
+We require a positive definite Hessian at $\Oldfit$ in
+all parameters, including weights on unused bits.
+The prediction, remaining nonlinear odd part and cubic are
+\[
+  F_*=\Pi f+P\Psi(\Oldfit),\qquad
+  A=(f-F_*)_{\rm odd},\qquad
+  Q(z)=-\!\!\sum_{i<j<l\ \text{in }I}\!\!
+               \E[A(X)X_iX_jX_l]z_i z_j z_l .
+\]
+We will prove that the trained prediction at the
+observation time agrees with $F_*$ to vanishing test
+error. We allow a fixed finite family of possible fits,
+including the empty one. All claims concerning an observed
+fit are simultaneous on high probability events. They do
+not assert a conditional probability bound given a rare
+history.
+
+\begin{theorem}[Another improvement]\label{th:main}
+Consider a regular history as specified in
+Section~\ref{sec:past}, observed at $t_{\rm obs}\le Tt_0$
+for fixed $T$. With probability tending to one, uniformly
+over such histories, $F(t_{\rm obs})=F_*+o(1)$ in test
+second norm and the following tests agree.
+\begin{enumerate}
+\item The cubic $Q$ is nonzero.
+\item With full knowledge of $f$, it is possible to
+improve test squared error by a constant, starting
+at the observed network, moving each hidden row by
+at most $\rad=m^{-1/6}$ and allowing arbitrary readouts.
+\item Continued training improves test squared error by
+a constant within a further $C t_0$ time.
+\end{enumerate}
+The improvements can use fixed positive constants
+and a fixed $C$ depending only on the problem and history
+bounds. Test error is measured against $f$, equivalently
+against $Y$ for differences. If $Q=0$ the maximum local
+gain is $o(1)$, and the predictor stays within $o(1)$ of
+$F_*$ in test second norm all the way to time $d^2$.
+\end{theorem}
+
+One can fix the readouts of the already learned neurons
+in test 2. As a simple example, if $f$ is a sum of
+disjoint, successfully learned rules and one more term
+on fresh bits, the criterion asks whether the last term
+has a nonzero cubic. For overlapping rules one must use
+the actual residual after the joint fit. In either case
+the criterion concerns a constant improvement. The next
+growing neuron may fit only part of the remaining target.
+
+\paragraph{Why this requires an argument about training.}
+For a first discovery the maximum of $|Q|$ on the unit
+sphere determines the leading arrival time \cite{wider}.
+One cannot simply start this calculation again with a
+new cubic. Two almost successful neurons in the previous
+competition can have far larger coordinates on relevant
+bits than any initial neuron. Under a new cubic they can
+accelerate immediately or stay almost motionless. And the
+first to move can head towards a local peak of the new
+polynomial with smaller value than the global maximum
+\cite{cascade}. The theorem makes a prediction common
+to these cases. It does not restart the optimizer or
+make a new draw of the data.
+
+\paragraph{Method.}
+We separate a small outer shell of the initial Gaussian
+sample from the remaining rows. In the interior one
+can track the dependence on initial conditions without
+following near ties at the fastest arrivals. Many
+interior starts remain available in every direction.
+If a cubic survives, some row must therefore grow.
+On the shell we track actual weights, allowing the
+angular motion to be ill conditioned. A regular level
+of the cubic bounds the correlation of any row growing
+by a sufficiently large factor. Finally we control
+the \emph{sum} of squared readout scales of all fast
+rows until a fixed gain is attained. The two main issues
+are the motion of the old fit and the potential alignment
+of the nuisance parts of different growing rows.
+
+\input{past}
+\input{shell}
+\input{reduction}
+\input{launch}
+\input{together}
+\input{transfer}
+\input{conclusion}
+\input{refs}
+\end{document}

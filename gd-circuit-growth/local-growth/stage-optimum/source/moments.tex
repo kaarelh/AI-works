@@ -1,0 +1,143 @@
+\section{Enforcing the lower moments}
+\label{sec:moments}
+
+A bounded prediction in \eqref{eq:decolow} forces
+each lower $M_l$ to be small in second norm. The
+optimization in \eqref{eq:value} requires them to
+vanish exactly. For $k=3$ the only constraint is
+the vector mean. An error of length $\eta$ can be
+removed by adding mass $\eta$ in the opposite direction.
+For $k>3$, a small second norm by itself need not
+give a comparably small cost to synthesize a polynomial.
+We instead enforce the constraints while preserving a
+single test in the highest degree.
+
+For level $l$ use the norm
+\[
+             \|V\|_{[l]}=
+               \inf_{\mu:M_l\mu=V}\|\mu\|_{\TV}.
+\]
+The atoms $p_l(v)$ span the level by polarization.
+For any unit vectors $v_j$, the level-$l$ part
+of $\prod_{j=1}^l(v_j^\top X)$ has $[l]$ norm at most
+a constant $C_l$, again by polarization, applied to
+$(v^\top X)^l$ with $|v|\le l$.
+We use two consequences.
+\begin{enumerate}
+\item If $V$ is on level $l$, there is a signed
+measure $\mu$ of total variation at most
+$C_k\|V\|_{[l]}$ with $M_l\mu=V$ and $M_j\mu=0$
+for all other $1\le j\le k$. Replace each atom at
+$v$ by the weights extracting coefficient $l$
+by interpolation on $tv$ as in Corollary~\ref{cor:lambda}.
+\item Uniformly for $v\in\bbB$ and $l\le j\le k$,
+\begin{equation}\label{eq:repeat}
+                    \|\Pi_l(v^\top X)^j\|_{[l]}\le C_k .
+\end{equation}
+To see this, expand the power grouping the $j$
+slots by equality of their indices. Exactly $l$
+blocks must have odd sizes. For the blocks of even size
+$b\ge2$, fix their distinct indices and later sum
+using $\sum_i |v_i|^b\le1$. For each odd block
+of size $a$ take the vector of entries $v_i^a$
+with those fixed indices set to zero. It has length at
+most one. The distinctness remaining among the odd
+blocks is imposed by projection of the product of
+their linear forms onto level $l$. Apply polarization
+and sum over the bounded number of partitions.
+\end{enumerate}
+
+\begin{lemma}[A single test suffices]\label{lem:moment}
+Suppose $\|\nu\|_{\TV}\le d^{o(1)}$ and
+$\|M_l\nu\|_2\le d^{-c}$ for odd $1\le l<k$.
+Given any test $B$ of second norm at most $d^{o(1)}$,
+there exists $\mu$ satisfying \eqref{eq:lowzero} with
+\[
+ \|\mu\|_{\TV}\le\|\nu\|_{\TV}+d^{-c},\qquad
+          |\ip{B}{M_k\nu-M_k\mu}|\le d^{-c}.
+\]
+The exponents may depend on $k$ and on the exponent
+in the assumption, and are uniform over the tests
+under the given bounds.
+\end{lemma}
+\begin{proof}
+By scaling the test suppose $\|B\|_2\le1$.
+Choose $\eta=d^{-\tau}$ for sufficiently small
+fixed $\tau>0$. We will project the atoms to a space
+of dimension $O_k(\eta^{-8})$ while changing $Q_B$
+by $O_k(\eta)$ on the whole unit ball.
+
+Represent $Q_B$ by a symmetric $k$-tensor on distinct
+indices, with entries the corresponding coefficients
+divided by $k!$. Its Frobenius norm is at most one.
+As long as the current polynomial has absolute value
+above $\eta$ at a unit vector $v$, subtract its value
+times $v^{\otimes k}$ from the tensor. This reduces
+the squared norm by more than $\eta^2$. The resulting
+approximation to $Q_B$ is therefore a sum of at most
+$\eta^{-2}$ powers $(v^\top x)^k$ with total absolute
+coefficient at most $\eta^{-1}$, with uniform error
+at most $\eta$ on $\bbB$.
+
+Take an orthonormal matrix of columns $W$ spanning
+the chosen vectors. Put in a set $J$ each coordinate
+where the corresponding row of $W$ has length above
+$\eta^3$. Thus $|J|\le\eta^{-8}$. Write $W_0$ for
+$W$ with those rows set to zero. Let $P$ project
+orthogonally onto the coordinate subspace on $J$
+together with the left singular vectors of $W_0$
+of singular value at least $\eta^2$. For the empty
+list take $P=0$. We have
+\[
+   \operatorname{rank}(P)\le 2\eta^{-8},\qquad
+    Pe_i=e_i\ (i\in J),\quad |Pe_i|\le\eta\ (i\notin J).
+\]
+The last inequality holds because the relevant row of
+the retained left singular vectors has norm at most
+$\eta^{-2}$ times the row norm of $W_0$.
+Also $|(I-P)v|\le\eta^2$ for each chosen vector $v$.
+The power approximation gives
+\[
+                 \sup_{x\in\bbB}|Q_B(x)-Q_B(Px)|
+                         \le (2+k)\eta.
+\]
+
+Push $\nu$ forward by $P$ to $\nu'$. We claim for
+each lower odd $l$ that
+\begin{equation}\label{eq:project}
+ \|M_l\nu'\|_{[l]}\le
+ C_l\big(\operatorname{rank}(P)^{l/2}\|M_l\nu\|_2
+                       +\eta^2\|\nu\|_{\TV}\big).
+\end{equation}
+To see this let $S_l$ map a tensor to the level-$l$
+part of its evaluation against $X^{\otimes l}$ divided
+by $l!$. This kills any term containing two identical
+coordinate vectors, and sends a product of unit
+vectors to an element of bounded $[l]$ norm.
+Apply $S_l P^{\otimes l}$ to $\int x^{\otimes l}\dif\nu(x)$.
+The part of the integral on distinct indices has
+Frobenius norm $\sqrt{l!}\|M_l\nu\|_2$. After projection
+expand this part in an orthonormal tensor basis in the
+range of $P^{\otimes l}$. The sum of the absolute
+coefficients gives the first bound in \eqref{eq:project}.
+
+For the repeated-index part use inclusion-exclusion
+over the pairs of slots required to be equal. Each
+term has at least one block of size $b\ge2$,
+contributing a factor
+$\sum_i x_i^b(Pe_i)^{\otimes b}$ after projection.
+Terms with $i\in J$ in that block are killed by $S_l$.
+For the others the sum of the absolute coefficients
+times the products of lengths is at most
+$\eta^b\sum_i|x_i|^b\le\eta^2$.
+All other blocks cost at most one, including singletons
+which give $Px$. Apply the product bound for $S_l$,
+integrate and sum over the fixed inclusion-exclusion
+terms. This proves \eqref{eq:project}.
+
+Taking $\tau$ sufficiently small makes \eqref{eq:project}
+an inverse power. Remove each of these moments exactly
+by the first interpolation observation, with no change
+to $M_k$. The test error from projection is at most
+$(2+k)\eta\|\nu\|_{\TV}$. This proves both claims.
+\end{proof}

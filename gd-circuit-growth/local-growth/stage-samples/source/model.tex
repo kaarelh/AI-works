@@ -1,0 +1,143 @@
+\section{The sample threshold}
+
+\subsection{Model and scales}
+Let $(X,Y)$ have the specified input distribution and
+$|Y|\le1$. Labels can be noisy. The law can vary with
+$d$. Draw $n\le d^{O(1)}$ independent examples and,
+independently, draw $m$ Gaussian rows $w_i^0$ with
+iid entries of variance $1/d$ and mean zero. Use
+$\|\cdot\|_n$ for empirical root mean square,
+$\|\cdot\|_2$ for population root mean square and
+$|\cdot|$ for Euclidean length. Put
+\[
+  \Rc_n(F)=\|F-Y\|_n^2,\qquad \Rc(F)=\|F-Y\|_2^2.
+\]
+Fix odd $k\ge3$ and $0<\delta<1/(k+1)$. Take
+\begin{equation}\label{eq:regime}
+ d^{k-2+\delta}\le m\le d^{k-\delta},\quad
+     0<s\le1,\quad r=(s\sqrt m)^{-1/k},\quad
+                   s\sqrt m\,r\,d^{-(k-3)/2}\ge d^\delta .
+\end{equation}
+We can always decrease $\delta$ to meet the final
+condition when the expression grows by any fixed power.
+In particular it holds at $s=1$ in the stated width
+range. We study the scale
+\begin{equation}\label{eq:sample}
+             \crit=s^2 m d r^2=d(s^2m)^{1-1/k}.
+\end{equation}
+The assumptions imply $r\le d^{-c}$, $dr^2\ge d^c$,
+$d^{k-2+c}\le\crit\le d^{k-c}$ and
+$\crit/(md)\le d^{-c}$ for some $c>0$.
+Throughout, $d^{-c}$ denotes an inverse-power bound,
+with exponent allowed to decrease.
+
+The simplest version starts from the initial hidden
+bank. Each hidden weight vector may move through
+distance at most $r$. For $s=1$ all readouts $b_i$
+can be arbitrary. This is the \emph{free} case.
+For general $s$ we consider readouts with $|b|\le C s$
+for fixed $C\ge1$, possibly subject to additional
+restrictions such as fixing each readout in advance.
+We call this the \emph{bounded} case. In both cases
+we optimize the actual squared loss, without clipping
+the predictions.
+
+\subsection{Statements}
+
+\begin{theorem}[Uniform comparison]\label{th:upper}
+For a fixed choice of $s$ at each $d$, in either
+case, if $n/(\crit\log^4 d)\to\infty$ then
+\begin{equation}\label{eq:uniform}
+         \sup_F\frac{|\Rc_n(F)-\Rc(F)|}{1+\Rc(F)}
+                          \ \xrightarrow{\Pp}\ 0 .
+\end{equation}
+If $n\ge\crit d^\epsilon$ for fixed $\epsilon>0$,
+the error is at most $d^{-c}$ with probability
+tending to one. One may center the moves at arbitrary
+positions within $d^{-1/2+o(1)}$ of the initial rows,
+even after seeing the bank and sample.
+\end{theorem}
+
+Thus, whenever the optimal population risk is bounded,
+the empirical infimum agrees up to $o(1)$ and any
+fit within $o(1)$ of it attains the same test risk
+to that accuracy. This includes the free case and the
+prescribed-readout example of Theorem~\ref{th:lower}.
+For the latter one may simply use the initial positions,
+which give bounded risk with high probability by
+the concentration argument below.
+
+\begin{theorem}[Approximate interpolation]\label{th:lower}
+There is a fixed $c_*>0$ such that if
+$n\le c_*\crit$, with probability tending to one
+there are hidden positions with
+\begin{equation}\label{eq:interp}
+  \max_i|w_i-w_i^0|\le r/2,\qquad
+          b_i=s/\sqrt m\quad\text{for all }i,\qquad
+                           \Rc_n(F)\le d^{-c}.
+\end{equation}
+This holds for every sequence of laws as above.
+If $n=o(\crit)$, movements $o(r)$ suffice for
+vanishing training error.
+\end{theorem}
+
+At $s=1$ even a single fixed readout vector thus
+suffices to interpolate approximately. This is an
+existence theorem for each target law on iid data.
+We do not claim simultaneous interpolation of all
+possible sample labelings by one random bank.
+
+\begin{corollary}[An optimistically biased fit]\label{cor:parity}
+For $Y=\prod_{j=1}^{k+2}X_j$ the best test error
+in the free case is $1+o(1)$ with high probability.
+If $n\le c_* D_1$ the best training error vanishes.
+More generally for each fixed $B$, if $n\le B D_1$,
+the best training error is below one by a positive
+constant depending on $B$ and the fixed problem
+parameters, with high probability.
+\end{corollary}
+
+\subsection{States after learning earlier features}
+
+For clarity we specify the extension of
+Theorem~\ref{th:upper} to the states in
+\cite{static,profile}. Denote by $\Pi_l$ the projection
+on the Fourier characters
+$\chi_S(X)=\prod_{j\in S}X_j$ with $|S|=l$.
+Write $\low$ for the sum over odd $l<k$ and $\high$
+for the sum over odd $l\ge k$.
+Designate $q\le d^{o(1)}$ old rows and call the
+rest the bulk. These choices may depend on the
+sample and the bank.
+\begin{itemize}
+\item Each bulk row starts within $d^{-1/2+o(1)}$
+of its initial position and can move a further $r$.
+Use the stated readout conditions on this list,
+allowing $|b|\le s d^{o(1)}$ in the bounded case.
+\item The old rows are each within $d^{-c}$ of vectors
+$v_1,\ldots,v_q$ from a list in a deterministic
+collection of cardinality at most $\exp(d^{o(1)})$.
+The map $a\mapsto\sum_j a_j\high\phi(v_j^\top X)$
+has smallest singular value at least $d^{-o(1)}$ if
+$q>0$. Allow the old rows to move another $r$ and
+choose their readouts $a$ freely or subject to
+restrictions.
+\end{itemize}
+Bounds called subpolynomial here are fixed in advance.
+Under $n\ge\crit d^\epsilon$ the conclusion with
+inverse-power accuracy in Theorem~\ref{th:upper}
+holds simultaneously over these states. Thus it
+applies to local optimization after a sequence of
+completed discoveries that satisfy these conditions.
+
+For the lower example we can add any fixed bounded
+list of old neurons on bits disjoint from the parity,
+and add their output to $Y$. Bounds can be adjusted
+for any fixed label bound. The local optimization can
+start with these neurons in place, keeping them fixed,
+or refit them if they satisfy the singular value
+condition. In either case the discrepancy remains.
+This is a statement about optimization at such a
+state. Proofs that particular states are reached
+by gradient descent \cite{next,first} use stronger
+sample hypotheses.

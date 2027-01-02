@@ -1,0 +1,91 @@
+\section{The signal and the unavoidable cost above it}
+
+We use the random feature bounds of
+\cite{stage,change}. Here are the specific
+consequences and their width requirements.
+Use shifts $R y_i$ from initialization with
+$|y_i|\le1$, $R=(1+o(1))r$, by enlarging
+the radius to include the existing bulk moves.
+Pad the bulk readouts $b$ with zeros and set
+\[
+  F_b=\sum_i b_i Z(w_i^0+R y_i),\quad
+  H b=\sum_i b_i P_l Z(w_i^0),\quad
+  \nu_b=\frac1{\sqrt m}\sum_i b_i\delta_{y_i}.
+\]
+This intermediate measure uses all $d$
+coordinates. Uniformly in the choices,
+\begin{align}
+ P_l F_b&=H b+\sqrt m R^l c_l M_l\nu_b+o(|b|),
+                                                        \label{eq:dec}\\
+ \Pi_t F_b/(\sqrt m R^t)&=c_t M_t\nu_b+o(|b|)
+                    \quad(t<l,\ t\text{ odd}).        \label{eq:dec2}
+\end{align}
+Function errors here and below use second
+norm. Indeed in the proof of the shift
+decomposition in \cite{stage}, Taylor expand
+at cutoff $t$ with $t\le l$. After division
+by $\sqrt m R^t$, orders $q<t$ cost up to
+constants times $|b|$
+\[
+     \frac{\sqrt{\log d}}{\sqrt m R^{t-q}}
+                       +(dR^2)^{(q-t)/2}.
+\]
+These vanish except at $t=l,q=0$ where one
+keeps $H b$. The centered stack at $q=t$
+has an extra $d^{-1/2}$ saving in the second
+term in place of one. The remainder costs
+$O(R)|b|$. This uses only $\beta<l$ and
+$\beta>0$. The same initial Gram calculation
+there gives $H^*H=\sigma_l^2 I+o(1)$ in
+operator norm and the projection onto the
+fixed functions on $I$ has operator norm
+$o(1)$ on these columns, since $m/d^l$
+is polynomially small. For every fixed
+$\gamma>0$ the diffuse pairing bound is
+\[
+ \sup_{|v|\le1}|\langle H b',p_l(v)\rangle|
+       =o(1)\quad\text{if }|b'|\le1,\
+                                |b'|_\infty\le d^{-\gamma}.
+\]
+This too uses only the upper width bound,
+as in the local comparison of \cite{change}.
+
+For clarity these facts control the sizes of
+all readouts at bounded loss. Split $b=b_S+b_D$
+by keeping in $b_S$ entries greater in magnitude
+than $d^\zeta |b|/\sqrt m$ for a sufficiently
+small fixed $\zeta>0$. There are at most
+$m d^{-2\zeta}$ of these entries and
+$\|\nu_{b_S}\|_{\TV}\le d^{-\zeta}|b|$.
+The term $H b_D$ is orthogonal up to
+$o(|b|^2)$ to $H b_S$ and to the moment
+term in \eqref{eq:dec}. The old projected
+reference columns and $H b_S$ have a common
+lower Gram bound in the free case. The actual
+old columns differ by $o(1)$ per unit of
+readout norm. Consequently for $B$ the sum
+of bulk and old readout norms at bounded
+loss, first $|b_D|\le O(1)+o(B)$ by the
+near orthogonality, then $B\le O(1+|b_D|)+o(B)$
+by the Gram bound and
+$\|M_l\nu_b\|_2\le C(|b_D|+d^{-\zeta}|b|)$.
+Thus $B$ is bounded. The fixed case simply
+subtracts the bounded old part.
+
+Push $\nu_{b_D}$ forward by projection to
+$I$ and call the result $\mu_d$. Equation
+\eqref{eq:dec2} and bounded loss imply
+$M_t\mu_d=o(1)$ for every lower odd $t$,
+since $\sqrt m R^t\to\infty$. At levels
+from $l$ up, the loss is at least
+\begin{equation}
+       \|P_l(f-g)-u^l c_l M_l\mu_d\|_2^2+
+                        \sigma_l^2 |b_D|^2-o(1).
+                                                 \label{eq:highcost}
+\end{equation}
+Indeed separate $H b_D$ by near orthogonality
+and condition the remaining error on $X_I$.
+The sparse initial columns disappear there
+up to $o(1)$ by the fixed tests. It remains
+to recover the additional variance of degrees
+$a$ through $l-2$.

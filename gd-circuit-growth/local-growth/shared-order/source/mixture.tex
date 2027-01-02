@@ -1,0 +1,184 @@
+\section{Why no mixture arrives first}\label{sec:mix}
+
+We verify Condition 4, with bounds independent of
+how far apart the predicted discovery times are.
+A useful change is to work in $\log v$ time.
+Each rule then has bounded total influence in
+a sense made precise below. This allows small
+errors even when the last predicted time is
+arbitrarily large. We handle starts near one
+of the target directions here, and the remaining
+starts in Section~\ref{sec:frame}.
+
+\paragraph{Integrated control.}
+Set $w=\log v$ and
+$\nu_i(w)=\lambda_i\sqrt v\,\one_{v<T_i}$.
+Then $0\le \nu_i\le1$ and
+$\int_{\R}\nu_i(w)\,\dd w=2$.
+Equation \eqref{eq:flow} is
+\[
+             \frac{\dd y}{\dd w}=\flow_w(y)
+          =\tfrac1{12}\mathcal Q_\nu(y)\nabla\mathcal Q_\nu(y) .
+\]
+Here initial points at $w=-\infty$ mean initial
+points at $v=0$. For an absolutely continuous path $u$ define its
+total variation $\operatorname{TV}(u)=\int |u'|$.
+Its coordinate magnitudes throughout the interval
+of integration are dominated by one fixed nonnegative
+vector $z$ with
+$|z|\le|u(w_0)|+\operatorname{TV}(u)$, where $w_0$
+is the left endpoint. Indeed take each starting
+magnitude plus the integral of the magnitude of
+that coordinate's derivative. For any such vector
+$z$ of bounded length,
+\begin{equation}\label{eq:integrated}
+ \int_{\R}\left(\psi_{\nu(w)}(z)
+                  +|\nabla\psi_{\nu(w)}(z)|^2\right)\dd w
+            \le 2\psi(z)+2|\nabla\psi(z)|^2\lesssim1 .
+\end{equation}
+For the second term use
+$0\le\nabla\psi_\nu(z)\le\nabla\psi(z)$ entrywise
+and integrate the upper bound
+$\ip{\nabla\psi(z)}{\nabla\psi_\nu(z)}$.
+This gives an integrable derivative bound for the
+full field at any point $u$ with $\bar u\le z$,
+\[
+  \|\nabla\flow_w(u)\|_{\op}
+          \lesssim\psi_\nu(z)+|\nabla\psi_\nu(z)|^2 ,
+\]
+by the coefficientwise comparison and bounded second
+derivatives from Section~\ref{sec:diffuse}.
+
+We will use the following stability consequence.
+Suppose an approximate path $\tilde y$ has initial
+norm and total variation bounded by a fixed constant.
+If
+\[
+  \epsilon_1=|y(w_0)-\tilde y(w_0)|
+                  +\int|\tilde y'-\flow_w(\tilde y)|\,\dd w
+\]
+is sufficiently small, the solution exists throughout
+and the difference $e=y-\tilde y$ satisfies
+$\sup|e|+\operatorname{TV}(e)\lesssim\epsilon_1$.
+Indeed stop at $\operatorname{TV}(e)=1$. Up to any
+preceding time take a common dominating vector
+for $\tilde y,e$ and all segments between $\tilde y$
+and $y$, by adding the vectors constructed above
+for $\tilde y$ and $e$. Its norm is bounded.
+The field's Lipschitz coefficient on the segments
+therefore has bounded integral. Gronwall bounds
+$\sup|e|$ and integration then bounds
+$\operatorname{TV}(e)$, excluding the stop.
+Constants depend on the stated fixed norm and
+variation bound. For each fixed instance a bounded
+solution continues through every switch.
+
+\paragraph{Starts near a signed maximizer.}
+Take $|y_0|\le1$ within a small fixed neighborhood
+of $\theta_j$ and write $y=\rho\theta$, $\rho=|y|$.
+The opposite sign follows by symmetry. Use
+$b=|\theta(0)-\theta_j|$ where $\theta(0)$ is the
+angle at $v=0$. Until $v_0=T_j/2$ the unit pure
+start gives a solution with norm and total variation
+bounded by two. The stability estimate therefore
+keeps $y$ close to this ray up to $v_0$, with bounded
+total variation, and $\rho$ is bounded below since
+it cannot decrease. In particular the angle has
+bounded variation as well. We claim the sharper
+angular estimate
+\[
+                  |\theta-\theta_j|\asymp b
+                           \qquad(0\le v\le v_0).
+\]
+Indeed $\theta'=\rho^4(\Id-\theta\theta^\top)\flow_w(\theta)$
+in the logarithmic clock, and the angular field
+vanishes at $\theta_j$. Its angular derivative on the
+segment to $\theta_j$ has a bound with bounded
+integral by \eqref{eq:integrated}, taking the
+dominating vector for both angles. This includes
+the derivative of the tangential projection since
+$|\flow_w(\theta)|\lesssim\psi_\nu(\bar\theta)$.
+This gives both
+inequalities by Gronwall.
+
+In these coordinates
+$(\rho^{-4})'=-\mathcal Q_\nu(\theta)^2$.
+Write $\mathcal Q_\nu=\nu_j q_j+E$. By vanishing
+to first order at $\theta_j$, \eqref{eq:tiny}
+and bounded third derivatives,
+\[
+         |E(\theta)|\lesssim\sqrt\delta b^2+b^3,\qquad
+    \int_{-\infty}^{\log v_0}|E(\theta)|\,\dd w\lesssim1 .
+\]
+The integral uses $|E(\theta)|\lesssim\psi_\nu(\bar\theta)$.
+The squared height of $q_j$ falls below one by at
+least a constant times $b^2$ by strict concavity.
+Since $\int_{-\infty}^{\log v_0}\nu_j^2\,\dd w=1/2$,
+integrating the radial equation gives
+\[
+   \rho(v_0)^{-4}\ge \rho(0)^{-4}-1/2+c b^2
+\]
+for $c>0$ after shrinking the neighborhood and
+$\sqrt\delta$. Indeed the integrated costs of $E^2$ and
+the cross term are $O(\sqrt\delta b^2+b^3)$.
+
+From $v_0$ until $T_j$ we have $\nu_j\ge1/\sqrt2$.
+Thus the angular field contracts on a uniform cap
+and $|\mathcal Q_\nu(\theta)|\le\nu_j$ there,
+irrespective of intervening removals. Consequently
+\begin{equation}\label{eq:leave}
+   \rho(T_j)^{-4}\ge\rho(0)^{-4}-1+c b^2,\qquad
+       |\theta-\theta_j|\lesssim b\rho^{-c'}
+                           \quad(v_0\le v<T_j)
+\end{equation}
+for some $0<c'<1$ whenever the start is
+nonexceptional. The first bound follows by
+integrating up to any time before removal and then
+continuing since its right side is positive.
+The second follows by using log radius as clock,
+where the angular field is
+$\nabla_{\sphere}\log|\mathcal Q_\nu|/3$.
+
+At removal let $r$ be the radius and let $z$
+be the coordinates of $y$ outside $I_j$, with
+$z_*$ their value at removal. We have
+$r|z_*|\lesssim b r^{2-c'}\lesssim b^{c'/2}$
+for $b>0$. For $b=0$ the remaining field vanishes
+on the ray. For $z_*\ne0$ stop when the variation of
+$y$ since removal reaches $|z_*|$. Before this stop
+$|y|\le 2r$ and $|z|\le2|z_*|$. Every remaining
+monomial has at least two external coordinates.
+Consequently, with $w_j=\log T_j$,
+\[
+ |\nabla\mathcal Q_\nu(y)|\lesssim r|z_*|,\qquad
+    \int_{w_j}^{w}|\mathcal Q_\nu(y)|\,\dd w
+                              \lesssim r|z_*|^2 .
+\]
+The first bound follows by homogeneity and bounded
+derivatives on the unit ball. For the second take
+a fixed dominating vector as in \eqref{eq:integrated}.
+Its total length is at most $2r$, and its external
+part has length at most $2|z_*|$. Integrating
+each remaining coefficient costs at most two.
+The total absolute polynomial of those terms on
+the dominating vector is $O(r|z_*|^2)$ by
+polarization and the two external factors.
+The variation of $y$ is therefore bounded by
+$C_1r^2 |z_*|^3$, strictly below $|z_*|$ for
+small enough starting neighborhood. The trajectory
+stays bounded through all remaining removals.
+
+This argument also proves $M_j$ positive definite.
+Start at radius one with angle near $\theta_j$
+and use the clock from Lemma~\ref{lem:local} without
+strength perturbations. Its trajectory up to $T_j$
+is the one just considered. The extra time to
+explosion when tied and weaker gates stay active
+is at least $\rho(T_j)^{-4}/\lambda_j^2$ by
+\eqref{eq:max} and the radial equation in $v$.
+Thus the clock exceeds $T_j$ by at least
+$c b^2 T_j$. By the quadratic expansion of
+Lemma~\ref{lem:local}, which used the strict
+angular estimates after the last earlier switch
+and no prior positivity of $M_j$, this gives the
+claim.

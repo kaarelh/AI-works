@@ -1,0 +1,76 @@
+\section{The two sharp thresholds}\label{sec:sharp}
+
+Use $p$ sufficiently large, $\beta_j=1$ and all
+positive normalized weights $1/\sqrt p$ per rule.
+Set $c_j=1/q$, $l=0$ and let $Y$ be a sign of
+conditional mean $f$. All heights are identical,
+say $\lambda$. The unique positive maximizing
+direction of each rule is uniform on its $p$
+positions by symmetry and \eqref{eq:one}. Thus
+\[
+     q_j(y)=\frac{p^{k/2}}{\binom p k}
+                           \sum_{S\subset I_j,\ |S|=k}y_S .
+\]
+We construct two families with $s=\ell$ and
+$\Lambda=\max_{|y|=1}\sum Q_i(y)>\lambda$.
+
+\paragraph{One extra use beyond the threshold.}
+Take $p$ prime and one bit per point of $\mathbb F_p^2$.
+Let $r$ be the first integer above $p^{(k-2)/2}$.
+Choose $r$ different degree-at-most-$\ell$
+polynomials without constant terms over $\mathbb F_p$.
+This is possible since $r\le p^\ell$.
+Use the graph of each one and all its translates
+in the second coordinate as supports. Two different
+graphs meet at most $\ell$ times by the root bound.
+Each point is used exactly $r$ times. On the
+uniform unit vector over the $p^2$ bits, each rule
+contributes $p^{-k/2}$ to the normalized sum.
+Thus
+\[
+             \sum_j q_j(y)=r p^{-(k-2)/2}>1 .
+\]
+This proves sharpness of the constant in
+\eqref{eq:rate} for $s=\ell$. It proves sharpness
+of the exponent also for larger permitted $s$.
+
+\paragraph{One further unrestricted position.}
+For a prime $n_0>k$ take $k n_0$ shared bits
+indexed by pairs of one of $k$ fixed distinct
+evaluation points and one value in $\mathbb F_{n_0}$.
+For each polynomial of degree at most $\ell$
+on this field, form a support from its $k$
+evaluations, adjoining $p-k$ private bits.
+Again two supports meet in at most $\ell$
+positions. Omitting $k$ positions per rule
+would leave just one use of each remaining bit.
+On the uniform unit vector over the shared bits
+alone,
+\[
+       \sum_j q_j(y)=\frac{p^{k/2}}{\binom p k}\,
+                  n_0^{\ell+1}(k n_0)^{-k/2}>1
+\]
+for $n_0$ sufficiently large compared with $p^k$.
+Thus the $k-1$ exemptions cannot in general
+be increased to $k$.
+
+\paragraph{What happens in training.}
+Fix each example before sending $d$ to infinity.
+A direction supported in a single rule has
+absolute total height at most $\lambda$ since
+the overlaps are smaller than $k$.
+Theorem~1 of \cite{wider} applies with the width,
+sample and initialization of Section 1 and our
+binary labels. With probability tending to one
+the neuron at the first polylogarithmic displacement
+threshold in that theorem has a direction of
+absolute height $\Lambda-o(1)$. This direction
+stays a positive distance from every single-rule
+support by continuity on the fixed relevant
+coordinates. A constant gain over the best
+low-degree prediction occurs at time
+$(\Lambda^{-2}+o(1))t_0$, earlier on this scale
+than the individual-rule prediction. Thus the
+claimed sequence can fail. These examples do not
+say that training cannot eventually recover all
+the rules.

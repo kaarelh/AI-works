@@ -1,0 +1,139 @@
+\section{Controlling the low levels after seeing the bank}
+\label{sec:uniform}
+
+We strengthen Lemma~\ref{lem:row} to simultaneous
+estimates for the bank. Write $g_i=\sqrt d\,w_i^0$
+in this and the next section, now using all $d$
+coordinates.
+
+\begin{lemma}[Uniform estimates]\label{lem:uniform}
+For some $\gamma>0$, with probability tending to one,
+for every $R$ in the range of Lemma~\ref{lem:row}
+and all $B=\low B$ simultaneously,
+\begin{enumerate}
+\item all but at most $m d^{-\gamma}$ rows satisfy
+\begin{equation}\label{eq:both}
+       \min_{\pm}\sup_{|h|\le R}\pm W_B(g_i,h)
+                                     \ge a D_R(B)
+\end{equation}
+for some $a>0$ depending only on $k$,
+\item for every $|h|\le R$,
+\begin{equation}\label{eq:manyvar}
+ \frac1m\sum_i\big(W_B(g_i,h)-\Ega W_B(g,h)\big)^2
+                      \le d^{-2\gamma}D_R(B)^2 .
+\end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+It suffices to treat dyadically spaced radii, including
+both endpoints. Indeed for a factor-two change in $R$
+the norms $D_R$ differ by bounded factors by Gaussian
+hypercontractivity. Use the smaller radius in
+\eqref{eq:both} and the larger one in \eqref{eq:manyvar}.
+
+For fixed unit $B$, Lemma~\ref{lem:row} and a binomial
+tail bound give \eqref{eq:both} except with probability
+at most $\exp(-m d^{-\gamma})$ if $\gamma$ is small
+enough. Take a $d^{-C}$-net of the unit sphere in
+the low space, of dimension $O(d^{k-2})$. The union
+bound works since $m\ge d^{k-2+\delta}$. The
+suprema are Lipschitz in $B$ with constant one, while
+$D_R$ has polynomial Lipschitz constant by Gaussian
+hypercontractivity starting at second moments. Hence
+\eqref{eq:minD} allows extension to the sphere with
+a smaller $a$ for fixed sufficiently large $C$.
+
+For \eqref{eq:manyvar} we will instead take a net in
+the displacement variable. Here are the concentration
+details. If independent copies $V_i$ of a vector $V$ in
+the low space satisfy $|V|\le b_0$ with second moment
+matrix $\Sigma$, then, for $\lambda>0$,
+\begin{equation}\label{eq:relative}
+ \frac1m\sum_i V_i V_i^\top
+      \preceq 2(\Sigma+\lambda I)
+\end{equation}
+except with probability at most
+$C d^{k-2}\exp(-c m\lambda/b_0^2)$ with numerical
+constants. Apply matrix Chernoff \cite{tropp} after
+multiplying the vectors by $(\Sigma+\lambda I)^{-1/2}$.
+The new second moment matrix is bounded by $I$ and
+the outer products by $b_0^2 I/\lambda$.
+
+Identify low functions with their coefficient vectors.
+Apply \eqref{eq:relative} first to the centered low
+part of $Z(g/\sqrt d)$ with $b_0=2$ and
+$\lambda=d^{\delta/4}/m$. For each fixed $h$ apply
+it to the centered low part of
+$Z(g/\sqrt d+h)-Z(g/\sqrt d)$ with $b_0=2R$
+and $\lambda=d^{1+\delta/4}R^2/m$. Here we used
+isotropy and Lipschitz continuity. In both cases
+\[
+ B^\top\Sigma B\le d^{-c}D_R(B)^2,\qquad
+       \lambda\|B\|_2^2\le d^{-c}D_R(B)^2
+\]
+by \eqref{eq:var}, \eqref{eq:minD} and the lower
+width bound. For the second application
+$m\lambda/b_0^2=d^{1+\delta/4}/4$, enough for a
+$d^{-C}$-net of the displacement ball, of cardinality
+$\exp(O_C(d\log d))$. The centered differences are
+$2$-Lipschitz in $h$ so a sufficiently large $C$
+suffices again. The first application costs only
+one concentration event per radius. Combining by
+the triangle inequality proves \eqref{eq:manyvar}.
+\end{proof}
+
+\paragraph{A reserve of neurons.}
+Take $R$ as in Section~\ref{sec:tools}, decreased from
+$r$ to ensure admissibility. The upper construction
+will use the $N=\lfloor m d^{-\xi}\rfloor$ bulk slots
+with largest $|b_i|$ as a reserve $J$. Here $\xi>0$
+is a sufficiently small fixed exponent and we take
+$c_0$ in Theorem~\ref{th:fixed} sufficiently small
+compared with $\xi$. By averaging and Cauchy--Schwarz,
+\begin{equation}\label{eq:reserve}
+ \tfrac12 d^{-\xi}\rho(b)\sqrt m
+       \le\sum_{i\in J}|b_i|
+       \le d^{-\xi/2+o(1)}\sqrt m .
+\end{equation}
+These choices can be fully adaptive.
+
+Consider the set $\mathcal K$ of all reserve outputs
+on the low levels,
+\[
+  \mathcal K=\left\{\sum_{i\in J}s b_i\low Z(w_i^0+h_i):
+                                      |h_i|\le R\right\}.
+\]
+On the events of Lemma~\ref{lem:uniform} and assuming
+$\rho(b)\ge d^{-c_0}$, its support function satisfies
+\begin{equation}\label{eq:resupport}
+ \sup_{F_J\in\mathcal K}\ip{B}{F_J}
+      \ge \frac a4 s\sqrt m\,d^{-\xi}\rho(b)D_R(B)
+                       \quad\text{for all }B=\low B .
+\end{equation}
+Indeed use \eqref{eq:both} with the sign of $b_i$.
+The excluded rows cost at most
+$d^{-\gamma/2+o(1)}\sqrt m$ in absolute weight before
+multiplying by $s$. On them use $h_i=0$. Their
+contribution in absolute value is at most
+$s\sqrt m\,d^{-\gamma+o(1)}D_R(B)$ by \eqref{eq:manyvar},
+Cauchy--Schwarz and $\Ega Z(g/\sqrt d)=0$.
+Choose $\xi+c_0<\gamma/3$.
+
+By \eqref{eq:minD} and \eqref{eq:radius}, for some
+$\gamma'>0$ we have
+\[
+           s\sqrt m\,D_R(B)\ge d^{\gamma'}\|B\|_2.
+\]
+Choose also $\xi+c_0<\gamma'/2$. By separation from
+the compact convex hull, any low $T$ satisfying
+\begin{equation}\label{eq:cover}
+ |\ip{B}{T}|\le d^{o(1)}\|B\|_2
+         +s\sqrt m\,d^{-\gamma+o(1)}D_R(B)
+                           \quad\text{for every }B=\low B
+\end{equation}
+is in $\operatorname{conv}\mathcal K$ for large $d$.
+In particular it is exactly attainable in expectation
+by random moves of the reserve, conditional on the
+entire bank. We can take these moves independent by
+using the marginal distribution of each move. This
+preserves the expectation of their sum.

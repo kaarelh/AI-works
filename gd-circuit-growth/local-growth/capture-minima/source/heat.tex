@@ -1,0 +1,121 @@
+
+\section{Trading Gaussian variance for a bit}\label{sec:heat}
+
+Fix all parameters and one bit $i$. Write
+\[
+ \Phi_{t,v}=\Phi(X,\sqrt v G+t X_i),\qquad
+ J(t,v)=\tfrac12\|P\Phi_{t,v}-F\|_2^2 ,
+                  \qquad v>0,\quad t\in\R.
+\]
+This varies $w_{ji}$ by $tr_j$ and replaces $r_j$
+by $\sqrt v\,r_j$. Let $A$ denote the derivative
+of $\Phi(X,z)$ in $z$ evaluated at $z=\sqrt v G+t X_i$.
+Then
+\begin{equation}\label{eq:heat}
+          2\partial_v J-\partial_t^2 J
+             =\sum_{\substack{|S|+l=k-1\\i\in S}}
+                          |\langle A,\chi_S H_l(G)\rangle|^2 .
+\end{equation}
+
+Indeed put $R=P\Phi_{t,v}-F$ and let $B$ be the
+corresponding second derivative of $\Phi(X,z)$.
+Gaussian integration by parts gives
+\[
+ \begin{aligned}
+ 2\partial_v J&=v^{-1/2}\E[R G A]
+            =v^{-1/2}\langle \partial_G R,A\rangle+
+                    \langle R,B\rangle,\\
+ \partial_t^2 J&=\|P(X_i A)\|_2^2+\langle R,B\rangle .
+ \end{aligned}
+\]
+All differentiations are justified by bounded
+activation derivatives and fixed Gaussian moments.
+Since $\partial_G H_l=\sqrt l\,H_{l-1}$, differentiating
+the projected output in $G$ keeps precisely the
+terms in $\sqrt v A$ of total degree at least $k-1$.
+The target contributes no derivative. Multiplication
+by $X_i$ toggles membership of $i$ in $S$ and
+changes degree by one. Since $A$ is even under
+joint negation of all inputs, the difference of
+the two norm squares above is exactly the right side
+of \eqref{eq:heat}.
+
+\paragraph{Local minima.}
+If the original list is a local minimum then
+$J(0,1)$ is a minimum in a rectangle about $(0,1)$.
+The strong parabolic minimum principle for
+\eqref{eq:heat} \cite{evans} makes $J$ constant
+in a smaller rectangle for earlier $v$, hence also
+on the central slice $v=1$ near $t=0$ by continuity.
+At $v=1$ the function of $t$ is real analytic.
+For example, in every expectation defining the
+norm and the finitely many low coefficients, condition
+on the signs and change variable to $z=G+t X_i$.
+All $t$ dependence enters through a translated
+Gaussian density and polynomials in $z-tX_i$.
+These integrals extend holomorphically on bounded
+complex neighborhoods by Gaussian domination.
+Thus $J(t,1)$ is constant for all real $t$.
+
+As $t\to+\infty$ every gate with $r_j\ne0$
+converges to $\operatorname{sign}(r_j)X_i$ before
+readout and so has vanishing projected feature by
+dominated convergence. Hence the loss after removing
+all these gates is unchanged. If $D$ is the sum of
+their original projected outputs, readout stationarity
+gives $\langle R,D\rangle=0$ at $(0,1)$. Removal then
+costs $\|D\|_2^2/2$, proving $D=0$. A strict minimum
+cannot have a zero readout or linearly dependent
+projected features because varying an unused weight
+or a redundant readout would preserve the loss.
+
+\paragraph{Stationary points.}
+At a stationary list with $r\ne0$ the derivative
+$\partial_v J(0,1)$ vanishes. Thus the Hessian
+tested on the nonzero direction
+$\dot w_{ji}=r_j$ with all other coordinates
+unchanged is minus the sum in \eqref{eq:heat}.
+If any such sum is positive the point is a strict
+saddle. If the Hessian is positive semidefinite,
+all these directions belong to its kernel.
+
+\paragraph{At zero noise weights.}
+Test a noise displacement $c=(c_j)$. Apply the
+identity at $t=0$ using $c_j$ as the initial noise
+weights, and take $v\downarrow0$. The left derivative
+$2\partial_v J$ tends to the noise Hessian in direction
+$c$, since the objective is even in the common
+coefficient $\sqrt v$ and twice continuously
+differentiable there. Thus this Hessian is the bit
+Hessian tested on $\dot w_{ji}=c_j$ plus a nonnegative
+sum of squares, now with
+$A=\sum_j a_j c_j\phi'(w_j^\top X)$. There are no
+mixed Hessian entries between noise and other
+parameters by symmetry. The extra Hessian block
+therefore cannot reduce the least eigenvalue.
+The same calculation for a new independent input sign
+at weight zero uses just its second moment and the
+identical projection on the terms linear in that sign.
+This proves Theorem~\ref{th:heat}.\hfill$\square$
+
+\subsection{A global replacement}
+
+The inequality also has a finite-change interpretation.
+Whatever the original list, replace $G$ in all neurons
+by $t X_i$, where $t$ is a new independent standard
+normal sampled once, as a choice of parameters. Then
+\[
+                  \E_t J(t,0)\le J(0,1).
+\]
+Indeed the replacement sends $\chi_S H_l(G)$ to
+$\chi_S X_i^l H_l(t)$. These images form an orthonormal
+basis in $(X,t)$, and the degree on $X$ alone
+is at most the original total degree. Thus every
+removed low term remains low for each $t$. The
+projected norm after replacement simply discards
+any additional terms whose degree on $X$ alone
+has fallen below $k$. This proves the inequality.
+A fixed choice of $t$ therefore suffices for a loss
+no larger than before. The local statement in
+Theorem~\ref{th:heat} uses the additional information
+from the differential inequality.

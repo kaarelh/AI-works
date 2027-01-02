@@ -4,9 +4,13 @@ These papers and [research notes](#research-notes) study how gradient descent ac
 
 ## When does a wide tanh network discover hidden gates?
 
-[**Reading guide**](local-growth/) · [Local optimization and training](local-growth/local-gain/paper.pdf) · [The first feature](local-growth/wider/paper.pdf) · [Which functions are nearby?](local-growth/local-tensors/paper.pdf) · [Learning a hidden graph](local-growth/ballots/paper.pdf) · [Which gate comes next?](local-growth/choice/paper.pdf) · [Two equally wide layers](local-growth/two-powers/paper.pdf)
+[**Reading guide**](local-growth/) · [**Successive discoveries**](local-growth/SUCCESSIVE-DISCOVERIES.md) · [Local optimization and training](local-growth/local-gain/paper.pdf) · [The first feature](local-growth/wider/paper.pdf) · [Which functions are nearby?](local-growth/local-tensors/paper.pdf) · [Learning a hidden graph](local-growth/ballots/paper.pdf) · [Which gate comes next?](local-growth/choice/paper.pdf) · [Two equally wide layers](local-growth/two-powers/paper.pdf)
 
 For the first nonlinear improvement there is an [equivalence](local-growth/local-gain/) between what gradient descent achieves on examples and what a local optimizer with the entire truth table could achieve. Both tests ask whether a single power of a weighted sum of bits correlates with the residual after fitting lower degrees. The equivalence concerns a constant gain in squared error in a specified training window.
+
+[After each stable fit](local-growth/general-discoveries/), the same test on the remaining correlations works for any fixed number of discoveries under the stated conditions on candidate directions and joint fits. A neuron that came close to winning before may be well placed to learn the next feature. This explains both [three different waiting times](local-growth/second-clock/) and [different orders at identical residuals](local-growth/ordered-discoveries/). One can also [compare the actual gain with the best move at the same distance](local-growth/phase-distance/).
+
+The next degree can go down as well as up. In a [Boolean example](local-growth/degree-return/), successive neurons learn at degrees three, five and three. The last one corrects an error introduced by the second.
 
 Hide several five-by-five arrays among the input bits. Each row and column takes a majority vote, reversing its answer if the entries are unanimous. Give the network one bit per example telling it whether the rows or the columns cast more positive votes altogether. **Gradient descent recovers every row and column.** A growing number of hidden units specialize, one at a time, and the sign of the trained prediction has vanishing test error.
 

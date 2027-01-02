@@ -1,0 +1,54 @@
+\section{Where training first leaves the ball}
+
+We prove the remaining assertions of Theorem~\ref{th:comparison}. In this proof $a$ can have any of the stated limits. A first exit can occur while waiting for a neuron to reach the record or during its subsequent growth.
+
+\paragraph{Waiting for the next record.}
+With $\tau$ elapsed physical time divided by $d^{k-1}$, the fitted trajectory satisfies
+\begin{equation}
+        \sqrt d\,(w_i(\tau)-w_i(0))
+           =\tau X_i^\circ+o_{L^j(\mavg)}(\tau)+O_{L^j(\mavg)}(d^{-c})
+                                   \quad (0\le\tau\le W)           \label{eq:path}
+\end{equation}
+for every fixed finite $j$. Here $w_i(0)$ denotes the row at the current fit. The change in bulk readouts has Euclidean norm $O(\rho)(\tau+d^{-c})$ and their entries are bounded by $N^C/b$. These are the waiting estimates of \cite{waiting}, where the proof bounds the velocity errors of the independent paths in every fixed list moment by Gaussian polynomial estimates and uses inverse-power tracking of the actual positions. We also use \eqref{eq:fit} for low and old bounds throughout the wait. In particular, the gain in either objective to this time is
+\begin{equation}
+              2\rho^2\left(v_2^2\tau+o(\tau)+O(d^{-c})\right)
+                                                          \label{eq:waitcost}
+\end{equation}
+by the same calculation there.
+
+If $P_0<\infty$ the distance divided by $m^{1/p}/\sqrt d$ is
+\[
+              v_{P_0}\tau+o(\tau)+O(d^{-c})
+\]
+uniformly through the wait. Indeed use a fixed $j>P_0$ in \eqref{eq:path} and convergence of the Gaussian list moments. The readout contribution in these units is at most $\sqrt d\,N^C/b$ and the old contribution at most $C\sqrt d\,d^{-0.96}$ by \cite[The trajectory from a completed fit]{critical}. Both are inverse-power small. Thus an exit in this interval requires $a\to0$ and occurs at $\tau=(1+o(1))a/v_{P_0}$. If there was no exit, $v_{P_0}W\le a(1+o(1))$. When $P_0=\infty$ a lower bound suffices. For each fixed finite $j$ the same distance in scaled units is at least $v_j\tau+o(\tau)-O(d^{-c})$, since eventually $p\ge j$. As $v_j\to\infty$, any exit during the wait occurs by time $o(a)$. If none occurs then $W=o(a)$. These bounds with \eqref{eq:waitcost} prove the formula for $\mathcal B$ on all exits during the wait, using $h\to0$ for $P_0=\infty$.
+
+\paragraph{How far can the winner have grown?}
+Suppose now there was no such exit. Let $x$ be the signal length of the one growing neuron, starting at $x_0=N^{O(1)}/\sqrt d$. As in \cite[Distance and gain along ordinary training]{waiting}, its hidden movement from the fit is
+\begin{equation}
+                  x+O(x^2)+o(x)+O(N^C/\sqrt d)
+                                                          \label{eq:one}
+\end{equation}
+through every shrinking terminal length above the record. This follows from the angular and Gaussian-component estimates there, with a sufficiently large fixed $C$. In particular a first exit occurs by
+\[
+                x\le 2s+N^{C+2}/\sqrt d=:x_{\max}
+                              =O(t),
+\]
+enlarging $C$ to cover the record length. At this length the right side of \eqref{eq:one} exceeds $s$ with slack, even if $s$ is smaller than the record length. Indeed $t\sqrt d=a m^{1/(2k)}$ grows by a power. If $h\to0$ then $x_{\max}=o(t)$.
+
+The duration of this growth is $o(W)$ in $\tau$ units. On the retained list excluding the growing row, further scaled input motion is $o(W)$ in every fixed list moment. As in \cite{waiting}, the independent paths have bounded velocity moments on that interval, and the inverse-power tracking error in scaled inputs is negligible compared with $W$. The fast error in retained readouts has Euclidean length at most $O(d^{-c})(\rho+x^k)$. The old and low errors on the growth interval have norm bounded by
+\[
+               O(d^{-c})(\rho+x^k)+O(x^{2k-1}).
+\]
+These are the single-arrival estimates used in \cite{critical,waiting}, with the $O(x^{2k-1})$ term needed for old motion. For population low loss use also the sample cross bound on the retained rows and the uniform single-feature low estimate for the arriving row. Its readout costs $O(x^k)$ in length. The waiting readouts of the retained list keep their logarithmic maximum in scaled units apart from the fast error just stated.
+
+\paragraph{Positive or growing $a$.}
+Here $W=o(a)$. The gain accumulated through record is $o(t^{2k})$ by \eqref{eq:waitcost}. By the score expansion at the record and during growth the gain at exit is
+\begin{equation}
+                       \kappa Q(e)^2 x^{2k}+o(t^{2k}).       \label{eq:single}
+\end{equation}
+This follows by using the shrinking-radius comparison of \cite{waiting} up to $x\le 2t$ with the $2k$ metric and $R=t/\scrit=a$ in its notation. One may equally enlarge this terminal length by any fixed factor. For bounded $a$ the retained polynomial scores change by $o(1)$ in normalized units. The arriving readout in the chosen orientation is $(c_k/\sigma^2)Q(e)x^k+o(t^k)$, and its reference correlation is $c_k Q(e)x^k+o(t^k)$ with variance $\sigma^2+o(1)$ after projection. For $a\to\infty$ the retained high norm is $O(\rho)+O(d^{-c}x^k)=o(t^k)$, and the retained reference tests have list norm $O(\rho)$. In either case the old and low costs are $o(t^{2k})$ in squared norm. These are estimates through growth at the indicated lengths, so they do not require an exit in the $2k$ metric.
+
+When $h\to0$, \eqref{eq:single} is $o(t^{2k})$ as required. Otherwise pass to a subsequence on which $h$ is bounded below. Then $p\to2k$ and $s\asymp t$. The retained movement costs $o(s)$ by the fixed moments above, the bound on readouts and old motion, and $W=o(a)$. The moving row contributes $x+o(s)$ by \eqref{eq:one} and its readout length. Thus at exit $x=s+o(s)$, giving both formulas. Subsequence arguments here and below can be applied on the simultaneous high probability events for the fixed stages.
+
+\paragraph{Shrinking $a$.}
+When $a\to0$ and the record precedes exit, we already know $W=O(a)$ and $W=o(a)$ if $P_0=\infty$. The incoming readout costs $O(t^k)=O(\rho a^k)$, and the old, low and total readout changes in second norm are $o(\rho\sqrt a)$ by the estimates above and \eqref{eq:path}. The scaled readout change of the retained list apart from fast errors uses the same bound $O(W)$ in root mean square as during the wait, by the fitted readout derivative estimate of \cite{waiting}. Hence the equality case of \eqref{eq:linear} applies at exit. Deleting one row from the linear pairing costs $o(a)$ by \eqref{eq:budget} and the logarithmic upper bound on the initial velocities. By \eqref{eq:path} and the additional $o(W)$ retained movement, the remaining linear term is $v_2^2 W+o(a)$. This proves the formula in the last case. Step rounding gives negligible errors on all stated scales by the learning rate and the interpolation estimates in the trajectory comparisons. This completes the proof.\hfill$\square$

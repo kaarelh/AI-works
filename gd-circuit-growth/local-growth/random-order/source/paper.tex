@@ -1,0 +1,153 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When is the order of learning deterministic?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\eps}{\epsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sphere}{\mathrm{sph}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Id}{\operatorname{Id}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\act}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\flow}{\mathcal V}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\oc}{o_{\Pp}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\dif}{\mathrm d}
+\newcommand{\teacher}{\mathcal T}
+\newcommand{\A}{\mathcal A}
+\newcommand{\I}{\mathcal I}
+\newcommand{\M}{\mathcal M}
+\newcommand{\N}{\mathcal N}
+\newcommand{\wh}{\widehat}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\sig}{\sigma}
+\newcommand{\D}{\mathsf D}
+\newcommand{\ttc}{\mathsf t}
+\newcommand{\F}{\mathcal F}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\W}{\mathcal W}
+\title{When is the order of learning deterministic?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A wide one-hidden-layer tanh network learns a sum of weakly correlated tanh rules one neuron at a time. We ask when two independent trainings will discover the rules in the same order. With a unique strongest rule and distinct comparison scores, we give a necessary and sufficient criterion. The strongest rule ranks the others by how much it helps to learn them. A deterministic order requires every later rule to agree with that ranking on the rules still to come. If the first disagreement in a row occurs $r$ positions ahead of it and this is the shortest such distance, departures from the predicted order have probability of order $\rho^{(2k-2)r}$. Here $\rho$ sets the correlations, the width is slightly above $d^{k-1}$ for a fixed odd $k\ge3$, and dimension tends to infinity before $\rho$ tends to zero. We compute the leading probabilities. To first order, a change consists of a single rule moving ahead of one or more others. The neurons themselves arrive in the order of a common initial ranking with high probability. A change in which rule a neuron learns explains the randomness.
+\end{abstract}
+
+\section{Which rule comes next?}
+
+Consider four hidden rules. Suppose that the first is strongest, that it favors learning the second next, and that it favors the third over the fourth. But the second favors the fourth over the third. Should a network that has just learned the first two rules learn the third next? We show that either answer has positive probability even in the limit of high dimension. How close the third neuron came to winning the second competition matters. A close loss can redirect the neuron toward the fourth rule. We give an exact probability formula for this example and determine the power law for departures from a deterministic order in mixtures of any fixed size.
+
+\paragraph{Training.}
+Let $X$ be uniform on $\{-1,1\}^d$. Let $Y$ be uniformly bounded with
+\[
+       f(X)=\E[Y\mid X]=\sum_{i=1}^q c_i\phi(\beta_i u_i^\top X),
+            \qquad \phi=\tanh,\quad c_i,\beta_i>0 .
+\]
+The number $q\ge2$ of rules and all their positive parameters are fixed. Their unit directions satisfy $\|u_i\|_\infty\le d^{-\gamma}$ for fixed $\gamma>0$ and
+\begin{equation}
+            u_i^\top u_j=\rho H_{ij},\qquad
+              H_{ij}=H_{ji}>0\quad(i\ne j).
+            \label{eq:gram}
+\end{equation}
+Take fixed $H$ and sufficiently small fixed $\rho>0$. Start a network
+\[
+       F(X)=\sum_{h=1}^m a_h\phi(w_h^\top X)
+\]
+with independent $a_h^0\sim N(0,1/m)$ and $w_h^0\sim N(0,I_d/d)$. Use ordinary gradient descent on half the mean squared error with a single step size $\eta$, updating every parameter at each step on the same sample of $n$ independent pairs. For fixed odd $k\ge3$ use
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\quad 0<\alpha\le 1/100,\qquad
+ n\ge d^{k+\epsilon},\quad \epsilon>0,\qquad
+ 0<\eta\le d^{-200k},\qquad n,\eta^{-1}\le d^{O(1)}
+\]
+with fixed exponents.
+
+\paragraph{Discovery order.}
+With $G$ standard normal define strengths and scores by
+\[
+   \lambda_j=\frac{c_j\beta_j^k}{k!}
+                 |\E\phi^{(k)}(\beta_jG)|,\qquad
+   p=k-1,\quad \nu=2p,\quad \sig_j=\lambda_j^{1/(p-1)},
+   \qquad S_{ij}=\sig_j H_{ij}\quad(i\ne j).
+\]
+All $\lambda_j>0$ \cite{dense}. Assume $\lambda_1>\max_{j>1}\lambda_j$. For the order criterion assume distinct scores in each row on columns other than the diagonal. Number the remaining rules so that $S_{12}>\cdots>S_{1q}$. Call $(1,2,\ldots,q)$ the baseline order.
+
+Write $L=\log m$ and $R=\sqrt{2L}$. A record is a neuron's first crossing of
+\[
+       |\proj_{\mathrm{span}(u_1,\ldots,u_q)}w_h|
+           = R(\log d)^A/\sqrt d
+\]
+from below, for a sufficiently large fixed $A$. Take the first step at or above threshold. With probability tending to one, the first $q$ records become neurons recovering the $q$ different teachers, up to simultaneous input and readout sign changes \cite{arb}. Each projection direction at its record is within $O(\rho)+o_{\Pp}(1)$ of the corresponding axis, up to sign. Let $\Pi_d$ denote the permutation of the recovered teachers in record order. One may use the nearest axis at the crossing, with arbitrary conventions on ties, repetitions or failures. These choices agree with the recovered order with probability tending to one.
+
+\begin{theorem}[Conflicts and the probability of a change of order]\label{th:main}
+For the training and strict comparisons above, put
+\[
+    r=\min\{j-i : 1<i<j<l\le q,\quad S_{ij}<S_{il}\},
+                       \qquad \min\varnothing=\infty .
+\]
+There is a $\rho_0>0$ such that, for each fixed $0<\rho<\rho_0$, the following hold.
+\begin{enumerate}
+\item If $r=\infty$, then $\Pp(\Pi_d=(1,\ldots,q))\to1$.
+\item If $r<\infty$, then for $P_d=\Pp(\Pi_d\ne(1,\ldots,q))$,
+\begin{equation}
+    c\,\rho^{\nu r}\ \le\ \liminf_{d\to\infty}P_d\
+       \le\ \limsup_{d\to\infty}P_d\
+       \le\ C\,\rho^{\nu r} .
+                                                    \label{eq:power}
+\end{equation}
+The constants $c,C>0$ are independent of $\rho$. The baseline and at least one specified different complete order each have probability bounded away from zero as $d\to\infty$ at fixed $\rho$.
+\end{enumerate}
+In the second case, for each permutation $\pi$ other than baseline there is an explicit $C_\pi\ge0$ such that
+\begin{equation}
+   \lim_{\rho\downarrow0}\limsup_{d\to\infty}
+       \left|\rho^{-\nu r}\Pp(\Pi_d=\pi)-C_\pi\right|=0.
+                                                     \label{eq:leading}
+\end{equation}
+At least one $C_\pi$ is positive. A positive coefficient requires that $\pi$ moves one rule to an earlier position and otherwise keeps baseline order.
+\end{theorem}
+
+Thus the triangular sufficient condition of \cite{order} is necessary under strict comparisons. Recovery of every rule despite conflicts is proved in \cite{arb}. Our question concerns the order within that successful training. The small-$\rho$ statement uses successive limits. In particular \eqref{eq:power} gives no rate for $\rho$ that vanishes with dimension.
+
+\paragraph{Examples.}
+For four rules take $\sig_1=3$ and $\sig_2=\sig_3=\sig_4=1$, with the upper triangle
+\[
+       H_{12}=3,\quad H_{13}=2,\quad H_{14}=1,\qquad
+       H_{23}=1,\quad H_{24}=2,\quad H_{34}=4 .
+\]
+Here $r=1$. In Section~\ref{sec:four} we obtain a limiting probability for each of $1234$ and $1243$ and an asymptotic equivalent for the latter. Every integer $r\ge1$ can occur. Set $q=r+3$, take decreasing positive values according to the column in each upper-triangular row and reverse only the last two entries of row two. With equal $\sig_j$ for $j>1$, perturb the entries slightly to remove any further ties and take $\sig_1>1$. The only inversion among comparisons of later columns has $i=2$, $j=q-1$. Such Gram matrices have diffuse realizations by placing their positive square root in $q$ dense orthonormal frame columns, for instance normalized indicators of disjoint comparable blocks. Strengths can be obtained by choosing the readouts at any fixed positive lengths. A common downscaling of the readouts preserves all rankings and allows labels in $\{-1,1\}$ with the indicated conditional mean.
+
+\paragraph{How the exponent arises.}
+At the first discovery there are finitely many relevant close competitors on a given time horizon. All are nearly aligned with the strongest rule. The later evolution preserves their initial rank even after the fitted network changes repeatedly. Usually a surviving competitor moves very little toward an earlier winner. For an earlier rule to reverse a preference $r$ positions ahead of it, at least $r+1$ successive competitors must have initial arrival times exceptionally close together. We bound the necessary relative spacing by $O(\rho^\nu)$, then analyze those clusters to compute the coefficient of $\rho^{\nu r}$.
+
+\input{residual}
+\input{ranks}
+\input{upper}
+\input{scalar}
+\input{cluster}
+\input{four}
+\input{refs}
+\end{document}

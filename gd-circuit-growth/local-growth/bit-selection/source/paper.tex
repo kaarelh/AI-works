@@ -1,0 +1,124 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A wide network concentrates its noise weight on one input bit},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\ang}{\nabla_{\!\sph}}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{A wide network concentrates its noise weight on one input bit}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\Hz}{\mathrm{He}}
+\newcommand{\J}{\mathcal J}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\PT}{\operatorname{pr}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm F}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Gr}{\mathsf G}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\eps}{\epsilon}
+\newcommand{\pt}{\partial}
+\newcommand{\ips}[2]{\langle #1,#2\rangle}
+\newcommand{\sd}{\sqrt d}
+\newcommand{\ul}{\underline}
+\newcommand{\ol}{\overline}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\tg}{\mathsf T}
+\begin{abstract}
+A tanh network learns a feature of the normalized
+sum of its input bits. Suppose the first growing
+neuron settles near a fit that still depends strongly
+on its initial noise direction. For a class of
+bounded smooth labels with such fits we prove a
+second improvement in test loss. One coordinate
+of the same neuron acquires constant weight, despite
+having vanishing influence on the target. The time
+to do so is asymptotic to a specified constant
+times $d/\log d$. We predict which bit will grow
+from the initial row. This is faster than the first
+feature discovery and uses a fourth-order effect
+lost in an exactly Gaussian model. We also prove
+a positive gain by a local optimizer at the intermediate
+fit. The learner is trained in all parameters by
+ordinary gradient descent with one fixed training set.
+The proof uses a large sample to separate this
+effect from fluctuations of the training loss.
+\end{abstract}
+
+\section{An improvement after a mixed fit}
+
+When a neural network learns a rule depending on
+a linear combination of many signs, most of an
+initial hidden weight is orthogonal to that signal.
+In a Gaussian approximation this part of the
+weight gives an independent standard normal input.
+A fit may keep it. Even if the fit has positive
+curvature in the readout and in the strengths of
+the signal and noise, the noise direction itself
+can rotate freely in the Gaussian approximation.
+This leaves open how the actual network behaves
+over the long time before a second neuron grows.
+
+For independent input signs there is a fourth-order
+incentive to concentrate the noise. It is known
+for one projected population neuron \cite{bit}.
+Here we follow that effect in a wide network.
+The principal issue is that the other neurons
+can exert a force much larger than the small force
+responsible for the selection of a bit. We exploit
+exchangeability of the bulk of the network and a
+conditional Gaussian interpolation argument to
+control the part of the force that changes the
+direction. All stages concern the same network,
+with no restart of the training dynamics.
+
+\input{statement}
+\input{entry}
+\input{profiles}
+\input{jets}
+\input{sample}
+\input{rotation}
+\input{force}
+\input{damping}
+\input{entrance}
+\input{reference}
+\input{motion}
+\input{selection}
+\input{loss}
+\input{refs}
+\end{document}

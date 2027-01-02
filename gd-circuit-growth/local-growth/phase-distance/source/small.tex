@@ -1,0 +1,104 @@
+\section{A uniform estimate for heterogeneous changes}
+\label{sec:weighted}
+
+\begin{lemma}\label{lem:weighted}
+For arbitrary movements $u_i$ put
+$S=(\sum_i |u_i|^{2k})^{1/(2k)}\le1$.
+In both spaces, with probability tending to one
+simultaneously,
+\begin{equation}
+  \left\|P'\sum_i b_i[Z(g_i+u_i)-Z(g_i)]\right\|
+                   \le C(S+d^{-c})|b|.             \label{eq:weight}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Order the movements by decreasing length. Fix
+a small $\chi>0$. Beyond rank $\lfloor d^\chi\rfloor$
+use blocks of ranks $(r,2r]$ with $r$ doubling
+and a possibly shorter last block. The largest
+movement in the block is at most $Sr^{-1/(2k)}$.
+Taylor-expand through order $k-1$. By
+Lemma~\ref{lem:subset} the contribution at
+order $j\ge1$ in one block is bounded by
+\[
+  C(\log d)^C S^j
+    \left(r^{-j/(2k)}+(r/d^k)^{(k-j)/(2k)}\right)|b|.
+\]
+Both powers give inverse-power savings since
+$m\le 2d^\mu$, $\mu<k$. The summed remainder
+is bounded by $C\sum_i |b_i||u_i|^k\le CS^k|b|$.
+This proves the required bound outside the
+first group.
+
+For any $h\le d^\chi$ selected initial rows
+there is a more accurate population comparison.
+Replace their span by $h$ new independent
+standard Gaussian coordinates, transferring the
+components of every involved input vector
+isometrically. Take the orthonormal frame given
+by the polar factor of the selected list, so the
+$g_i$ are within $O(h d^{-0.48})$ of the
+corresponding frame columns by the Gaussian
+Gram bound. Under this substitution, followed
+by replacing each such initial point by the
+corresponding standard basis vector, pairings
+of projected features change by at most
+$d^{-c_1}$ for a fixed $c_1>0$ independent of
+small $\chi$. This holds uniformly for the
+selected lists and arbitrary bounded movements,
+by the uniform substitution lemma of
+\cite[an independent Gaussian for each random
+direction]{any}. Use total Walsh--Hermite degree
+for the new projection. Errors in the squared
+norm of a sum with coefficients $b$ cost
+$O(hd^{-c_1})|b|^2$.
+
+In the new coordinates expand each moved
+neuron at its individual Gaussian $G_i$
+through order $k-1$. Every retained Hermite
+monomial at order $j$ after high projection
+uses $G_i$. Indeed its component independent
+of $G_i$ has degree at most $j<k$. Each
+monomial uses at most $j+1$ Gaussian coordinates
+in all, since the other factor is a degree-$j$
+polynomial. Thus any coefficient receives
+contributions from at most $j+1$ different
+rows at that order. By Cauchy--Schwarz and
+Parseval the sum has norm bounded by
+\[
+         C\left(\sum_{i=1}^h b_i^2 |u_i|^{2j}\right)^{1/2}
+                         \le C S^j |b|.
+\]
+The remainder obeys the same bound as before.
+This proves the population assertion.
+
+For the empirical estimate on the first group
+it suffices to compare individual projected
+pairings uniformly. For all input vectors of
+bounded length, sample averages of feature
+pairs and of single features times each lower
+character differ from population values by
+$O(\sqrt{d\log d/n})$ simultaneously. Use
+Hoeffding on polynomial-precision nets of
+cardinality $\exp(O(d\log d))$ and the Lipschitz
+bound $\sqrt d$ on one example. The low
+coefficient vectors therefore have Euclidean
+errors $O(\sqrt{d^{k-1}\log d/n})$. The empirical
+low Gram differs in operator norm from identity
+by an inverse power. Subtracting the projected
+low pairings by their Gram inverse gives
+inverse-power error for each high pairing,
+as the population coefficient vectors have
+bounded norm. Choose $\chi$ small enough for
+the sum over the first group, as before.
+\end{proof}
+
+The estimate includes a dense choice in which
+all hidden rows move, a sparse choice in which
+only one moves, and simultaneous changes at
+many different scales. In particular it applies
+to displacements from initialization for every
+competitor in Theorem~\ref{th:static}, with
+$S\le s+d^{-c}$. The contribution of the
+initially trained bulk movements to $S$
+is at most $m^{1/(2k)}d^{-1/2+o(1)}=O(d^{-c})$.

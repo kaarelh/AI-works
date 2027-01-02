@@ -1,0 +1,123 @@
+\section{Replacing selected initial rows by Gaussians}
+\label{sec:lift}
+
+The next uniform substitution uses a discrete
+integration by parts estimate from \cite{unrestricted}.
+We include the argument to specify precisely the
+freedom in choosing the test weights.
+
+Let $L$ have orthonormal columns spanning a list
+of at most $d^{1/100}$ initial rows. Replace any
+bounded linear form
+\[
+             u^\top X+v^\top L^\top X,\qquad L^\top u=0,
+       \qquad\hbox{by}\qquad u^\top X+v^\top G
+\]
+where $G$ has independent standard normal entries
+and is independent of $X$.
+\begin{lemma}\label{lem:sub}
+With probability tending to one the following
+bounds hold simultaneously over these lists,
+bases, and all bounded weight vectors, including
+adaptive choices. The substitution changes the
+pairing against $P f$ of one feature and the
+pairing between two high features by $O(d^{-1/4})$.
+The latter includes physical derivatives of total
+order at most two, with all test vectors unit and
+substituted as linear forms in the same way.
+\end{lemma}
+\begin{proof}
+Define $D_j$ on functions on signs by the
+half-difference between values at $X_j=1,-1$,
+and $\mathcal N$ by multiplication by degree.
+Let $B=P f$ and let $T$ have columns
+$(1+\mathcal N)^{-1/2}D_jB$. Then
+$\|T\|_{\HS}^2\le\|B\|_2^2$, since each
+nonconstant Fourier coefficient enters as
+many times as its degree, with squared weight
+the reciprocal degree. Uniformly over the
+initial rows $g_i$,
+\[
+           |g_i|_\infty+\|T g_i\|_2\le d^{-0.48}
+\]
+with probability tending to one by Gaussian
+tails and moments. For example in a singular
+basis of $T$ bound each projection of $g_i$
+by $O(\sqrt{(\log d)/d})$. On the same event we
+can assume all lengths are within $d^{-0.48}$ of
+one and all pairwise inner products are at most
+$d^{-0.48}$ in absolute value, by chi-square
+and Gaussian tails. Thus the indicated sublists
+have Gram matrices close to identity and every
+unit $z$ in their span satisfies
+$|z|_\infty+\|Tz\|_2\le d^{-0.46}$.
+
+For a smooth function $h$ of a fixed number of
+bounded linear forms, with first two derivatives
+and value of at most fixed polynomial growth,
+write $\nabla_z h$ for the ordinary derivative in
+the input variable in direction $z$. Auxiliary
+standard normals may occur in the forms. Then
+\begin{equation}
+       \E[(z^\top X)B h]=\E[B\nabla_z h]+O(d^{-0.46}).
+                                                    \label{eq:ibp}
+\end{equation}
+Indeed the exact discrete product rule after
+averaging is
+$\E X_j B h=\E[(D_j B)h]+\E[B D_jh]$.
+After summation the first term costs at most
+\[
+ \|Tz\|_2 \left(\E h^2+\sum_j\E(D_jh)^2\right)^{1/2}
+               \lesssim d^{-0.46}.
+\]
+For the second replace $D_jh$ by the ordinary
+derivative. If $b_j$ is the sum of absolute
+coefficients at input $j$ in the fixed list of
+forms, this replacement costs $O(b_j^2)$ in
+second norm by Taylor's formula and bounded
+moments. Use $\sum_j b_j^2=O(1)$ and the maximum
+entry bound on $z$.
+
+Now rotate $L^\top X$ to $G$ through
+$\cos t\, L^\top X+\sin t\,G$ for $0\le t\le\pi/2$.
+Differentiate the test integral and apply
+\eqref{eq:ibp} and Gaussian integration by parts.
+The derivatives through the rotated variables
+cancel by orthonormality, and the other terms
+vanish by $L^\top u=0$. This proves the assertion
+for the test against $P f$, with total error
+$O(d^{-0.45})$ after summing over the columns.
+Projection of the tested feature is immaterial
+for this pairing.
+
+For pairs of features take two copies of each
+input, with within-coordinate correlation
+$\rho\in[-1,1]$, independent across coordinates.
+Use the joint sign or joint Gaussian law as
+appropriate. Apply the same argument to the
+unprojected product including any specified
+derivatives. Now $B$ is absent and the first-copy
+integration by parts uses the sum of the first
+derivative and $\rho$ times the second. To see
+this for the paired signs, expand through first
+order in the two signs with the same
+$O(b_j^2)$ cost and use their covariance.
+The Gaussian rule agrees. Thus the replacement
+costs $O(d^{-0.45})$ uniformly in $\rho$.
+By the noise identity on Walsh and Hermite
+polynomials the unprojected product average is
+a series in $\rho$ whose coefficient at level
+$l$ is exactly the pairing of the level-$l$
+projections. This follows on products of basis
+elements and extends by second-norm approximation.
+The coefficients have bounded sum of absolute
+values by Cauchy--Schwarz. Interpolate through
+degree $a=4k$ at $a+1$ equally spaced points in
+$[0,d^{-0.45/(a+1)}]$. The series remainder
+is $O(d^{-0.45})$ there, so by scaling the
+interpolation variable the discrepancy at
+level $l\le k$ is $O_k(d^{-0.45(1-l/(a+1))})$.
+The features and parameter derivatives are
+odd. Subtract the lower levels from the value
+at one to finish the proof.
+\end{proof}

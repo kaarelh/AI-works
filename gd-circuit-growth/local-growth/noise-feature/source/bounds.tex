@@ -1,0 +1,108 @@
+\section{Inequality certificate}\label{sec:bounds}
+
+The files \texttt{verification/tables.py} and
+\texttt{verification/check.cc} are part of the
+proof. Run \texttt{bash verification/check.sh}
+to reproduce the checks. The first program
+encloses coefficients for two families of
+polynomials. The second bounds these polynomials
+on boxes by interval arithmetic, bisecting where
+needed. All arithmetic in the decisions is
+integer arithmetic. The scripts require Python
+3 and a C++20 compiler with signed 128-bit
+integer support. Floating-point conversions
+are used only to print diagnostic values.
+
+\subsection{Fourier moments}
+
+We first enclose the quantities
+\[
+      B_{j,m}(h)=\frac1{m!}\partial_h^m D_j(0,h),
+           \qquad h=0,1/20,\ldots,30/20 .
+\]
+Here $D_j$ is from the proof of
+Lemma~\ref{lem:pure}. Even $j$ give zero.
+For odd $j$ Fourier inversion gives
+\begin{equation}\label{eq:four}
+ D_j(0,h)=
+    \frac{2(-1)^{(j-1)/2}}{\pi}\int_0^\infty
+                   e^{-t^2/2}t^{j-1} U(ht)\,\dif t ,
+ \qquad
+          U(v)=\frac{\pi v/2}{\sinh(\pi v/2)} .
+\end{equation}
+In fact $D_1$ is twice the density of a
+standard Gaussian plus $h$ times an independent
+variable of density $\tfrac12\operatorname{sech}^2$.
+The latter variable has characteristic function
+$U$ by substitution in the beta integral, giving
+$\Gamma(1+iv/2)\Gamma(1-iv/2)$.
+At arbitrary real $x$ include
+$\exp(itx)$ inside the full-line inversion.
+The version for $D_0$ uses $\sin(tx)/t$
+in the half-line formula, by integration
+from zero.
+
+The code differentiates under the integral
+in \eqref{eq:four} and uses the trapezoid sum
+with spacing $1/28$, up to $t=40$, counting
+zero with half weight. For $j\le71,m\le17$
+and for $j\le221,m=0$ the analytic error in
+$B_{j,m}$ is at most
+\begin{equation}\label{eq:err}
+                      10^{-55}(j+m+1)!! .
+\end{equation}
+To verify the bound, let $n=j-1+m$ and
+$q=\lceil n/2\rceil$. In the complex strip of
+height one above and below the real line the
+integrand is analytic. After taking the $h$
+derivative and dividing by $m!$, its absolute
+value at $z=t\pm i$ is at most
+\[
+         2^{m+3} e^{1/2} e^{-t^2/2}(1+t^2)^q .
+\]
+Indeed use the characteristic function and
+bound the absolute exponential moment of the
+logistic variable with power $m$ at tilt
+$1.5$ by $2^{m+3}m!$, from the density bound
+$2e^{-2|x|}$. The integral of
+$e^{-t^2/2}(1+t^2)^q$ on the line is at most
+$\sqrt{2\pi}\, e \,(2q-1)!!$ by binomial
+expansion, with $(-1)!!=1$. Poisson summation
+and translating the contours bound the
+full-line mesh error by this integral bound
+times $2^{m+3} e^{1/2}\cdot 2/(e^{56\pi}-1)$,
+before the normalization by $\pi$. The
+integrand is even. For the real tail beyond
+40, use $e^{-400}e^{-t^2/4}$ in place of
+the Gaussian, $|t|^n$ in place of $(1+t^2)^q$
+and monotonicity there. Its moment integral
+costs at most $2^{q+2}(2q-1)!!$. These
+bounds imply \eqref{eq:err}, including the
+power of two when $m=17$.
+
+\paragraph{Numerical enclosure.}
+The code uses endpoints in multiples of
+$10^{-140}$ for the mesh sum. Machin's formula
+for $\pi$ uses the alternating arctangent
+series through 110 terms at $1/5,1/239$.
+Negative exponentials of arguments in $[0,1]$
+are enclosed by 116 Taylor terms, allowing
+one last-place unit in each of these series.
+The Gaussian weights and $e^{-\pi ht/2}$
+at mesh points are obtained by multiplication.
+The Taylor coefficients in $h$ of $U(ht)$
+are obtained by series division, using
+$2z e^{-z}/(1-e^{-2z})$ for $z=\pi ht/2$
+or the reciprocal series for $\sinh z/z$
+at the zero center. The mesh sums are weighted
+by integer powers before the division by
+powers of 28. The error \eqref{eq:err} is
+added explicitly. Both polynomial tables are
+then rounded out to multiples of $2^{-44}$.
+In the C++ check each interval product uses
+the four endpoint products in signed 128-bit
+arithmetic with shifts rounding down and up.
+Division uses an outward reciprocal on positive
+denominators. Magnitudes of the scaled
+endpoints are checked at the $2^{62}$ limit.
+The code must be run with assertions enabled.

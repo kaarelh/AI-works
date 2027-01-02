@@ -1,0 +1,26 @@
+\section{The two optimization problems}
+
+Write $\mathsf F,\mathsf M$ for either $(Q,M_0)$ or $(D,M)$. For a fixed law of $Z$ with finite $2k$th moment,
+\begin{equation}
+ \min_l \E|\mathsf F(Z)-l^\top\mathsf M(Z)|^2=
+ \max_{\E A\mathsf M(Z)=0}\E[2A\mathsf F(Z)-A^2].
+                                                        \label{eq:mark}
+\end{equation}
+This follows by projection in $L^2$. The mark $A$ can be randomized, but the optimum given $Z$ is the residual from regressing $\mathsf F$ on $\mathsf M$.
+
+\paragraph{Approximation with slack.}
+In computing the joint suprema using \eqref{eq:mark}, it suffices to use bounded $A$, and bounded movement $U$ with a strict norm inequality, where $U=Z$ in \eqref{eq:C} and $U=Z-G$ in \eqref{eq:J}. These approximations can require a nonsingular Gram of $\mathsf M$. Indeed mix a small fixed probability of an independent auxiliary move with a density on a small ball about zero, with mark zero. This gives a strictly positive definite Gram since the monomials are independent as polynomials. It preserves cancellation and changes the value by an arbitrarily small amount. Truncating the mark and movement at a large cutoff and multiplying movements by $1-\delta$ for small fixed $\delta$ change all moments in \eqref{eq:mark} continuously by H\"older. The movement cost now has slack, including when the exponent is infinite. Restore the exact cancellation by subtracting a small linear combination of bounded functions. For instance use $\mathsf M(Z)\mathbf 1_{|Z|\le T}$ with $T$ a continuity point chosen sufficiently large for the truncated Gram to stay nonsingular. The restoring coefficients tend to zero as truncation is removed and $\delta$ tends to zero. This proves the assertion. The strict bound also gives slack for $p\to P_0$, since the movement is bounded.
+
+\paragraph{Positivity and the endpoints.}
+The coefficients in \eqref{eq:C} decrease weakly by nesting the constraints, and $C_{2k}\le\lambda^2$. For the reverse inequality take a unit maximizing vector $e_*$, and use probability $\epsilon$ on $Z=((1-\delta)/\epsilon)^{1/(2k)}e_*$. Set $A=Q(Z)$ there. The contribution to \eqref{eq:mark} is $(1-\delta)\lambda^2$ and the lower expectations are $O(\epsilon^{1/k})$. On the remaining mass take a fixed distribution with density on a sufficiently small ball to use at most $\delta$ of the cost. Its Gram is positive definite, so a mark of size $O_\delta(\epsilon^{1/k})$ there restores all the expectations exactly. Take $\epsilon\downarrow0$ and then $\delta\downarrow0$.
+
+For \eqref{eq:J}, take $Z=G+\epsilon T(G)$, where $T$ is bounded and $\E\ip{\nabla(D^2)(G)}{T(G)}>0$. Such a choice exists because $D^2$ is a nonconstant polynomial. This gives a positive linear change in $\E D(Z)^2$. The linear regression costs only $O(\epsilon^2)$ since $\E D(G)M(G)=0$ and the starting Gram is positive definite. This proves $J_{P_0}(r)>0$ at each positive $r$. The velocities in Theorem~\ref{th:comparison} have positive moments as well.
+
+For $P_0=\infty$ in \eqref{eq:C} the minimum of the uniform squared error is attained. Its sublevel sets in $l$ are bounded by independence of the polynomials. At the minimizer the gradients in $l$ of the active errors have zero in their convex hull. Otherwise a strict separating direction decreases all active errors, hence the maximum by compactness and continuity. Take a finite probability mixture on active points giving zero mean gradient. The chosen $l$ then minimizes the mean squared error for that mixture. This proves equality in \eqref{eq:cheb}. Restrict to the line through $e_*$ in the ball. The error has leading term $\lambda t^k$ on $-1\le t\le1$ with only lower powers available for subtraction. The smallest possible uniform error is $\lambda 2^{1-k}$ by the Chebyshev polynomial $T_k(\cos\theta)=\cos(k\theta)$. Indeed it has leading coefficient $2^{k-1}$ and alternating signs at $k+1$ successive extrema, so any strict improvement forces at least $k$ roots in a nonzero polynomial of degree below $k$. This proves the lower bound. With one diffuse coordinate all required lower powers appear in $M_0$, giving equality.
+
+For $P_0>2k$ the supremum in \eqref{eq:C} is attained. Feasible laws are tight and closed under weak convergence, and their $2k$th powers are uniformly integrable. Thus at fixed $l$ the expected squared error is continuous. Its infimum over $l$ is upper semicontinuous. For equality with $\lambda^2$ we need equality in
+\[
+       \min_l\E|Q(Z)-l^\top M_0(Z)|^2
+       \le \E Q(Z)^2\le\lambda^2\E |Z|^{2k}\le\lambda^2 .
+\]
+The last equality requires $|Z|=1$ almost surely, and the middle one requires $|Q(Z)|=\lambda$. Flip $Z$ to $-Z$ whenever $Q(Z)<0$, preserving all pairwise products since all polynomials are odd. The first equality now requires $\E M_0(Z)=0$. This proves the convex hull criterion and its converse. For parity, $Q$ is a signed product of $k$ distinct coordinates. Use all sign patterns of equal magnitudes $1/\sqrt k$ making the product have the chosen sign. Every lower square-free monomial has zero mean, since it misses a coordinate and one may flip both that coordinate and one in the monomial. This completes Theorem~\ref{th:lower}.

@@ -1,0 +1,100 @@
+\subsection{Results}
+
+At observation put
+\[
+    H=2+\max_{i\notin B}\frac{\sqrt d}{R}|w_i-w_i^0|.
+\]
+Fix all constants in the history conditions,
+including a bound on $v$. All asymptotic upper
+bounds tending to zero can use any specified
+rates.
+
+\begin{theorem}[General next gain]\label{th:main}
+With probability tending to one the following
+hold simultaneously at regular observations.
+\begin{enumerate}
+\item The test prediction differs from $F_*$
+by $o(1)$ in second norm. The largest decrease in
+test mean squared error achievable by changing
+each hidden row by at most $m^{-1/(2k)}$ and
+freely optimizing readouts is bounded above
+and below by positive constant multiples of
+$\lambda^2$ up to additive $o(1)$.
+\item If $\lambda H^{k-1}=o(1)$ and
+$H^{k-2}=o(R)$, training stays within $o(1)$
+of $F_*$ in second norm for any bounded further
+$v$ time.
+\item Suppose $\lambda\ge\lambda_0>0$. Each of
+the following suffices for a further constant
+drop in test mean squared error within bounded
+additional $v$ time.
+\begin{itemize}
+\item $H$ is bounded.
+\item $H^{k-2}=o(R)$ and there is an isometry
+$V:\R^p\to\R^d$ with $p$ fixed such that
+\begin{equation}
+      \|Q-Q_*(V^\top\cdot)\|_{\inj}
+                    =o(H^{1-k}) .                 \label{eq:shape}
+\end{equation}
+Here $Q_*$ is a fixed homogeneous polynomial of
+degree $k$, or one of a fixed finite list.
+The representations and tolerances are specified
+per center in advance.
+\end{itemize}
+\end{enumerate}
+The time and gain constants can be chosen
+uniformly for the indicated bounds and fixed
+polynomials.
+\end{theorem}
+
+In particular at bounded $H$ the local optimizer
+and further training agree on the possibility of
+a constant gain, for arbitrary label laws. Take
+subsequences to interpret the statement for
+oscillating $\lambda$. The same conclusion holds
+under the second condition allowing also $Q_*=0$.
+For example, $H=O(N^{1/(2k-2)+\delta})$ with
+$\delta=1/(100k^2)$ is allowed in this version,
+with inverse-power accuracy in \eqref{eq:shape}.
+The approximation need only hold in injective
+norm. The squared sum of the coefficients of
+the remainder need not vanish.
+
+These are high probability implications, without
+conditioning on any particular history. The
+criterion can be applied again after another
+discovery whenever the conditions hold. The
+proof requires neither a unique winning neuron
+nor capture at another stable center for the
+claimed drop. The theorem by itself does not
+ensure the required history at a later time.
+Its bounded-$H$ case should be distinguished
+from observing immediately after a usual isolated
+arrival, when other neurons may already have
+moved by a diverging multiple of $R/\sqrt d$.
+There is also a restriction on the family of
+centers. A much larger family is allowed in
+the static comparison \cite{stage,centers}.
+Here choosing a center from polynomially many
+can affect the extreme projections of the
+remaining initial rows.
+
+\paragraph{Proof plan.}
+We reuse the empirical equations, relaxation
+estimates and simultaneous growth lemma of
+\cite{succ}, with the changes proved below.
+That argument can use a fixed signal span.
+Here even a single label polynomial can have
+rank growing with $d$. We first give estimates
+that remove the need to predict this span.
+They make use of near orthogonality to individual
+random initialization vectors. Next we prove
+uniform control up to an intermediate radius and
+analyze which signal can take a neuron there.
+Finally we apply the growth lemma with \emph{all}
+input bits treated as possible signal coordinates
+and a separate Gaussian coordinate for each
+competing starting row. We use $\pl$ for bounds
+up to fixed powers of $N$, and $d^{-c}$ for
+inverse powers whose exponent may decrease
+from line to line.

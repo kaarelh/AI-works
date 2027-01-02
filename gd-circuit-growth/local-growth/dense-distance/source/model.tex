@@ -1,0 +1,69 @@
+\section{Local optimization when movement is cheap to spread}
+
+Consider a training run after the first few hidden neurons have learned features. Suppose an optimizer can move each neuron a distance $s$ from its current position. Two different comparisons with gradient descent are useful here.
+\begin{enumerate}
+\item Can the optimizer improve the loss by a constant at some small $s$, and will further training also give a constant improvement?
+\item By the first time \emph{any} neuron has moved $s$, how much of the optimizer's gain will training have achieved?
+\end{enumerate}
+The first question has positive answers at successive stages in several learning problems \cite{general}. For the second, a cap on each neuron can give the optimizer an enormous advantage over a training run dominated by one growing neuron. We compute the gap including at much smaller radii, where even the optimizer gets a vanishing improvement.
+
+We work with a family of metrics which includes a strict per-neuron cap. The loss of an opportunity to move many neurons matters when distances are aggregated in $\ell^p$ for large $p$. For sufficiently small $p$ the accumulated motion of all the waiting neurons can instead use up the entire distance budget \cite{waiting}. These effects occur on opposite sides of $p=2k$, with $k$ the degree of the current signal.
+
+\subsection{Training problem}
+
+Let $X$ have $d$ independent uniform sign coordinates, with uniformly bounded label $Y$ and $f=\E[Y\mid X]$. Draw $n$ iid examples. Train
+\[
+          F_\theta(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),
+             \qquad \phi=\tanh
+\]
+by simultaneous gradient descent on half the empirical mean squared error, using that same sample at every step. Initialize all parameters independently of each other and of the sample with
+$g_i=\sqrt d\, w_i^0\sim N(0,I_d)$ and $a_i^0\sim N(0,1/m)$. Use one step size $\eta$. Time is steps times $\eta$. Fix odd $k\ge3$ and take
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\quad 0<\alpha\le 1/100,\quad
+ d^{k+\epsilon}\le n\le d^{O(1)},\quad \epsilon>0,\qquad
+ 0<\eta\le d^{-200k},\quad \eta^{-1}\le d^{O(1)}
+\]
+for fixed exponents.
+
+Use a completed fit in the successive discovery theorem of \cite{general}, including the initial fit of the lower degrees. Assume all hypotheses there at the states considered, allowing the final arrival with its angular tests alone. The nonlinear target in that theorem uses fixed numbers of individual signs and orthonormal diffuse sums of other signs. Each nonzero field must pass tests on critical points and shared zeros, and the joint fit after each nonfinal discovery must reach a stable center. We also include the successive recovery theorems for orthogonal and weakly positively correlated tanh rules \cite{agg,positive} under their respective assumptions. Take the full logarithmic relaxation at each fit as in \cite{waiting}. All results concern a fixed number of stages with a nonzero polynomial for the next discovery. They hold simultaneously with probability tending to one.
+
+The following notation describes the fitted state. A bounded number of old neurons of sum $\Psi(\Omega)$ have settled near a bounded stationary point $\Omega_d$ with uniformly positive definite Hessian for
+$\frac12\|P(f-\Psi(\Omega))\|_2^2$, where $P=I-\Pi$ removes the low odd Walsh degrees below $k$. The other neurons are the bulk. As in \cite{critical}, there is a fixed-dimensional isometry $V$ into $\R^d$ whose columns consist of individual coordinates and diffuse directions with maximum entry $O(d^{-c})$ for some fixed $c>0$. The residual polynomial satisfies
+\[
+ \frac{(-1)^{(k-1)/2}}{k!}\E\left[
+   P(f-\Psi(\Omega_d))(X)(u^\top X)^k\right]
+                              = Q(V^\top u)+O_{\HS}(d^{-c}).
+\]
+Here $Q$ is a fixed nonzero homogeneous polynomial of degree $k$ and the error is in Hilbert--Schmidt norm of its symmetric coefficient tensor. We allow a fixed finite list of such data. Write $z=(x,y)$ for the coordinates of the signal space corresponding respectively to the individual and diffuse inputs. Each $x_i$ occurs in $Q$ to power at most one. Define
+\begin{align}
+ M_0(z)&=(x_S y^\beta: |S|+|\beta|<k\ \text{odd}),\qquad
+ x_S=\prod_{i\in S} x_i,\notag\\
+ D(z)&=\exp(-\Delta_y/2)Q(z),\qquad
+ M(z)=\exp(-\Delta_y/2)M_0(z).                      \label{eq:D}
+\end{align}
+The exponentials are finite sums. They replace powers of diffuse coordinates by the probabilists' Hermite polynomials. No normalization of the entries of $M$ is needed here. Let $G$ be a standard normal vector of this fixed dimension. These Gaussian weight coordinates include those associated with individual bits. Write
+\begin{align*}
+ \lambda&=\max_{|z|=1}|Q(z)|,\qquad
+ c_k=|\E\phi^{(k)}(G_1)|,\qquad
+ \sigma^2=\min_{\deg q<k}\E(\phi(G_1)-q(G_1))^2,\\
+ \kappa&=c_k^2/\sigma^2,\qquad
+ b=d^{k/2},\qquad \rho=\sqrt m/b,\qquad
+              \scrit=m^{1/(2k)}/\sqrt d=\rho^{1/k},
+\end{align*}
+with $G_1$ a scalar standard normal. These constants are positive.
+
+\subsection{Three distances}
+
+Measure a move by
+\[
+ D_p(\theta,\theta')=
+   \left\|\left((|w_i'-w_i|^2+|a_i'-a_i|^2)^{1/2}\right)_{i=1}^m\right\|_{\ell^p},
+\]
+with the maximum convention for $p=\infty$. All parameters count, including the old ones. Let the deterministic exponent $p=p_d$ satisfy $2k\le p\le\infty$. Write the radius $s$ as
+\[
+      s=a\,m^{1/p}/\sqrt d=h\,t,\qquad
+      h=m^{1/p-1/(2k)}\le1,\qquad t=a\scrit.
+\]
+Thus $a$ measures the permitted movement per neuron in units of $1/\sqrt d$ if spread evenly. The $\ell^{2k}$ distance available is at most $t$. We take $t=o(1)$ and $a^{-1}\le d^{o(1)}$. We will distinguish $a$ tending to zero, a positive constant and infinity.
+
+Write $\mathcal O$ for the best gain in mean squared error from the fitted state in the closed ball of radius $s$, and $\mathcal B$ for the gain of further gradient descent at first exit from the open ball. Take either training or test loss, with linear interpolation between steps or the first discrete crossing.

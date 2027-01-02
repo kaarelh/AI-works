@@ -1,0 +1,172 @@
+\section{Geometry of the collection}\label{sec:absolute}
+
+Put $\bar y=(|y_a|)_a$, $b_i=\bar e_i$ and
+$s_i(y)=b_i^\top\bar y$. Use the nonnegative
+coefficient polynomial
+\[
+        \psi_i(y)=k!\sum_{|S|=k}\prod_{a\in S} b_{ia} y_a,
+            \qquad \psi=\sum_i\psi_i,\qquad q_i=Q_i/\lambda_i.
+\]
+Each coefficient of $q_i$ is bounded in absolute
+value by $1+O(\delta)$ times the corresponding
+coefficient of $\psi_i$ by \eqref{eq:coeff}.
+Thus the comparison also applies to derivatives,
+using absolute values on the left and evaluating
+on $\bar y$ on the right. Any uniform polynomial
+bound on the unit ball gives uniform derivative
+bounds by polarization.
+
+\paragraph{The three cases.}
+In Case 1 of Theorem~\ref{th:main} set all
+$\tilde b_i=0$. In Case 2 obtain $\tilde b_i$
+by zeroing the omitted positions. In Case 3
+omit the shared positions so the retained
+supports are disjoint. Set
+$\tilde s_i(y)=\tilde b_i^\top\bar y$. In Case 3
+use $r=1$. In every case,
+\begin{equation}\label{eq:gram}
+        \sum_i\tilde s_i(y)^2\le r |y|^2
+\end{equation}
+where in Case 1 we take $r=0$. This follows
+by Cauchy--Schwarz on each retained support.
+For any list of $n_0$ rows $b_i$ or $e_i$, their
+Gram matrix differs from identity by at most
+$s n_0\delta^2$ in operator norm, from the bounds
+on intersections. The same upper bound
+$1+s n_0\delta^2$ holds for the trimmed rows.
+For a unit vector $y$, the number of indices
+with $s_i(y)\ge t$ is thus at most
+$1/(t^2-s\delta^2)$ when $t>\sqrt s\,\delta$.
+In particular for $a\ge2$ fixed
+\begin{equation}\label{eq:power}
+           \sum_i\tilde s_i(y)^a\lesssim1+r\delta^{a-2}.
+\end{equation}
+Use the Gram bound on the indices above
+$2\sqrt k\,\delta$ and \eqref{eq:gram} below it.
+
+\begin{lemma}\label{lem:geom}
+The polynomial $\psi$ is uniformly bounded on
+the unit ball. In Cases 2 and 3 the terms
+containing any omission in their own rule sum
+to $o(1)$ in absolute value there. In Case 1
+for a unit $y$ the sum of $\psi_i(\bar y)$
+over indices with $s_i(y)\le t$ is $O(t)$.
+Also in all cases, for $u=b_j$ or $\bar\theta_j$
+and any unit $z$,
+\begin{equation}\label{eq:hess}
+          \sum_{i\ne j}\psi_i[u^{k-2},\bar z,\bar z]=o(1)
+\end{equation}
+using the associated symmetric multilinear forms.
+\end{lemma}
+\begin{proof}
+In Case 1 every $\ell$-subset belongs to at most
+one rule. Write $y_S=\prod_{a\in S}y_a$ and
+similarly for $b_{i,S}$. For a unit $y$,
+\[
+      \psi_i(\bar y)
+        \lesssim s_i(y)\left(\sum_{S\subset I_i,\ |S|=\ell}
+                                     b_{i,S}|y_S|\right)^2
+        \lesssim s_i(y)\sum_{S\subset I_i,\ |S|=\ell} y_S^2 .
+\]
+Split off one of the $k=2\ell+1$ positions, then
+use Cauchy--Schwarz. Uniqueness proves both bounds.
+For Cases 2 and 3, terms without omissions are
+bounded by \eqref{eq:power} at $a=k$. In Case 3
+terms with omissions cost $O(\delta)$ since
+each still has at least two private positions and
+$\sum_i\tilde s_i(y)^2\le1$.
+
+In Case 2 we need only consider omissions for
+$s=\ell$. Suppose $m_0\ge1$ omitted positions
+occur. For an $m_0$-subset $V$ of the omitted
+positions of rule $i$ put
+$u_0=\max(0,\ell+1-m_0)$. Take $u_0$ of the
+remaining positions for a Cauchy--Schwarz bound
+as above. The total for this $m_0$ is at most
+a constant times
+\[
+ \delta^{m_0}\sum_{i,V}
+ |y_V| \left(\sum_{U} y_U^2\right)^{1/2}
+               \tilde s_i(y)^{k-m_0-u_0}
+ \lesssim \delta^{m_0}
+        \left(\sum_i\tilde s_i(y)^{2(k-m_0-u_0)}\right)^{1/2}.
+\]
+Here $U$ runs over $u_0$-subsets of the retained
+positions, including the empty set when $u_0=0$.
+Indeed $V\cup U$ of size at least $\ell+1$ belongs
+to just one support, and there are only boundedly
+many choices of $V$ per rule. If $m_0\le\ell+1$,
+\eqref{eq:power} bounds the final expression by
+$O(\delta^{m_0-1/2})$. Otherwise the exponent
+inside the sum is $2(k-m_0)\ge2$ and the bound
+is $O(\delta^{m_0}+\delta^{k/2})$.
+
+Finally \eqref{eq:hess} is zero for $s\le k-3$.
+In the other cases the omitted terms are already
+$o(1)$ by polarization. On the rest use
+$\tilde b_i^\top u\lesssim\delta^2$ for $i\ne j$
+by \eqref{eq:one} and bounded intersections.
+Their contribution is $O(\delta^{2(k-2)}r)=o(1)$.
+\end{proof}
+
+\paragraph{Stability of a joint fit.}
+Take any prefix of the order by nonincreasing
+$\lambda_j$, resolving ties arbitrarily, and use
+the teacher parameters on that prefix as center.
+The projected residual is the sum of the other
+$P g_i$. Each projected first derivative on a
+fitted rule uses at least $k-1$ positions of its
+own support. It is orthogonal to every remaining
+rule, proving stationarity. Internal first
+derivatives use at least $k$ positions there and
+are orthogonal also to every other derivative
+space. Their Gram lower bound follows from
+Section~\ref{sec:capture} in normalized coordinates.
+For an external derivative at rule $j$, use degree
+$k+2$ alone. The character with the specified
+external bit and $k+1$ internal bits is unique
+to that derivative. Its coefficient is
+\[
+ c_j\left(\prod_{a\in D} e_{ja}\right)
+       \left(\beta_j^{k+1}\E\phi^{(k+2)}(\beta_j S)+O(\delta)\right),
+                 \qquad |D|=k+1
+\]
+by sign differences as in \eqref{eq:coeff} and
+$S$ standard normal. The expectation is nonzero
+by \cite{diffuse}. The sum of the squared products
+approaches $1/(k+1)!$ uniformly by the collision
+bound for $k+1$ independent indices with probabilities
+$e_{ja}^2$. Thus the whole Gram quadratic form is
+bounded below by a constant times
+$\sum_{j\text{ fitted}}(|\dot a_j|^2+c_j^2|\dot w_j|^2)$,
+where dots denote variations.
+
+A second derivative pairing with a remaining
+rule $i$ can only use two distinct external bits
+and $k-2$ common bits. For a variation $z$ in
+external weights on $j$, the absolute residual
+contribution to the Hessian is bounded by
+\[
+ C_1 c_j\sum_{i\text{ remaining}}c_i\,
+                        \psi_i[b_j^{k-2},\bar z,\bar z]
+                   =o(1)c_j^2|z|^2 .
+\]
+Use \eqref{eq:coeff} and the $(k-2)$-fold
+difference of $\phi''$. Here $c_i\lesssim c_j$
+because $\lambda_i\le\lambda_j$, so \eqref{eq:hess}
+applies. This proves positive definiteness,
+with a lower bound independent of $d$ for the
+fixed instance. An extra Gaussian input gives
+the same external block as a fresh bit.
+
+During the isolated trajectory of a new neuron
+on its own support and that Gaussian, the earlier
+centers stay fixed exactly. Their projected first
+derivatives still need $k-1$ old bits, so cannot
+meet the incoming feature or target. New first
+derivatives on an outside bit need that bit and
+can use the Gaussian, but to meet a remaining
+target they would need $k-1$ internal bits.
+Those derivatives vanish against the current
+isolated residual by independence. This proves
+the full joint capture test of \cite{degrees}.

@@ -1,0 +1,172 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.84in,bottom=.84in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Why a growing neuron can point back toward a learned rule},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\eps}{\epsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sphere}{\mathrm{sph}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Id}{\operatorname{Id}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\act}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\flow}{\mathcal V}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\oc}{o_{\Pp}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\dif}{\mathrm d}
+\newcommand{\teacher}{\mathcal T}
+\newcommand{\A}{\mathcal A}
+\newcommand{\I}{\mathcal I}
+\newcommand{\M}{\mathcal M}
+\newcommand{\N}{\mathcal N}
+\newcommand{\wh}{\widehat}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\sig}{\sigma}
+\newcommand{\D}{\mathsf D}
+\newcommand{\ttc}{\mathsf t}
+\newcommand{\F}{\mathcal F}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\W}{\mathcal W}
+
+\newcommand{\vv}{\mathsf v}
+\newcommand{\scal}{A_d}
+\newcommand{\Pset}{\mathcal P}
+\newcommand{\Qb}{Q_{\I}}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\phase}{\xi}
+
+\newcommand{\sg}{\epsilon}
+\newcommand{\old}{\mathcal I}
+\newcommand{\capset}{\mathcal U}
+\newcommand{\vct}{\boldsymbol}
+\newcommand{\hm}{\mathfrak h}
+\newcommand{\C}{\mathcal C}
+\newcommand{\He}{\mathrm{He}}
+\newcommand{\BL}{B^{\rm hom}}
+
+\newcommand{\gain}{\mathcal G}
+\newcommand{\Hf}{\mathcal H}
+\newcommand{\Rec}{\mathcal R}
+\newcommand{\Crt}{\mathcal E}
+\newcommand{\wsp}{\mathcal W}
+\newcommand{\Base}{\Psi}
+\newcommand{\Bcal}{B_3}
+\newcommand{\ac}{a_*}
+\newcommand{\bc}{b_*}
+\newcommand{\Qeff}{U}
+\newcommand{\Xcrit}{x_c}
+\newcommand{\Pcrit}{P_c}
+\newcommand{\tap}{u_*}
+\newcommand{\Dur}{\mathcal D}
+\newcommand{\Ev}{\mathcal E}
+\newcommand{\Dly}{\mathcal S}
+\newcommand{\esp}{e_\rho^{\mathrm{old}}}
+\newcommand{\seq}{\Gamma}
+\newcommand{\til}{\widetilde}
+\newcommand{\ph}{\phi}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\inv}{\infty}
+
+\title{Why a growing neuron can point back toward a learned rule}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a sum of three tanh rules, can one expect each of the first three growing neurons to find a different rule? We give an open set of examples where the first two point toward distinct rules and the third can return to the first. The network has one wide hidden layer, Gaussian initialization and a single learning rate for both layers. The teacher directions have correlations of order $\rho$, small and fixed as the input dimension grows. With mixed correlation signs, we find a strict local maximum of the growth polynomial near an already fitted axis. We compute the leading probability of returning there. It is $C\rho^4$ with an explicit positive $C$, for every fixed odd degree $k\ge3$ in the width regime just above $d^{k-1}$. At the second fit, both continued training and local optimization can still decrease test error by a constant. The obstruction concerns the directions selected during training. We leave eventual recovery open in the cases that return.
+\end{abstract}
+
+\section{Can growing neurons revisit a learned direction?}
+
+Take three teacher neurons on nearly orthogonal directions. When all three correlations are positive, a wide learner can recover the three rules one per growing neuron for sufficiently small correlations with fixed ratios \cite{arb}. We give a different pattern for mixed signs. The first two rules have positive correlation. The first and third have negative correlation. A neuron that nearly learned rule two, after nearly learning rule one, can be poorly positioned to learn rule three. It can instead find a new direction very close to that of rule one.
+
+Two facts explain the effect. First, fitting a neuron removes its tangent directions from the residual to first order. The lowest remaining degree by itself can still have a maximum close to the fitted neuron. Second, a neuron following this maximum grows slowly. The main contribution to its winning probability comes from initializations with three exceptionally close competitors for the first rule. We compute the probability by following this group and its first serious competitor.
+
+\paragraph{Data and algorithm.}
+Let $X$ be uniform on $\{\pm1\}^d$ and let $Y$ be uniformly bounded with
+\[
+       f(X)=\E[Y\mid X]=\sum_{i=1}^3 c_i\phi(\beta_i u_i^\top X),
+                      \qquad \phi=\tanh,\qquad c_i,\beta_i>0 .
+\]
+The unit vectors satisfy $\|u_i\|_\infty\le d^{-\gamma}$ for some fixed $\gamma>0$ and
+\[
+       u_i^\top u_j=\rho H_{ij}\quad(i\ne j),\qquad H_{12}>0,\quad H_{13}<0,
+\]
+with $H$ fixed symmetric, $H_{23}$ small and nonzero, and $\rho>0$ sufficiently small. Such directions can be constructed using the positive square root of the Gram matrix in a diffuse orthonormal frame. The teacher coefficients, lengths and Gram matrix are fixed as $d$ grows. The algorithm uses
+\[
+       F(X)=\sum_{h=1}^m a_h\phi(w_h^\top X),\qquad
+                 w_h^0\sim N(0,I_d/d),\qquad a_h^0\sim N(0,1/m)
+\]
+with all entries independent. Train all parameters by gradient descent on half the sample mean squared error. Use the same full independent sample of $n$ iid pairs and the same step size $\eta$ at every update. For fixed odd $k\ge3$ take
+\[
+        m=\lceil d^{k-1+\alpha}\rceil,\quad 0<\alpha\le1/100,\qquad
+        n\ge d^{k+\epsilon},\quad \epsilon>0,\qquad
+           0<\eta\le d^{-200k},\quad n,\eta^{-1}\le d^{O(1)}
+\]
+with fixed exponents. Use
+\[
+               p=k-1,\qquad \nu=2p,\qquad
+                 L=\log m,\qquad N=\log d,\qquad R=\sqrt{2L}.
+\]
+Write $V$ for the isometry from $\R^3$ onto the teacher span using the above Gram frame. As in \cite{agg}, a \emph{record} is the first crossing by a neuron of
+\[
+                           \sqrt d\, |V^\top w_h|= N^{A_0}
+\]
+from below, using linear interpolation and counting each neuron once. Here $A_0$ is sufficiently large and fixed. Record the closest teacher direction in this span up to sign, using any tie convention. This measures the growing signal component. A record at a given axis does not itself assert that the neuron will fit that teacher.
+
+\begin{theorem}[Return to the first axis]\label{th:main}
+For every fixed odd $k\ge3$ the open family specified in Section~\ref{sec:family} is nonempty. For its members, with all sufficiently small fixed $\rho>0$, the first two records have respective axes one and two with probability tending to one. Both are followed by fits at parameters within $O(\rho^{k-1})+o_{\Pp}(1)$ of the respective teacher sublists, allowing simultaneous input and readout sign changes.
+
+With probability tending to one, the first three records have axes $1,2,1$ or $1,2,3$. The limiting probability $r(\rho)$ of $1,2,1$ exists and is given by the competition in Section~\ref{sec:experiment}. For the explicit $C>0$ in \eqref{eq:constant},
+\begin{equation}
+                  \lim_{\rho\downarrow0}\rho^{-4}r(\rho)=C.
+                                                         \label{eq:prob}
+\end{equation}
+In particular the return probability has a strictly positive limit as $d\to\infty$ for every sufficiently small fixed $\rho$. All three records occur within any sufficiently long fixed training horizon as specified below, with probability tending to one.
+
+At the second completed fit, a constant improvement in test mean squared error is possible both by continued training and by moving each hidden row by at most $m^{-1/(2k)}$ with free readouts. At a return the third neuron approaches an attracting direction of positive height up to sign, giving a strictly positive decrease in test error in its small-signal regime.
+\end{theorem}
+
+Conditional on the $1,2,3$ outcome, all three teachers are recovered with vanishing errors in parameters and test prediction against $f$ in probability. The test improvements are bounded away from zero as $d$ grows with $\rho$ fixed. The improvement from the returning neuron can be very small as a function of $\rho$. We do not claim the neuron stays near the old axis forever, or that recovery of the third teacher ultimately fails. The result rules out a description in which the next growing neuron always selects a previously unfitted rule, even for arbitrarily small fixed correlations.
+
+\paragraph{Time units.}
+With $G$ standard normal, use
+\[
+         \sigma^2=\min_{\deg P<k}\E(\phi(G)-P(G))^2,\qquad
+            \kappa=\frac{(\E\phi^{(k)}(G))^2}{\sigma^2},
+         \qquad v=k\nu\kappa(R^2/d)^{k-1}\eta\,(\text{step number}).
+\]
+The first record time tends to the constant $T$ in Section~\ref{sec:experiment}. Any fixed $v$ horizon greater than $T$ suffices in Theorem~\ref{th:main}.
+
+\input{family}
+\input{experiment}
+\input{motion}
+\input{old}
+\input{global}
+\input{tail}
+\input{probability}
+\input{refs}
+\end{document}

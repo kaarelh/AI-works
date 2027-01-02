@@ -1,0 +1,346 @@
+\section{Comparison with successive discoveries by training}
+\label{sec:training}
+
+A statement about a gain at fixed Euclidean distance
+does not by itself imply that training will find it.
+We give two comparisons with empirical gradient descent,
+using the dynamical theorems of \cite{succ}. We use
+their full hypotheses on the training history in the
+first comparison and the separate hypotheses on the
+trajectory in the second.
+
+Draw the initial readouts independently from
+$N(0,I_m/m)$. Train all weights simultaneously on
+half the average squared error of the same $n$
+independent examples with bounded labels $Y$ and
+conditional mean $f$. With fixed $0<\alpha\le1/100$
+and $\epsilon>0$, take
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\quad n\ge d^{k+\epsilon},
+ \qquad 0<\eta\le d^{-200k},\quad n,\eta^{-1}\le d^{O(1)}.
+\]
+Here $\eta$ is the common step size, and time counts
+updates times $\eta$. Take $P f$ to be a fixed
+function of a fixed number of signs on a set $I$.
+Its positions may vary. Write
+\[
+                \kappa=c_k^2/\sigma^2,\qquad
+        t_0=\frac{d^{k-1}}{2k(k-1)\kappa(2\log m)^{k-1}} .
+\]
+
+\paragraph{When is the leading coefficient positive?}
+Use a regular observation as in
+\cite[regular histories and recursion]{succ},
+at bounded time in units of $t_0$. Briefly,
+a fixed number of neurons have settled near a
+center on $I$ with positive Hessian, drawn
+from a finite list. There are bounds on the
+remaining rows' movements, on the earlier growth
+periods and on the readouts during a final
+relaxation interval. At $k>3$ the regularity test
+also bounds the largest remaining projection onto
+$I$. The first quiet period after logarithmic
+initial relaxation is included.
+
+With probability tending to one, the hypotheses
+of Theorems~\ref{th:value} and \ref{th:leading}
+hold at these observations. To verify this, the
+center alignment follows by Gaussian tails. The
+assigned parameters are within an inverse power
+of their center, the remaining rows satisfy the
+movement condition and their readouts are
+$d^{-k/2+o(1)}$ each by the comparison up to
+the next arrival in \cite{succ}. For condition 3
+use the low Gram estimate there. The empirical
+low coefficient stack on the interior rows,
+normalized on degree $j$ by a factor comparable
+to $\sqrt{d^j/m}$, has Gram matrix $I+o(1)$
+in operator norm. The unnormalized stack differs
+from the population one by an inverse power
+in norm. The stated estimates persist under the
+inverse-power Frobenius tracking errors of that
+proof. Thus even this sublist has smallest singular
+value at least $c\sqrt{m/d^{k-2}}$ before
+normalization. For the prediction use the
+small high output of the remaining rows, and
+the low prediction estimate there. The latter
+has inverse-power accuracy by the coefficient
+stack bound, the small-row fit and the sample
+low Gram estimate. In particular the scaled
+low multiplier is bounded by $\sqrt m$ times
+logarithmic powers, contributing at most
+$C d^{-k/2}\sqrt m$ times logarithmic powers
+to low error even before using the inverse
+normalization matrix.
+
+Hence a positive coefficient of $s^{2k}$ in
+\eqref{eq:leading} is equivalent at each such
+stage to a further constant gain by training
+in $O(t_0)$ additional time, by the next-gain
+theorem of \cite{succ}. The whole fixed-radius
+gain does not have this interpretation. For
+example take the initial quiet period and
+target parity on $k+2$ bits. Training on this
+time scale makes no further constant gain by
+the same theorem. The local gain at a small
+fixed Euclidean distance has positive leading
+term
+\[
+         \frac{c_{k+2}^2}{\sigma^2}\,
+                 (k+2)^{-(k+2)}s^{2k+4}
+\]
+by Theorem~\ref{th:leading} and the product
+maximum on a sphere.
+
+\subsection{How close is the actual move to optimal?}
+
+Now consider any discovery under the recursion
+theorem of \cite{succ}. The competition there
+has one isolated winner, arriving in a direction
+tending up to sign to a strict nondegenerate
+local maximum of the signed correlation on the
+sphere in $I$. It also assumes bounds on the
+competition and a capture test in a population
+flow. Examples include the successive fits of
+disjoint tanh rules in \cite{diffuse}. Use $e$
+for the limiting unit direction and
+$x=|(w_i)_I|$ for the winner's signal radius.
+The positive signed correlation in that paper
+is $|Q_k(e)|$ in our notation.
+
+Take the portion of this discovery starting at
+$x=d^{-1/8}$ and ending at $x=s$ for sufficiently
+small fixed $s$. Write $\theta_-,\theta_+$ for
+the two states and $\Delta=|\theta_+-\theta_-|$.
+Use linear interpolation of steps as there.
+
+\begin{corollary}[Optimality ratio]\label{cor:ratio}
+Let $G_{\rm GD}$ denote the realized test gain
+from $\theta_-$ to $\theta_+$ and $G_{\rm opt}$
+the best test gain at distance at most $\Delta$
+from $\theta_-$. Under the stated recursion,
+\[
+ \Delta=s(1+O(s^2))+o(1),\qquad
+ \frac{G_{\rm GD}}{G_{\rm opt}}
+          =\frac{|Q_k(e)|^2}{\lambda_k^2}+O(s)+o(1).
+\]
+These estimates hold on the high probability
+events of that theorem, with $o(1)$ for $d\to\infty$
+at fixed $s$. In particular if the arriving direction
+is a global maximizer in absolute value, the
+ratio tends to one as $d\to\infty$ then $s\to0$.
+\end{corollary}
+
+\begin{proof}
+We give details about distance since the number
+of other neurons grows polynomially. Use the
+singular entrance and empirical transfer estimates
+in \cite{succ}. On the interval of the corollary
+the growth speed is comparable to $x^{2k-1}$.
+The length in time is at most $C d^{(k-1)/4}$.
+The retained input list stays within an inverse
+power in scaled Frobenius norm of the reduced
+empirical path. The latter has velocity at
+most $\sqrt m$ times a logarithmic power in
+the scaled coordinates $\sqrt d\,w$ and time
+$t/d^{k-1}$, by the fitted readout and gradient
+bounds. Thus its total physical displacement
+on this interval is at most
+\[
+ C(\log d)^C\sqrt{m/d}\,d^{-3(k-1)/4}=o(1).
+\]
+The retained readout norm throughout is
+$O(d^{-c})$, by the same fitted estimate and
+the fast tracking error, bounded by
+$O(d^{-c}+d^{-0.44}x^k)$ in physical units.
+
+At the first endpoint the fresh row is within
+$O(d^{-1/8})$ of its Gaussian start. The old
+parameters are within an inverse power of their
+center and the prediction is within an inverse
+power of $F_0$, by the transfer and low multiplier
+bounds just used. To apply Theorem~\ref{th:value},
+one can reset just that fresh hidden row to
+initialization. The low frame on the other
+retained rows already suffices. The change of
+center perturbs the radius by $O(d^{-1/8})$ by
+ball inclusion. The value $V$ is uniformly
+Lipschitz as shown in Section~\ref{sec:proof}.
+This argument uses the actual prediction at
+$\theta_-$ for the starting loss.
+
+At the second endpoint the fresh row has signal
+direction $e+O(s)+o(1)$ after orientation, and
+its outside displacement is $O(s^2)+o(1)$.
+The oriented readout is
+\[
+       s^k\left(|c_k Q_k(e)|/\sigma^2+O(s)+o(1)\right).
+\]
+These are the singular entrance equations in
+\cite{succ}. The readout estimate also follows
+there directly by damping of the ratio to $x^k$
+at a rate bounded below in physical time, with
+forcing within $O(s)+o(1)$ of its entrance value.
+The old displacement is $O(s^{2k-1})+o(1)$.
+Summing the squared distances, and noting the
+orthogonality of signal and outside coordinates,
+gives the formula for $\Delta$.
+
+In the projected Gaussian comparison of
+\cite{succ} the fresh test against $A$ is
+$s^k(|c_k Q_k(e)|+O(s)+o(1))$ and the fresh squared
+norm before multiplication by the readout is
+$\sigma^2+O(s)+o(1)$. The old-only loss change
+is $O(s^{4k-2})+o(1)$ by stationarity. Its cross
+term with the fresh output costs at most
+$O(s^{3k-1})+o(1)$ by the old displacement bound.
+The test comparison to these quantities has
+vanishing error by the transfer theorem there.
+Thus
+\[
+           G_{\rm GD}=\kappa Q_k(e)^2 s^{2k}
+                                  +O(s^{2k+1})+o(1).
+\]
+On the other hand Theorems~\ref{th:value}
+and \ref{th:leading} give the analogous formula
+with $\lambda_k^2$ for $G_{\rm opt}$. The
+denominator's leading coefficient is positive
+and the finite list of stages suffices for the
+uniform bounds. This proves the ratio.
+\end{proof}
+
+\subsection{A strict second-order gap}
+
+The agreement at a global maximum is exact to
+leading order. The length of the Gaussian part
+reveals where the two moves first differ.
+
+\begin{corollary}\label{cor:gap}
+Suppose the arriving direction $e$ in
+Corollary~\ref{cor:ratio} is a global maximizer
+of $|Q_k|$. Put
+\[
+       L_*=\max L,\qquad
+       J_*=\max_{|\theta|=1,\ L(\theta)=L_*}J(\theta)
+\]
+using \eqref{eq:definitions}. Then
+\[
+ \frac{G_{\rm GD}}{G_{\rm opt}}=1-
+   \left(\frac{H_k^2}{4k}+\frac{J_*-J(e)}{L_*}\right)s^2
+                 +o(s^2)+o_d(1),
+\]
+where $o_d(1)$ tends to zero first at fixed $s$.
+The coefficient of the deficit is strictly
+positive even when the maximum is unique up
+to overall sign.
+\end{corollary}
+
+\begin{proof}
+Work on the limiting Gaussian entrance of
+\cite[successive fitted predictors]{succ}.
+Convergence there and the distance comparison
+above allow taking $d\to\infty$ at each fixed
+$s$. In particular the outside component
+stays on its original Gaussian axis in the
+limit. Use the letters $x,\theta,z,b,M,B_*$
+of Proposition~\ref{prop:second}, with $x$
+now increasing along the flow up to $s$.
+In these equations the old change has norm
+$O(x^{2k-1})$, $z=O(x^2)$ and $b=O(x^k)$.
+The signed conventions allow either orientation
+of the fresh neuron.
+
+We first refine the entrance estimates to
+\begin{equation}
+      |\theta-e|=O(x^2),\qquad
+      b/x^k=c_k Q_k(e)/\sigma^2+O(x^2).           \label{eq:refine}
+\end{equation}
+The angular equation in $\log x$ is
+\[
+ \frac{\dif\theta}{\dif\log x}
+      =\frac1k\nabla_{\mathbb S}\log|Q_k(\theta)|
+                                             +O(x^2).
+\]
+Here $\nabla_{\mathbb S}$ denotes the spherical
+gradient. For this refinement differentiate
+\eqref{eq:expand} in the signal variables. The
+leading signal field is $b c_k\nabla Q_k(x\theta)$,
+with error $O(x^{2k+1})$ by oddness of the
+target test, $z=O(x^2)$, the $O(x)$ derivative
+of the feature squared norm, and the term
+$O(|b|x^{2k-1})$ from the old change. Divide
+by radial speed, comparable to $x^{2k-1}$.
+Near the nondegenerate maximum the leading
+angular field is strictly contracting. Thus the
+distance to $e$ in local coordinates has upper
+derivative in $\log x$ at most minus a fixed
+positive multiple of the distance plus $C x^2$.
+Integrate from $\log x=-\infty$ for the first
+bound in \eqref{eq:refine}. For the second use
+the readout equation
+$\dot b=M-B_* b-\ip{T}{U}$ in physical time.
+After division by $x^k$ the change in the
+denominator costs $O(x^{2k-2})$. The old term
+is $O(x^{3k-2})$ before division as in
+Proposition~\ref{prop:second}. Hence the
+ratio has damping at least $\sigma^2/2$ and
+instantaneous equilibrium within $O(x^2)$ of
+the displayed limit. The past is infinitely
+long because $\dot x\asymp x^{2k-1}$, so the
+second bound follows.
+
+The Gaussian component follows
+\[
+      \dot z=b\,\partial_z M
+            -\tfrac12 b^2\partial_z B_*
+            -b\ip{T}{\partial_z U}.
+\]
+Here $\partial_z M=c_{k+2} Q_k(\theta)x^k
++O(x^{k+2})$ and $\partial_z B_*=B'(1)+O(x^2)$
+by differentiating as in \eqref{eq:expand}.
+By \eqref{eq:refine} the result and radial
+speed are
+\[
+     \dot z=L_* H_k x^{2k}+O(x^{2k+2}),\qquad
+     \dot x=k L_* x^{2k-1}+O(x^{2k+1}).
+\]
+In particular $\dot z$ includes the factor
+one half on the squared norm derivative because
+training uses half squared loss. Integrating
+the quotient from zero gives
+\[
+         z=\frac{H_k}{2k}x^2+O(x^4).
+\]
+This is half the leading Gaussian change in the
+optimizer of Proposition~\ref{prop:second}.
+
+At the endpoint the limiting squared distance is
+$s^2+z^2+O(s^{2k})$. Denote its square root by
+$r$. The gap between the readout's gain and
+$M^2/B_*$ at fixed input is
+$B_*(b-M/B_*)^2=O(s^{2k+4})$ with the old list
+fixed. Changing the old list costs $O(s^{4k-2})$
+by stationarity and the same cross estimate
+as above. Thus the actual limiting gain divided
+by $r^{2k}$ equals the right side of
+\eqref{eq:complete} with $r$ in place of $s$
+and $t=H_k/(2k)+O(s^2)$, up to $O(s^4)$.
+The angular estimate gives
+$L(\theta)=L_*+O(s^4)$ and $J(\theta)=J(e)+O(s^2)$.
+
+For the optimum, the maximum in \eqref{eq:second}
+equals
+\[
+     L_*+r^2(J_*+H_k^2 L_*/k)+o(r^2).
+\]
+Indeed $A$ is fixed on $I$. Any near-maximizer
+of $L$ has projection to $I$ of length tending
+to one by homogeneity. Compactness on this
+fixed sphere and the uniform Lipschitz bound
+for $J$ from the moment estimate then force
+$J(\theta)\le J_*+o(1)$. The converse uses a
+maximizer in the definition of $J_*$. These
+bounds are uniform in $d$. Dividing the two
+gains and using $r/s=1+O(s^2)$ proves the
+claim. Strict positivity follows from $H_k<0$.
+\end{proof}

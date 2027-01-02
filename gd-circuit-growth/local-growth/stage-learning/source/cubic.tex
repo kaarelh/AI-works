@@ -1,0 +1,197 @@
+\section{Why degree three has a square-root rate}
+\label{sec:cubic}
+
+Take $k=3$, write $c=c_3<0$ and use $d^{-\gamma}$
+for inverse-power errors. The new difficulty for
+the learner will be a family of cubic moments that
+are equally good against one dual test. An uncertainty
+in the choice of one of these moments can incur
+much more loss than estimating the linear part.
+
+\subsection{Directions on an exposed face}
+
+Let $h$ be the largest power of two at most $d/3$.
+Use disjoint blocks $A,B,C$ of $h$ bits each.
+Let $w$ have entries $1/\sqrt h$ on $A$ and zero
+elsewhere. For a unit vector $z$ on $B\cup C$ use
+the two unit vectors
+\[
+           v_\pm(z)=-w/2\pm\sqrt3\,z/2.
+\]
+The polynomial $4x^3-3x$ is at most one in absolute
+value on $[-1,1]$, with value one at both $1$
+and $-1/2$. Thus the atoms $w,v_\pm(z)$ have
+the same value under this test of $w^\top v$,
+regardless of $z$. The linear part of the test
+can be ignored for measures of mean zero.
+
+Choose $1\le r_0\le h$ such directions
+$z_1,\ldots,z_{r_0}$ and form the probability
+\[
+ \mu=\tfrac13\delta_w+
+      \frac{1}{3r_0}\sum_{j=1}^{r_0}
+                  \left(\delta_{v_+(z_j)}+\delta_{v_-(z_j)}\right).
+\]
+Its mean is zero, and disjointness gives
+\begin{equation}\label{eq:mix}
+  M_3\mu=\tfrac14 p_3(w)-
+              \frac{1}{4r_0}\sum_j(w^\top X)p_2(z_j).
+\end{equation}
+For a small constant $t>0$ put
+\[
+       U_*=ct M_3\mu,\qquad b_*=\frac{24\sigma^2 t}{c}.
+\]
+We choose a bounded mean function $f$ with
+\begin{equation}\label{eq:wanted}
+             \Pi_3 f=U_*+b_*p_3(w).
+\end{equation}
+Let $B_*=\high f-U_*$. For $v\in\bbB$ we have
+\begin{equation}\label{eq:cert}
+ \ip{B_*}{c p_3(v)}
+     =4\sigma^2 t (w^\top v)^3+O(1/h).
+\end{equation}
+Indeed $6\ip{p_3(w)}{p_3(v)}$ differs from
+$(w^\top v)^3$ by repeated indices of total size
+at most $C\sum_i w_i^2 v_i^2\le C/h$ using
+$\sum_i|w_i v_i|\le1$. Integrating \eqref{eq:cert}
+against $t\mu$, using the test above, gives
+\[
+             \ip{B_*}{U_*}=\sigma^2 t^2+O(1/h).
+\]
+
+\paragraph{Reading the moment from a local predictor.}
+For every candidate split the new readout as
+$b=b_S+b_D$ by assigning entries larger than
+$d^{-1/8}$ in absolute value to $b_S$ and the
+others to $b_D$. Set
+\begin{equation}\label{eq:decode}
+               U=H b_S+c M_3\nu .
+\end{equation}
+For fixed $f$ as above, outside an event on the
+initial bank of probability at most $d^{-\gamma}$,
+every local predictor $F$ with $\|F\|_2\le2$
+satisfies
+\begin{equation}\label{eq:force}
+      \Rcal(F)-\inf_{F'\in\Kset(W^0)}\Rcal(F')
+                               \ge\|U-U_*\|_2^2-d^{-\gamma}.
+\end{equation}
+
+To see this, use the estimates of Section~\ref{sec:local}
+for $f$ and also the deterministic test $B_*$.
+The readout norm is bounded. Thus the number of
+entries in $b_S$ is $O(d^{1/4})$ and
+$\|\nu\|_{\TV}\le |b_D|+O(d^{1/8}/\sqrt m)$.
+Also $\|M_1\nu\|_2\le d^{-\gamma}$.
+By the Gram and diffuse bounds the error on high
+levels is
+\[
+    \|\high f-\high F\|_2^2
+     =\|B_*+U_*-U\|_2^2+\sigma^2|b_D|^2+O(d^{-\gamma}).
+\]
+The sparse readout contributes only an inverse power
+to $\ip{B_*}{U}$ since $|H^*B_*|\le d^{-\gamma}$.
+Integrating \eqref{eq:cert} against $\nu$ and
+subtracting the linear part of the Chebyshev
+test therefore gives
+\[
+                 \ip{B_*}{U}
+                      \le\sigma^2 t |b_D|+O(d^{-\gamma}).
+\]
+On the other hand $t\mu$ is a feasible competitor
+in \eqref{eq:momentvalue}, so the optimum has
+squared error against $f$ at most
+$\|\ev f\|_2^2+\|B_*\|_2^2+\sigma^2t^2+d^{-\gamma}$.
+Subtract this bound from the predictor's error.
+In addition to $\|U-U_*\|_2^2$, the displayed
+estimates leave the nonnegative term
+$\sigma^2(|b_D|-t)^2$, up to inverse-power errors.
+This proves \eqref{eq:force}.
+
+\subsection{Encoding many choices with bounded labels}
+
+Choose $r_0$ orthonormal vectors $u_j$ on $B$
+with entries $\pm1/\sqrt h$ there, for instance
+rows of the normalized binary Walsh matrix.
+Use independent sign parameters
+$\xi_{j l}$ for $j\le r_0$ and $l\in C$, and set
+\[
+         s_j=h^{-1/2}\sum_{l\in C}\xi_{jl}e_l,
+                    \qquad z_j=(u_j+s_j)/\sqrt2 .
+\]
+Here $e_l$ is the coordinate vector. The functions
+$T_{jl}=(w^\top X)(u_j^\top X)X_l$ are orthonormal.
+By \eqref{eq:mix} their coefficients in $U_*$
+are exactly
+\begin{equation}\label{eq:bit}
+              \ip{U_*}{T_{jl}}=
+                       -\frac{ct}{8r_0\sqrt h}\,\xi_{jl}.
+\end{equation}
+We will use the signs of the coefficients of $U$
+in \eqref{eq:decode} to estimate these parameters.
+
+To realize \eqref{eq:wanted} without large labels
+write
+\[
+    S=\Im\prod_{i\in A}(1+\mathrm i w_i X_i),
+    \qquad C_j=\Re\prod_{i\in B\cup C}
+                              (1+\mathrm i (z_j)_i X_i).
+\]
+All these functions have absolute value at most
+$e^{1/2}$ since $|1+\mathrm i x|\le e^{x^2/2}$.
+The first two levels of $S$ are $w^\top X,-p_3(w)$
+in odd degrees, and those of $C_j$ are $1,-p_2(z_j)$
+in even degrees. Thus the choice
+\[
+       f_\xi=-(b_*+ct/4)S+
+                     (ct/4)S\left(r_0^{-1}\sum_j C_j-1\right)
+\]
+has exactly the required degree-three coefficients.
+It is bounded by $1/2$ for small fixed $t$.
+Changing one parameter changes only one factor
+in one of the products, so the means change
+pointwise by at most $C' t/(r_0\sqrt h)$.
+
+\subsection{A testing bound}
+
+For this mean take sign labels. The relative
+entropy between the observations under two
+parameter lists differing in one entry is at most
+\[
+                 C'' n t^2/(r_0^2 h).
+\]
+Indeed a conditional sign law puts probability
+at least $1/4$ on each outcome. Bound relative
+entropy by chi-squared divergence, use the
+pointwise difference estimate and sum over the
+independent observations. The bank is independent
+with the same law under both parameters.
+
+For $n\le h^3$ take
+$r_0=\lceil\sqrt{n/h}\rceil$. Fix $t$ sufficiently
+small so the preceding bound is at most $1/2$.
+By Pinsker's inequality the total variation
+distance of the two observation laws is at most
+$1/2$. Under a uniform prior on the parameters,
+any estimator of a given bit therefore errs with
+probability at least $1/4$. This follows by
+pairing the two values of that bit at each fixed
+choice of the others.
+
+A learner can be assumed to return a predictor of
+second norm at most two. If it exceeds this bound,
+zero is at least as good since $\|f\|_2\le1$.
+Decode by signs, breaking ties arbitrarily.
+Each error contributes at least
+$c^2t^2/(64r_0^2h)$ to $\|U-U_*\|_2^2$ by
+\eqref{eq:bit} and orthogonality. The expected
+number of bit errors is at least $r_0 h/4$.
+Discarding exceptional banks costs at most
+$r_0 h\, d^{-\gamma}$ expected errors since the
+failure probability is uniform for each fixed
+parameter list. By \eqref{eq:force} the expected
+excess is at least a positive constant times
+$1/r_0$ minus an inverse power.
+Since $h\asymp d$, this is the asserted lower
+bound at degree three. For $n>h^3$ the claimed
+rate is already bounded by $O(1/d)$ and the
+inverse-power allowance suffices.

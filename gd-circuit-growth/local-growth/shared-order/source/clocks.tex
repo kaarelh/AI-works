@@ -1,0 +1,175 @@
+\section{The clocks of competing neurons}\label{sec:clock}
+
+We prove Theorem~\ref{th:general}. In this section time
+is $v=t/t_0$. Put
+\[
+ N=\log d,\qquad R_0=\sqrt{2L},\qquad
+    K=L^{30},\qquad \Delta=N^{-1.15},\qquad
+    b_N=(\log N)/N .
+\]
+Constants may depend on the fixed instance and all
+fixed exponents. The normalized initial points
+$y_i=\sqrt d\,(w_i^0)_I/R_0$ are independent Gaussians
+of covariance $R_0^{-2}\Id$ on $\R^I$.
+
+\paragraph{One clock per candidate.}
+For gate $j$ solve \eqref{eq:flow} with the following
+changes. Use each actual cubic $(1+\xi_i/L)Q_i$.
+Drop the gates with $T_i<T_j$ exactly at their
+unperturbed times $T_i$. Keep all other terms forever.
+For a start in a sufficiently small neighborhood of
+$\pm\theta_j$ let $B_j(y)$ be the explosion time.
+Outside this neighborhood set it equal to infinity.
+Take disjoint neighborhoods for all gates, since
+positive cubic height requires at least three nonzero
+entries. Define $B_j^*=\min_i B_j(y_i)$, with winning
+row $i_j$. We will show that each actual discovery
+occurs within $o(\Delta)$ of $B_j^*$ in $v$ time.
+
+\begin{lemma}[Local clocks]\label{lem:local}
+Write $r=|y|$ and use local spherical coordinates $z$
+at $\pm\theta_j$, isometric to first order. Near these
+two points,
+\[
+ B_j(y)=T_j(1+\xi_j/L)^{-2}r^{-4}
+ \left[1+z^\top M_j z+
+       O\big((|z|+|r-1|+1/L)|z|^2\big)\right].
+\]
+The explosion time is smooth there with bounded
+derivatives through order three. Its radial derivative
+is negative and bounded away from zero.
+\end{lemma}
+\begin{proof}
+Each earlier switch is separated from $T_j$ by a
+fixed positive gap. Along the ray all other cubics and
+their first derivatives vanish, so the path on any
+fixed interval through the last earlier switch and
+slightly beyond is bounded. The same holds in a small
+fixed neighborhood, by continuous dependence.
+Afterwards the field is autonomous. For a fixed cubic
+$Q$ on this part the radial and angular equations read
+\[
+   \frac{\dd |y|^{-4}}{\dd v}=-Q(\theta)^2,\qquad
+       \frac{\dd\theta}{\dd s}=\tfrac13\nabla_{\sphere}
+                 \log |Q(\theta)|,\quad
+        \theta=y/|y|,\quad s=\log(|y|/r).
+\]
+The angular field contracts near the signed ray by
+Condition 3, also for all large $d$ with the slight
+strength changes. Thus the remaining time from a
+point $y'$ in this cone is
+\begin{equation}\label{eq:rem}
+    |y'|^{-4}\int_0^\infty
+       \frac{4e^{-4s}}{Q(\theta(s))^2}\,\dd s
+\end{equation}
+using log radius relative to $|y'|$.
+This integral is smooth in the angle with bounded
+derivatives through order three. The first variation
+decays exponentially. Higher variations satisfy the
+same damped equation with exponentially decaying
+forcing by differentiation, which justifies these
+claims and continuity with the coefficients. Composing
+with the earlier finite-time pieces proves regularity
+for the clock.
+
+For the expansion use the same integral from the start,
+with the cubic changing at the prescribed switches.
+Their log radii are smooth functions of the initial state
+by finite-time dependence. At initial radius one and
+in the limit of unperturbed coefficients, the first
+angular variation is $\Phi_j(s)$ of \eqref{eq:M}.
+There is no jump term for the variation at a switch,
+since the angular fields on both sides vanish at
+the pure direction. Along that direction the squared
+height is the same on both sides, with zero first
+angular derivative. The quadratic change of its
+reciprocal relative to its on-ray value is therefore
+\[
+                 z^\top\Phi_j(s)^\top H_j(s)
+                                     \Phi_j(s)z .
+\]
+Movement of an integration endpoint across a switch
+has zero effect on this coefficient. The two integrands
+and their first variations agree at the unperturbed
+point. Equivalently, on intervals of length $O(|z|)$
+at those switches the difference in the integrands
+after removing the on-ray term is $O(|z|^2)$.
+Integrating gives $M_j$. Changing the radius and
+the coefficients changes the quadratic coefficient
+by $O(|r-1|+1/L)$ by smoothness, while on every nearby
+ray of initial radii the angular derivative still
+vanishes at $z=0$. This proves the expansion and
+the radial assertion.
+\end{proof}
+
+\begin{lemma}[Extreme clocks]\label{lem:exp}
+Formula~\eqref{eq:law} holds with $t_j/t_0$ replaced
+by $B_j^*$. With probability tending to one, simultaneously
+for every $j$,
+\[
+ \begin{split}
+ &|B_j^*-T_j|\lesssim b_N,\qquad
+              B_j(y_i)-B_j^*>10\Delta\quad(i\ne i_j),\\
+ &|B_j^*-B_l^*|>10\Delta\quad (l\ne j).
+ \end{split}
+\]
+\end{lemma}
+\begin{proof}
+For fixed real $x$ put
+\[
+ v=T_j\left(1+\frac{2x+\log(\pi L)}{L}\right),\qquad
+ R_v=R_0\left(\frac{T_j(1+\xi_j/L)^{-2}}v\right)^{1/4}.
+\]
+The argument for isolated maxima in \cite{selection}
+now takes place in fixed dimension. We include it to
+specify the constant. Near the positive ray write
+$R_0y=t\theta_j+z$ with $z\perp\theta_j$.
+For $|z|\le L^{1/10}$ the event $B_j(y)\le v$ has a
+lower cutoff in $t$ given by
+\[
+ t^2=R_v^2+z^\top(M_j/2-\Id)z+o(1)
+\]
+uniformly, ignoring the distant upper boundary of
+the neighborhood. Indeed solve the expansion of
+Lemma~\ref{lem:local}, using $|r-1|=O(b_N+|z|^2/L)$
+on the boundary. The radial derivative and vanishing
+first angular derivative ensure monotonicity in $t$
+there. Outside this $z$ range, a qualifying point
+in the cap must have $|R_0y|^2\ge R_v^2+cL^{1/5}$
+by the positive definiteness of $M_j$, after shrinking
+the cap. Its probability is $o(1/m)$ by the fixed
+dimensional Gaussian tail. The same bound holds
+for the ignored upper boundary.
+
+Integrate the normal tail in $t$ against the standard
+Gaussian density of $z$. This leaves a Gaussian integral
+with precision $M_j/2$ and a prefactor
+$e^{-R_v^2/2}/(\sqrt{2\pi}R_v)$. Doubling for the other
+ray gives
+\[
+  m\,\Pp(B_j(y_i)\le v)
+     =(1+o(1))
+       \frac{2m e^{-R_v^2/2}}{\sqrt{2\pi}R_v
+                                 \sqrt{\det(M_j/2)}}
+        \longrightarrow e^x\omega_j.
+\]
+Here $L-R_v^2/2=x+\frac12\log(\pi L)+\xi_j+o(1)$.
+Counts for any finite partition of bounded clock
+windows, including their lower tails, converge jointly
+to independent Poisson variables with the indicated
+increments of the mean. This follows from the multinomial
+law, because the caps of different rules are disjoint
+and initial draws are independent. In particular, after
+the transformation in \eqref{eq:law} the first two finite
+times per gate converge jointly to the first two arrival
+times of independent homogeneous Poisson processes.
+One can first use compact subintervals of $(0,\infty)$
+and then enlarge them since these limiting order
+statistics are positive and finite almost surely.
+The spacing statements follow from absence of ties and
+$L\Delta\to0$. Ordering independent exponentials gives
+the asserted selection law by the memoryless property.
+There are finitely many permutations, so convergence in
+distribution of the order implies total variation
+convergence.
+\end{proof}

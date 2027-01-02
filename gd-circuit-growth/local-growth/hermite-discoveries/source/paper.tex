@@ -1,0 +1,108 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How Hermite terms change the order of feature discovery},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\ang}{\nabla_{\!\sph}}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{How Hermite terms change the order of feature discovery}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\supp}{\operatorname{supp}}
+
+\begin{abstract}
+A Gaussian aggregate input contributes a Hermite
+polynomial to the growth equation of a candidate
+neuron. Replacing that polynomial by its leading
+monomial can give the wrong limiting probabilities
+for which feature appears first. We compute the
+change in arrival time and in those probabilities
+and give a joint law for successive arrivals. We
+also study residuals formed by fitting tanh neurons
+on signs and Gaussian aggregates. With even one
+Gaussian aggregate, smooth random perturbations of
+the labels give regular arrivals simultaneously
+after arbitrarily many fixed finite stable fits,
+under the derivative conditions below. We require
+no independent perturbations between fits.
+\end{abstract}
+
+\section{A small term in a close race}
+
+Suppose a neural network has one feature that uses
+a few distinguished input bits and another that uses
+a normalized sum of many bits. In a model of the
+growth of a neuron the first feature can produce
+a square-free cubic and the second a third Hermite
+polynomial. At an unusually large Gaussian input
+weight, the distinction between $x^3-3x$ and $x^3$
+might seem negligible. In fact the lower term changes
+the growth time by an amount comparable to the gap
+between the leading candidates.
+
+We give the correction for any fixed odd degree,
+including the effect on continuous sets of optimal
+directions. The law of later discoveries uses the
+same collection of initial candidates, with corrected
+direction weights. A second issue is that their
+motions after earlier features are fitted depend on the
+\emph{same} label as their initial directions. We use
+the continuous input to prove a regularity result
+for all these dependent motions without a lower bound
+on the number of inputs. The analysis concerns the
+candidate differential equations and the geometry of
+fitted tanh models. The fitting trajectories themselves
+have a separate convergence test.
+
+\input{law}
+\input{proof}
+\input{example}
+\input{models}
+\input{poles}
+\input{peaks}
+\input{fibers}
+\input{application}
+
+\small
+\begin{thebibliography}{9}
+\bibitem{odd} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../generic-degrees/paper.pdf}{\emph{Waiting times and
+generic directions at every odd degree}}.
+\bibitem{generic} Same authors,
+\href{../generic-discoveries/paper.pdf}{\emph{Generic discovery
+laws for Gaussian tanh networks}}.
+\bibitem{memory} Same authors,
+\href{../memory-law/paper.pdf}{\emph{Predicting successive
+feature discoveries from the first near misses}}.
+\bibitem{heat} Same authors,
+\href{../capture-minima/paper.pdf}{\emph{Why a fitted neuron
+discards independent Gaussian noise}}.
+\end{thebibliography}
+\end{document}

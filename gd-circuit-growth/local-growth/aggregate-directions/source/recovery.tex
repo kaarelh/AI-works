@@ -1,0 +1,202 @@
+\section{Recovery of several global rules}
+
+Take $p=0$, $q\ge1$ and
+\begin{equation}
+        h(B)=\sum_{j=1}^q c_j\phi(\beta_j B_j),
+                      \qquad c_j,\beta_j>0.          \label{eq:teacher}
+\end{equation}
+Sign changes can be included in the columns.
+The actual columns may use the same input bits
+throughout, subject to orthogonality and the
+entry bound. Define
+\[
+   \lambda_j=c_j\beta_j^k
+       |\E\phi^{(k)}(\beta_j G)|/k!,\qquad
+                      T_j=\lambda_j^{-2}.
+\]
+
+\begin{theorem}\label{th:recover}
+For \eqref{eq:teacher}, each teacher is recovered
+by one neuron, in readout and input norm up to
+a simultaneous sign, with errors tending to
+zero in probability at each completed fit.
+If $V_j$ is the record time for teacher $j$ in
+$v$ units then jointly
+\[
+        \frac{L(V_j-T_j)}{(k-1)T_j}
+             -\tfrac12\log L
+    \ \Longrightarrow\
+          \log(E_j\sqrt\pi)+\frac{(k-1)^2}{2k},
+\]
+with independent mean-one exponentials $E_j$.
+At any fixed $v>0$ away from the $T_j$ the
+test prediction agrees up to $o_{\Pp}(1)$ with
+\[
+              \Pi f+\sum_{T_j<v} c_j P\phi(\beta_j B_{d,j}).
+\]
+In particular if $f=h(B_d)$ the test error
+against $f$ vanishes in probability after the
+last arrival.
+\end{theorem}
+
+\begin{proof}
+In the limiting problem each center is the set
+of recovered teachers. Independence and the
+projection imply exact stationarity, including
+in all unused directions: a tangent on an
+orthogonal coordinate is linear in that
+coordinate and a different rule has degree
+at least $k$. After projection the tangent
+of one rule on a different coordinate uses
+at least $k-1$ degrees on the original one.
+Thus tangent spaces at different rules are
+orthogonal since $k-1>1$. The second derivatives
+tested against missing rules vanish as at most
+two degrees can fall on a missing coordinate.
+The Hessian blocks are positive by the Gaussian
+recovery lemma of \cite{diffuse}. That lemma
+also verifies capture. The incoming rule in its
+own coordinate and in the additional Gaussian
+follows the isolated flow, with old teachers
+unchanged, by the same orthogonality. The
+entry solution has positive improvement at
+each sufficiently small fixed radius by the
+expansion of Section~\ref{sec:train} and
+damping of its readout. Thus the isolated
+flow converges to the teacher.
+
+For a set of remaining coordinates the polynomial
+is $\sum_j \lambda_j y_j^k$ by Hermite integration
+by parts. The signed coordinate peaks are
+nondegenerate local maxima up to sign. In
+isolation the $j$th coordinate of a point
+with $r=|y_j|\ge1/2$ has remaining lifetime
+to infinity
+\[
+    B_{j,L}(r)
+        = k\nu T_j\int_r^\infty
+           \frac{\dif z}{P_L(z)P_L'(z)},\qquad
+     P_L(z)=R^{-k}\mathrm{He}_k(Rz).
+\]
+This follows by scalar separation of variables.
+Since $P_L(z)=z^k-k(k-1)z^{k-2}/(4L)
++O(L^{-2}z^{k-4})$ there,
+\[
+    B_{j,L}(r)=T_j r^{-\nu}
+        +\frac{(k-1)^3 T_j}{2kL} r^{-\nu-2}
+        +O(L^{-2}r^{-\nu-4}).
+\]
+For each coordinate take the largest of its
+$m$ independent absolute Gaussian starts
+divided by $R$. The standard Gaussian tail
+$\Pp(|G|>Rr)\sim e^{-Lr^2}/(r\sqrt{\pi L})$
+near one gives the claimed independent limits
+for the minimal isolated times. The same tail
+gives joint convergence of the first two
+points for each coordinate to distinct
+continuous order statistics by the multinomial
+limit for rare events. Thus with high probability
+all the needed gaps exceed $10\Delta$, for
+$\Delta=N^{-1-\eta_0}$ with any sufficiently
+small $\eta_0>0$. All initial radii are at
+most $1+C b_N$ and the best isolated times
+are within $O(b_N)$ of $T_j$, where
+$b_N=(\log N)/N$.
+
+Here is the comparison with the actual changing
+fields, to accuracy $o(\Delta)$. Take
+$\eta_0<\nu\delta_0/2$. Away from small fixed
+neighborhoods of the signed unit coordinate
+vectors all points stay bounded for the nominal
+homogeneous schedule switching at the $T_j$.
+This is the disjoint energy inequality of
+\cite[ruling out an earlier mixed discovery]{diffuse}:
+for active radius $r_*$ the energy
+$r_*^{2k-4}\sum_{\rm active}(1-\lambda_j^2 v)y_j^2$
+starts at most one, drops strictly below one
+off those peaks and bounds the integral of
+the logarithmic radial growth. Compactness and
+continuous dependence preserve boundedness for
+$O(b_N)$ changes of times, initial radius
+$1+O(b_N)$ and the vanishing field corrections
+on bounded sets.
+
+In a small neighborhood of peak $j$ write
+$z$ for the other coordinates and $b_0=|z(0)|$.
+While $j$ remains, for $r\ge1/2$ and $|z|$
+small we have
+\[
+      \dot r\asymp r^{\nu+1},\qquad
+ \left|\frac{\dif z}{\dif r}\right|
+     \lesssim \frac{|z|^2+N^{-1}}{r^2}
+                   +N^{-k}/r^2+d^{-c'} .
+\]
+Use the smaller error in \eqref{eq:race}.
+Indeed the other Hermite polynomials total
+$O(|z|^3+N^{-1}|z|)$, with derivatives
+$O(|z|^2+N^{-1})$. Thus
+$|z|\lesssim b_0+N^{-1}$ up to threshold.
+Differentiating the isolated time shows
+\[
+       B_{j,L}(r(v))
+          =B_{j,L}(r(0))-v+
+                         O(b_0^3+N^{-1}b_0+N^{-2}).
+\]
+This uses division by the isolated speed and
+integration over bounded $v$, and holds even
+when other active coordinates are removed.
+By the initial norm bound the initial time is
+at least $T_j+c b_0^2-C b_N$. Only
+$b_0=O(\sqrt{b_N})$ can compete near the
+minimum, and then the error is $o(\Delta)$.
+At threshold the remaining time is $o(\Delta)$.
+
+Induct on the sorted isolated times. Up to
+the next minimum plus $O(\Delta)$, earlier
+switches and any nominal ties change the
+bounded-set comparison on intervals of total
+length $O(b_N)$. By the preceding clock estimate
+the winner reaches threshold at the indicated
+time up to $o(\Delta)$, and no other point
+can arrive first or in the delay. Other active
+radii are $O(\Delta^{-1/\nu})$ then and through
+the delay, using the gap for small $b_0$ and
+the lower bound $c b_0^2$ on remaining time
+for larger $b_0$. Once a peak is removed,
+its remaining points have small other coordinates.
+Their subsequent field depends only on those
+small coordinates except for the tolerated error,
+which is $o(1)$ even at radius
+$O(\Delta^{-1/\nu})$. They stay in a small
+fixed ball in those coordinates for bounded
+further time by the above polynomial bounds.
+In particular they cannot compete and qualify
+for the alternative integral test. For the
+remaining active peaks the lower radial speed
+gives the required logarithmic integral as in
+\cite{diffuse}, by bounding the largest radius
+to power $\nu$ by the smaller of the threshold
+to this power and a constant over time to the
+end of the interval. This proves the induction
+and all hypotheses of Theorem~\ref{th:main}.
+The final $Q$ is zero. Transfer proves the
+claims.
+\end{proof}
+
+\paragraph{Deterministic Boolean data.}
+With $\sum c_j\le1$ one can implement the
+conditional-mean comparison even with deterministic
+sign labels. Reserve $O(d^{1/2}\log d)$ coordinates
+unused by $V_d$. Use $s=\lceil 4\log_2 d\rceil$
+independent parities of disjoint blocks of
+$\lceil d^{1/2}\rceil$ reserved bits as the
+binary digits of a uniform integer $J$ in
+$[0,2^s)$. Give output $+1$ precisely when
+$J/2^s<(1+h(B_d))/2$. Averaging over those
+coordinates gives $h(B_d)$ to $O(d^{-4})$,
+and all remaining terms have degree at least
+$d^{1/2}$ by expansion in the parity digits.
+This gives \eqref{eq:label}. The neuron
+recovery conclusion still holds. The learner
+approximates the average label and can miss
+the dependence on the reserved coordinates.

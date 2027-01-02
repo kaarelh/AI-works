@@ -1,0 +1,149 @@
+\section{A random tree with no width parameter}
+\label{sec:random}
+
+We give a more explicit consequence for fixed $f_0$ and
+fixed centers. It describes rapid successive discoveries,
+where rows near the first winning direction keep moving
+under the new residual. For a cubic $D$ let $F_D^s$
+denote the flow \eqref{eq:bare} with $D$ in place
+of $Q$. Let $B_D(z)$ denote time to infinity from
+$z$ and $b_D(z)$ the limiting direction when that
+time is finite. A zero of $D$ has infinite time.
+For nonzero value the radial and angular equations
+\[
+     \dot r=r^5D(\theta)^2/4,\qquad
+       \frac{\dif\theta}{\dif\log r}
+             =\tfrac13\nabla_{\sph}\log|D|(\theta)
+\]
+give finite time and convergence of the angle by
+the analytic gradient inequality \cite{memory,loja}.
+Orient directions positively when using them in
+the capture test.
+
+Suppose the positive maximizers of the initial $Q$
+form finitely many disjoint compact smooth manifolds
+with negative definite spherical Hessian in the normal
+directions. This includes isolated nondegenerate peaks.
+Use the highest-dimensional ones, of dimension $h_0$,
+and let $T=(\max_{\sph}Q)^{-2}$. At each such point $e$
+let $M_e$ denote the Hessian of $B_Q$ in sphere-normal
+directions to its manifold, restricted to the sphere.
+By \cite{memory} this matrix is positive. Define
+\[
+ \dif W(e)=\frac{(4T)^{(p-1-h_0)/2}}{
+            \pi^{(h_0+1)/2}\sqrt{\det M_e}}\,
+            \dif\operatorname{vol}(e),\qquad
+ W_*=\int\dif W,\qquad \mu=W/W_* .
+\]
+For isolated peaks use counting measure.
+
+Take the successive points $S_1,S_2,\ldots$ of a
+rate-one Poisson process on the positive line. Mark
+them independently by $e_i$ of law $\mu$. The first
+neuron to arrive has rank one and direction $e_1$.
+Apply the capture test to determine the next fit.
+Start the other candidates at
+\[
+           z_i=(2\log(S_i/S_1))^{-1/4}e_i,\qquad i\ge2 .
+\]
+With the new residual cubic $D$ find the least time
+$\Delta=\min_i B_D(z_i)$. If finite, record the
+minimizer $j$ and direction $b_D(z_j)$, update
+every other $z_i$ to $F_D^\Delta(z_i)$ and remove
+$j$. Apply the capture test and repeat with the
+resulting fit. Only finitely many candidates can
+arrive on any bounded total time interval by the
+radial equation.
+
+Here is a sufficient condition for this computation.
+For each word $D_1,\ldots,D_j$ of subsequent fields,
+let
+\[
+   z=F_{D_{j-1}}^{s_{j-1}}\circ\cdots\circ
+                F_{D_1}^{s_1}(a e).
+\]
+For $\mu$-almost every $e$ and Lebesgue-almost every
+positive amplitude and durations where this expression
+is finite and $D_j(z)\ne0$, require the following.
+The limit direction $b_{D_j}(z)$ is a local maximum
+of $|D_j|$, and the derivative of $B_{D_j}(z)$
+with respect to $a$ exists and is nonzero, holding
+the durations fixed. These are low-dimensional
+tests. No independent draws of $Q$ and the later
+polynomials are assumed.
+
+\begin{corollary}[Distribution of the fitted path]
+\label{cor:law}
+Assume the preceding conditions, with a fixed
+finite tree of fields. At each claimed step assume
+the least time is finite and the limit direction
+passes the capture test, almost surely. Then
+one can couple training with this process so
+that the recorded ranks and choices of center
+agree with probability tending to one. Initial
+ranks are in order of increasing $B_Q(y_i(0))$.
+The first and subsequent record times $V_0,V_1,\ldots$
+satisfy
+\[
+   \frac{L}{2T}(V_0-T)=
+     \frac{1-h_0}{2}\log L+\log(S_1/W_*)+o_{\Pp}(1),
+    \qquad L(V_j-V_{j-1})=\Delta_j+o_{\Pp}(1).
+\]
+Angles, predictions and tests for another improvement
+are as in Theorem~\ref{th:transfer}. Finiteness holds
+in particular if every subsequent field has nonzero
+value on a set of initial marks of positive measure.
+\end{corollary}
+
+\begin{proof}
+These hypotheses imply the ray condition of
+\cite{memory}. Its joint limit theorem applies to
+the competition with the errors satisfying
+the bound just after \eqref{eq:correct}, uniformly
+over the finitely many words and all delays. It gives
+unique winners, the above limiting times and
+directions, and the retained radii $O_{\Pp}(L^{1/4})$
+at the crossings and through their delays. The
+envelope bound proved there gives \eqref{eq:env}.
+In particular on bounded time horizons in the
+accelerated clock one can restrict the proof to
+finitely many candidate ranks, then increase the
+horizon. The initial marks need not be point masses.
+At a limiting maximum, the confinement and uniqueness
+proof of Section~\ref{sec:entrance} works for
+every sequence of approaching directions. The
+subsequent entry into an open attracting ball is
+stable. Thus choices of subsequent center are
+consistent along converging subsequences, and the
+coupling transfers by Theorem~\ref{th:transfer}.
+For finiteness, small surviving seeds of size $a$
+are displaced by only $O(a^5)$ over bounded total
+times. If $D$ is nonzero on a set of positive
+mark measure, infinitely many have $|D(e)|$ bounded
+away from zero there. At least one then has finite
+time.
+\end{proof}
+
+\paragraph{An especially simple second discovery.}
+Suppose $Q$ has a unique positive nondegenerate
+maximizer $e$. Let $D$ be the residual cubic after
+capture. If $D(e)\ne0$ and the trajectory from
+$e$ ends at a local maximum of $|D|$ which passes
+the next capture test, the second discovery uses
+rank two. No amplitude derivative test remains:
+$B_D(ae)=a^{-4} B_D(e)$. Thus
+\[
+         L(V_1-V_0)\ \Longrightarrow\
+                 2 B_D(e)\operatorname{Exp}(1).
+\]
+Indeed $S_1/S_2$ is uniform on $[0,1]$.
+The peak of $|D|$ selected this way can be much
+smaller than its global peak. If $D(e)=0$ one
+should not interpret an infinite delay on this clock
+as failure of continued training. For instance a
+nonzero transverse derivative can give delays of
+order $(\log L)/L$ in $v$ by \cite{delayed}.
+The envelope and spacing conclusions there also
+suffice for Theorem~\ref{th:transfer}. A nonzero
+fixed $D$ always gives a further constant gain
+on the bounded $v$ scale by part 3.

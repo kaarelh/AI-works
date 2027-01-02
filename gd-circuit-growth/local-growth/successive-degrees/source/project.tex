@@ -1,0 +1,156 @@
+\section{Projecting off several degrees in the presence of noise}
+\label{sec:project}
+
+We now study growth from the hit to a constant
+gain. The outside bits of the growing and old
+rows will be replaced by independent normals.
+The comparison only involves one or two features
+at a time. Extend $P$ to remove the odd
+Walsh--Hermite degrees below $k$. The normalized
+Gaussian polynomial basis uses total degree.
+Use the notation
+\[
+ \Phi(u,v)=P\phi(u^\top X_I+v^\top G),
+\]\[
+       B(u,s;u',s';h)=\ip{\Phi(u,v)}{\Phi(u',v')},
+ \quad s=|v|^2,\ s'=|v'|^2,\ h=v^\top v'.
+\]
+Here $G$ is the vector of outside standard
+normals. In this section $B$ is a scalar
+pairing, distinct from the low normalization.
+
+\subsection{A noise comparison for projected products}
+
+Suppose the two weights have bounded norm and
+all their outside coordinates have magnitude
+at most $\mu\le1$. Replacing the outside signs
+by Gaussians changes the projected pairings
+and their physical derivatives of total order
+at most two, in arbitrary unit directions, by
+$O_k(\mu^{3/2})$. The exponent can be taken
+arbitrarily close to two. Here is an argument
+which avoids estimating the individual
+degree-$j$ coefficient arrays in dimension $d$.
+
+Take two copies of each input with correlation
+$t$ in each position, independently across
+positions. For signs use the joint uniform-margin
+law with that correlation, and for normals the
+joint normal law. Let $C(t)$ be the expectation
+of the product of the two unprojected features
+on these copies, or of their indicated derivatives.
+For $|t|\le1$ the noise identity gives
+\[
+             C(t)=\sum_{j\ge0} c_j t^j ,
+\]
+where $c_j$ is the pairing on total degree $j$.
+This follows on each basis monomial by independence
+and the Hermite covariance identity, then by
+second-norm approximation. These coefficients
+are absolutely summable with uniform bound by
+Cauchy--Schwarz and bounded moments. In particular
+the series remainder after degree $q$ is
+$O(|t|^{q+1})$ for fixed $q$.
+
+For each $t$ the two-copy expectations before
+and after replacement differ by $O(\mu^2)$.
+Indeed replace one outside pair at a time.
+Its mixed moments through degree three agree,
+including for $t=1$. If $b_j$ is the sum of
+the two absolute outside entries and $e_j$
+the sum of the absolute entries of the at most
+two derivative directions at position $j$, the
+fourth-order Taylor cost is at most
+\[
+         C(b_j^4+e_j b_j^3+e_j^2 b_j^2).
+\]
+The bound follows from bounded smooth derivatives,
+the at most two extra linear forms in the test
+and bounded moments of all remaining forms.
+The sum is $O(\mu^2)$ uniformly.
+At $q+1$ distinct equally spaced points between
+zero and $\mu^{2/(q+1)}$, polynomial interpolation
+now gives an error
+$O_q(\mu^{2-2j/(q+1)})$ in coefficient $j$,
+by scaling the interpolation variable to $[0,1]$.
+Take $q+1\ge4k$ and subtract the terms below $k$
+from the value at one. This proves the assertion.
+The old center on the bits has identical gradient
+and Hessian under both laws, since the only outside
+terms in those tests use either one coordinate or
+a second moment, with projected first derivatives
+pairing on the matching outside bit or first
+Hermite polynomial.
+
+For tests on the fixed residual $A$ on $I$, the
+projector can be removed. Expand in $u$ at zero.
+The terms below $k$ vanish under both laws, by
+the support and degrees in $A$. The same replacement
+estimate without the two-copy argument on the
+integral remainder gives error $O(\mu^2 |u|^k)$
+and $O(\mu^2 |u|^{k-1})$ for its gradient on
+$|u|\le1$. In the Gaussian model the test equals
+\begin{equation}
+             |\E\phi^{(k)}(\sqrt{s}\,G_1)|\,Q(u)
+                                +O(|u|^{k+1})
+                                                       \label{eq:target}
+\end{equation}
+near $s=1$, with one less power in its internal
+derivative, and the same order in variance
+derivatives. This is ordinary Taylor expansion
+on the fixed bit set.
+
+\subsection{Pairing and covariance derivatives}
+
+For $|u|\le p$, $|u'|\le p'$ and $|h|\le C pp'$
+with bounded $p,p'$, we have on bounded variance
+sets
+\begin{equation}
+ \begin{split}
+ |B|+|\partial_s B|+|\partial_{s'}B|&\lesssim p^k(p')^k,\\
+ |\partial_u B|&\lesssim p^{k-1}(p')^k,\qquad
+ |\partial_h B|\lesssim p^{k-1}(p')^{k-1}.
+ \end{split}                                           \label{eq:pair}
+\end{equation}
+These estimates, and the corresponding differentiated
+versions in variance, follow from the expansion
+in $h$ through degree $k-1$. To see precisely
+what survives projection, write
+$T_j(u,s)=\E_{G_1}\phi^{(j)}(u^\top X_I+\sqrt{s}\,G_1)$.
+The coefficient at order $j<k$ after projection
+is
+\[
+  \frac{1}{j!}\ip{P_{\ge k-j} T_j(u,s)}
+                       {P_{\ge k-j}T_j(u',s')},
+\]
+where the displayed $P_{\ge l}$ keeps bit degrees
+at least $l$. Indeed Gaussian differentiation
+at covariance zero gives the unprojected coefficient,
+and Gaussian integration by parts gives exactly the
+subtracted low terms in the Hermite basis. Explicitly
+the coefficient for a normalized outside Hermite
+multi-index $\xi$ of degree $j$ is
+$v^\xi T_j/\sqrt{\xi!}$, so summing over $\xi$
+gives the factor $h^j/j!$. Bit projection removes
+the indicated low part. By Taylor expansion in the
+internal weights each factor is bounded by
+$C p^{k-j}$ or $C(p')^{k-j}$, respectively. The
+remainder costs $O(|h|^k)$ and its covariance
+derivative $O(|h|^{k-1})$, also with the
+corresponding bit and variance derivative bounds.
+Indeed all the needed derivatives are bounded
+by Gaussian differentiation, each variance
+derivative giving half a second derivative.
+These formulas extend continuously to the covariance
+boundary by approximation from the interior.
+This proves \eqref{eq:pair}. In particular for
+one bounded old feature in place of the second
+argument use $p'$ a fixed constant. Its change
+from a point with no outside weights costs at most
+\begin{equation}
+           C p^{k-j}(D_o+|h|/p),\qquad j=0,1,       \label{eq:change}
+\end{equation}
+in the value and internal derivative of the fresh
+test, respectively, where $D_o$ denotes the size
+of the old parameter change. Compare first at
+zero covariance and then vary $h$.

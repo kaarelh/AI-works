@@ -1,0 +1,205 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How close to optimal is the next feature discovery?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{How close to optimal is the next feature discovery?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\low}{\Pi}
+\newcommand{\hi}{P}
+\newcommand{\emp}{\mathbb E_n}
+\newcommand{\dist}{\operatorname{dist}}
+\begin{abstract}
+A wide neural network can spend a long time
+between two feature discoveries. Its many small
+weight changes during that time can dominate
+the Euclidean distance traveled. We compare
+gradient descent with the best change from
+the preceding fit, including this waiting
+period, using a family of norms that put more
+weight on the neurons that move farthest.
+At the scale for learning degree $k$, a budget
+$s$ in any of these norms gives an optimal
+squared error decrease with leading term
+$\kappa\lambda^2s^{2k}$, on both the training
+and test distributions. Here $\lambda$ is the
+largest degree-$k$ directional correlation of
+the residual. In a sequence of isolated discoveries,
+training achieves the fraction $Q(e)^2/\lambda^2$
+to leading order, with $e$ its actual arrival
+direction. This can be one or arbitrarily small.
+We identify both endpoints of the range of norms
+for this comparison.
+\end{abstract}
+
+\section{Comparing a whole phase with one local change}
+
+When a wide network learns several features in
+succession, how well does it choose the next one?
+A first test asks whether a gain is possible at
+all. Another compares the gain with the best one
+at the distance training actually moves. We take
+the starting point of that comparison to be the
+end of the previous fit. Thus it includes any
+waiting time before the next neuron starts growing
+quickly.
+
+There is a difficulty even if one sees just one
+new feature in the predictor. The other neurons
+can move very far in total Euclidean distance
+during the wait. At a small Euclidean distance
+from the previous fit, the training trajectory
+may have used almost its entire budget without
+discovering anything \cite{tangent}. A comparison
+starting late in the growth of the winning neuron
+avoids the difficulty \cite{distance}. Here we
+keep the entire phase and study how the conclusion
+depends on the norm used across neurons.
+
+For a one-hidden-layer network with parameters
+$\theta=((w_i,a_i))_{i=1}^m$, write
+\[
+  F_\theta(X)=\sum_i a_i\phi(w_i^\top X),
+  \qquad\phi=\tanh,\qquad
+  D_p(\theta,\theta')=
+  \left(\sum_i (|w_i-w_i'|^2+
+                  |a_i-a_i'|^2)^{p/2}\right)^{1/p}.
+\]
+Use Euclidean norms within rows and the usual
+maximum convention at $p=\infty$. These distances
+measure net movement from a specified network,
+not path length. The training algorithm uses
+ordinary simultaneous gradient descent in the
+displayed parameters, regardless of $p$.
+
+\paragraph{Model.}
+The input $X$ has $d$ independent uniform signs,
+the response $Y$ is bounded by a fixed constant,
+and $f(X)=\E[Y\mid X]$. Test loss is mean squared
+error. Training loss is the corresponding average
+on a single independent sample of $n$ iid pairs.
+Independent initial weights satisfy $w_i^0\sim
+N(0,I_d/d)$ and $a_i^0\sim N(0,1/m)$.
+Fix odd $k\ge3$ and use
+\[
+  \mu=k-1+\alpha,\quad 0<\alpha\le0.01,\quad
+  m=\lceil d^\mu\rceil,\qquad
+   d^{k+\epsilon}\le n\le d^{O(1)}
+\]
+for fixed $\epsilon>0$. Update all weights on
+half the training loss with common step
+$0<\eta\le d^{-200k}$, $\eta^{-1}\le d^{O(1)}$.
+One unit of time means $1/\eta$ updates.
+
+\paragraph{The test at a fit.}
+Let $\low$ be projection onto the odd Walsh
+levels below $k$ on the cube. Use $\hi=I-\low$.
+Write $\Psi(\Omega_*)$ for the contribution
+of the neurons that have already fitted features,
+at their limiting or reference parameters on
+the cube. There may be none. The reference
+prediction, residual and polynomial are
+\begin{align*}
+ F_*&=\low f+\hi\Psi(\Omega_*),\qquad A=f-F_*,\\
+ Q(y)&=\E[A(X)(y^\top X)^k]/k!,\qquad
+                  \lambda=\max_{|y|=1}|Q(y)|.
+\end{align*}
+Equivalently the coefficients of $Q$ on distinct
+$k$-sets are the remaining Walsh coefficients.
+Even terms in $A$ do not matter. With $G$ standard
+normal put $c_k=\E\phi^{(k)}(G)$, with its sign,
+$\sigma^2$ the squared error of approximating
+$\phi(G)$ by polynomials of degree below $k$,
+and $\kappa=c_k^2/\sigma^2$.
+For a current fit $\theta$, let
+$\mathcal G_p(s;\theta)$ denote its test loss
+minus the infimal test loss over $D_p(\theta,\theta')\le s$.
+Use a hat for training losses.
+
+\input{main}
+\input{stack}
+\input{small}
+\input{tests}
+\input{value}
+\input{phase}
+\input{cutoffs}
+\input{refs}
+\end{document}

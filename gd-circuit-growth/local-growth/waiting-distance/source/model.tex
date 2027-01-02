@@ -1,0 +1,74 @@
+
+\section{Measuring the cost of a discovery}
+
+An arriving neuron can move in an excellent direction and still make poor use of the network's total movement. All the other neurons have been moving too. A natural way to assess their cost is to take an $\ell^p$ norm over the Euclidean changes of individual neurons. We ask which part of the movement would be most profitable for a local optimizer using this metric, and how much of the possible gain ordinary gradient descent achieves.
+
+At a fixed small distance, the range of favorable exponents for the next discovery in certain wide tanh networks has been determined in \cite{phase}. For the upper endpoint $p=2k$, a different comparison appears at the shrinking radius
+\[
+                 \scrit=m^{1/(2k)}/\sqrt d ,
+\]
+where $m$ is width, $d$ is input dimension and $k$ is the degree of the current signal. At this radius an optimal change moves a positive fraction of the neurons substantially in their initial Gaussian units \cite{critical}. Here we allow the distance to shrink and $p$ to vary simultaneously. We find an intermediate range in which gradient descent can achieve the full optimum at $\scrit$ even though it fails to do so both at $p=2k$ and at every smaller fixed $p$.
+
+\subsection{Training and the fitted state}
+
+Let $X$ be uniform on $\{\pm1\}^d$, $Y$ uniformly bounded and $f=\E[Y\mid X]$. Use a single training set of $n$ independent pairs. The network and independent initialization are
+\[
+ F_\theta=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+ \phi=\tanh,\qquad w_i^0=g_i/\sqrt d,\quad g_i\sim N(0,I_d),\qquad
+ a_i^0\sim N(0,1/m).
+\]
+Train by simultaneous gradient descent on half the training mean squared error, with one learning rate $\eta$. Time means steps times $\eta$. Fix odd $k\ge3$ and
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\quad 0<\alpha\le1/100,\quad
+ d^{k+\epsilon}\le n\le d^{O(1)},\quad \epsilon>0,\quad
+ 0<\eta\le d^{-200k},\qquad \eta^{-1}\le d^{O(1)} .
+\]
+Exponents in the training assumptions are fixed. No parameters are held fixed during training.
+
+We start after a completed fit with nonzero residual polynomial in the successive discovery theorems of \cite{general}, including the initial logarithmic relaxation. We assume the full hypotheses there, allowing the final arrival without a capture hypothesis as in its nonzero leaf result. The nonlinear target depends on a fixed number of bits and orthonormal diffuse sums of remaining bits. The theorem uses angular tests on each residual polynomial and tests for successful joint fitting after individual arrivals. The results below also hold at the stages of orthogonal and weakly positively correlated tanh recovery in \cite{agg,positive}. They are high probability statements for any fixed number of such comparisons. Use sufficiently long logarithmic relaxations at the fits as in \cite{critical}. Section~\ref{sec:change} gives the variant for a change of degree.
+
+Here is the notation needed from these assumptions. Write $\Pi$ for projection on the low odd Walsh levels below $k$ and $P=I-\Pi$. A bounded number of earlier neurons fit a stationary center $\Omega_d$ with positive projected Hessian, with output $\Psi(\Omega_d)$. The other neurons form the bulk. The residual degree-$k$ polynomial at this fit agrees in symmetric tensor Hilbert--Schmidt norm up to $O(d^{-c})$ with $Q(V^\top u)$:
+\[
+ \frac{(-1)^{(k-1)/2}}{k!}\E\left[
+       P(f-\Psi(\Omega_d))(X)(u^\top X)^k\right]
+                              \simeq Q(V^\top u).
+\]
+Here $V$ is an isometry into the inputs, with some columns coordinate vectors and the rest diffuse, and $Q$ is a fixed nonzero degree-$k$ homogeneous polynomial on a fixed-dimensional space. All choices can be from a fixed finite list. The first group of coordinates $x$ represents signs, each appearing to power at most one. The remaining $y$ represent diffuse sums. Use
+\[
+ D(z)=\exp(-\Delta_y/2)Q(z),\quad z=(x,y),\qquad
+ M(z)=\left(x_S\He_\beta(y)/\sqrt{\beta!}:
+                  |S|+|\beta|<k\ \text{odd}\right),
+\]
+where $x_S$ is a square-free monomial and $\He_\beta$ are probabilists' Hermite polynomials. The exponential denotes a finite sum of Laplacian powers. Let $G$ be a standard Gaussian of this fixed dimension, for \emph{both} types of weight coordinates. Then $D(G)$ is orthogonal to the orthonormal list $M(G)$. Put
+\[
+ \lambda=\max_{|z|=1}|Q(z)|,\quad
+ b=d^{k/2},\qquad \rho=\sqrt m/b,\qquad
+ X_0(G)=\kappa D(G)\nabla D(G),\qquad v_p=\|X_0(G)\|_{L^p}.
+\]
+Use the Euclidean length of the vector inside $L^p$. With $G_1$ a one-dimensional standard normal,
+\[
+ c_k=|\E\phi^{(k)}(G_1)|,\qquad
+ \sigma^2=\min_{\deg g<k}\E(\phi(G_1)-g(G_1))^2,\qquad
+ \kappa=c_k^2/\sigma^2 .
+\]
+All these constants are positive. The velocity $X_0(G)$ describes a typical neuron in scaled input coordinates per unit of physical time divided by $d^{k-1}$.
+
+\subsection{Distance, waiting time and gain}
+
+Take a deterministic sequence $2\le p=p_d\le2k$. Write
+\[
+ D_p(\theta,\theta')=
+ \left(\sum_i(|w_i'-w_i|^2+|a_i'-a_i|^2)^{p/2}\right)^{1/p},
+ \qquad h=m^{1/p-1/(2k)} .
+\]
+We compare at $s=R\scrit$ where $s=o(1)$ and $R^{-1}\le d^{o(1)}$. Thus $R$ may be a positive constant, tend slowly to zero, or grow. Put
+\[
+            a=R/h,\qquad \power=a+R^{2k}.
+\]
+The scalar $a$ is the root mean $p$th power allowable displacement of a hidden row in units multiplied by $\sqrt d$. Define $\mathcal O$ as the best drop in mean squared error in the ball $D_p\le s$ divided by $\kappa\rho^2$. Write $\mathcal B$ for the actual drop at first exit from the open ball under continued gradient descent, in the same units. Either training or test errors can be used, with the same formulas. Use linear interpolation, or take the first discrete crossing.
+
+Let $e$ be the next selected unit arrival direction and $W$ the time from the completed fit to the next record, divided by $d^{k-1}$. A record is the first bulk signal crossing of the large logarithmic threshold in scaled weights specified in the cited discovery theorem. Its physical signal length is $(\log d)^{O(1)}/\sqrt d$. Write $N=\log d$. With probability tending to one
+\[
+                 N^{-C}\le W\le C N^{1-k}
+\]
+for some sufficiently large fixed $C$, and the record threshold can be taken large enough that its remaining growth time in the same units is $o(W)$. Thus $W$ counts the wait for a winner. It can be much shorter at some stages than at others. All comparisons are on simultaneous high probability events for the actual stage reached, without conditioning on a specified rare history.

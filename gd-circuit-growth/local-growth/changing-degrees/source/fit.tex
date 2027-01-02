@@ -1,0 +1,207 @@
+\section{Fitted dynamics through the change of scale}
+\label{sec:fit}
+
+Stack $H,L_0$ as rows over the retained list.
+In this section primes on maps of parameters
+denote differentials. Put
+\[
+ \Psi_V=b(\Psi(\old+V/b)-\Psi(\old)),\quad
+ T(V)=P_n\Psi_V,\quad C(V)=\mathsf B^{-1}\pi_n\Psi_V,
+ \quad J=\mathsf B^{-1}\Gamma^{-1}\mathsf B^{-1}.
+\]
+In the scaled readouts $U$, old displacement
+$V$ and low multiplier $p$ use the instantaneous
+fit
+\begin{align}
+ \mathcal B_0&=H^\top U+T(V)-bP_nY_0,\notag\\
+ H\mathcal B_0+L_0p&=0,\qquad
+ T'(V)^*\mathcal B_0+C'(V)^*p=0,\notag\\
+ L_0^\top U+C(V)-Jp&=b\mathsf B^{-1}\pi_nY_0 .
+                                                    \label{eq:fit}
+\end{align}
+Use empirical inner products on functions.
+For the reduced path set
+\[
+ G(Z)=-\ip{H(Z)}{\mathcal B_0}_n-L_0(Z)^\top p,
+       \qquad \frac{\dif Z_i}{\dif\tau}=U_i\nabla G(Z_i)
+\]
+holding the fit fixed in the test derivative.
+Continue this path from the first interval,
+retaining its inputs at the change of scale.
+This is an auxiliary path. Gradient descent
+continues with all its weights unaltered.
+
+We verify the estimates of \cite[justification
+of the empirical estimates]{success} for
+this fit. The frame and mixed derivative
+bounds there depend on the width and the
+projection cutoff, both determined by $k$.
+In particular the high Gram error from
+$\sigma^2 I$, first scaled derivative stack
+and low-coefficient sampling stack are
+$O(d^{-0.48})$ up to logs. The normalized
+low Gram is $I+o(1)$. In the physical
+$d^{-0.44}$ tube about the span of $I$ and
+the two initial winning rows, a bounded
+neuron and its first two physical derivatives
+pair with the retained high stack at cost
+$O(d^{-0.44})$, with individual bounds
+$O(d^{-0.88})$ through order one. Use the
+tube after removing the corresponding
+winners, and the appropriate smaller span
+before then. These statements use logarithmic
+scaled displacements with $o(1)$ displacements
+on typical rows as in \eqref{eq:cor}.
+The weighted low derivative bound there uses
+$1+|z^0|^l$ now: the fixed moments are bounded
+and the exceptional part has Gaussian tail
+against any logarithmic powers. No exponent
+in the frame normalization changes.
+
+\paragraph{Size of the fit.}
+The reference old projected gradient before
+scaling, zero in population, has sample error
+$\pl\sqrt{d^{k-2}/n}$ by the fixed-center
+estimates of \cite{success} (the raw derivative
+vector costs $\pl\sqrt{d/n}$). Its scaled
+size is $O(\sqrt m\,d^{-c})$. The positive
+projected Hessian changes by $o(1)$ on
+shrinking balls, using the sample pairing
+bounds and the small output of the fitted
+bulk. The mixed blocks have bounds
+$O(d^{-0.44})$ and $O(M^{-1/2})$ as above.
+The readout and old blocks together have
+uniformly positive Hessian, and eliminating
+them leaves a uniformly invertible low
+Schur complement because $L_0^\top L_0=I+o(1)$
+and $J$ is positive. Solving first in the
+readouts and multiplier and then by positive
+old curvature gives a fit with
+\[
+  |U|+|p|\pl \sqrt m,\qquad
+  |V|\le\sqrt m\,d^{-c},\qquad |V|/b\le d^{-0.96}.
+\]
+Indeed at $V=0$ use Lemma~\ref{lem:response}
+and the fixed moment bounds, and the old
+scaled forcing is at most logarithmic factors
+times
+\[
+    b\sqrt{d^{k-2}/n}
+        +d^{-0.44}|U|+M^{-1/2}|p| .
+\]
+Here $\sqrt m/b\le C d^{-(3-\alpha)/2}$.
+The bounds close strictly on the old neighborhood
+and justify the curvature estimate.
+
+\paragraph{Comparison of each retained row.}
+Subtract $p_\tau=c_l\sqrt m\,\xi$ from the
+multiplier, extending $\xi$ by zero off $I$.
+By the normalized low feature approximation
+of \cite[shifting the fitted variable]{first},
+$L_0(Z)^\top p_\tau$ equals
+$c_l\mathfrak m(Z_I)^\top\xi$ to inverse powers
+on the logarithmic neighborhoods through two
+scaled derivatives. Together with
+Lemma~\ref{lem:response} this gives the test
+$c_lU_0$. At the independent trajectories
+the trial fit $(c_l U_0/\sigma^2,0,p_\tau)$,
+using the row evaluations in the first entry,
+has residual $\sqrt m\,d^{-c}$ or smaller
+in all three equations. For the low equation
+use the full mixed moment zero from
+\eqref{eq:cor}. The centering calculation of
+\cite{first} costs $\pl\sqrt{m/d}$ in mean
+and $\pl\sqrt{m/M}$ around the mean; it uses
+only fixed polynomial growth on typical rows,
+the unchanged Gaussian outside coordinates
+and the full mixed moment. The right side is
+handled by Lemma~\ref{lem:response}. The
+other two equations use the high frame and
+old forcing bounds just proved.
+
+For clarity, here are the continuation and
+omission steps justifying use along this
+piecewise path. In Frobenius norm the
+differential of the fit is bounded by
+$C h^{l-1}$ on provisional unit-accurate
+row tests (including derivatives) and the
+differential of the reduced velocity by
+$C h^{2l-2}$, with $h$ from \eqref{eq:env}.
+Differentiate \eqref{eq:fit}. The diagonal
+test contribution uses the first derivatives
+of $G$, the high derivative stack terms cost
+$\pl d^{-0.48}$ using the logarithmic bound
+on each $U_i$, and $(\delta L_0)^\top U$
+uses the weighted low derivative bound.
+The inverse just proved gives the first
+estimate. Multiplying in the velocity uses
+$|U_i|\lesssim h^l$ and second derivative
+test $O(h^{l-2})$, giving the second. For
+the mean comparison one may use the difference
+proof of \cite{first}: evaluate the equations
+at trial coefficients, using the decoupled
+row tests $c_l U_0$, and control off-diagonal
+errors in list norm by the high frame, weighted
+low stack and low centering at the independent
+paths. In detail, the change of the trial
+low sum from those paths is bounded by
+$C h^{l-1}$ times the displacement in list
+norm, by integrating the weighted derivative
+bound and differentiating $U_0$; the straight
+segment has the same typical weights and
+upper envelopes. The high residual and old
+forcing still have size $\sqrt m\,d^{-c}$.
+Thus the difference of the two velocities
+in list norm is bounded by $C h^{2l-2}$ times
+the displacement plus $\sqrt m\,d^{-c}$:
+the multiplier error uses the weighted first
+low derivative stack in this bound. It follows
+that the displacement and $|p-p_\tau|$ are
+at most $\sqrt m\,d^{-c}$ by \eqref{eq:env}.
+
+Omitting one more index perturbs the remaining
+fit and velocity at fixed positions by
+$\pl d^{-0.47}$ or less by the Gram column
+without its diagonal, the individual old
+test and the low row bound. This estimate
+and inverse-power closeness of the two reduced
+lists persist across the scale switch.
+Indeed the paths had this property before
+the switch by \cite{success}; the new fit
+is computed at the retained positions with
+the new scale. Gronwall costs only powers
+of $N$ by \eqref{eq:env}. The omitted fit can
+be tested independently on the omitted Gaussian
+start for a prescribed schedule. Its high output
+and multiplier error have bounds $\pl\sqrt m$
+and $\sqrt m\,d^{-c}$ respectively. As in
+\cite{success}, the initial held-out tests
+through the needed fixed orders cost $\pl/b_k$
+and $\pl/\sqrt m$ per unit of these norms.
+Thus both are inverse-power small, since
+$\sqrt m/b_k\le C d^{-0.495}$. Taylor extension
+through logarithmic scaled displacements uses
+the unchanged feature bounds. Restoring the
+row contributes $\sigma^2 U_i$ up to an inverse
+power, and has positive-order scaled derivative
+cost $\pl d^{-1/2}$. Absorb the diagonal in
+the coefficient equation, including at initial
+time. This proves
+\[
+ U_i=c_lU_0(z_i)/\sigma^2+O(d^{-c}),\qquad
+          \nabla G(Z_i)=c_l\nabla U_0(z_i)+O(d^{-c}),
+\]
+with the analogous second test and gradient
+extended by zeros. Row-wise Gronwall improves
+the position errors to inverse powers, closing
+the provisional bounds. For a removed row the
+test has no self term. As in the cited proof,
+the omission estimates use the reduced list's
+own stopping bounds, and a polynomial mesh of
+times and a union over prescribed winning indices
+before selecting any of them. All intervals
+have polynomial length and all Lipschitz losses
+are polynomial, including for a list with an
+additional omission. These arguments therefore
+apply on the same sample and to the same
+candidate positions through the switch.

@@ -1,0 +1,226 @@
+\section{The leading gain and its location}\label{sec:small}
+
+Assume now that $\Omega_0$ is stationary for
+$\tfrac12\|P f-P\Psi(\Omega)\|_2^2$, with Hessian
+bounded below by a fixed positive multiple of
+the identity. This condition is empty if $q=0$.
+For odd $l\ge k$ write
+\[
+ p_l(y)=\sum_{|S|=l}\left(\prod_{j\in S}y_j\right)\chi_S,\qquad
+ Q_l(y)=\ip{A}{p_l(y)},\qquad
+            \lambda_l=\max_{|y|=1}|Q_l(y)|.
+\]
+With $G_1$ standard normal put
+\[
+ c_l=\E\phi^{(l)}(G_1),\qquad
+ \sigma^2=\E\phi(G_1)^2-\sum_{j<k} c_j^2/j!.
+\]
+Here $c_l$ is signed and nonzero at odd $l$, and
+$\sigma^2>0$. These facts follow, for example, from
+the Hermite expansion and sine integral of $\tanh$
+in \cite{row}. In particular the denominator below
+is determined by the degrees removed, even if
+the first signal is at a higher degree.
+
+\begin{theorem}[Power and concentration]\label{th:leading}
+For sufficiently small $s>0$,
+\begin{equation}
+       \GG(s)=\frac{c_k^2}{\sigma^2}
+                      \lambda_k^2 s^{2k}+O(s^{2k+1}).
+                                                     \label{eq:leading}
+\end{equation}
+More generally for fixed odd $l\ge k$ with
+$\Pi_j A=0$ at each $j<l$, replace $c_k,\lambda_k$
+by $c_l,\lambda_l$ and the two exponents by $2l,2l+1$.
+The error constants are uniform under the fixed
+bounds and Hessian gap. One fresh neuron with its
+input movement along a maximizer of $|Q_l|$ suffices
+for this leading gain.
+
+Suppose $\lambda_l$ is bounded below by a positive
+constant. For $s\downarrow0$ any moves attaining
+this gain up to $o(s^{2l})$ must have one fresh
+row with $|u_{q+i}|/s\to1$ and
+$|Q_l(u_{q+i}/|u_{q+i}|)|=\lambda_l+o(1)$.
+The analogous conclusion holds for the actual
+network under the prediction hypothesis in
+Theorem~\ref{th:value} when its inverse-power
+errors are $o(s^{2l})$. In particular it holds in
+the iterated limit $d\to\infty$ then $s\downarrow0$.
+\end{theorem}
+
+\begin{proof}
+First we check curvature in the additional Gaussian
+coordinates. They give orthogonal Hessian blocks,
+one for each coordinate, with no mixed terms
+to the old parameters by reflection symmetry at
+zero Gaussian weights. Each block is the one for
+a single new independent sign coordinate initially
+unused by the learned neurons. Indeed all tests use
+at most two copies of the new coordinate, and
+the first-derivative columns use only its first
+degree. For uniform positivity choose an existing
+input coordinate on which the learned weights
+together have length $O(d^{-1/2})$, possible by
+the norm bound. Set its column to zero. Its block
+in the original Hessian changes by $O(d^{-1/2})$
+by dimension-free third derivative bounds, and
+now equals the block of the additional Gaussian
+at this slightly modified point. In the residual
+term with two derivatives this uses $X_j^2=1$.
+For the first-derivative Gram term the weighted
+neurons are independent of this sign after the
+modification. Returning to the original point costs
+$O(d^{-1/2})$ again. The derivative bounds used
+here follow by bounded derivatives of $\phi$,
+contraction of orthogonal projection and bounded
+sixth moments of unit linear forms under the
+joint input law. They hold independently of $h$.
+The enlarged fit remains stationary as well.
+
+Write $D_o$ for the norm of the old parameter change
+in \eqref{eq:cost} and $T$ for its change in high
+output. For small $s$, uniform curvature therefore
+gives $\|A-T\|_2^2\ge\|A\|_2^2+c D_o^2$.
+Suppress the index offset $q$ on fresh rows and set
+\[
+    U_i=P\phi(u_i^\top X+v_i^\top G),\qquad
+    U_i^0=P\phi(G_i),\qquad
+                  F_b=\sum_i b_i U_i .
+\]
+The $U_i^0$ are orthogonal with norm $\sigma$,
+and $\sum_i\|U_i-U_i^0\|_2^2\le s^2$ by Lipschitz
+continuity. Consequently
+\[
+     \|F_b\|_2^2=\sigma^2|b|^2+O(s)|b|^2 .
+\]
+All tangent columns of the old output are
+orthogonal to each $U_i^0$. They have Gaussian
+degree at most one, and $U_i^0$ has Gaussian
+degree at least $k$. Taylor expansion thus gives
+\[
+           |\ip{T}{F_b}|\le C(D_o^2+sD_o)|b|.
+\]
+Absorb the quadratic cost in $D_o$ and use the
+elementary product inequality on $s D_o |b|$.
+
+Under the hypothesis at level $l$, expansion in
+$u_i$ gives
+\[
+       \ip{A}{U_i}=c_l Q_l(u_i)+O(s)|u_i|^l .
+\]
+Indeed terms below order $l$ and terms of order $l$
+with repeated indices pair to zero. The coefficient
+at order $l$ uses $\E\phi^{(l)}(|v_i|G_1)$, within
+$O(s)$ of $c_l$. The remainder uses bounded
+moments of linear forms. Hence
+\begin{align}
+ \|A\|_2^2-\|A-T-F_b\|_2^2
+   &\le 2\sum_i b_i\ip{A}{U_i}
+                             -(\sigma^2-C s)|b|^2\notag\\
+   &\le\frac{1}{\sigma^2-C s}\sum_i
+                    \big(|c_l Q_l(u_i)|+C s|u_i|^l\big)^2 .
+                                                      \label{eq:sharp}
+\end{align}
+Now $\sum_i|u_i|^{2l}\le s^{2l}$. For the lower
+bound choose one fresh row,
+$u=t y,\ v=e_1$ with $y$ maximizing $|Q_l|$,
+$t=s(1-C' s^{2l-2})$, and
+$b=c_l t^l Q_l(y)/\sigma^2$. For fixed sufficiently
+large $C'$ this is feasible, and substitution
+gives the asserted value to the required order.
+
+When $\lambda_l$ stays bounded below, matching
+the upper bound forces $\sum_i |u_i|^{2l}/s^{2l}\to1$.
+Since this ratio is at most
+$\max_i(|u_i|/s)^{2l-2}$, one row spends almost the
+whole budget in signal coordinates. The same
+bound \eqref{eq:sharp} then forces the claimed
+alignment in value. In the proof of
+Theorem~\ref{th:value} below, an actual competitor
+is mapped to such a comparison with inverse-power
+errors in cost and loss. The $u_i$ of a fresh
+row in that mapping is its actual displacement
+from $g_i$ projected onto a subspace. Thus length
+$s(1-o(1))$ of that projection implies the same
+length and direction up to $o(1)$ in relative
+norm for the actual move, since the total budget
+is $s$ and $|z_i-g_i|=o(s)$. The polynomials $Q_l$
+are uniformly Lipschitz on the unit ball by
+Cauchy--Schwarz applied to the distinct-index
+part of the product tensor. This proves the
+last claim.
+\end{proof}
+
+\subsection{Which residuals allow a constant gain?}
+
+The small-radius coefficient and the gain at
+a fixed radius give different tests.
+
+\begin{corollary}\label{cor:all}
+For each sufficiently small fixed $s>0$, along
+any sequence of states as above,
+\[
+ \GG(s)\longrightarrow0
+ \quad\Longleftrightarrow\quad
+   \lambda_l\longrightarrow0
+           \quad\text{for every fixed odd }l\ge k .
+\]
+Equivalently a gain bounded below by a positive
+constant is possible precisely when the maximum
+of some fixed finite list of the $\lambda_l$
+stays bounded below.
+\end{corollary}
+\begin{proof}
+We use the following consequence of vanishing
+$\lambda_l$. If they tend to zero at all levels
+up to a fixed $j$, then
+$\E A(y^\top X)^j\to0$ uniformly on the unit ball.
+Expand the power by the partitions of its $j$
+positions into equal-index blocks. Fix the indices
+in even-sized blocks of size $b\ge2$ and eventually
+sum their absolute weights by $\sum_i|y_i|^b\le1$.
+Each odd block of size $b$ uses the vector of
+entries $y_i^b$ with these fixed indices excluded,
+of length at most one. Distinctness among the odd
+blocks gives just a multilinear test against the
+Walsh coefficients on their level, up to a fixed
+factor. Its size is controlled by the corresponding
+$\lambda_l$ by polarization. All lower or even
+tests vanish exactly. This proves the assertion.
+
+If every fixed $\lambda_l\to0$, it follows that
+$\ip{A}{P\phi(u^\top X+v^\top G)}\to0$ uniformly
+on bounded vectors. Indeed each fixed power has
+vanishing test by the preceding argument, integrating
+out the independent Gaussian. For any sequence
+of such vectors the finite signed measures on
+the real line obtained by weighting the laws of
+these linear forms by $A$ are tight with uniformly
+bounded exponential moments of every fixed order
+in total variation, by Cauchy--Schwarz and bounded
+subgaussian parameters. Every weak subsequential
+limit is zero by its vanishing moments, for instance
+by expanding the Fourier transform. This proves
+the claim for the bounded continuous function $\phi$.
+
+There are only boundedly many fresh rows with
+$|u_i|$ above any fixed $\epsilon>0$. For the rest
+use $|\ip{A}{U_i}|\le C|u_i|^k$ by Taylor expansion.
+Thus $\sum_i|\ip{A}{U_i}|^2\to0$, first taking
+$d$ large then sending $\epsilon$ to zero.
+The first inequality of \eqref{eq:sharp} suffices.
+
+Conversely if one $\lambda_l$ fails to vanish,
+pass to a subsequence with all levels up to $l$
+converging and use the first level there with
+positive limit, relabeling it $l$. The one-row
+construction in Theorem~\ref{th:leading} with a
+sufficiently small fixed radius at most $s$ gives
+positive gain along that subsequence. Lower powers
+and repeated indices in its Taylor test cost only
+$o(1)$ by the first paragraph. This proves the
+equivalence. Apply the same argument to subsequences
+and use diagonal selection to obtain the statement
+about a uniform lower bound.
+\end{proof}

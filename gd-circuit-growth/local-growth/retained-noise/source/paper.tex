@@ -1,0 +1,146 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A learned feature that keeps its Gaussian noise},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\ang}{\nabla_{\!\sph}}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{A learned feature that keeps its Gaussian noise}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\He}{\mathrm{He}}
+\newcommand{\J}{\mathcal J}
+\begin{abstract}
+A neuron starts with most of its input weight in
+a random direction independent of the target.
+Will it discard this dependence while fitting the
+target? For the projected squared loss in the first
+cubic discovery of a tanh network, we construct a
+bounded smooth function of one Gaussian signal for
+which the neuron keeps almost all its independent
+Gaussian input weight. Starting from the prescribed
+small positive signal and readout, gradient flow
+converges to a strict local minimum in the three
+parameters. The minimum persists under perturbations
+of the target. The example distinguishes different
+capture assumptions used to analyze successive
+discoveries. It concerns the limiting fitting dynamics
+with one available noise direction.
+\end{abstract}
+
+\section{The fitting problem}
+
+Consider a teacher depending on a normalized sum of
+many independent signs. In a limiting description one
+can represent the signal as a standard Gaussian $G$.
+A random initial neuron also has a large component
+in a direction independent of this signal, represented
+by another independent standard Gaussian $Z$. As a
+small correlation with the signal grows, both input
+weights and the readout change. We study the resulting
+three-parameter fitting problem when the linear part
+has already been fitted by the rest of the network.
+
+Let $\phi=\tanh$, and let $P$ project off the linear
+functions of $G,Z$. We use only odd labels and
+outputs under joint negation. Let $H_j=\He_j/\sqrt{j!}$
+denote normalized probabilists' Hermite polynomials.
+For an odd bounded label $f(G)$ with $\langle f,G\rangle=0$
+write
+\[
+ \begin{aligned}
+ \J(a,u,r)&=\tfrac12\|f(G)-aP\phi(uG+rZ)\|_2^2\\
+           &=\tfrac12\|f\|_2^2-aM(u,r)+\tfrac12 a^2 K(s),
+       \qquad s=\sqrt{u^2+r^2},\\
+ M(u,r)&=\E f(G)\phi(uG+rZ),\qquad
+        K(s)=\E\phi(sZ)^2-(\E Z\phi(sZ))^2.
+ \end{aligned}
+\]
+The last expression is the projected gate norm
+by rotational symmetry. We use ordinary negative
+gradient flow of $\J$ in $(a,u,r)$. For $u=x_0>0$
+small and $r=1$, the leading optimal readout is
+\begin{equation}\label{eq:start}
+             a=x_0^3
+       \frac{\langle f,H_3\rangle\,\E\phi'''(Z)}
+                     {\sqrt{3!}\,K(1)} .
+\end{equation}
+Indeed this is the first term of $M(x_0,1)/K(s)$
+by Taylor expansion. This is also the cubic entrance
+used for fitting a new neuron after its early growth.
+In this paper a \emph{mixed fit} means $a,u,r$ all
+nonzero.
+
+\begin{theorem}\label{th:main}
+For every sufficiently small $\rho>0$ there is an
+odd finite linear combination $f_\rho$ of sines
+with $|f_\rho|\le1$, $\langle f_\rho,G\rangle=0$
+and $\langle f_\rho,H_3\rangle\ne0$, having the
+following property. For all sufficiently small
+$x_0>0$ the trajectory starting at $u=x_0,r=1$
+with \eqref{eq:start} converges to the same mixed
+fit with positive definite Hessian,
+\[
+       u_*=\rho(1+O(\rho^2)),\qquad
+       r_*=1+O(\rho^2),\qquad
+       a_*=\Theta(\rho^{19})>0 .
+\]
+The drop in half squared loss relative to the
+zero predictor is $\Theta(\rho^{38})$. At every
+fixed sufficiently small $\rho$ the mixed capture
+and positive Hessian persist for all sufficiently
+small $L^2$ perturbations among odd labels orthogonal
+to $G$.
+\end{theorem}
+
+In particular a finite stable fit can depend on
+noise even when the teacher is a bounded function
+of a single signal. This result concerns an available
+Gaussian noise direction, with no additional input
+bits. When even one sign coordinate is available to
+the fit, a heat inequality excludes strict local
+minima with nonzero Gaussian noise weights
+\cite{heat}. With more independent Gaussian noise
+directions the noise weight can rotate without cost.
+The conclusion about a positive definite Hessian
+uses precisely the three parameters above.
+
+\input{design}
+\input{flow}
+\input{scope}
+\appendix
+\input{bounds}
+
+\small
+\begin{thebibliography}{9}
+\bibitem{heat} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../capture-minima/paper.pdf}{\emph{Why a fitted neuron
+discards independent Gaussian noise}}.
+\bibitem{succ} Same authors,
+\href{../successive-degrees/paper.pdf}{\emph{Successive
+discoveries at every odd degree in a wide tanh network}}.
+\end{thebibliography}
+\end{document}

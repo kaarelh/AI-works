@@ -1,0 +1,430 @@
+\section{The comparison for all other starts}\label{sec:frame}
+
+To finish Condition 4 we must rule out a trajectory
+combining many rules and growing over several
+successive time intervals. The number of rules and
+the ratios between their strengths can be arbitrarily
+large. Our argument uses a single energy that includes
+the contributions of rules already removed.
+We give the argument in detail. Merely bounding the
+largest cubic value at each time could charge a full
+radial growth budget for each new group of rules.
+
+Keep $w=\log v$, $\nu_i=\lambda_i\sqrt v\,\one_{v<T_i}$
+and put
+\[
+          d_i=\min(v\lambda_i^2,1),\qquad d_i'=\nu_i^2
+\]
+away from switches. Take any start $|y_0|\le1$
+outside the signed neighborhoods in
+Section~\ref{sec:mix}. In particular
+$\max_i|e_i^\top y_0|\le1-\epsilon_0$ with fixed
+$\epsilon_0>0$ by \eqref{eq:bounds}. Set
+\[
+ h=\delta^{2/3},\qquad D=\{i:s_i(y_0)\ge h\},
+                  \qquad N=|D|\le 2/h^2 .
+\]
+The directions on $D$ are close to orthonormal
+by their Gram bound. The other directions have
+small individual projections but their combined
+effect need not be small.
+
+\subsection{A positive comparison system}
+
+Consider coordinates $x=(u,z)$ with one scalar
+$u_i$ for each $i\in D$ and a copy $z$ of the original
+input space. Take vectors $p_i$ and weights
+$\alpha_i$ given by
+\[
+ (p_i,\alpha_i)=
+  \begin{cases}
+  (\text{unit coordinate on }u_i,1),&i\in D,\\
+  ((0,\tilde b_i/\delta),\delta^3),&i\notin D.
+  \end{cases}
+\]
+Thus
+\[
+           \sum_i\alpha_i p_i p_i^\top
+                 \preceq \diag(\Id,(1-\zeta)\Id)
+\]
+by \eqref{eq:spread}. Use the cubic
+\begin{align}
+    Q_*(x)&=\sum_i\alpha_i\nu_i(p_i^\top x)^3
+         =\sum_{i\in D}\nu_i u_i^3+
+                       \sum_{i\notin D}\nu_i(\tilde b_i^\top z)^3,
+                          \notag\\
+   x'&=W_w(x)=Q_*(x)\nabla Q_*(x)/12 .                  \label{eq:pos}
+\end{align}
+All coefficients are nonnegative. These are upper
+comparisons for the original field, with small errors
+treated at the end of this section.
+
+\begin{lemma}\label{lem:compare}
+The solutions of \eqref{eq:pos} with nonnegative
+initial entries,
+\begin{equation}\label{eq:init}
+ |x_0|\le 1+o(1),\qquad
+ \max_{i\in D}u_i(0)\le 1-\epsilon_0,\qquad
+              \max_{i\notin D}\tilde b_i^\top z(0)\le2h,
+\end{equation}
+have norm and total variation bounded uniformly in
+the instance for sufficiently small $\delta$.
+Here initial coordinates are at $v=0$, and the
+allowance $o(1)$ tends to zero with $\delta$.
+An empty maximum in these tests is taken as zero.
+\end{lemma}
+
+\begin{proof}
+Append one constant coordinate of size
+$\delta^{1/24}$ to $z$, extending each $p_i$
+by zero. This preserves \eqref{eq:init}, leaves
+all original motions unchanged, and avoids dividing
+by an arbitrarily small norm of $z$.
+The coordinates are nonnegative and nondecreasing.
+For a first bound, stop at any fixed large norm
+$R_*$ and take $\delta$ small depending on $R_*$.
+On the stopped interval
+\begin{equation}\label{eq:individual}
+             \max_{i\notin D}\tilde b_i^\top z\le 3h .
+\end{equation}
+Indeed $\int Q_*(x)\,\dd w\lesssim R_*^3$ on any
+such interval. Bound all coordinates by their end
+values and integrate the $\nu_i$, using
+Lemma~\ref{lem:tail}. Until the stated bound is reached,
+\[
+ \frac{\dd}{\dd w}(\tilde b_i^\top z)
+       \le \tfrac14 Q_*(x)(9h^2+\delta^2 B R_*^2)
+                                      \qquad(i\notin D).
+\]
+Here the off-diagonal dot products are at most
+$\delta^2$. The integral is $o(h)$, proving the bound.
+
+\paragraph{Projections onto two directions.}
+Write $R=|x|$ and $\theta=x/R=(\theta_u,\theta_z)$
+for $R>0$, with $a_i=p_i^\top\theta$.
+It suffices to consider $R\ge 1/2$ in the main
+calculation. We claim that for any unit $b\perp\theta$
+and any subset $J$,
+\begin{equation}\label{eq:trace}
+    \sum_{i\in J}\alpha_i a_i^2
+                   \left(a_i^2+(p_i^\top b)^2\right)
+       \le\sum_{i\in J}\alpha_i a_i^2+o(1)|\theta_z|^2 .
+\end{equation}
+The estimate is uniform over the stopped paths.
+For $i\in D$ it follows from $|p_i|=1$.
+Although the other $p_i$ can be very long, only
+a small total weight can have a projection of
+length appreciably above one on the plane of
+$\theta,b$.
+
+To prove this, take $\tau=\delta^{1/12}$ and a
+$\tau$-net of $O(1/\tau)$ unit directions on that
+circle. A projection of $p_i$ of length above
+$1+2\tau$ has a dot product above $1+\tau$ with
+a net point. For $i\notin D$ this requires a
+projection of $\tilde b_i$ above $(1+\tau)\delta$.
+By \eqref{eq:count} the exceptional set
+$D'$ has size $O(1/(\delta^2\tau^2))$.
+The Gram bound on this set gives
+\[
+ \sum_{i\in D'}\alpha_i\left(a_i^2+(p_i^\top b)^2\right)
+                  \lesssim \delta/\tau^2.
+\]
+By \eqref{eq:individual} each $a_i^2$ there is
+$O(h^2/\delta^2)$. Thus their contribution to
+\eqref{eq:trace} is $O(h^2/(\delta\tau^2))=o(1)$.
+This is
+$O(\delta^{1/6})=o(1)|\theta_z|^2$ by the added
+coordinate. The terms outside $D\cup D'$ have
+projection length at most $1+2\tau$, with
+$\sum_{i\notin D}\alpha_i a_i^2\le(1-\zeta)|\theta_z|^2$.
+This proves \eqref{eq:trace}.
+
+\paragraph{A quartic energy through all removals.}
+Define
+\begin{equation}\label{eq:energy}
+ E=|x|^4-\sum_i d_i\alpha_i(p_i^\top x)^4,\qquad
+                        e=E/R^4 .
+\end{equation}
+It is continuous across removals. Let $J$ be the
+currently active set and use the following quantities
+at $\theta$:
+\begin{align*}
+ A&=\sum_{i\in J}\alpha_i a_i^2,\quad B_0=1-A,\quad
+         K=\sum_{i\in J}\alpha_i\nu_i^2 a_i^4,\quad
+         M=\sum_{i\notin J}\alpha_i a_i^4,\quad e=1-K-M,\\
+ F&=\sum_{i\in J}\alpha_i\nu_i a_i^2p_i,\quad
+         q_0=Q_*(\theta)=\theta^\top F,\qquad
+         V=K-q_0^2,\qquad
+         D_0=\sum_i\alpha_i d_i a_i^3p_i .
+\end{align*}
+In particular $|F|^2\le K$ by the operator bound
+and $q_0^2\le AK$ by Cauchy--Schwarz, so
+$V\ge B_0 K$. Also $B_0\ge\zeta|\theta_z|^2$.
+The energy is nonnegative for sufficiently small
+$\delta$. More precisely by \eqref{eq:trace} on
+$i\notin D$,
+\begin{equation}\label{eq:away}
+ e\ge \tfrac{\zeta}{2}|\theta_z|^2+
+       \sum_{i\in D}\theta_{u,i}^2(1-\theta_{u,i}^2).
+\end{equation}
+Thus $e$ is bounded below away from the positive
+unit coordinate vectors on $D$.
+
+Write $\perp$ for projection perpendicular to
+$\theta$. Direct differentiation gives
+\begin{align}
+ (\log R)'&=\tfrac14 R^4 q_0^2,\qquad
+    \theta'=\tfrac14 R^4 q_0 F_\perp,\qquad
+                      |F_\perp|^2\le V, \notag\\
+ E'&=R^8\left(e q_0^2-q_0 D_{0,\perp}^\top F_\perp\right)
+                          -R^4 K .                      \label{eq:deriv}
+\end{align}
+Our key estimate is
+\begin{equation}\label{eq:key}
+      -q_0 D_{0,\perp}^\top F_\perp
+                    \le 0.98 e V+o(1)K .
+\end{equation}
+It implies
+\begin{equation}\label{eq:mono}
+     E'\le-R^4\left[(1-E-o(1))K+0.02 E V\right]
+\end{equation}
+since $R\le R_*$.
+
+\paragraph{Proof of \eqref{eq:key}.}
+Assume $q_0>0$, the zero case being immediate.
+Decompose $D_0=D_a+D_o$ according to the active
+and removed terms. Put $b=q_0/A$. For a common
+$\eta_1=o(1)$ tending to zero with $\delta$, let
+$B_1=(1+\eta_1)B_0$. By \eqref{eq:trace} there
+are bounds
+\begin{align}
+   |(D_a-b F)_\perp|^2
+      &\le (A-K+\eta_1)(K-q_0^2/A),&
+   |D_{o,\perp}|^2&\le(B_1-M)M.                     \label{eq:pair}
+\end{align}
+Indeed test against a unit tangent vector $l$.
+In the active sum the summands in this test are
+\[
+       \alpha_i a_i (p_i^\top l)\,
+                         \nu_i a_i(\nu_i a_i-b).
+\]
+The sum of the weighted squares of the first
+factor $a_i(p_i^\top l)$ is at most
+$A-K+\eta_1$ by \eqref{eq:trace} and
+$0\le\nu_i\le1$. The second costs at most
+$\sum_{i\in J}\alpha_i a_i^2(\nu_i a_i-b)^2
+=K-q_0^2/A$. For the removed terms take the
+second factor $a_i^2$ and use
+$B_0\ge\zeta|\theta_z|^2$ in \eqref{eq:trace}.
+In particular $M\le B_1$.
+
+When $K\ge0.3 A$, completing a square gives
+\begin{align*}
+   -q_0 D_{0,\perp}^\top F_\perp
+    &\le \tfrac14 A|(D_0-b F)_\perp|^2\\
+    &\le \tfrac14(e+2\eta_1)\left(V-B_0 K+A M\right)\\
+    &\le 0.85(e+2\eta_1)V .
+\end{align*}
+The middle line uses \eqref{eq:pair} and
+Cauchy--Schwarz. The last uses
+$AM\le(1+\eta_1)B_0 K/0.3$ and $B_0 K\le V$.
+
+When $K<0.3 A$, the same square completion on
+$D_a$ alone bounds its contribution above by
+$(e+2\eta_1)V/4$. For the remaining term, when
+$B_0>0$ we have
+\begin{align*}
+ q_0 |D_{o,\perp}^\top F_\perp|
+     &\le V\sqrt{ A M(B_1-M)/B_0}\\
+     &\le V\,\sqrt{1+\eta_1}\,(A+B_1-M)/2
+       \le 0.72(e+\eta_1)V.
+\end{align*}
+The first line follows from $q_0^2\le AK$ and
+$V\ge B_0 K$. In the second use $M\le B_1$ and
+$2\sqrt{A(B_1-M)}\le A+B_1-M$. Finally
+$K<0.3 A\le0.3(A+B_1-M)$, so
+$0.7(A+B_1-M)\le e+\eta_1$. The removed term
+is zero for $B_0=0$. This proves \eqref{eq:key}.
+
+\paragraph{The uniform bound.}
+If necessary start applying the energy argument
+at the first radius $1/2$, where $E\le1/16$.
+Up to the first time of any fixed bound $R_b\le R_*$
+with $R_b\ge1$, integration gives
+\[
+      \int R^4 K\,\dd w
+            \le\sum_i \alpha_i(p_i^\top x_{\rm end})^4
+            \le R_b^4 ,
+\]
+where $x_{\rm end}$ is the value at the right end
+of the interval. Indeed coordinates only increase,
+$\int\nu_i^2\,\dd w=1$, and the last inequality
+uses \eqref{eq:away} with all $d_i$ replaced by
+one at the end point. Thus \eqref{eq:mono} and
+Gronwall give $E\le1+o(1)$ up to that time since
+the initial value is at most $1+o(1)$.
+
+First choose a large fixed $R_1$. If it is reached,
+then $E$ must already be below one by a fixed
+amount. This is immediate from \eqref{eq:mono}
+if the initial length is at most $1-\epsilon_0/2$.
+Otherwise the initial angle stays a fixed distance
+from the positive coordinate vectors of $D$
+by \eqref{eq:init}. But at $R_1$ one has
+$e\le2/R_1^4$. By \eqref{eq:away}, for sufficiently
+large $R_1$ the angle must have traveled a fixed
+positive distance to reach that radius. If
+$D$ is empty the radius cannot be reached.
+By \eqref{eq:deriv},
+\[
+ \int|\theta'|\,\dd w\le\tfrac14
+       \left(\int R^4 K\,\dd w\right)^{1/2}
+       \left(\int R^4 V\,\dd w\right)^{1/2}.
+\]
+The second integral therefore has a fixed positive
+lower bound since the first is bounded by $R_1^4$.
+If $E$ ever falls below $1/2$, it stays there by
+\eqref{eq:mono}. Otherwise the term $0.02 E V$
+in that inequality proves the desired deficit,
+using $E\le1+o(1)$ and the integral bound on $R^4 K$.
+
+Write the resulting bound at $R_1$ as $E\le1-2c$
+for fixed $c>0$. Now take $R_*=R_1\exp(1/c)$
+and $\delta$ sufficiently small for all the
+preceding estimates, including an $o(1)$ in
+\eqref{eq:mono} smaller than $c$. Then
+$E'\le-cR^4 K$ from $R_1$ until the proposed stop.
+Since $E\ge0$, \eqref{eq:deriv} bounds the increase
+of $\log R$ by $1/(4c)$, excluding the stop.
+Finally $\int Q_*(x)\,\dd w\lesssim R_*^3$ as
+before, and $|\nabla Q_*|\lesssim R_*^2$ by
+Lemma~\ref{lem:tail} and polarization. This bounds
+total variation, including any initial segment
+below radius $1/2$, and proves the lemma.
+\end{proof}
+
+\subsection{Domination of the original field}
+
+We now prove the comparison used to apply
+Lemma~\ref{lem:compare}. Let $P_D$ project onto
+the span of the $e_i$ with $i\in D$, and from
+the actual solution $y$ of \eqref{eq:flow} define
+\[
+       U_i=e_i^\top y\quad(i\in D),\qquad
+          Z=(\Id-P_D)y,\qquad X=(\bar U,\bar Z) .
+\]
+By the Gram bound for $D$, the initial $X$
+satisfies \eqref{eq:init}. Indeed the squared
+norm is at most $1+N\delta^2$ and, for every
+$i\notin D$,
+\begin{equation}\label{eq:projcost}
+    b_i^\top\overline{P_D y}\lesssim \delta^2\sqrt N\, |y| .
+\end{equation}
+As in \eqref{eq:decouple}, expand $P_Dy$ in
+the retained directions and use single-bit
+intersections. The bound is $o(h)$ at the start.
+Let $x$ solve \eqref{eq:pos} from $X(0)$.
+
+Provisionally stop $y$ if its norm or total
+variation reaches a sufficiently large fixed
+constant. We claim the following entrywise bound
+on the stopped interval with an error tending to
+zero as $\delta\to0$:
+\begin{equation}\label{eq:upper}
+   \overline{(U',Z')}\le W_w(X)+E_w,\qquad
+             E_w\ge 0,\qquad \int |E_w|\,\dd w=o(1).
+\end{equation}
+Here primes denote $w$ derivatives.
+First we verify the following bounds on the cubics
+and their gradients, where $T$ is the linear map
+$y\mapsto(U,Z)$:
+\begin{equation}\label{eq:smallerr}
+ |\mathcal Q_\nu(y)|\le Q_*(X)+e_w,\qquad
+     \overline{T\nabla\mathcal Q_\nu(y)}\le
+                         \nabla Q_*(X)+g_w,\qquad
+        e_w+|g_w|=o(1).
+\end{equation}
+Take least nonnegative errors in these inequalities.
+
+On $D$, the sum of $\nu_i q_i(y)$ differs from
+$\sum_{i\in D}\nu_i U_i^3$ by $o(1)$ through one
+derivative on bounded balls. Indeed the coefficient
+error on distinct triples costs $O(\delta)$ in the
+sum by Lemma~\ref{lem:tail} and \eqref{eq:triple}.
+Repeated indices cost at most a constant times
+$\delta^2\sum_{i\in D} s_i(y)\lesssim\delta^2\sqrt N$
+on the unit ball by the Gram bound. Use polarization
+for gradients. Applying $T$ to this latter cubic's
+gradient gives the $D$ terms of the comparison
+gradient in the $U$ coordinates up to $O(N\delta^2)$
+by the same Gram bound, and zero in the $Z$ coordinates.
+
+Off $D$, the cubic and its gradient in absolute
+value are bounded, up to $o(1)$, by the corresponding
+terms of
+$\sum_{i\notin D}\nu_i(\tilde b_i^\top\bar y)^3$,
+using the coefficient comparison and the omission
+estimate of Lemma~\ref{lem:tail}. The gradient
+on the right here means evaluation at $\bar y$
+of the polynomial gradient. For each $j\in D$, pairing this
+nonnegative gradient bound with $b_j$ costs at most
+$3\delta^2\sum_{i\notin D}\tilde s_i(y)^2
+\lesssim\delta^2 B$, up to the fixed norm allowance,
+by single-bit intersections. The norm over $D$
+is therefore $O(\sqrt N\delta^2 B)=o(1)$,
+using the Gram bound on the $b_j$ to handle
+errors in this pairing. This also bounds the
+cost of projecting that
+part of the original gradient off $P_D$, apart
+from the previous $o(1)$ errors.
+It remains to replace $\bar y$ by $\bar Z$
+in the comparison cubic and gradient. Each
+projection changes by $O(\delta^2\sqrt N)$
+by \eqref{eq:projcost}. The total error is
+$O(\delta^2\sqrt N B)=o(1)$ in each estimate.
+For the cubic use the sum of squared projections.
+For the gradient apply the operator bound $\sqrt B$
+on the columns $\tilde b_i$ to the difference of
+the squared projections, whose Euclidean length
+is $O(\delta^2\sqrt{NB})$. This proves
+\eqref{eq:smallerr}.
+
+We have $\int e_w\,\dd w\lesssim1$ and
+$\int |T\nabla\mathcal Q_\nu|^2\,\dd w\lesssim1$
+by \eqref{eq:integrated} and the stopping conditions.
+Also $\int Q_*(X)\,\dd w\lesssim1$ by the same
+dominating-vector argument applied to the positive
+comparison system. Consequently one may take
+\[
+    E_w=\tfrac1{12}
+       \left(e_w\overline{T\nabla\mathcal Q_\nu(y)}
+                                      +Q_*(X)g_w\right).
+\]
+Its norm integrates to $o(1)$ by Cauchy--Schwarz
+on the first term using $\int e_w^2\,\dd w=o(1)$,
+and by \eqref{eq:smallerr} on the second.
+
+Finally $W_w$ has nonnegative coefficients, so
+$W_w(X)\le W_w(x+(X-x)_+)$ entrywise, with positive
+part taken coordinatewise. On the segments from
+$x$ to $x+(X-x)_+$ the field has Lipschitz bound
+with bounded integral as in \eqref{eq:integrated}.
+Indeed use a common dominating vector for both
+paths, Lemma~\ref{lem:tail} for the cubic of
+\eqref{eq:pos}, and $\int\nu_i\,\dd w=2$.
+Applying \eqref{eq:upper} and Gronwall to
+$|(X-x)_+|$ shows its supremum is $o(1)$.
+It follows that
+\[
+      \sup |X|\le\sup |x|+o(1),\qquad
+      \int |(U',Z')|\,\dd w\le\int |x'|\,\dd w+o(1).
+\]
+The map $T$ preserves lengths up to a factor
+$1+O(N\delta^2)$ by the Gram bound. Taking the
+stopping constants above twice the bounds of
+Lemma~\ref{lem:compare} excludes the stop for
+small enough $\delta$. Thus $y$ remains bounded
+through all removals. This proves Condition 4
+and completes the proof of Theorem~\ref{th:diffuse}
+by Theorem~\ref{th:general}. \hfill$\square$

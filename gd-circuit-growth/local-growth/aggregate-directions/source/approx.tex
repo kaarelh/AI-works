@@ -1,0 +1,167 @@
+\section{From aggregate fits to actual bit centers}
+\label{sec:approx}
+
+An inverse power below is denoted by $d^{-c'}$
+with exponent allowed to decrease finitely many
+times. All parameters in population estimates
+are bounded. The norms on multilinear derivatives
+are operator norms unless specified.
+
+\paragraph{Thresholds and high degrees.}
+To see that signs of polynomials satisfy the
+approximation condition, fix a sign pattern of
+the first $p$ bits. A constant polynomial uses
+its exact output. For a nonconstant polynomial
+of degree $j$ choose a unit direction on which
+the top homogeneous part is nonzero. Conditional
+on all other Gaussian coordinates, factoring into
+linear factors bounds the probability of absolute
+value below $t$ by $C t^{1/j}$: at least one
+root is within $C t^{1/j}$ of the sampled point
+on that line. The same upper bound up to an
+inverse power holds for the sign sums at
+$t=d^{-a}$ with $a$ sufficiently small.
+Indeed majorize the indicator by a smooth
+cutoff at $2t$ and replace the signs by normals
+by Taylor expansion through order two.
+The cost is $O(t^{-3}d^{-\gamma})$ by the sum
+of cubed row norms of the aggregate matrix.
+Polynomial growth of derivatives is harmless
+by the uniform moments of linear forms.
+Smooth the sign outside this small-probability
+exception, with transition width $t$ in the
+polynomial value. To bound derivatives in
+supremum norm also cut off outside the ball
+of radius $\log d$, at negligible second-norm
+cost by the subgaussian tails. Taking $a$
+small in terms of $\xi$ proves the assertion.
+
+The $r_d$ term against any bounded-weight
+feature or its first two parameter derivatives
+on unit directions costs $O(d^{-c'})$ after
+high projection. Indeed for such a test $D$,
+\[
+     \sum_S |S|\,|\widehat D(S)|^2
+           =\sum_i\|\partial_i D\|_2^2\le C
+\]
+using half differences, bounded moments of
+the linear forms, and the sum of their squared
+weights. Thus the part above degree $d^\delta$
+has norm $O(d^{-\delta/2})$. This also applies
+with additional independent Gaussian inputs,
+averaging over them first.
+
+\paragraph{Gradient and curvature.}
+Compare the objective on all signs at an
+embedded parameter on $B_d$ with the limiting
+objective at the corresponding parameters on
+$B$. Include arbitrary unit directions in the
+first two derivatives and any fixed number of
+independent Gaussian inputs. For the limiting
+derivatives split the directions orthogonally
+along $V_d$ and its complement. Represent the
+complement by independent standard normals.
+Then gradients and Hessians agree to inverse
+powers uniformly. To prove this use the
+two-copy noise calculation of \cite[projecting
+off several degrees]{succ}. At every fixed
+paired correlation the fourth-order replacement
+error in a smooth test is bounded by
+\[
+    C d^{O(\xi)}\sum_i
+       (b_i^4+b_i^3 e_i+b_i^2 e_i^2)
+                       \lesssim d^{O(\xi)-2\gamma}
+\]
+on the aggregate coordinates. Here $b_i$ is
+the row norm of the aggregate matrix and
+$e_i$ sums the at most two absolute entries
+of derivative directions. The sign and Gaussian
+pairs match moments through order three. The
+distinguished $p$ signs are kept. Interpolation
+in the correlation variable compares each
+fixed low coefficient to an inverse power as in
+\cite{succ}; the sum of absolute coefficients
+is bounded by Cauchy--Schwarz. Use smooth
+approximants with $\xi$ sufficiently small
+and revert in second norm at both ends.
+The claim for the remainder was just proved.
+Objective \emph{differences} have the same
+comparison, since terms involving only the
+target cancel.
+
+By Gaussian invariance the extra Hessian
+blocks are independent copies of the block for
+one new Gaussian. Thus at each embedded center
+the true gradient is $O(d^{-c'})$ and the full
+Hessian uniformly positive. The objective has
+bounded third derivatives on a fixed ball
+by the same moment bounds without replacement,
+including for nonsmooth targets. Minimization
+in a sufficiently small fixed ball therefore
+gives an exact stationary center
+$\Omega_{*,d}$ within $O(d^{-c'})$, with the
+same uniform positivity. This center, which
+need not lie in the indicated subspace, is
+deterministic.
+
+\paragraph{Tensor comparison.}
+Use $Q_d$ for the bit polynomial of the actual
+residual at $\Omega_{*,d}$ as in \cite{any}.
+In the norm of the symmetric order-$k$ tensor,
+\begin{equation}
+           \|Q_d-Q(V_d^\top\cdot)\|_{\HS}
+                              \lesssim d^{-c'} .     \label{eq:tensor}
+\end{equation}
+Replacing the exact center by the embedding,
+removing $r_d$ and using a smooth approximant
+cost inverse powers by Parseval. Consider a term
+using a subset of distinguished bits and $j$
+other coordinates, total size $k$. In the limiting
+polynomial its distinct-index coefficient after
+embedding is the oriented mean of the derivative
+of the smooth residual before projection, in
+the $j$ aggregate row directions, multiplied by
+the indicated distinguished-bit character.
+Indeed on degree $k$ the projection subtracts
+lower moments, giving a normalized Hermite
+coefficient in each Gaussian multi-index.
+Gaussian integration by parts and the multinomial
+formula give the claim.
+
+For the actual signs take the half difference
+in each of those $j$ positions. By the fundamental
+theorem of calculus the coefficient has the
+same expression at the sign sums with those
+positions made uniform on $[-1,1]$. Restoring
+them and replacing signs by Gaussians costs
+at most $C d^{\xi-\gamma}$ times the product
+of the selected row norms, using Taylor
+replacement and the smooth derivative bounds.
+The squared products sum to a bounded constant
+since $\sum b_i^2=q$. The repeated-index
+entries of the limiting embedded tensor cost
+$O(d^{-\gamma})$ in Hilbert--Schmidt norm for
+the bounded original label by
+$\sum b_i^4=O(d^{-2\gamma})$. Distinguished
+coordinates do not repeat. This proves
+\eqref{eq:tensor}.
+
+Consequently, simultaneously for all initial
+vectors $g_i=\sqrt d\,w_i^0$, on balls of
+any fixed logarithmic power in scaled coordinates,
+\begin{equation}
+        Q_d(z)=
+       \left[\exp(-\Dg/2)Q\right](V_d^\top z)
+                             +O(d^{-c'})              \label{eq:wick}
+\end{equation}
+through all derivatives. In fact $Q_d$ equals
+its Wick polynomial by multilinearity.
+Wick ordering commutes with isometric embedding,
+and on $Q$ it uses only the aggregate coordinates.
+The Gaussian second moments of all jets of the
+Wick difference at $g_i$ are bounded by a
+constant times the squared norm in
+\eqref{eq:tensor}. Gaussian hypercontractivity,
+a union bound and Taylor expansion prove
+\eqref{eq:wick}. This is where control of
+squared coefficients matters for the recursion.

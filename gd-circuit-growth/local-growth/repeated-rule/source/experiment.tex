@@ -1,0 +1,81 @@
+
+\section{The fixed-correlation experiment}
+\label{sec:experiment}
+
+We first let $d$ grow with $\rho$ fixed. We recall the comparison with gradient descent from \cite{law,agg} and specify what it requires in this example. Later sections analyze the resulting three-dimensional equations for small $\rho$.
+
+\paragraph{Fitted residuals.}
+Identify the teacher span with $\R^3$ and use the same symbols $u_i$ for frame coordinates. Take a standard Gaussian input in this frame. Project onto odd Hermite degrees at least $k$ with $P$. For a set $\I$ of fitted rules use the stationary fit near those teacher parameters for the loss
+\[
+                  \tfrac12\|P(f-\Psi(\Omega))\|_2^2 ,
+\]
+where $\Psi$ denotes the sum of the fitted neurons. These fits are unique locally and have positive Hessian even with an extra independent Gaussian input, for all sufficiently small $\rho$ \cite{signed}. Indeed at zero correlation the single-neuron tangent matrices are positive definite, and second derivatives at a fitted neuron are orthogonal to the remaining high-degree rules. Smooth continuation gives the fits. The fitted unit directions and strengths $\wh u_i,\wh\lambda_i$ differ from the original ones by $O(\rho^p)$ and $O(\rho^k)$ respectively. The individual lengths and readouts change by $O(\rho^k)$.
+
+For the active complement $\A$ define
+\begin{equation}
+   Q_\I(y)=\sum_{i=1}^3\lambda_i (u_i^\top y)^k
+                         -\sum_{i\in\I}\wh\lambda_i(\wh u_i^\top y)^k.
+                                                      \label{eq:Q}
+\end{equation}
+For the empty list the unique positive global maximum of $Q_\varnothing$ on the unit sphere is at a point $e$ near $u_1$. This follows by the strict strength gap at zero correlation and continuation of the nondegenerate maximum. Put $T=Q_\varnothing(e)^{-2}$. In every field each active axis has a nearby positive maximum with negative definite spherical Hessian by the same continuation.
+
+\paragraph{Competition.}
+The homogeneous equation for a single point and its radial and angular versions are
+\begin{align}
+      \dot y&=Q(y)\nabla Q(y)/(k\nu),\qquad
+                 r=|y|,\quad \theta=y/r,\label{eq:motion}\\
+      \dot r&=r^{\nu+1}Q(\theta)^2/\nu,\qquad
+          \frac{\dif\theta}{\dif\log r}
+                         =\frac1k\nabla_{\sph}\log |Q(\theta)| .
+                                                       \label{eq:polar}
+\end{align}
+Here $Q=Q_\I$, and the angular formula uses $Q\ne0$. Angles of either sign are equivalent after simultaneous input and readout sign reversal. For an initial $y$ with $Q(y)\ne0$ the lifetime to infinity is
+\begin{equation}
+       \mathcal T_\I(y)=|y|^{-\nu}
+             \int_0^\infty\frac{\nu e^{-\nu l}}{Q(\theta(l))^2}\,\dif l ,
+                       \qquad l=\log(r/|y|).
+                                                       \label{eq:time}
+\end{equation}
+The absolute angular height is nondecreasing, so the integral is finite. Set $\mathcal T_\I=\infty$ at zeros, which are stationary. Lifetimes are continuous as extended real values. At nonzeros use dominated convergence in \eqref{eq:time}, and at zeros use continuous dependence for every finite time. They are real analytic in the basin of any maximum with negative definite angular Hessian \cite{order}. One can see this by complex extension in a small contracting chart at the maximum, where the integrand remains uniformly bounded by a constant times $e^{-\nu l}$, then finite analytic continuation along entering paths.
+
+The first record tends to direction $e$ up to sign, at time tending to $T$. In units $L\Delta v$ after this record use the following experiment. For independent mean-one exponentials with partial sums $\Gamma_n$ put
+\[
+              D_n=p\log(\Gamma_n/\Gamma_1),\qquad n\ge2 .
+\]
+These ranks order the close competitors at the first record. All begin at $D_n^{-1/\nu}e$. Apply \eqref{eq:motion} with $\I=\{1\}$. Write $Y(t)$ for its solution from $e$, $\tau=\mathcal T_{\{1\}}(e)$. We will prove that $\tau<\infty$ and that $Y$ approaches the positive maximum near $u_2$ in angle. By homogeneity rank two then arrives at time $D_2\tau$. At this second record, each rank $n\ge3$ is at
+\begin{equation}
+                   D_n^{-1/\nu}Y(\delta_n\tau),\qquad
+                            \delta_n=D_2/D_n .
+                                                       \label{eq:survive}
+\end{equation}
+Change to $\I=\{1,2\}$. Its proposed additional duration for that rank is
+\begin{equation}
+                     D_n\,\mathcal T_{\{1,2\}}(Y(\delta_n\tau)).
+                                                       \label{eq:third}
+\end{equation}
+We compare these times and follow the earliest angle. The limiting probability $r(\rho)$ is the probability that the winner approaches a direction near $u_1$ up to sign. Section~\ref{sec:global} proves there is a unique winner and identifies the possible limiting directions.
+
+\paragraph{Transfer through a specified incoming neuron.}
+Here is the precise use of the comparison. On configurations with strict first three winners, with the first two maxima as above and the third angle tending to a nondegenerate local maximum up to sign, gradient descent has those records and directions in the limit. We only use this assertion on sets where the hypotheses have been verified. The following details explain the restriction.
+\begin{enumerate}
+\item The first-record calculation of \cite{law} uses the Gaussian initial projections $\sqrt d\,V^\top w_h^0/R$. The corrected equation uses $Q_L=\exp(-\Delta/(4L))Q$ in the frame, with velocity error $O(L^{-2}(1+|y|)^{\nu+1})$. There is only one peak pair of first competitors. The order-$1/L$ clock correction is common at that pair. Hence after the first fit the leading surviving points, divided by $L^{1/\nu}$ and oriented toward $e$, converge jointly at each fixed number of ranks to $D_n^{-1/\nu}e$. The largest radius in these units beyond a sufficiently large fixed rank is arbitrarily small with arbitrarily high probability. These statements are uniform over the velocity errors and fitting delays at most $N^{-2}$ in $v$.
+\item For fixed $\rho$ the scaled equation after that record tends to \eqref{eq:motion} on bounded sets in units $L\Delta v$. Scaled tails remain small for any bounded time if started sufficiently small, by the degree $\nu+1$ speed bound plus a vanishing error. For the finite set of relevant points, strict arrival comparisons are preserved by continuity up to any fixed large radius on the incoming path. There one is in an attracting angular cap. Through the remaining growth to the threshold the relative errors vanish uniformly and the radial speed is comparable to $r^{\nu+1}$, by positive absolute height. This supplies the record test without any requirement on the eventual directions of losing points.
+\item In the original projected coordinates nonwinners have radii $O(L^{1/\nu})$ through the allowed delays. The integral in $v$ of $(1+\max |y|)^\nu$ over retained points costs $O(\log L)$ through the records. This is the first-stage bound of \cite{law} before the first record, a bounded cost on each bounded post-record scaled interval at bounded scaled radii, and $O(\log L)$ by radial integration on each final cap. These are the size and separation estimates for empirical tracking in \cite{agg}. One may couple on finite rank windows and impose finite bounds and positive separation margins with arbitrarily small exceptional probability on the verified configurations. There is no need for a uniform margin as $\rho\downarrow0$ here.
+\item The positive maxima near $u_1,u_2$ pass the capture test of \cite{agg}. At zero correlation the old rule is stationary during the second entrance and the incoming teacher is learned by the isolated Gaussian recovery calculation of \cite{dense}. The uniformly negative angular Hessian gaps, positive heights and positive definite fit Hessians give continuity through entrance and entry into the respective attracting balls for small $\rho$, as in \cite{signed}. Consequently the fits and predictions transfer, using the exact bit centers within inverse powers of dimension of the above Gaussian fits. After the second fit the residual polynomial is nonzero because it is close to $\lambda_3(u_3^\top y)^k$. The local and continued-training gains follow from \cite[successive discoveries]{agg}, which requires no capture test at the next crossing for that implication.
+\end{enumerate}
+
+\paragraph{What the third record proves.}
+Tracking up to this record needs no third capture test. In addition, at each positive third maximum $e'$ used below the small-radius comparison of \cite[entrance and stability]{agg} applies for fixed $\rho$. We give the gain calculation for clarity. In the limiting Gaussian entrance the new neuron has signal component $s(e'+O_\rho(s))$ at small fixed signal radius $s$, weight on the independent Gaussian input $1+O_\rho(s^2)$, and readout
+\[
+          s^k\left[\frac{|\E\phi^{(k)}(G)|Q_{\{1,2\}}(e')}{\sigma^2}
+                         +o_{s\downarrow0}(1)\right].
+\]
+These follow from angular contraction and damping of the readout divided by $s^k$. The old displacement is $O_\rho(s^{2k-1})$. At the old fit, the new projected feature correlates with the residual by
+$s^k|\E\phi^{(k)}(G)|Q_{\{1,2\}}(e')+o(s^k)$ by Hermite expansion. Its squared norm tends to $\sigma^2$. Old displacements change the loss by $o(s^{2k})$, by stationarity and the bounded feature derivatives. Thus the decrease in mean squared error is
+\[
+                 \kappa Q_{\{1,2\}}(e')^2 s^{2k}+o(s^{2k}) .
+\]
+The physical updates follow this entrance to each small fixed $s$ by \cite{agg}. The projection computes test loss there up to $o_d(1)$ by the interior prediction and Gaussian substitution estimates of \cite[simultaneous growth and the test loss]{any}. Thus this is genuine growth and improvement even for a maximum pointing close to an earlier axis. We do not use any continuation past this small radius for the third record.
+
+
+If the third incoming direction is instead the maximum corresponding to $u_3$ up to sign, the same continuity from orthogonality as for the first two gives capture at the full fit. It is exactly the teacher list in the population problem. The empirical transfer and persistence conclusions of \cite{agg} therefore give the stated recovery on this outcome.

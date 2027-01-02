@@ -1,0 +1,195 @@
+\section{The Gaussian shell and the start of growth}\label{sec:shell}
+
+We state the small-row comparison needed in the proof,
+then use it to handle arbitrary competing arrival times.
+We prove the comparison in Section~\ref{sec:reduction}.
+Put $b=d^{3/2}$, $\tau=t/d^2$ and $N=\log d$.
+Take small fixed exponents
+\[
+                 0<\chi\ll \rho\ll 10^{-4}.
+\]
+Here $\rho$ will be sufficiently small in terms of
+the power savings of the empirical estimates, and
+$\chi$ sufficiently small in terms of $\rho$.
+Set $K=d^\rho$. For rows outside $B_*$ use signal
+coordinates
+\[
+         z_i=\sqrt d\, (w_i)_I,\qquad y_i=z_i/R .
+\]
+Full scaled rows, including the other coordinates,
+will be denoted by $Z_i=\sqrt d\,w_i$.
+Remove for separate analysis the shell
+\[
+       \Ex=\{i\notin B_*:|y_i(0)|>1-\delta\},
+               \qquad 0<\delta\ll\chi .
+\]
+The rows outside both $B_*$ and $\Ex$ form the interior.
+With probability tending to one,
+\[
+ |\Ex|\le d^\chi,\qquad \max_i |y_i(0)|\le1+o(1).
+\]
+This follows from the fixed-dimensional Gaussian tail,
+since $m\le 2d^{2.01}$. Moreover every fixed open
+ball meeting the open unit ball contains a diverging
+number of initial points, by the binomial bound.
+We can impose this uniformly for balls of any fixed
+positive radius with centers a fixed distance inside,
+by finite nets. Equivalently, on events of probability
+tending to one we can use the density assertion along
+all sequences, by a diagonal choice over rational balls.
+
+\paragraph{Interior reference.}
+Use the cubic of the current center in the equation
+\begin{equation}
+       \frac{dy}{dv}=\frac1{12} Q(y)\nabla Q(y).
+                                                   \label{eq:ideal}
+\end{equation}
+Keep the point continuous when the cubic changes, at
+the end of each short transition. After observation
+keep the final cubic. This equation models bounded
+signal coordinates. No assertion about its accuracy
+for an arbitrarily large point in the shell will be
+needed.
+
+\begin{lemma}[Small-row comparison]\label{lem:comparison}
+Work on a bounded $v$ interval starting from zero.
+Suppose all solutions of \eqref{eq:ideal} started in
+the closed ball of radius $1-\delta$ remain bounded
+by a fixed constant. After observation stop on the
+first shell row reaching $|z_i|=K$ or the interval end.
+With probability tending to one the following hold
+through the indicated time, uniformly for histories
+with these bounds.
+\begin{enumerate}
+\item The interior $y_i$ track \eqref{eq:ideal} to
+$o(1)$ uniformly. At and after observation the
+prediction is $F_*+o(1)$ in second norm, the old rows
+are within an inverse power of their center, and the
+linear coefficients of the prediction agree with
+$\Pi f$ up to an inverse power. Here and below the
+initial observation uses the empty center.
+\item On the shell, in $v$ time,
+\begin{equation}
+ \frac{dy_i}{dv}=\frac1{12}
+     (Q(y_i)-l^\top y_i)(\nabla Q(y_i)-l)+e_i,\qquad
+           |l|\le C N^{-3},\quad \int |e_i|\,dv\le d^{-c}
+                                                      \label{eq:pert}
+\end{equation}
+for some fixed $c>0$ that can be taken larger than
+$20\rho$. Start at $t_{\rm in}$ with initial error
+$\le d^{-c}$ from $y_i(0)$. The off-$I$ displacements
+are at most $d^{-1/2-c}$. In each main interval $l$
+is smooth with bounded $v$ derivative. During short
+transitions one can set $l=0$ and use either adjacent cubic.
+\item At a hit of $K$ after observation the shell
+readouts satisfy
+\begin{equation}
+    b a_i=(c_3/\sigma^2)
+         \left(Q(z_i)-R^2l^\top z_i\right)+O(d^{-c}).
+                                                        \label{eq:read}
+\end{equation}
+For $Q=0$ after observation one can instead continue
+through $t=d^2$ with no hit, all the conclusions in
+part 1 and inverse-power errors in the scaled shell
+motion from the observation.
+\end{enumerate}
+\end{lemma}
+
+Constants $c$ denoting inverse powers can decrease in
+the proof. The history estimates apply on the portion
+up to any time before observation if the interior bound
+is only assumed up to that time.
+
+\subsection{Why the interior stays bounded}
+
+Work by sequences on which the estimates of
+Lemma~\ref{lem:comparison} hold for every fixed
+integer time and size bound, using a diagonal choice.
+Pass to a subsequence on which the list of centers
+is fixed and the $v$ times of switches and observation
+converge. Short transitions disappear in this scaling.
+
+Consider the limiting schedule. Suppose there is an
+explosion for a point started on the closed interior
+ball, during the history or up to a fixed time $T'$
+afterwards. Take the first such time $v_b$.
+Solutions are uniformly bounded on compact intervals
+before $v_b$. This follows by local continuous dependence
+and compactness, also at switches. The first explosion
+is attained: take a sequence of divergent solutions
+or unbounded values with times decreasing to $v_b$,
+pass to a convergent initial point, and use continuity
+if its path were finite. Some stage of positive duration
+ends at or contains this explosion, with its initial
+point finite. The argument applies also if several
+switches coincide at $v_b$.
+
+A perturbation of the original point still inside
+the \emph{open unit ball} gives explosion strictly
+earlier on the same stage. Indeed the preceding
+bounded flows are local diffeomorphisms, and we can
+multiply the point at the start of this stage by
+$1+\epsilon'$ for small $\epsilon'>0$. This multiplies
+its remaining lifetime by $(1+\epsilon')^{-4}$ by
+homogeneity. Such a point must be in the shell.
+The earlier explosion can be detected robustly:
+near explosion the radius $r=|y|$ diverges while
+$|Q(y/r)|$ is bounded below. In fact for the ideal
+flow
+\[
+  \dot r=\tfrac14 r^5 Q(\theta)^2,\quad
+  \dot\theta=\tfrac1{12}r^4 Q(\theta)
+                        \nabla_{\rm sph}Q(\theta),\qquad
+                  \theta=y/r
+\]
+in $v$ time, so $|Q(\theta)|$ cannot decrease.
+Choose a fixed sufficiently large $r$ on this path,
+with a fixed angular lower bound. A whole neighborhood
+of the initial point reaches such a region. By density
+there are shell rows there even after deleting the
+assigned indices. By Lemma~\ref{lem:comparison} they
+track the bounded part up to $o(1)$, or another row has
+already hit $K$ after observation.
+
+For use here, once the radius is large and $|Q(\theta)|$
+bounded below, the perturbed equation still reaches
+$K/R$ within $O(r^{-4})$ further $v$ time if the stage
+continues. Indeed the radial error from $l$ is
+$O(N^{-3}r^3)$ and the angular error is $O(N^{-3}r^2)$.
+On a doubling interval the radial main term is
+$\asymp r^5$ and the total possible angular loss is
+$O(N^{-3}r^{-2}+\int |e_i|/r\,dv)$, using the starting
+radius in this bound. The integral error in radius
+is at most $d^{-c}$. Summing the geometric series
+keeps the angular bound with slack. Choose the starting
+radius large enough to finish strictly before $v_b$.
+
+Consequently an interior explosion at or before
+observation is impossible, since in the history the
+unassigned displacements imply $|z_i|\le d^{o(1)}$.
+There is a uniform interior bound there, including
+a right neighborhood of observation. Otherwise the
+same compactness argument gives a violating limiting
+schedule. If a first interior explosion occurs later,
+some shell row reaches $K$ strictly earlier. In particular
+the interior is bounded through the first such hit,
+with a fixed bound after passing to the subsequence.
+
+\paragraph{An available start.}
+For $Q\ne0$ a hit must occur within a bounded additional
+$v$ time. Indeed the history of length at most $T$
+maps a neighborhood of zero onto a set containing a
+fixed ball about zero. Integrate backwards, using that
+each backwards flow has nonincreasing norm. The start of
+radius $(1-\delta)/2$ in a maximizing direction can
+thus be reached at observation from the interior.
+Its further lifetime is at most
+$16(1-\delta)^{-4}(\max |Q|)^{-2}$ with the maximum
+taken on the unit sphere. This gives a uniform choice
+of $T'$ above. If $Q=0$ use part 3 of the lemma instead.
+
+This proof uses the shell twice. Its total size is
+small, yet it can supply witnesses for every strict
+advance over an explosion from the interior.
+It never requires a quantitative gap between the first
+two hitting times.

@@ -1,0 +1,158 @@
+\section{A rule attaining the upper bound}
+\label{sec:estimator}
+
+We prove both the upper bound of Theorem~\ref{th:main}
+and the following extension.
+\begin{theorem}[After learning features]\label{th:trained}
+Under the bounds of Section~\ref{sec:trained} there
+is a rule using the sample, current hidden rows and
+designation of learned neurons for which the expected
+excess over the best local network at those rows
+is at most
+\[
+             C\min\{1,D/n+\sqrt{d/n}\}+d^{-c}.
+\]
+The guarantee holds also for the expectation of the
+supremum over admissible states, with a common rule.
+It does not need to be told the deterministic list
+of possible fits.
+\end{theorem}
+When no neurons are designated, this applies directly
+at initialization. For $k\ge5$ and $n\ge D$, the
+square-root term is an inverse power. Thus the
+bound implies the required rate in both regimes.
+
+\subsection{Estimating moments}
+
+Let $\ell=\low f$. Estimate $\ell$ by the empirical
+means of $Y\chi_S$, $|S|<k$ odd, projecting the vector
+of estimates onto the unit ball. Denote the result
+by $\widehat\ell$. Then
+\begin{equation}\label{eq:lowrisk}
+             \E\|\widehat\ell-\ell\|_2^2\le D/n
+\end{equation}
+by orthogonality and the variance bound one.
+
+The higher terms require $Q$ and, for the trained
+version, the function
+\[
+             T(w)=\ip{f}{\high Z(w)} .
+\]
+Take a fixed radius $B$ covering all possible
+learned hidden positions including their moves.
+We claim there are continuous estimates of $Q$ on
+$\bbB$ and of $T$ on $B\bbB$, each bounded by one,
+such that except with probability $e^{-c d}$,
+\begin{equation}\label{eq:est}
+         \|\widehat Q-Q\|_\infty+
+         \|\widehat T-T\|_\infty\le C\sqrt{d/n}.
+\end{equation}
+All estimates can use the same sample.
+
+Here are details for a common construction. Both
+functions are of the form $\E[Y U(v)(X)]$ on
+a fixed ball, with $U(0)=0$ and
+$\|U(v)-U(v')\|_2\le C|v-v'|$.
+For $U=\high Z$ this follows by projection
+and isotropy. For $U=p_k$ it follows by mapping
+$v^{\otimes k}$ to its entries on increasing
+$k$-tuples and using the tensor product rule.
+Use nets $\mathcal N_j$ of mesh $B'2^{-j}$ on
+the appropriate ball of radius $B'$ for $j\ge1$,
+with $\log|\mathcal N_j|\le C d j$, starting at
+$\mathcal N_0=\{0\}$. Give each point at level $j$
+a nearest parent in $\mathcal N_{j-1}$. Estimate
+each increment to its parent by a median of means,
+using an odd number of blocks between $C_1 d j$
+and $2 C_1 d j$ for a sufficiently large $C_1$.
+Stop at $J=\lfloor n/(4C_1d)\rfloor$. If
+$J=0$ take the estimates zero.
+
+The increment variable has variance at most
+$C 2^{-2j}$. A block of size at least
+$n/(4C_1 d j)$ has error at most
+$C' 2^{-j}\sqrt{d j/n}$ with probability at
+least $7/8$ by Chebyshev. A binomial tail bound
+for each median and a union bound give these errors
+simultaneously with failure probability at most
+$e^{-c d}$. Summing from parents to children
+gives error $O(\sqrt{d/n})$ at the last net.
+Extend continuously by the minimum over last net
+points of their estimated values plus the
+Lipschitz constant times distance, clipping to
+$[-1,1]$. This incurs at most an additional
+$C 2^{-J}=O(\sqrt{d/n})$ in uniform error. No
+independence between the different increments
+is needed.
+
+\subsection{Using the estimates}
+
+Write the learned contribution as
+$\Psi=\sum_{j=1}^q a_j Z(\widetilde w_j)$.
+For $n\ge D$ minimize, to accuracy $d^{-1}$,
+the following score on the local class, with
+$|a|+|b|\le C_0$ for a sufficiently large fixed
+constant:
+\begin{align}
+ \widehat J(F)={}&2\|\low F-\widehat\ell\|_2^2
+              +\|\high F\|_2^2\notag\\
+     &-2\sum_j a_j\widehat T(\widetilde w_j)
+                  -2c_k \int\widehat Q(v)\,\dif\nu(v).
+                                                    \label{eq:criterion}
+\end{align}
+This score uses the presented parameters, including
+the hidden movement at each row in $\nu$. The norms
+in it only involve the known uniform input distribution.
+The search is over a compact set with continuous
+objective, so a measurable approximate minimizer
+can be obtained, for instance by testing a countable
+dense set. Use zero output if $n<D$.
+
+The factor two on the lower-level loss is useful:
+it lets us account for uncertainty in the low
+coefficients using squared estimation error. To see
+this, write
+\[
+              J_H(F)=\|\high F\|_2^2-2\ip{f}{\high F}.
+\]
+By \eqref{eq:dec} and \eqref{eq:est}, uniformly
+on the bounded search set,
+\[
+ \big|\widehat J(F)-2\|\low F-\widehat\ell\|_2^2
+                  -J_H(F)\big|\le C\sqrt{d/n}+d^{-c}.
+\]
+Indeed $H^*f$ controls the initial random component,
+and $\|\nu\|_{\TV}\le|b|$ bounds the cost of the
+error in estimating $Q$.
+The actual risk equals a label-dependent constant
+plus
+\[
+                 J_H(F)+\|\low F-\ell\|_2^2 .
+\]
+The latter expression is at most
+\[
+       \widehat J(F)+2\|\widehat\ell-\ell\|_2^2
+                                     +C\sqrt{d/n}+d^{-c}.
+\]
+Use a population near-minimizer in
+Section~\ref{sec:local} as a competitor in
+\eqref{eq:criterion}. It satisfies the readout
+bound for fixed large $C_0$ and its low component
+is within $d^{-c}$ of $\ell$. Consequently
+its score exceeds the true optimum up to the
+same additive constant by at most
+$4\|\widehat\ell-\ell\|_2^2+C\sqrt{d/n}+d^{-c}$.
+This proves the assertion on taking expectations
+and using \eqref{eq:lowrisk}.
+
+For completeness, on failure of the comparison
+events the reported predictor has bounded risk
+anyway. The estimated tests are clipped, the
+coefficients are bounded as stated, and the
+learner can compare with zero output of score
+at most two. Thus both norms in
+\eqref{eq:criterion} are bounded, and the predictor
+is odd. This permits the inverse-power failure
+terms to be absorbed in the result and completes
+the proof of Theorem~\ref{th:trained}.
+\hfill$\square$

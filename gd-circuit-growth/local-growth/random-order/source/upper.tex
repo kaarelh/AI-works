@@ -1,0 +1,106 @@
+
+\section{Why a reversal needs a cluster of ranks}
+\label{sec:upper}
+
+We return to strict row comparisons. Analyze a trajectory for a fixed rank $j\ge2$ through the fields that add rules in baseline order $1,2,\ldots,j-1$, with the earlier durations given by \eqref{eq:d}. We can analyze this branch even if another permutation occurs in training. The trajectory starts at $D_j^{-1/\nu}e$. Rescale by homogeneity, multiplying its position by $D_j^{1/\nu}$ and dividing each duration by $D_j$. In this section $z$ denotes coefficients in these rescaled positions, starting at $e$. Stage $h$ has active set $\{h,\ldots,q\}$. At the end of each stage $h<j$, record the coefficient $z_h$ for this trajectory, just as $h$ becomes old. These coefficients measure the influence of competing for an earlier rule on the subsequent motion of rank $j$.
+
+\subsection{A comparison of active coordinates}
+
+\begin{lemma}[Small earlier coordinates]\label{lem:small}
+There is a fixed small $\delta>0$ with the following property. If all recorded coefficients $z_h$ for $2\le h<j$ with $j-h\ge r$ are below $\delta$, the limiting direction for rank $j$ in stage $j$ is the attracting maximum near $u_j$. For $r=\infty$ the condition is empty.
+\end{lemma}
+\begin{proof}
+Choose $d_b=b_b/\sig_b$ for $b\ge j$, with $b_j>1$ close to one and $b_l=1$ for $l>j$. Thus $\lambda_j d_j^{p-1}>\lambda_l d_l^{p-1}$ for $l>j$. Let
+\[
+       E=\{1\}\cup\{2\le i<j:j-i<r\},\qquad
+       B=\{1,\ldots,j-1\}\setminus E .
+\]
+For every $i\in E$ and $l>j$ one has $H_{ij}/d_j>H_{il}/d_l$ if $b_j$ is sufficiently close to one. This uses the definition of $r$ and the initial ordering.
+
+At $e$, $z_1=1+O(\rho)$, while for $l\ge2$,
+\begin{equation}
+         z_l=\rho^p\lambda_l H_{1l}^p/\lambda_1+O(\rho^{p+1}).
+                                                        \label{eq:e}
+\end{equation}
+Indeed $Q_\varnothing(e)z_l=\lambda_l t_l^p$ first gives $z_l=O((z_l+\rho)^p)=O(\rho^p)$ since $z_l=o(1)$ and $p\ge2$, then the expansion. It follows that $z_j/d_j>z_l/d_l$ for $l>j$. We show that all these inequalities persist until the end of the trajectory, including the last stage of unbounded growth. If $j=q$ there is nothing to compare.
+
+For $i\in B$, $|z_i|\le\delta+C\rho W$ throughout. Before its removal this holds by increasing active coefficients. After removal integrate \eqref{eq:speeds} using the increasing $G$ through switches. At a boundary where $s=z_j/d_j=z_l/d_l$ and $z_a/d_a\le s$ for $a\ge j$, all $z_a$ for $a\ge j$ are $O(s)$. The contributions from $B$, from negative old entries and from indices $\ge j$ other than the tested index give, for $a=j,l$,
+\[
+ \frac{t_a}{d_a}
+   =s+\rho\sum_{i\in E}\frac{H_{ia}}{d_a}(z_i)_+
+       + O\big(\rho s+\rho\delta+\rho^2 W\big).
+\]
+Here $W$ is bounded below since $G$ increases from a positive constant. Also $W\lesssim s+\sum_{i\in E}(z_i)_+$ after taking $\delta,\rho$ small enough. Equation \eqref{eq:active} gives
+\begin{align*}
+   g_a/d_a&=\lambda_a d_a^{p-1}\mathcal P_a
+                  +O\big((\delta+\rho)(s+\rho W)^p\big),\\
+   \mathcal P_a&=\left(s+\rho\sum_{i\in E}
+                            (H_{ia}/d_a)(z_i)_+\right)^p
+       -\rho^p\sum_{i\in E\cap\I} b_i^*
+                            (H_{ia}/d_a)^p(z_i)_+^p .
+\end{align*}
+The same polynomial in the entries $H_{ia}/d_a$ occurs twice, and every coefficient is nonnegative because $b_i^*<1$. Thus $\mathcal P_j\ge\mathcal P_l\gtrsim(s+\rho W)^p$. The strict prefactor inequality implies $g_j/d_j>g_l/d_l$. This proves inward motion on every such face.
+
+In stage $j$, a limit as $\rho\downarrow0$ of critical directions obeying the inequalities must have $z_j>0$ by \eqref{eq:crit}. No $z_l$ for $l>j$ can also be positive, since \eqref{eq:crit} would imply $z_l/d_l>z_j/d_j$. The only possible limit is the axis $j$. By the isolated critical point analysis in Section~\ref{sec:residual}, this selects its attracting maximum for all sufficiently small $\rho$.
+\end{proof}
+
+\subsection{How close did the rank come to an earlier win?}
+
+\begin{lemma}[The first large recorded coefficient]\label{lem:first}
+Take $\delta>0$ sufficiently small and fixed. Suppose $h<j$ is the first stage from two onward at whose end $z_h\ge\delta$ for the trajectory of rank $j$. Then
+\begin{equation}
+                            1-D_h/D_j\le C\rho^\nu .
+                                                       \label{eq:close}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We first show that the active coefficients at the start of stage $h$ are $O(\rho)$. Up to the first time any active coefficient reaches $\delta$, every coefficient other than $z_1$ is bounded by $\delta+C\rho W$, by \eqref{eq:speeds}. The same estimate on old displacements gives $|z_1-1|\lesssim \rho(1+W)$ by \eqref{eq:e}. Hence $W=O(1)$ and $z_1=1+O(\rho)$. Set
+\[
+       X_l=\sig_l z_l/\rho,\qquad
+       \dif\xi=\rho^{p-1}Q_\I\,\dif s/\nu ,
+\]
+where $s$ denotes the rescaled elapsed time and $\xi$ is accumulated continuously through the switches. As long as $l$ remains active, \eqref{eq:active} gives
+\begin{equation}
+ \frac{\dif X_l}{\dif\xi}
+       =(X_l+S_{1l})^p-b_1^*S_{1l}^p
+                  +O\big((\delta+\rho)(1+X_l)^p\big).
+                                                       \label{eq:solo}
+\end{equation}
+Indeed the old indices other than one contribute $O(\delta+\rho)$ inside the shifted power and $O((\delta+\rho)^p)$ in the subtractions. All other active indices also contribute at most $O(\delta)$ inside the shifted power. We used $\sig_l\lambda_l=\sig_l^p$. The initial values $X_l=O(\rho^{p-1})$ tend to zero.
+
+Define
+\begin{equation}
+ \xi_l^*=\int_0^\infty\frac{\dif X}{(X+S_{1l})^p-b_1^*S_{1l}^p}
+       = S_{1l}^{1-p}\int_0^\infty\frac{\dif X}{(1+X)^p-b_1^*}.
+                                                     \label{eq:clock}
+\end{equation}
+They are strictly increasing in $l\ge2$. The right side of \eqref{eq:solo} has relative error $O(\delta+\rho)$ because $b_1^*<1$. Therefore at any time before or at the first crossing, $\xi$ differs from the integral in \eqref{eq:clock} truncated at the current $X_l$ by at most $C(\delta+\rho)$, for every still-active $l$. The estimate holds through switches because the variables are continuous. A crossing of $z_l=\delta$ requires $\xi=\xi_l^*+O(\delta+\rho+(\rho/\delta)^{p-1})$. At that moment $\xi$ cannot exceed the smallest $\xi_a^*$ still active by more than $C(\delta+\rho)$. Choose $\delta$ small compared with all fixed separations, then $\rho$ sufficiently small. Only the first active index can be the first to reach $\delta$.
+
+It follows that this first crossing is in stage $h$, because a first active coordinate reaching $\delta$ in any earlier stage would be recorded at or above $\delta$ by monotonicity. If $h>2$, at the end of stage $h-1$ we have $\xi\le\xi_{h-1}^*+C(\delta+\rho)$. Every remaining $X_l$ is thus bounded by a constant, by the fixed separation from $\xi_l^*$. If $h=2$, use the initial estimate. This proves $M=O(\rho)$ at stage start.
+
+In unscaled coordinates the stage-$h$ lifetime $B(D_j)$ from this start is at least $c D_j\rho^{-\nu}$ by \eqref{eq:life}. The actual elapsed time on the branch is $B(D_h)\le(D_h/D_j)B(D_j)$ by \eqref{eq:ratio}. At stage end, just before the switch, the remaining lifetime in the same field is at most $C D_j\delta^{-\nu}$ since $z_h\ge\delta$ in rescaled coordinates. Thus
+\[
+             (1-D_h/D_j)c D_j\rho^{-\nu}
+                 \le B(D_j)-B(D_h)\le C D_j\delta^{-\nu}.
+\]
+Absorbing the fixed $\delta$ proves \eqref{eq:close}.
+\end{proof}
+
+\subsection{The upper bound}
+
+Consider the first departure from baseline in training. By Theorem~\ref{th:rank} and Lemma~\ref{lem:small}, up to an event of probability tending to zero at fixed $\rho$, a departure at $j$ implies $z_b\ge\delta$ at the removal of some $b\le j-r$, $b\ge2$. The first such large recorded coefficient, including indices earlier than $b$, occurs at $h\le j-r$. Lemma~\ref{lem:first} applies. This already proves the deterministic assertion for $r=\infty$.
+
+For $h<j$ the ratios $\Gamma_1/\Gamma_j,\ldots,\Gamma_{j-1}/\Gamma_j$ have the law of ordered independent uniforms on $(0,1)$. Conditional on the smallest value $x$, the others are ordered uniforms on $(x,1)$. For $0<u<1/2$ the event $1-D_h/D_j\le u$ requires at least $j-h$ of these $j-2$ uniforms to exceed $x^u$. Its conditional probability is bounded by
+\[
+         \binom{j-2}{j-h}
+           \left(\frac{1-x^u}{1-x}\right)^{j-h}
+          \le \binom{j-2}{j-h} u^{j-h}
+           \left(\frac{\log(1/x)}{1-x}\right)^{j-h}.
+\]
+The last factor is integrable against the bounded density of $x$. Thus \eqref{eq:close} costs $O(\rho^{\nu(j-h)})$. Summing over the finite list with $j-h\ge r$ proves the upper bound in \eqref{eq:power}. For the leading term keep the following necessary condition. If $r<\infty$ and the first departure is at $j$, put $i=j-r$. Up to probability tending to zero at fixed $\rho$, we must have
+\begin{equation}
+       i\ge2,\qquad 0<D_j-D_i\le C_*\rho^\nu D_i .
+                                                   \label{eq:group}
+\end{equation}
+Indeed $D_i\ge D_h$ in the preceding argument. The same necessity holds for every branch of the experiment where an ambiguous direction may be assigned to any active rule, because outside the indicated clusters the required direction is attracting.

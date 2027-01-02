@@ -1,0 +1,138 @@
+\section{Training loss and test loss simultaneously}
+\label{sec:sample}
+
+We prove Theorem~\ref{th:sample}. All estimates hold
+uniformly over the possible shifts and readouts.
+This avoids treating the data-dependent state as
+independent of the examples used to reach it.
+We use $\|\cdot\|_n$ for the empirical root mean square.
+
+\paragraph{An empirical Taylor remainder.}
+With probability tending to one, simultaneously for
+all $v\in\bbB$, the decreasing rearrangement $t_s$ of
+the $n$ values $|v^\top X_i|$ satisfies
+\begin{equation}\label{eq:samplesort}
+                    t_s\le C(\sqrt{d/s}+\sqrt{\log d}) .
+\end{equation}
+Here $X_i$ denotes a whole sample input. Use the two-net
+argument of \eqref{eq:sort} on all $s$-row submatrices
+of the sample matrix. The required bilinear forms
+are subgaussian with variance proxy one by independence
+of the signs. In particular the empirical $2k$th
+moments of unit linear forms are $O((\log d)^k)$.
+For any fixed $\omega>0$, restricting those moments to
+$|v^\top X_i|\ge d^\omega$ gives $O(d^k/n)$ since on
+that restriction $t_s\le2C\sqrt{d/s}$.
+
+Expand each shifted bulk row in $R y_i^\top X$
+through order $k$ at $w_i^0$. Its pointwise remainder
+is at most
+\[
+ C_k R^k |y_i^\top X|^k\min\{1,R|y_i^\top X|\}.
+\]
+Indeed use the two Taylor bounds through orders $k-1$
+and $k$. Choose $\omega$ small enough that $R d^\omega$
+is bounded by an inverse power. By \eqref{eq:samplesort}
+and $n\ge d^{k+\epsilon}$ the empirical second norm
+of the remainder is at most $d^{-c}R^k$. Summed with
+readouts $b$, the total remainder is at most
+$d^{-c}|b|$ since $\sqrt m R^k=d^{o(1)}$.
+The population version was proved above. Replacing
+old positions by templates costs at most $d^{-c}|a|$
+in both norms by the Lipschitz property, isotropy and
+bounded empirical covariance of the inputs. The latter
+follows, for example, from matrix Bernstein. By
+\eqref{eq:coerce}, these changes together have both
+norms at most $d^{-c}\|F\|_2$.
+
+\paragraph{The scaled feature matrix.}
+Condition on a typical initial bank in the preceding
+lemmas. For each template list use the following features
+on one example $(X,Y)$.
+\begin{enumerate}
+\item Include $Y$, all lower odd characters and all
+$Z(v_j)$ for the old templates.
+\item Include $H$'s columns as functions of $X$.
+\item For $1\le j\le k$, all rows $i$, and all
+$\chi_S\in\mathcal W_j$, include
+\begin{equation}\label{eq:stackfeat}
+   (2r)^j\high\left[\chi_S
+                       \phi^{(j)}((w_i^0)^\top X)\right].
+\end{equation}
+\end{enumerate}
+These functions have a population Gram matrix of
+operator norm at most $d^{o(1)}$. For the first two
+parts use orthogonality of the lower characters,
+Lemma~\ref{lem:gram}, the bound on $Y$ and the number
+of old templates per list. For the last part the
+centered contribution uses \eqref{eq:stack} with
+$l=k$. The powers of $2r$ make all these operator
+norms bounded, as in Lemma~\ref{lem:decompose}. The
+constant part of $\phi^{(j)}$ is killed by $\high$
+unless $j=k$ and $|S|=k$. Its operator norm at $j=k$
+is at most $|c_k|(2r)^k\sqrt m=d^{o(1)}$.
+
+The squared length of one feature vector is at most
+$d^{k+\epsilon/4}$ outside an event of probability
+at most $\exp(-d^{c})$ for a fixed $c>0$.
+Indeed each unscaled high projection in the last two
+parts is a bounded raw feature minus a polynomial
+of degree below $k$ of bounded second norm.
+By hypercontractivity on the cube its $p$th norm
+is $O_k(p^{k/2})$ for $p\ge2$.
+Choose $p$ a sufficiently small fixed power of $d$,
+use Markov's inequality, and take a union bound
+over polynomially many features.
+The squared scales sum to at most a constant times
+\[
+          d^{k-2}+d^{o(1)}+
+                          m\sum_{j=0}^k (4dr^2)^j
+                      \le d^{k+o(1)}
+\]
+since $m r^{2k}=u^{2k}$. The bound on $Y$ is absorbed
+in the subpolynomial terms.
+On the exceptional event even the deterministic
+squared-length bound is polynomial by Cauchy--Schwarz
+on the lower Fourier levels. Truncate the feature vector
+to zero there, with negligible bias and with no sample
+truncation with probability tending to one, including
+the union over the template lists.
+
+Apply matrix Bernstein \cite{tropp} to the outer products
+of the truncated vectors. The one-draw bound is
+$d^{k+\epsilon/4}$ up to a constant, and the one-draw
+variance norm is at most $d^{k+\epsilon/4+o(1)}$
+by the population operator bound. Since the dimension
+is polynomial and $n\ge d^{k+\epsilon}$, the empirical
+Gram matrix differs from the population one by at most
+$d^{-c}$ in operator norm, except with probability
+$\exp(-d^{c'})$ for some $c,c'>0$. This permits a union
+bound over the lists.
+
+\paragraph{Comparison of the losses.}
+For the population and sample approximations above,
+the approximating predictor minus $Y$ uses feature
+coefficients of Euclidean norm
+$d^{o(1)}(1+\|F\|_2)$ or smaller.
+The old entries and coefficients on $H$ satisfy this
+by \eqref{eq:coerce}. For the positive Taylor orders,
+expand $(y_i^\top X)^j$ in $\mathcal W_j$ and use its
+bounded second norm and $R/(2r)\le1$.
+Use the lower characters for the entire remaining
+lower projection, whose second norm is at most
+$(1+d^{-c})\|F\|_2+d^{o(1)}|a|$ after subtracting
+the old template score. This proves the coefficient
+bound without any assumption that the separate lower
+Taylor terms are small.
+
+The Gram estimate now gives comparison of squared norms
+to error $d^{-c}(1+\|F\|_2^2)$. In particular the
+approximating residual also has empirical norm bounded
+by $d^{o(1)}(1+\|F\|_2)$. Restoring the Taylor remainders
+and template errors by Cauchy--Schwarz proves
+\eqref{eq:uniform}. Scores with subpolynomial empirical
+loss necessarily have subpolynomial population norm,
+since $\E(F-Y)^2\ge\|F\|_2^2/2-\E Y^2$.
+The construction of Theorem~\ref{th:main} supplies such
+a score, and taking infima gives the conclusions
+on training and testing. \hfill$\square$

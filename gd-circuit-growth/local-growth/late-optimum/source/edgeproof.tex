@@ -1,0 +1,197 @@
+\subsection{Attaining the cancellation at the boundary}
+
+Use a minimizing positive measure of mass $t$.
+For $t=0$ one just fits the desired lower
+coefficients on $I$ by the small sign cycles
+below. Otherwise take $M=m-o(m)$ main rows
+and split them into $B\ge2$ equal groups,
+discarding at most $B$ slots. Reserve
+$\lfloor m d^{-\zeta}\rfloor$ separately
+for deterministic lower corrections and
+for each odd level below $k$. Use equal
+positive main readouts $b_i=t\sqrt m/M$.
+For group $D$ define
+\[
+ T_D=\sum_{i\notin D,\ {\rm main}} b_i A_i,\qquad
+ z_D=\left(\sum_{i\notin D,\ {\rm main}} b_i^2/k!\right)^{1/2},
+ \qquad
+ \delta_D(w)=\frac{d^{(k-1)/2}}{\sqrt k z_D}
+               (1-\mathcal P) Dp_k(w)^\top T_D .
+\]
+Draw $v_i$ independently with law $\mu/t$.
+For $i\in D$ use the increment
+\begin{equation}
+       R\left(v_i-hs(v_i)\delta_D(w_i^0)\right),
+              \qquad 0\le h\le1 .
+                                                     \label{eq:shift}
+\end{equation}
+Here $R=(1-o(1))r$ with enough slack for
+the original recentering and a vanishing
+relative error in lengths.
+
+Indeed $\max_{D,i\in D}||\delta_D(w_i^0)|-1|
+=o_{\Pp}(1)$. Given the other groups, use
+the proof of Lemma~\ref{lem:law} for $T_D/z_D$,
+whose matrix bounds are inverse polynomial.
+Its norm squared differs from one by an
+inverse power with high probability: the
+mean is $1+O(1/d)$ and the variance
+$O(1/M+d^{-k})$ by independence, bounded
+fourth moments and covariance $d^{-k}\id$
+of the columns. Thus the difference of the
+squared length from one has inverse-power
+second norm, including the discarded
+$\mathcal P$ component by its mean bound
+and Gaussian hypercontractivity. Raise to
+any fixed moment using hypercontractivity
+in $w$ and union bound over the group.
+This proves admissibility since the two
+terms in \eqref{eq:shift} are orthogonal.
+All fixed unconditional moments of the
+length are bounded too, by the second moment
+and joint Gaussian hypercontractivity in all
+the rows.
+
+\paragraph{Taking means over one group.}
+Given the other groups' original weights,
+the changes in output within a group are
+independent. Replacing their sum by its
+conditional mean costs $o_{\Pp}(1)$ in second
+norm by $\sum b_i^2=O(1)$ and the $O(R^2)$
+unconditional second moment per unweighted
+change. Sum this estimate over the fixed
+number $B$ of groups. Taylor expand these
+means through order $l$; the error is
+$O(\sqrt m R^{l+1})=o(1)$ in expected
+second norm by the moment bounds.
+
+For the linear term using $\delta_D$ the
+conditional mean per unit of readout is
+\[
+       -Rh\bar s\frac{\sqrt k c_k d^{-(k-1)/2}}{z_D}
+                         \widetilde T_D,\qquad
+       \bar s=t^{-1}\int s\,\dif\mu,\qquad
+       (\widetilde T_D)_S=(T_D)_S(1-|S\cap I|/k).
+\]
+This follows from \eqref{eq:identity} omitting
+the derivative slots in $I$.
+$\|\widetilde T_D-T_D\|_2/z_D=o_{\Pp}(1)$
+by isotropy and the fraction of sets meeting
+$I$. Writing $T=\sum_{\rm main} b_i A_i$,
+one has $\sum_D T_D=(B-1)T$. Thus the
+norm of the initial level-$k$ score plus
+this adaptive linear term is
+\begin{equation}
+       |c_k|\left|\frac{t}{\sqrt{k!}}-
+                h u\sqrt{k}\sqrt{1-1/B}
+                          \int s\,\dif\mu\right|+o_{\Pp}(1),
+                                                    \label{eq:left}
+\end{equation}
+and its projection on fixed functions on $I$
+is negligible. The unshifted contribution
+at higher odd orders has squared norm
+$\sigma_{k+2}^2t^2+o_{\Pp}(1)$ and also has
+vanishing fixed tests.
+
+\paragraph{Higher Taylor orders.}
+The remaining adaptive terms of orders
+$j\ge2$ can be replaced by unconditional
+means at vanishing cost. We give the
+second moment argument, since the groups
+are dependent. At fixed input $x$, with
+$1\le a'\le j$ and $w$ an independent
+initial weight, consider
+\[
+       F=\E_w\big[\phi^{(j)}(w^\top x)
+                           (\delta_D(w)^\top x)^{a'}\big].
+\]
+We claim $\operatorname{Var}(F)=O(d^{-(k-1)})$
+over the other groups, uniformly in $x$.
+Put $y=(1-\mathcal P)x$ and normalize
+$q_i=b_i/z_D$ on the other main rows, so
+$\sum q_i^2=k!$ and $\max |q_i|=O(1/\sqrt m)$.
+Then
+\[
+ \delta_D(w)^\top x=\sum_i q_i U(w,w_i^0),
+ \quad U(w,g)=\frac{d^{(k-1)/2}}{\sqrt k}
+                     \langle Dp_k(w)y,p_k(g)\rangle.
+\]
+This is odd in $g$. As a random function of
+$w$ its one-column covariance has kernel
+\[
+ K(w,w')=\E_g U(w,g)U(w',g)
+          =\frac1{kd}\langle Dp_k(w)y,Dp_k(w')y\rangle .
+\]
+Its trace is bounded by direct expectation.
+Its operator norm is $O(d^{-(k-1)})$ since
+$Dp_k(w)y$ is obtained from $p_{k-1}(w)$
+by an insertion matrix of norm at most
+$\sqrt k |y|$ by Cauchy--Schwarz on the
+$k$ slots per set. The covariance of
+$p_{k-1}(w)$ is $d^{-(k-1)}\id$. Thus
+$\E_{w,w'} K(w,w')^2=O(d^{-(k-1)})$
+for independent $w,w'$. Fixed moment norms
+of $U$ and $K(w,w)$ are bounded, and those
+of $K(w,w')$ are $O(d^{-(k-1)/2})$ by
+hypercontractivity.
+
+Expand $\E F^2$ using two independent
+arguments $w,w'$. Only even multiplicities
+of each outside index $i$ survive. Terms
+with any multiplicity at least four cost
+$O(1/m)$ by the fixed moment bounds and
+$\sum q_i^4=O(1/m)$. Hence one may sum over
+pairings, allowing arbitrary outside labels
+per pair with the same collision error.
+In subtracting $(\E F)^2$ the terms with no
+cross pair cancel. Two or more cross pairs
+give $O(d^{-(k-1)})$ by the kernel moment
+bounds and H\"older. With one cross pair
+use the kernel operator bound between the
+two bounded-second-norm functions consisting
+of $\phi^{(j)}$ times fixed powers of the
+diagonal kernel. This proves the claim as
+$m\gg d^{k-1}$.
+
+The factors from $v_i$ and $s(v_i)$ are
+bounded after pairing with $x$ since $I$
+is fixed. Thus replacing the conditional
+means by unconditional ones at order $j\ge2$
+costs $O(\sqrt m R^j d^{-(k-1)/2})=
+O(R^{j-1})$ in expected second norm.
+The unconditional value $\E F$ is constant
+in $x$ by simultaneous coordinate sign
+changes of all Gaussian weights. It vanishes
+for odd $a'$ by reversing the outside group weights with $w$ held fixed,
+and for even $j$ by reversing $w$, since
+$Dp_k(w)$ is even. Therefore the surviving
+terms at odd order $j$ give a deterministic
+function on $I$ of degree at most $j$.
+Only the term without $\delta_D$ contributes
+to level $j$ at this order.
+
+\paragraph{Finishing the construction.}
+At level $l$ the deterministic score is
+$u^l c_l M_l\mu+o(1)$, and each lower odd
+level $j$ costs $O(\sqrt m R^{j+2})$ before
+correction, by the moment constraints. Use
+the separate reserve of sign cycles to correct
+these deterministic levels to those of $f-g$.
+The required variation is $O(r^2)$ by the
+same calculation as before. Thus the individual
+readouts there cost $O(r^2d^\zeta/\sqrt m)$
+and their centered output is negligible for
+small $\zeta$. The remaining random errors
+below $k$ are bounded in probability by the
+initial centered bank estimate and the
+preceding mean approximations. Use the
+independent reserves of \eqref{eq:identity}
+to cancel them. All constructions still allow
+discarding the bounded number of old slots.
+Finally choose $h\in[0,1]$ minimizing
+\eqref{eq:left} and take $B$ large. The
+resulting cost tends to \eqref{eq:edge}.
+Using a fixed $B$ for each requested accuracy
+suffices for convergence in probability.
+This proves Theorem~\ref{th:edge}.
+\hfill$\square$

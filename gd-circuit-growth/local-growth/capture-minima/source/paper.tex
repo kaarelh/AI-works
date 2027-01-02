@@ -1,0 +1,124 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Why a fitted neuron discards independent Gaussian noise},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\ang}{\nabla_{\!\sph}}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Why a fitted neuron discards independent Gaussian noise}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\cV}{\mathcal V}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\cJ}{\mathcal J}
+
+\begin{abstract}
+When a hidden row begins to grow in a wide neural
+network, its initial weights on irrelevant inputs can
+appear as an extra Gaussian input in a small population
+fitting problem. We prove that any strict local minimum
+of this projected loss has zero weights on that input,
+even when several neurons can use it together.
+A heat equation inequality also controls the Hessian
+in the extra directions. For almost every real label
+on sufficiently many fixed bits, a strict local
+minimum has positive definite Hessian under the
+conditions below. Thus to certify a new fitted feature
+in a model of successive discoveries it suffices to
+show that the limiting fitting trajectory has a
+strict local minimum as a finite accumulation point.
+For the first neuron in the cubic and fifth-degree
+regimes we give a stronger alternative. A bounded
+trajectory with strict gain converges generically
+either to a stable fit or to a strict saddle.
+\end{abstract}
+
+\section{The additional Gaussian input}
+
+A learner on many independent signs may have already
+fitted the lower Fourier levels and still have most
+of its input rows close to their random initialization.
+Suppose a new neuron starts to learn a feature of
+a few input bits. In one description of this transition
+\cite{regular,seq}, all its other weights initially
+contribute an independent Gaussian variable. The
+new neuron and the old ones can train together and
+use this variable. Does a fit retain a component
+of that noise?
+
+The answer here uses derivative identities that hold
+for \emph{every} residual label. They explain why
+positivity of an additional Hessian block is automatic
+at a stable fit on the bits. They also exclude any
+strict local minimum involving the Gaussian. The key
+variation replaces part of the Gaussian input by a
+small multiple of a real input bit in every neuron at
+once.
+
+We then ask how much of the fitting test in a model
+of successive discoveries can be removed for typical
+real conditional means. We show that positive
+definiteness at a strict local minimum is generic
+for sufficiently many bits. For one neuron we
+additionally treat stationary points with a nonzero
+Gaussian coefficient. These conclusions do not
+prove that every fitting trajectory has a stable
+limit. An initial condition selected by earlier
+dynamics may be exceptional.
+
+\input{model}
+\input{heat}
+\input{generic}
+\input{single}
+\input{application}
+
+\small
+\begin{thebibliography}{9}
+\bibitem{regular} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../regular-transitions/paper.pdf}{\emph{A finite-dimensional
+procedure for successive discoveries in a wide tanh network}}.
+\bibitem{seq} Same authors,
+\href{../successive-degrees/paper.pdf}{\emph{Successive
+discoveries at every odd degree in a wide tanh network}}.
+\bibitem{generic} Same authors,
+\href{../generic-discoveries/paper.pdf}{\emph{Generic discovery
+laws for Gaussian tanh networks}}.
+\bibitem{odd} Same authors,
+\href{../generic-degrees/paper.pdf}{\emph{Waiting times and
+generic directions at every odd degree}}.
+\bibitem{bm} E.~Bierstone and P.~D.~Milman,
+\emph{Semianalytic and subanalytic sets}, Publ. Math.
+IHES \textbf{67} (1988), 5--42.
+\bibitem{evans} L.~C.~Evans,
+\emph{Partial Differential Equations}, second edition,
+American Mathematical Society, 2010.
+\bibitem{loja} S.~\L{}ojasiewicz,
+\emph{Sur les trajectoires du gradient d'une fonction
+analytique}, Seminari di Geometria, Bologna, 1984,
+115--117.
+\end{thebibliography}
+\end{document}

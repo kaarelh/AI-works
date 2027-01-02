@@ -1,0 +1,85 @@
+
+\section{The signed scalar experiment}
+\label{sec:law}
+
+Two constants describe how fitting the first neuron affects those that follow. For odd $l\ge k$ write
+\[
+      A_l(\beta)=\frac{|\E[\mathrm{He}_l(G)\phi(\beta G)]|}{\sqrt{l!}}
+\]
+using probabilists' Hermite polynomials. In sequence space on those degrees put
+\begin{equation}
+   a=\left\|\proj_{\mathrm{span}\{(A_l(\beta_1))_l,
+                                (A_l'(\beta_1))_l\}}e_k\right\|^2,\qquad
+   b=\frac{k A_k(\beta_1)^2}{\sum_l l A_l(\beta_1)^2}.
+                                                     \label{eq:ab}
+\end{equation}
+Here $e_k$ is the degree-$k$ coordinate vector. Both constants lie strictly between zero and one by the fit calculation of \cite{order}. In particular the denominator is finite by Parseval on the derivative, and no nonzero linear combination of the two radial parameter tangents can be supported on just degree $k$ by the strictly increasing logarithmic derivatives in \cite{dense}.
+
+For each rule $j\ge2$ define an increasing function $X_j$ of a real coordinate $\xi$ by
+\begin{equation}
+  X_j(0)=0,\qquad X_j'=V_j^*(X_j),\qquad
+              V_j^*(x)=(x+S_j)^p-b S_j^p .              \label{eq:x}
+\end{equation}
+Here $V_j^*$ denotes a scalar velocity, distinct from a record time. If $S_j>0$ the solution diverges to positive infinity at
+\begin{equation}
+     \xi_j^*= S_j^{1-p}\int_0^\infty
+                           \frac{\dif x}{(1+x)^p-b}
+                                                       \label{eq:pole}
+\end{equation}
+and is bounded to the left, approaching the equilibrium with $X_j+S_j=b^{1/p}S_j$. If $S_j<0$ reflect both axes. Equation \eqref{eq:pole} then gives a negative endpoint with divergence to negative infinity. These facts follow by separation of variables, since $p$ is even. The finite endpoints are all distinct.
+
+For any nonempty active set $\A$ of rules among $\{2,\ldots,q\}$ let $I_\A$ be the intersection of the open intervals of these solutions over $j\in\A$. Define
+\begin{equation}
+       P_\A(\xi)=\sum_{j\in\A}\frac{\lambda_j}{\sig_j^k}
+         \left[(X_j(\xi)+S_j)^k-a S_j^k
+                                  -k b S_j^p X_j(\xi)\right].
+                                                     \label{eq:P}
+\end{equation}
+It is real analytic and strictly increasing on $I_\A$ because
+\[
+       P_\A'(\xi)=k\sum_{j\in\A}
+              \frac{\lambda_j}{\sig_j^k} V_j^*(X_j(\xi))^2>0 .
+\]
+It diverges with the sign of each finite endpoint. Also $P_\A(0)=(1-a)\sum_\A\lambda_j H_{1j}^k\ne0$. If all terms are positive at zero, a trajectory starting there moves right to the first positive endpoint. If signs differ, trajectories at different starting coordinates can move in opposite directions.
+
+\paragraph{Competition after the first rule.}
+Use rank one for rule one. Draw independent mean-one exponential variables and write $\Gamma_i$ for their partial sums. For every rank $i\ge2$ set
+\[
+      D_i=p\log(\Gamma_i/\Gamma_1),\qquad \xi_i=0 .
+\]
+These $\xi_i$ are coordinates of competing neurons. The constants $\xi_j^*$ in \eqref{eq:pole} index endpoints for rules. Start with all rules except one active. In a common time $u$ each retained rank moves by
+\begin{equation}
+                        \frac{\dif\xi_i}{\dif u}
+                           =\frac{P_\A(\xi_i)}{\nu D_i}.
+                                                     \label{eq:law}
+\end{equation}
+Run until the first finite endpoint is reached. Record the elapsed time, the arriving rank and the rule owning that endpoint. Remove this rank and that rule. Continue the remaining coordinates from their current positions using the new $P_\A$. Repeat to exhaustion. Thus only one state variable per rank is required.
+
+\begin{lemma}[No ties]\label{lem:ties}
+All $q-1$ steps of the experiment have finite positive durations and unique winners almost surely.
+\end{lemma}
+\begin{proof}
+At an interior point $x\in I_\A$ set
+\begin{equation}
+    J_\A(x)=\nu \int_x^{x_*}\frac{\dif z}{P_\A(z)}
+                                                     \label{eq:J}
+\end{equation}
+if $P_\A(x)\ne0$ and the endpoint $x_*$ in the direction of its sign is finite. This time is positive and finite. Otherwise set $J_\A(x)=\infty$. An infinite endpoint takes infinite time since all its summands are bounded there. The remaining time for rank $i$ is $D_i J_\A(\xi_i)$.
+
+On any bounded horizon the ranks with large $D_i$ stay within $O(1/D_i)$ of zero by \eqref{eq:law}, uniformly over switches. All $P_\A$ are bounded near zero. Thus only finitely many can arrive on any such horizon since $D_i\to\infty$ almost surely. At every stage sufficiently late ranks have a finite arrival time. Indeed near zero the sign is that of $P_\A(0)$ and there is a term with the corresponding finite endpoint by \eqref{eq:sum}. This proves finite attainment successively.
+
+It remains to rule out ties. Consider a point with parameter $D>0$ subject to prescribed positive durations in earlier fields, all motions interior. Its final coordinate $x$ is real analytic in these variables locally. We show that the next finite time $D J_\A(x)$ has nonzero derivative in $D$ for almost every such list of durations and $D$. With no earlier duration the assertion is immediate. At a switch the new $P$ vanishes on a null set of parameters. In fact before the first switch the previous velocity is nonzero, and varying its duration varies the position strictly. The new $P$ has at most one zero. This argument continues by induction since a nonzero velocity cannot reach an equilibrium in finite time.
+
+Let $\B$ denote the active set just before the last switch. Fix the preceding durations and $D$ outside the preceding null cases. Vary the last duration, so $x$ varies over an open interval. With derivatives in $D$ taken holding durations fixed, $w=D\partial_D x$ satisfies
+\[
+                   \frac{\dif w}{\dif x}
+                       =\frac{P_\B'(x)}{P_\B(x)}w-1 .
+\]
+This follows by differentiating \eqref{eq:law}, then dividing by the nonzero velocity. On any interval of finite next arrival the vanishing derivative in question would give
+\[
+                  w=P_\A(x) J_\A(x)/\nu .
+\]
+The right side satisfies the same differential equation with $P_\A$ in place of $P_\B$, and is nonzero. Thus an identity on an interval would force $P_\B$ proportional to $P_\A$ on the entire $I_\B$ by analyticity. This is impossible. At any finite endpoint of $I_\B$, just one summand diverges. If that rule was removed, $P_\A$ stays finite. Otherwise the ratio tends to one, forcing the removed summand to vanish identically. Consequently the equality for $w$ holds only on a null set of last durations by analyticity. This proves the derivative claim by Fubini.
+
+For any finite list the $D_i$ have a joint density by the exponential construction. For fixed proposed earlier winners, replace each winning $D_i$ successively by its finite duration, keeping the remaining variables. The derivative claim preserves absolute continuity by the local inverse function theorem off a null set. Restricting to the events on which those proposals win preserves absolute continuity of the restricted measure. Any two prospective next finite times are therefore distinct almost surely by the same derivative claim in one variable. A countable union over ranks and finite prefixes proves the lemma.
+\end{proof}

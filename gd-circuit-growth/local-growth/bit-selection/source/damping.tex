@@ -1,0 +1,134 @@
+
+\section{The moving readouts}\label{sec:lag}
+
+The readouts of the bulk are trained, whereas
+$\cE$ uses optimized readouts. We bound this
+difference. Use $\omega=(a,w)$ for the physical
+winner, $Z_{\rm b}$ for the actual scaled bulk,
+$b$ for its actual readouts and $b_*$ for
+\eqref{eq:fit} evaluated at the current positions.
+Use the following error sizes:
+\[
+        e_b=b-b_*,\qquad
+        E=|e_b|,\qquad D_0=|C^\top e_b|,\qquad
+        \Lambda=E+S_0 D_0 .
+\]
+All bounds below hold provisionally in the
+neighborhoods of Proposition~\ref{prop:angular},
+for $E\le d^{-0.48}$, $D_0\le d^{-0.94}$, and
+on a bounded winner region with $r$ bounded below.
+These conditions will be closed by continuation.
+At $t_0$, Lemma~\ref{lem:early} gives
+$E(t_0)\le d^{-1.47}$, so in particular
+$\Lambda(t_0)\le d^{-0.46}$.
+
+\begin{lemma}\label{lem:damp}
+In the indicated region the actual winner velocity
+differs from the negative gradient of $J_d+\cE$
+in $\omega$ by at most
+$C d^{-0.49}\Lambda+d^{-1.93}+d^{-25}$.
+For the $w$ velocity one may multiply the first
+two terms by $|a|$. Uniformly,
+\begin{equation}\label{eq:slow}
+  |\dot Z_{\rm b}|_{\Fr}\le d^{-0.925}+d^{0.03}\Lambda,\qquad
+   \max_j|\dot z_j|\le d^{-1.15}+d^{0.03}\Lambda .
+\end{equation}
+The bounds on $E,D_0$ improve strictly, with
+$\Lambda\le d^{-0.43}$. For an interval $[t_1,t_2]$
+in the comparison, and weight $W=1$ or $W=x^3$
+on the increasing part of the entrance in
+Lemma~\ref{lem:early}, one has
+\begin{equation}\label{eq:damp}
+ \int_{t_1}^{t_2} W\Lambda\,\dif t\lesssim
+     W(t_1)\Lambda(t_1)
+       +\int_{t_1}^{t_2} W\big(
+        d^{-0.49}|\dot\omega|+
+        d^{-1.22}|\dot Z_{\rm b}|_{\Fr}+d^{-1.46}\big)\,\dif t .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Separate first the sampling errors in the
+velocities, in addition to interpolation errors
+$d^{-30}$. By \eqref{eq:read} and the preliminary
+bounds, $|b|\le d^{-0.47}$. Section~\ref{sec:sample}
+gives a sampling error $O(d^{-1.47})$ in the
+bulk readout velocity, by \eqref{eq:samp} and
+a uniform $d^{-2.49}\sqrt m$ bound for the
+pairing with the winner. The error in each
+physical gradient test against the full
+residual is at most
+$C d^{-2.49}(1+\sqrt m|b|)\le d^{-1.94}$
+from the uniform tests. This gives the stated
+sampling errors in the winner, and at most
+$d^{-1.90}$ for the scaled bulk velocity in
+Frobenius norm after multiplying by $\sqrt d|b|$.
+
+For the population equations,
+the exact optimum at fixed positions gives the
+profiled gradient by stationarity. The difference
+in the high part uses the pairing column and its
+first derivative from the proof of
+Lemma~\ref{lem:jets}, times $E$, and the low
+part costs $O(D_0)$ by bounded moments.
+Differentiation in $w$ introduces a factor $a$.
+
+To prove \eqref{eq:slow}, the velocity of row
+$z_j$ is its physical gradient times $\sqrt d$.
+After taking out $\sqrt d\,b_j$, the high test
+against the teacher and winner costs
+$C l_j^2$ by the one-bulk-derivative rule in
+Section~\ref{sec:jets}, including the teacher
+using $|q_j^\top g|\pl h$. Here $l_j$ includes
+the bound for the actual winner, at most
+$C d^{-0.37}$. The diagonal high pairing costs
+$C|b_j|$. The remaining high pairing is at most
+$d^{-0.49}|b|$ by the off-diagonal derivative
+estimate used in Lemma~\ref{lem:jets}, returning
+from scaled derivatives to physical ones.
+The low part costs $C(|\lambda_0|/S_0+D_0)$.
+
+At $b=b_*$ the row maximum therefore costs
+$O(d^{1/2-0.94-0.74})$ and the Frobenius estimate
+uses
+\[
+    \Big(\sum_j b_{*,j}^2 l_j^4\Big)^{1/2}
+       \lesssim \mu^2 |b_*|+
+               d^{-0.74}|b_*|_\infty d^{0.001}.
+\]
+For the other terms use $|b_*|\le d^{-0.49}$
+and the entry bound $d^{-0.94}$.
+This gives the claimed first terms for large
+$d$. Returning to $b$ adds at most $d^{0.03}\Lambda$
+in Frobenius norm by the preliminary bounds.
+For example the diagonal contribution is bounded
+by $C\sqrt d (2|b_*|_\infty E+E^2)$, and the
+low change costs $C\sqrt d(|b_*|+E)D_0$ plus
+$C\sqrt d E |\lambda_0|/S_0$. In particular
+$|\dot Z_{\rm b}|_{\Fr}\le1$ and $|\dot\omega|$
+is bounded.
+
+The error equation is
+\[
+       \dot e_b=-(G_{\rm b}+CC^\top)e_b-\dot b_*+O(d^{-1.47}),
+    \qquad |\dot b_*|\le d^{-0.49}|\dot\omega|+
+                          d^{-1.22}|\dot Z_{\rm b}|_{\Fr}.
+\]
+Taking norms in this equation and in its product
+with $C^\top$ gives, with $U=|\dot b_*|+d^{-1.46}$,
+\[
+       \dot E\le-c E+U,\qquad
+       \dot D_0\le-c S_0^2 D_0+C S_0(E+U).
+\]
+Use the low frame for the second inequality and
+$\|\dot C\|\lesssim h|\dot Z_{\rm b}|_{\Fr}$ for
+the remaining term. These inequalities may be
+read as upper right derivative bounds at zeros.
+Since $U=O(d^{-0.49})$, the initial estimates
+give strict improvement, including the bound on
+$\Lambda$. Integrating with weight $W$ gives
+\eqref{eq:damp}. For $W=x^3$ take $s$ sufficiently
+small that $\dot W/W\lesssim s^4$ is less than
+half the fixed damping constant. This is possible
+by the entrance speed bound.
+\end{proof}

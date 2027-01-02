@@ -1,0 +1,169 @@
+\section{How many examples for empirical minimization?}
+\label{sec:sharp}
+
+The sample comparison has a converse for
+\emph{all} empirical near minimizers. This
+requirement is stronger than existence of
+a successful estimator.
+
+\begin{theorem}\label{th:sharp}
+At initialization, with free readouts and
+$0<\beta<l$, put $D_*=m d r^2$. Then
+$n/D_*\to\infty$ is necessary and sufficient
+for the following guarantee over all uniformly
+bounded label laws: every empirical near
+minimizer has test loss within $o_{\Pp}(1)$
+of the population optimum. In detail:
+\begin{enumerate}
+ \item If $n=o(D_*)$, for parity on $l$ bits
+ there exist empirical near minimizers with
+ test loss at least $1-o_{\Pp}(1)$, although
+ a fixed positive test improvement is possible.
+ \item If $n/D_*$ stays in a compact subinterval
+ of $(0,\infty)$, for parity on $l+2$ bits
+ every empirical near minimizer has test loss
+ at least $1+c$ with high probability for a
+ fixed $c>0$. The population optimum tends to one.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Sufficiency was proved above. For necessity
+we extend the local adjustment lemma in
+\cite[adjusting a group]{samples}. For either
+parity and $n\le C_0D_*$, take readouts
+$s/\sqrt m$ with $s>0$ a fixed constant.
+To add $\gamma Y$ to the initial prediction
+on the data, $0<\gamma\le1$ fixed, the lemma
+gives a change with empirical second norm
+error $o_{\Pp}(1)$ and maximum movement at most
+\begin{equation}
+       C_l\frac{\gamma}{s}\, r
+           \left(\sqrt{n/D_*}+o(1)\right)
+                                                   \label{eq:adjust}
+\end{equation}
+with high probability. We check its width
+requirements for this application.
+
+The increment on row $i$ is
+\[
+  \frac{\theta_i\gamma}{s\sqrt m\, \tau c_l\, d}
+       \sum_{j=1}^n Y_j\operatorname{He}_{l-1}
+                ((w_i^0)^\top X_j) X_j ,
+\]
+using the probabilists' Hermite polynomial.
+The iid multipliers on $[-1,1]$ have
+positive mean $\tau$ and odd moments of
+orders $3$ through $l$ zero. To obtain these
+multipliers use signed extraction of the
+linear coefficient by interpolation, reflect
+atoms of negative weight through zero and
+normalize by total variation. Both parities
+have no odd levels below $l$. The mean of
+a summand conditional on $w_i^0$ therefore
+has norm at most $(\log d)^{O(1)}d^{-(l-1)/2}$
+simultaneously over all rows with high
+probability, by the degree-$l$ multilinear
+identity there. The centered sum has norm
+$O_l(\sqrt{nd})$ simultaneously for $n\ge
+\sqrt d$. Indeed the moment bound there
+for the squared norm about its mean is
+$O_l(d\sqrt n+n\sqrt d)$ in any sufficiently
+large fixed moment, by expanding and dropping
+single occurrences of a centered sample.
+For smaller $n$ allow $d^{1/8}$ times the
+norm bound. This extra factor still gives
+$o(1)$ inside the parentheses of
+\eqref{eq:adjust}. The estimates require
+only $d\ll D_*\ll d^l$ by polynomial factors,
+$m<d^l$ and $r$ inverse polynomial.
+
+For each training example, the preactivation
+increment before applying the multiplier has
+moment norm of order $2l+2$ bounded by
+\[
+       O((1+\sqrt{n/d})/\sqrt m)=O(r)
+\]
+for fixed parameters,
+by the single-example estimate in
+\cite{samples}. This uses the self term of
+size $O(1/\sqrt m)$, the centered other
+terms and the mean estimate with the tested
+example independent of the other terms.
+The conditional variance of the prediction
+change given the examples has expectation
+$O(r^2)$ by independence over rows.
+In the conditional mean expand through order
+$l$. Odd terms above one vanish by the
+multiplier moments, even ones vanish by
+$w_i^0\mapsto-w_i^0$, and the remainder
+costs $O(\sqrt m r^{l+1})=o(1)$ in joint
+second norm. Gaussian integration by parts
+gives the linear response at example $j$ as
+\[
+         \gamma\sum_{a=1}^n
+                       Y_a(X_a^\top X_j/d)^l .
+\]
+The diagonal is exact. The off-diagonal
+second norm is $O(\sqrt{n/d^l}+n/d^l)$ by
+the sign moments and the kernel eigenvalue
+$l!/d^l$ on level $l$, zero on higher
+levels. This proves the required adjustment.
+
+For $n=o(D_*)$ set $\gamma=1$ and let $s$
+tend to zero sufficiently slowly by a diagonal
+choice over fixed $s=1/j$. The moves then fit
+within radius $r$. The unshifted score has
+expected empirical square at most $s^2$ by
+independence and symmetry. Thus the empirical
+loss tends to zero. Yet \eqref{eq:dec} gives
+$\|P_l F\|_2=O(s)$ with high probability,
+so test loss is at least $1-o_{\Pp}(1)$.
+A constant gain is available for the parity
+on $l$ bits by signed shifts on its coordinates
+as in the example above. This works at the
+transition exponents too, by using a small
+fixed readout multiple of the character
+signs, whose centered score norm is of the
+same order as that multiple.
+
+Now suppose $n/D_*$ stays bounded above
+and away from zero and use parity on $l+2$
+bits. Take $\gamma=c_0 s$ for sufficiently
+small fixed $c_0>0$ in \eqref{eq:adjust}.
+For fixed small $s$ the unshifted score has
+empirical square at most $C s^2+o_{\Pp}(1)$
+and vanishing correlation with the parity.
+Indeed its population square concentrates
+about its expectation because independent
+centered features have bounded norm and
+covariance operator norm $O(1/d)$ by
+\cite{stage}. The empirical estimates follow
+by conditioning on the bank and using the
+bounded expected fourth moment of the sum.
+Thus the empirical loss after adjustment
+is at most $(1-c_0s)^2+C s^2+o_{\Pp}(1)$,
+strictly below one by a fixed amount.
+
+At the same time $|b|\le C\|F\|_2$ for
+every feasible predictor with high probability
+by homogeneous coercivity without old neurons.
+The population correlation with this parity
+is $o(1)|b|$ by \eqref{eq:dec} and the fixed
+tests. Thus the population optimum tends to
+one. Uniformly, $|\mathbb E_n YF|\le C'|b|$
+with high probability by the Rademacher
+bound in Section~\ref{sec:sample} for the
+unit readout ball. Multiplication by the
+sign labels preserves the estimate, now
+$O(1)$. The supremum deviation exceeds its
+expectation by at most one with high
+probability by bounded differences, since
+each example costs at most $2\sqrt m/n$
+and $n/m\to\infty$. A fixed empirical
+improvement thus requires readout norm
+bounded below. The test loss is at least
+$1+\|F\|_2^2-o(1)|b|$, proving the second
+assertion. Passing to subsequences covers
+all failures of $n/D_*\to\infty$.
+\end{proof}

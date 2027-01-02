@@ -1,0 +1,192 @@
+\section{A joint limit law}\label{sec:law}
+
+\subsection{Finite-width experiment}
+
+Start $m$ rows at $y_i=g_i/R$ for independent
+$g_i\sim N(0,I_p)$. Time is $v$. The first field is a
+nonzero cubic $Q$. Fix any finite list $\cD$ of real homogeneous
+cubics, a fixed number $q$ of subsequent stages and a threshold
+$H_m$ satisfying
+\[
+                     L^2\le H_m\le L^C
+\]
+for a fixed $C$. For example the threshold in unnormalized
+coordinates may be $K=L^{30}$, so $H_m=K/R$. In each stage
+follow absolutely continuous paths satisfying, up to the first
+threshold crossing in that stage,
+\begin{equation}\label{eq:motion}
+         \left|\frac{\dif y_i}{\dif v}-A_D(y_i)\right|
+                           \le C L^{-3}(1+|y_i|)^5
+\end{equation}
+almost everywhere, with the indicated common cubic $D$.
+This includes replacing $D$ in the velocity by $D-\ell^\top y$
+with any common $|\ell|\le C' L^{-3}$, as in the linear refit
+of \cite{relay}. The constant in the bound can be arbitrary
+but fixed. At the first time a row has norm at least $H_m$,
+record its identity and unit direction and remove it.
+The others continue for any delay between zero and $L^{-2}$
+in the old field with the same bound. Begin the next stage with
+a cubic from $\cD$. The delay models a short fitting interval.
+We will obtain uniqueness of the recorded row and absence of
+additional crossings during a delay with high probability.
+
+We allow any prescribed finite tree of field choices at the switches. All comparisons will
+hold at once for the allowed branches of this tree.
+For a branch-dependent choice one must still specify which
+branch to take. For example, a fit test based on the arriving
+direction can determine the next field if the test is locally
+constant at the limit almost surely. We make no inference
+that every family of fields can arise from training.
+
+\subsection{Initial directions}
+
+Write $\lambda=\max_{\sph^{p-1}}Q$ and $T=\lambda^{-2}$.
+Assume the positive maximizing directions form a finite disjoint
+union of compact smooth submanifolds, including the possibility
+of isolated points, with negative definite Hessian normal to
+each within the sphere. Let $h$ be the largest dimension.
+Use just the manifolds of dimension $h$, with union $\mathcal M$.
+Let $J_Q(\omega)=B_Q(\omega)$ on the sphere. At $e\in\mathcal M$
+let $M_e$ be the Hessian of $J_Q$ on the normal space within
+the sphere. We will see that it is positive definite. Put
+$n_0=p-1-h$ and
+\begin{equation}\label{eq:mass}
+ \dif W(e)=
+  \frac{(4T)^{n_0/2}}{\pi^{(h+1)/2}\sqrt{\det M_e}}
+             \,\dif\operatorname{vol}_{\mathcal M}(e),
+ \qquad W_*=\int \dif W,\qquad
+                         \mu=W/W_* .
+\end{equation}
+Volume on isolated points means counting measure. This
+first-stage bias towards higher dimension and certain curvatures
+also occurs in the training theorem in \cite{selection}.
+
+\subsection{One random object for all later stages}
+
+Rank the initial rows by increasing $B_Q(y_i(0))$,
+beginning at rank one. Orient each row by its initial sign of $Q$,
+so its unperturbed first field points toward the positive side.
+Because $A_D$ is odd, this same orientation can be kept throughout
+the experiment, with the error bound unchanged.
+
+Take independent rate-one exponential variables and let
+$S_1,S_2,\ldots$ be their successive partial sums.
+Independently take marks $e_1,e_2,\ldots$ with law $\mu$,
+also independent of one another.
+The first discovery uses rank one with direction $e_1$.
+For the remaining ranks initialize the process at
+\[
+                x_i=a_i e_i,\qquad
+               a_i=(2\log(S_i/S_1))^{-1/4},\qquad i\ge2.
+\]
+Time for this process counts $L$ times the additional $v$ time.
+For each subsequent stage with field $D$ perform the following
+steps.
+\begin{enumerate}
+\item Find the least $B_D(x_i)$ among retained rows.
+If all are infinite, stop. Otherwise call the least time
+$\Delta$ and the minimizing rank $j$.
+\item Record the delay $\Delta$, rank $j$ and direction
+$b_D(x_j)$. Delete this rank and replace every other
+$x_i$ by $F_D^\Delta(x_i)$.
+\end{enumerate}
+The small $a_i$ give no difficulty. Since $\dot r\le C_1 r^5$
+for $r=|x_i|$, only finitely many ranks can grow large on
+any bounded horizon, for every allowed sequence of fields.
+
+\subsection{When is this prescription unambiguous?}
+
+Here is a deterministic condition. Section~\ref{sec:generic}
+will show that it is generic even when the later fields have
+degenerate critical points.
+Fix any $1\le j\le q$ and any word $(D_1,\ldots,D_j)$
+from the permitted tree. For a mark $e$, amplitude $a>0$ and positive
+durations $t_1,\ldots,t_{j-1}$ form
+\[
+            x=F_{D_{j-1}}^{t_{j-1}}\circ\cdots\circ
+                   F_{D_1}^{t_1}(ae)
+\]
+where all these stages remain finite. For $j=1$ use $x=ae$.
+
+\paragraph{Ray condition.}
+For $\mu$-almost every $e$ and Lebesgue-almost every
+$(a,t_1,\ldots,t_{j-1})$ as above with $D_j(x)\ne0$,
+require both
+\begin{enumerate}
+\item the angular limit $b_{D_j}(x)$ has negative
+semidefinite spherical Hessian of $\log|D_j|$ there,
+\item the derivative of $B_{D_j}(x)$ with respect to
+$a$ at fixed $e$ and durations exists and is nonzero.
+\end{enumerate}
+The derivative is of a one-variable function. In particular
+for $j=1$ it is automatically $-4a^{-1}B_{D_1}(ae)$
+when finite. At every stage the derivative condition can
+be restricted to points where the first $j-1$ stages are
+finite, an open set. Conditions on the actual shrinking
+gaps in a large random array are not required.
+
+\begin{theorem}[Successive crossings]\label{th:main}
+Assume the initial peak condition and the ray condition.
+For every fixed word in the later fields the process
+almost surely has unique finite minima at each stage
+where it has not stopped and some candidate has finite time.
+There is a coupling of the Gaussian experiment and the
+marked exponential process with the following properties
+in probability as $m\to\infty$.
+
+\begin{enumerate}
+\item The first crossing uses initial rank one and has
+oriented direction $e_1+o_{\Pp}(1)$. Its $v$ time $V_0$
+satisfies
+\[
+       \frac L{2T}(V_0-T)
+         =\frac{1-h}{2}\log L+\log(S_1/W_*)+o_{\Pp}(1).
+\]
+\item At all finite subsequent discoveries through stage
+$q$, the Gaussian experiment records the same ranks
+with probability tending to one. The oriented directions
+differ by $o_{\Pp}(1)$ and the successive time gaps satisfy
+\[
+               L(V_j-V_{j-1})=\Delta_j+o_{\Pp}(1).
+\]
+If the process stops for lack of a finite candidate,
+there is no next crossing on any fixed bounded additional
+horizon in the rescaled time, with probability tending
+to one on that event.
+\item Through each such finite prefix, the comparisons
+hold simultaneously over the allowed delays and errors
+in \eqref{eq:motion}. After omitting each arriving row,
+the remaining norms are $O_{\Pp}(L^{1/4})$ at its
+crossing. With probability tending to one they stay
+below threshold in the old field for an additional
+$L^{-2}$ of $v$ time.
+\end{enumerate}
+All statements are joint across the finitely many words.
+Conclusions on random events mean that the probability of
+failure intersected with the stated event tends to zero.
+\end{theorem}
+
+\begin{corollary}[A sufficient test for continuation]
+\label{cor:continue}
+If $\mu\{e:D(e)\ne0\}>0$ for each later field $D$,
+then all $q$ delays are finite almost surely.
+\end{corollary}
+\begin{proof}
+For any finite elapsed time $U$, initially small
+$a_i$ have $x_i=a_i e_i+O_U(a_i^5)$, uniformly over
+field choices. For each $D$ there are infinitely many
+marks with $|D(e_i)|$ bounded below by some positive
+constant. Hence infinitely many sufficiently small
+survivors have $D(x_i)\ne0$. This implies finite delay
+by the radial formula below.
+\end{proof}
+
+A weaker sufficient test is to require, for each word
+and almost every duration vector, that for a positive
+measure of marks the analytic function $a\mapsto D_j(x)$
+in the ray condition be nonzero as a germ at zero.
+Indeed all sufficiently small amplitudes work at each
+such mark. The conditional intensity argument below gives
+the same conclusion since the mark law is unchanged at
+sufficiently small amplitudes. The joint durations before
+stopping have densities as proved in Section~\ref{sec:generic}.

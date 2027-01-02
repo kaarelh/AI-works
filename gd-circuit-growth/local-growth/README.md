@@ -1,12 +1,16 @@
 # When does gradient descent discover a circuit?
 
-[**Local optimization and training**](local-gain/paper.pdf) · [**The first nonlinear feature**](wider/paper.pdf) · [**Which functions are nearby?**](local-tensors/paper.pdf) · [**A hidden Boolean circuit**](ballots/paper.pdf) · [**The order of learning**](choice/paper.pdf) · [**Two equally wide layers**](two-powers/paper.pdf) · [Checks and limitations](verification/)
+[**Successive discoveries**](SUCCESSIVE-DISCOVERIES.md) · [**Local optimization and training**](local-gain/paper.pdf) · [**The first nonlinear feature**](wider/paper.pdf) · [**Which functions are nearby?**](local-tensors/paper.pdf) · [**A hidden Boolean circuit**](ballots/paper.pdf) · [**The order of learning**](choice/paper.pdf) · [**Two equally wide layers**](two-powers/paper.pdf) · [Checks and limitations](verification/)
 
 Consider a fully connected network trained to predict one final answer. Can the way it learns tell us which intermediate computations it will acquire? In some cases we can predict **which gates individual neurons will learn, in which order, and how much the answer will improve after each discovery**.
 
 The [shortest route to the main comparison](local-gain/) starts with an apparently much more powerful learner. Give it the whole truth table, let it change every readout arbitrarily, and let it move every hidden row by at most $m^{-1/(2k)}$ from Gaussian initialization. Here $m$ is the width and $k$ is the next odd degree after the lower degrees have been fitted.
 
 **Can it improve by a constant over those lower degrees?** In the width and sample range of the theorem, ordinary gradient descent on examples can do so in its first nonlinear training window if and only if this local optimizer can. The best local correlation with the residual even determines when the improvement occurs. The two solutions can look quite different. The local construction coordinates many small moves, while training can concentrate the new rule in one neuron.
+
+**What happens after the first discovery?** At a stable fit, recompute the correlations of the residual. Under [conditions on the directions and joint fits](general-discoveries/), the same local test works after each of any fixed number of discoveries. But [the same residual can lead to any order](ordered-discoveries/) because the remaining neurons have moved, too. The [guide to successive discoveries](SUCCESSIVE-DISCOVERIES.md) explains how to predict the time, the winner and the fraction of the optimal local gain that training achieves.
+
+**Does training always progress to higher degrees?** A [deterministic Boolean example](degree-return/) gives gains at degrees three, five and then three again. A neuron fitted to the fifth-degree signal introduces a cubic error. That error gives the next neuron something useful to learn.
 
 ## A hidden graph
 
@@ -20,7 +24,7 @@ The arrays are an example of a graph with one gate at each vertex. Each input bi
 
 ## The experiment and its limits
 
-The array theorem and most of the results about successive discoveries use this experiment.
+The array theorem illustrates the training setup. The width and time scales below are for its cubic regime.
 
 - Draw $d$ independent uniform signs as input. Use one sample of $n$ independent labeled inputs throughout training.
 - Initialize all weights independently as centered Gaussians of variance one over fan-in. Use $F(X)=\sum_i a_i\tanh(w_i^\top X)$, with a direct linear readout and no biases. Full-batch gradient descent updates **every** entry at one fixed rate on half the mean squared loss.
@@ -73,6 +77,61 @@ There is also an [exact comparison of two Boolean targets](spectrum/). They have
 
 ## Reading by question
 
+### Can the local optimization test be repeated?
+
+The [guide to successive discoveries](SUCCESSIVE-DISCOVERIES.md) explains how these results fit together. The usual comparison is between training on examples and an optimizer that knows the distribution and can change each hidden row by a prescribed small distance.
+
+| Paper | Question and result |
+|---|---|
+| [A criterion for successive discoveries](general-discoveries/) · [PDF](general-discoveries/paper.pdf) | At each of any fixed number of stable fits, a nonzero residual polynomial, a constant local gain and a constant gain by further training are equivalent under two angular tests and a joint fitting condition. The proof derives the gaps between arrivals. |
+| [Three possible delays](second-clock/) | A nonzero correlation, a simple zero and a singular zero at earlier peaks lead to three different time scales for the second gain. No second fitting test is needed. |
+| [Discoveries at different degrees](changing-degrees/) | One training run can learn at degree $k$ and later improve on a residual at a higher odd degree $l$. Exact cancellation hypotheses and a larger sample are used. |
+| [When the degree goes down again](degree-return/) · [PDF](degree-return/paper.pdf) | The local comparison repeats across changes of degree under explicit tests. A deterministic Boolean example has three successive gains at degrees $k,l,k$ for every fixed odd $3\le k<l$. |
+| [Higher-degree timing](singular-reuse/) and [the boundary case](singular-boundary/) | When the new correlation and its gradient vanish along the old direction, a higher degree can still give a speedup. The boundary law can have both a continuous part and a point mass. |
+| [The cubic criterion](next-gain/) and [cubic recursion](regular-transitions/) | Detailed derivations for $k=3$ on fixed bits. The first treats a gain after a regular history. The second follows the joint fits, including some degenerate maxima. |
+| [Every fixed odd degree](successive-degrees/) and [arbitrary directions](unrestricted-directions/) | The next gain needs no isolated next winner. The second paper allows arbitrary bounded labels under conditions on the previous movements of the remaining neurons. |
+| [A weak trigger](weak-trigger/) | When the label varies with dimension, training can get a constant gain even though the local optimizer's gain tends to zero. |
+
+### How good is the best local change?
+
+| Paper | Question and result |
+|---|---|
+| [Optimal local fit](stage-optimum/) and [readout restrictions](stage-readouts/) | A variational formula for the best gain after earlier neurons have specialized, and how the available changes to the readouts affect the radius. |
+| [Local gain at a higher degree](late-optimum/) | The optimal cost of a new signal depends on which random Fourier levels can be canceled at the allowed radius. At initialization the paper gives a sharp sample threshold for all empirical near-minimizers to achieve near-optimal test error. |
+| [Distance from the last fit](phase-distance/) · [PDF](phase-distance/paper.pdf) | A sharp range of norms across neurons gives the fraction of the optimal gain achieved on the next discovery, including the waiting period. |
+| [Euclidean movement](stage-distance/) and [first exit from a small ball](stage-tangent/) | The first gives an exact one-new-neuron optimizer in the small-radius limiting problem and compares late growth. The second measures how small movements during the wait can use up the entire budget. |
+| [One neuron or the whole network?](critical-distance/) | At an intermediate radius, improving many rows together can beat even the best direction for a single neuron. |
+| [Waiting for a feature](waiting-distance/) and [many simultaneous moves](dense-distance/) | How the fraction of the optimum achieved by training changes with the radius and with the exponent used to combine distances across neurons, up to a maximum per neuron. |
+| [Counting stable centers](stage-centers/) | Only polynomially many possible well-conditioned old fits on independent signs under fixed parameter and curvature bounds. On Gaussian inputs the bound is dimension independent. |
+| [Empirical optimization](stage-samples/) | At the cubic radius the sample threshold for uniform agreement of raw empirical and population squared errors is $d m^{2/3}$ up to logarithms. |
+| [Optimal sample use](stage-learning/) and [a polynomial-time algorithm](stage-algorithm/) | Matching the population optimum to vanishing excess at initialization requires and suffices that $n/d^{k-2}$ diverge. For fixed accuracy the algorithm uses $O(d^{3/2}\log d)$ examples at $k=3$ and $O(d^{k-2})$ at fixed odd $k\ge5$. |
+
+### How does the past affect the next feature?
+
+| Paper | Question and result |
+|---|---|
+| [Identical residuals](ordered-discoveries/) and [arbitrary preferences](history-bias/) | Earlier fits can prescribe the order or the probabilities of later choices even with the same remaining target and the same limiting local gain. |
+| [A weaker feature wins half the time](random-branch/) | A deterministic Boolean example. Even a unique strongest residual direction can lose with probability approaching one half. |
+| [Near misses](memory-law/) and [angular fluctuations](delayed-law/) | Limiting competitions for rapid successive discoveries and for the longer delay at a simple zero. |
+| [Generic cubics](generic-discoveries/), [higher odd degrees](generic-degrees/) and [Hermite corrections](hermite-discoveries/) | Regularity and order laws for candidate motions. The genericity results concern continuous families of label coefficients under the respective dimension and derivative tests. |
+| [Stable fits on bits](capture-minima/) and [mixed inputs](aggregate-capture/) | Tests for nondegeneracy and loss of the initial Gaussian noise component at a local minimum. |
+| [A mixed fit](retained-noise/) and [concentration on a bit](noise-localization/) | A Gaussian signal can retain noise. For actual signs a fourth-order effect breaks the symmetry between noise directions in the population flow. |
+| [Selection in a trained network](bit-selection/) and [the next fit](after-bit/) | A neuron selects a random bit with negligible individual relevance to the target. The bit can then act as a new signal variable. |
+| [A concrete teacher](noise-feature/) and [time to select a bit](bit-time/) | A symmetric teacher makes training select a noise bit, keep it, then use a second neuron to correct part of the resulting error. The selection time has Gumbel fluctuations. |
+
+### When are all the teachers recovered?
+
+| Paper | Question and result |
+|---|---|
+| [Diffuse rules on blocks](diffuse-degrees/) | At fixed odd degree $k$, recover all the teachers even with up to $k-3$ bits shared per pair under the stated spread condition. |
+| [Shared inputs](shared-order/) and [reuse at higher degrees](reuse-degrees/) | Recovery on overlapping sets of inputs including every fixed simple regular graph of sufficiently high degree, with one bit per edge. |
+| [Weighted sums of bits](aggregate-directions/) | A general comparison for a fixed number of signs and dense weighted sums, with recovery for orthogonal tanh teachers. |
+| [Consistent rankings](correlated-rules/), [arbitrary positive overlaps](arbitrary-overlaps/) and [random order](random-order/) | Recover all the teachers for sufficiently weak fixed positive correlations, including ties. The more detailed order results identify when different rankings matter. |
+| [Signed overlaps](signed-overlaps/) | With shrinking correlations of either sign a winner can come from far back in the initial ranking. Even the third winner can have a power-law rank with any positive exponent. |
+| [Transition between learning orders](crossover-order/) | The limiting competition when overlaps shrink on the scale $(\log m)^{-1/(2k-2)}$. |
+| [Returning to an earlier rule](repeated-rule/) and [a barrier to recovery](return-barrier/) | With mixed signs, the third neuron can point toward the first rule. At degree five, the resulting three-neuron population flow can be trapped. The eventual outcome with more neurons is open. |
+
+
 ### Width, time and degree
 
 | Paper | What it establishes |
@@ -114,6 +173,6 @@ There is also an [exact comparison of two Boolean targets](spectrum/). They have
 
 ### What remains open?
 
-The clearest missing step is a criterion for **successive** discoveries as general as the test for the first one. A later gate can depend on details of earlier fits, even on which neurons nearly won. It would also be useful to prove analogous results when the number of hidden gates grows as a power of dimension, when several equally wide nonlinear layers all learn intermediate gates, or at practical step sizes and sample counts.
+The [recursion](general-discoveries/) still needs hypotheses on the stable fits and the geometry of candidate directions. Can one recognize from the label function alone when training will keep finding useful features? The [change of degree](changing-degrees/) is understood in special cases. How the dynamics continue when lower coefficients are small but do not vanish is a separate question. It would also be useful to prove analogous results when the number of hidden gates grows as a power of dimension, when several equally wide nonlinear layers all learn intermediate gates, or at practical step sizes and sample counts.
 
 All papers here are research drafts. The [verification record](verification/) distinguishes analytic arguments, computer-assisted proofs and illustrative calculations. See also the [earlier results at any fixed depth](../wide-fanin/) and the [guide to gradient descent and circuits](../).

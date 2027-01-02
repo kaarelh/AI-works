@@ -1,0 +1,45 @@
+
+\section{An implication for the wide network}
+\label{sec:physical}
+
+There are two time scales to distinguish. The Gaussian transition approximates any fixed interval of physical time after the neuron reaches signal radius $s$. Further discoveries in the wide network can take much longer. We give a comparison on the first scale.
+
+Use the example parameters above in input dimension $d$, embedding the three teacher directions in a diffuse frame $V_d$ with entries $O(d^{-\gamma})$ for fixed $\gamma>0$. Here $X$ is uniform on $\{\pm1\}^d$, the label is bounded with conditional mean
+\[
+                    f_d(X)=\sum_i c_i\phi(\beta_i u_i^\top X),
+\]
+and the network is $\sum_{h=1}^m a_h\phi(w_h^\top X)$ with all initial entries independent, $w_h^0\sim N(0,I_d/d)$, $a_h^0\sim N(0,1/m)$. Use ordinary gradient descent on half the mean squared error of one full independent sample of $n$ iid pairs, reused throughout. Take
+\[
+       m=\lceil d^{4+\alpha}\rceil,\quad 0<\alpha\le1/100,\qquad
+       n\ge d^{5+\epsilon},\quad\epsilon>0,\qquad
+          0<\eta\le d^{-1000},\quad n,\eta^{-1}\le d^{O(1)}
+\]
+with fixed exponents and one step size for all layers.
+
+Count one record per neuron at its first crossing of $\sqrt d\,|V_d^\top w_h|=(\log d)^{A_0}$ for sufficiently large fixed $A_0$. Condition on the first two records going to rules one and two, and the third approaching the positive return direction $e_\rho$ of Section~\ref{sec:entry}, allowing simultaneous sign reversal of the input and readout. More precisely one may use small fixed disjoint angular neighborhoods of the finitely many limiting axes at this $\rho$, up to sign. This event has positive limiting probability for every sufficiently small fixed $\rho$ by \cite{return}, since its positive branch accounts for the leading return probability. Let $t_s$ denote the first subsequent time the third record row reaches $|V_d^\top w_h|=s$, rounding to an update.
+
+\begin{corollary}\label{cor:physical}
+Under this conditioning $t_s$ exists with probability tending to one. There are constants $c,C>0$ independent of sufficiently small $\rho$ such that, with probability tending to one, local changes from $t_s$ of at most $m^{-1/10}$ per hidden row with freely chosen readouts can decrease test mean squared error by at least $c$. For every fixed $U>0$, the largest decrease attained by continued training within $U/\eta$ further updates is at most
+\[
+                               C\rho^5+o_{\Pp}(1).
+\]
+Physical time is the step number multiplied by the learning rate. Here the dimension limit is taken at fixed $\rho$ and $U$. The assertion provides no upper bound on the gain by training through a further discovery.
+\end{corollary}
+\begin{proof}
+By the entrance comparison of \cite{agg,return}, the three growing neurons follow the specified entrance up to $s$, with the third signal norm increasing transversally there. On the next bounded physical interval the same comparison gives the projected population flow from that point. We spell out why this part does not require a successful capture. The bounded-time argument before entry into a new convex ball in \cite[training comparison, restart]{agg} uses the empirical and Gaussian substitution estimates with one external neuron and bounded parameters for the old ones. The limiting path here is bounded on each fixed interval by the loss and speed bounds at the end of Section~\ref{sec:barrier}. One may stop on exit from a slightly larger bounded set. The gradient errors are $o(1)$ there and the substituted physical field has bounded derivative. The simultaneous comparison with each extra initial direction retains its perpendicular $o(d^{-0.44})$ bound by invariance and finite-time continuity, as in that argument. Thus finite-time tracking closes the stop. Only a subsequent restart at a new center would use contraction in a new fit. Throughout the bounded interval the interior high prediction has vanishing norm and the low part agrees with the low projection of $f_d$ up to $o_{\Pp}(1)$ by the same fast estimates and test comparison of \cite{any,agg}. Consequently test mean squared error against $f_d$ equals twice the projected population loss up to $o_{\Pp}(1)$ uniformly on the interval. The conditional noise adds the same irreducible error throughout.
+
+The population loss at $s$ is at most $\Lo(F_0)$. The sign condition of Theorem~\ref{th:main} gives $\ip{f_3}{F}\le0$ at every subsequent time. Therefore
+\[
+       \Lo(F)\ge\tfrac12\norm{f_3}_2^2+\ip{f_3}{F_0-F}
+                       \ge\Lo(F_0)-C\rho^5 ,
+\]
+as claimed for continued training.
+
+For local changes keep the first two neurons and set the third readout to zero. The first two agree with the original first two teachers to $O(\rho^4)+o_{\Pp}(1)$ in parameter and test prediction norms, by \eqref{eq:dir} and Lemma~\ref{lem:entry}. All other input rows are within a logarithmic power times $d^{-1/2}$ of their own initialization by the entrance comparison, hence within $o(m^{-1/10})$. Apply the finite-difference construction of \cite[local optimization]{signed} to the missing rule. For clarity, use disjoint fixed positive fractions of the initialized rows for each order $l=1,3,5$ and node $j=0,\ldots,l$. Shift a group's rows by $j r u_3$ with $r=m^{-1/10}/10$, and multiply its average by
+\[
+                       \frac{(-1)^{l-j}\binom lj}{r^l\E\phi^{(l)}(g)} .
+\]
+Sum over the nodes, omitting the three record neurons at cost $O(r^{-l}/m)$. The expectation before omission is $(u_3^\top X)^l+O(r)$ in test norm. Centered error vanishes for $l<5$ and for $l=5$ has bounded norm with high probability and vanishing correlation against deterministic bounded-norm tests. Indeed the squared coefficient sum is $O(r^{-2l}/m)$ and each individual feature's covariance kernel is bounded in absolute value by $|X^\top X'|/d$ by Gaussian interpolation. Its Hilbert--Schmidt norm is $O(d^{-1/2})$, giving vanishing test correlations and variance $O(d^{-1}+m^{-1})$ of the squared centered norm at order five by independence. These tests hold before conditioning on the positive-probability event.
+
+The lower orders reproduce the degree-one and degree-three Hermite projection of the missing teacher evaluated at $u_3^\top X$. Its limiting residual squared norm is $\norm{f_3}_2^2$ by diffuseness and moment convergence. The order-five score has limiting absolute correlation $\sqrt{5!}\,C_3$ with that residual. A small fixed multiple with the appropriate sign thus lowers squared error by a fixed positive amount. The $O(\rho^4)$ approximation of the retained teachers and the $O(\rho^5)$ comparison of the starting loss with $\Lo(F_0)$ preserve a constant gain for sufficiently small $\rho$. All prescribed row changes are within the allowed radius.
+\end{proof}

@@ -1,0 +1,193 @@
+\section{A local adjustment that fits the examples}
+\label{sec:interp}
+
+Here is the construction for one group of still
+unmoved neurons. We state it with a fresh symbol $V$
+for its labels. These may include the contribution of
+other groups.
+
+\begin{lemma}[Adjusting a group]\label{lem:group}
+Let $P=16(k+2)$. Take iid $(X_j,V_j)$ with the same
+input law, $\|V\|_{L^{4P}}\le H_0$ for a fixed $H_0$,
+and $\low \E[V\mid X]=0$. Use $M\ge m/4$ and $M\le m$
+initial rows independent of this sample. Suppose
+$n\le B_0\crit$ with fixed $B_0$, and $0<\gamma\le1$.
+With probability tending to one the rows can be
+moved so that the \emph{change} in their score
+with readouts $s/\sqrt m$ differs from $\gamma V$
+by $d^{-c}$ in empirical second norm. The largest
+movement is at most
+\begin{equation}\label{eq:size}
+     C_{k,H_0}\gamma r\left(\sqrt{n/\crit}+d^{-c}\right)
+\end{equation}
+with a constant independent of $B_0$. The probability
+and error estimates are uniform under these bounds.
+\end{lemma}
+
+\begin{proof}
+Write $\He_l$ for the probabilists' degree-$l$
+Hermite polynomial with leading coefficient one.
+For $G$ standard normal put
+$c_k=\E\phi^{(k)}(G)$ with its sign. It is nonzero
+for every odd $k$, for example by the positive
+Fourier transform of $\phi'$. For standard Gaussian
+variables $G,G'$ of correlation $z$ we have
+\begin{equation}\label{eq:hermite}
+         \E\phi'(G)\He_{k-1}(G')=c_k z^{k-1}.
+\end{equation}
+This follows by conditioning on $G$ and Gaussian
+integration by parts.
+
+Take a random scalar $\theta\in[-1,1]$ of positive
+mean $\tau$ and odd moments of orders $3,5,\ldots,k$
+all zero. Such a distribution exists. Interpolate
+polynomials of degree at most $k$ on $k+1$ points
+of this interval and use the signed weights extracting
+the coefficient of degree one. For negative weights
+reflect the point through zero and use the absolute
+weight instead. Normalize by the sum of absolute
+weights. All odd monomial tests are preserved up to
+this normalization.
+
+Use independent copies $\theta_i$, independent of
+the weights and sample. Put
+\[
+ A_{ij}=\He_{k-1}((w_i^0)^\top X_j),\quad
+ \rho_{jl}=X_j^\top X_l/d,\quad
+ h_i=\frac{\gamma\sqrt m}{s M \tau c_k\, d}
+                            \sum_{l=1}^n V_l A_{il} X_l .
+\]
+Move row $i$ by $\theta_i h_i$ and write
+$t_{ij}=h_i^\top X_j$. The polynomial used in $A_{il}$
+ensures that the mean first-order response uses
+$\rho_{jl}^k$ instead of a kernel with larger
+eigenvalues on the lower odd levels.
+
+\paragraph{The bias in one row.}
+For a generic row $w$ put $A_w(X)=\He_{k-1}(w^\top X)$
+and $\mu(w)=\E[V A_w(X) X]$ with $w$ held fixed.
+Writing $v_S=\E[V\chi_S(X)]$, multilinearity gives
+\begin{equation}\label{eq:mu}
+      \mu_j(w)=(k-1)!\sum_{|S|=k,\,j\in S}
+                            v_S\prod_{\nu\in S\setminus\{j\}} w_\nu .
+\end{equation}
+Indeed all lower odd levels vanish by hypothesis and
+the remaining degree-$k$ terms require distinct
+indices in the leading power. Parseval gives
+$\sum_S v_S^2\le H_0^2$. Thus for a Gaussian row
+\[
+   \E_w|\mu(w)|^2\le C d^{-(k-1)},\qquad
+        \big\||\mu(w)|\big\|_{L^p(w)}
+              \le C p^{(k-1)/2}d^{-(k-1)/2}\quad(p\ge2)
+\]
+by Gaussian hypercontractivity and the triangle
+inequality in $L^{p/2}$. In particular, with
+probability tending to one all $M$ rows have
+$|w|\le2$ and $|\mu(w)|\le \poly d^{-(k-1)/2}$.
+
+\paragraph{Size of the moves.}
+For such a fixed $w$, set
+$U_j=V_j A_w(X_j)$, $D_j=U_j X_j-\mu(w)$.
+All constants in this paragraph depend only on $k,H_0$.
+The $D_j$ are independent centered vectors. We have
+$\|U_j\|_{L^{2P}}\le C$ by H\"older and the fixed
+moments of linear forms. Consequently
+\[
+ \big\||D_j|^2\big\|_{L^P}\le C d,\qquad
+       \|\ip{D_j}{D_l}\|_{L^P}\le C\sqrt d \quad(j\ne l).
+\]
+For the second bound use
+$\|X_j^\top X_l\|_{L^{2P}}\le C\sqrt d$
+and independence of $U_j,U_l$, and
+$|\mu(w)|\le C$ by testing against unit vectors.
+The centered sum of the $|D_j|^2$ has $L^P$ norm
+at most $C d\sqrt n$. The sum of the cross terms
+has $L^P$ norm at most $C n\sqrt d$. To verify
+these bounds expand the $P$th powers. For the first,
+each example in a contributing term must occur at
+least twice. For the second, every index among the
+$2P$ slots must occur at least twice by centering of
+$D_j$, so at most $C_P n^P$ tuples contribute.
+Use H\"older on each tuple in both cases.
+
+It follows that $|\sum D_j|^2\le Cnd$ except with
+probability $O(n^{-P/2}+d^{-P/2})$. This suffices
+to union over $M$ rows if $n\ge\sqrt d$. Also
+$n|\mu(w)|=o(\sqrt{nd})$ by $n\le B_0\crit\le d^{k-c}$.
+For $n<\sqrt d$, use the same moment bounds with a
+factor $d^{1/4}$ extra in the squared threshold,
+giving failure $O(d^{-P/4})$. In that case
+$d^{1/4}n/\crit\le d^{-1/4}$ since $\crit\ge d$.
+After multiplying by the scale in $h_i$ this proves
+\eqref{eq:size} simultaneously on all rows.
+
+\paragraph{Moments at one example.}
+For each $i,j$ we have, over weights and sample,
+\begin{equation}\label{eq:t}
+  \|t_{ij}\|_{L^{2k+2}}\le
+        \frac{C}{s\sqrt m}(1+\sqrt{n/d})\le C_{B_0}r.
+\end{equation}
+To check this, consider
+$\sum_l V_l A_{il}\rho_{jl}$. The self-term has
+bounded $L^{2k+2}$ norm. For $l\ne j$, condition on
+$w_i^0,X_j$. Each term has conditional $L^{2k+2}$
+norm at most $C d^{-1/2}(1+|w_i^0|^{k-1})$ by
+H\"older and the input moment bounds. The centered
+sum costs at most $C\sqrt{n/d}$ in the joint norm
+by independence after conditioning, the same
+moment expansion, and bounded moments of $|w_i^0|$.
+The sum of means costs
+$O(n d^{-(k+1)/2})$ because each conditional mean
+is $\mu(w_i^0)^\top X_j/d$, and $X_j$ is independent
+of the initial row. This is at most $C\sqrt{n/d}$
+since $n\le d^k$ for large $d$. This proves
+\eqref{eq:t}. No uniform bound on all the preactivation
+changes is needed.
+
+\paragraph{The score.}
+For example $j$ let
+\[
+ G_j=\frac{s}{\sqrt m}\sum_{i=1}^M
+       \left[\phi((w_i^0)^\top X_j+\theta_i t_{ij})
+                               -\phi((w_i^0)^\top X_j)\right].
+\]
+Conditional on all data in this lemma, the rows and
+multipliers are independent across $i$. By Lipschitz
+continuity and \eqref{eq:t},
+\[
+      \E\operatorname{Var}(G_j\mid\text{data})
+                                      \le C_{B_0} s^2r^2 .
+\]
+In the conditional mean Taylor-expand through order $k$.
+The odd orders above one vanish by the moments of
+$\theta$. Each positive even order vanishes by reflecting
+$w_i^0$ through the origin, since $A_{il}$ is even in
+$w_i^0$ and $\phi^{(l)}$ is odd for even $l$.
+The total remainder in joint second norm is at most
+$C_{B_0}s\sqrt m\,r^{k+1}=C_{B_0}r$ by bounded derivatives,
+\eqref{eq:t} and Jensen's inequality. The linear term
+in the conditional mean equals exactly
+\[
+                \gamma\sum_l V_l\rho_{jl}^k
+\]
+by \eqref{eq:hermite} and the choice of normalization.
+
+The diagonal gives $\gamma V_j$. The off-diagonal
+sum has second norm $O(\sqrt{n/d^k}+n/d^k)$.
+Indeed conditional on $X_j$ the summands are
+independent, and the unconditional second moment
+of one is at most $C d^{-k}$ by the sign moment
+of $\rho_{jl}$ given $X_l,V_l$. The conditional
+mean equals the kernel with entries $\rho^k$
+applied to $\E[V\mid X]$ at $X_j$. Its second norm
+is at most $C d^{-k}$ since there are no lower odd
+levels in the label mean and the kernel annihilates
+even levels. On level $k$ it has eigenvalue $k!d^{-k}$
+by the same counting as in Lemma~\ref{lem:Lp}.
+
+Averaging over $j$ yields
+$\E\|G-\gamma V\|_n^2\le d^{-c}$ since $r$ is inverse
+polynomial and $n/d^k\le d^{-c}$. Markov's inequality
+and the movement bound conclude the proof, decreasing
+the exponent if necessary.
+\end{proof}

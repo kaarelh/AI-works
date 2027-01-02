@@ -1,0 +1,145 @@
+\section{A residual with a tunable cubic}
+
+Take disjoint sets $A,B$ of five inputs each and
+write $I=A\cup B$. Let $E_j$ denote the elementary
+symmetric polynomial of degree $j$, $S_A,S_B$ the
+two sums and $e_A,e_B$ the two constant positive
+unit vectors on those groups, extended by zeros.
+Use $\Pi$ for linear projection onto the bits
+and $P=1-\Pi$. For any label $h$ write
+\[
+  Q_h(y)=-\sum_{i<j<k}\E[h X_i X_j X_k]y_i y_j y_k .
+\]
+Our cubic on the second group is
+\[
+                  D(y)=E_3(y_B),\qquad
+                  \lambda=D(e_B)=10/5^{3/2}.
+\]
+Measure cubic strength by the largest absolute
+value on the full unit sphere divided by $\lambda$.
+For a multiple of $D$ this gives the absolute
+multiplier. An inverse-power second-norm error in
+the predictor makes only an inverse-power difference
+to the strength by Parseval and Cauchy--Schwarz.
+Choose fixed $0<c<1/2$ and a sufficiently small
+fixed $r>0$, and put
+\[
+           g=c\phi((\log 2)S_A+r S_B).
+\]
+Let $\mathcal U$ be spanned by
+\[
+       E_5(X_A),\qquad E_4(X_A) S_B,\qquad
+                                E_3(X_A)E_2(X_B).
+\]
+We can choose $r$ arbitrarily small, the logarithm
+of a positive rational, such that the three tests
+against
+\[
+         \phi,\qquad S_A\phi',\qquad S_B\phi'
+\]
+at this input to $\phi$ are invertible on $\mathcal U$.
+Indeed the matrix is rational in $\exp(r)$.
+At $\exp(r)=3$ the matrix of sums over the ten
+signs, with tests as rows and the displayed spanning
+list as columns, reduces modulo $1009$ to
+\[
+       \begin{pmatrix}
+       988&718&919\\249&855&330\\89&218&988
+       \end{pmatrix},\qquad
+                    \det\equiv114\pmod{1009}.
+\]
+This is direct enumeration using
+$\phi(s)=(e^{2s}-1)/(e^{2s}+1)$ and
+$\phi'=1-\phi^2$. Hence the determinant has only
+finitely many positive roots.
+
+Choose $U_3,U_5\in\mathcal U$ so that both
+\[
+    H_3=-E_3(X_B)+U_3,\qquad
+    H_5=E_5(X_B)+U_5
+\]
+vanish against the three tests. The coefficients
+are rational. By group symmetry and independence
+the tests include, by linear combination or equality
+of averages, every readout and input tangent.
+All these functions are odd with zero linear part.
+In particular the projections of the tangents have
+the same tests. Take the conditional mean
+\begin{equation}
+                   f=g+\delta H_5+\epsi H_3 ,
+              \qquad \epsi=\epsi_d .               \label{eq:label}
+\end{equation}
+Here $\delta>0$ is sufficiently small and fixed
+\emph{after} $r$ is fixed. Thus $|f|<1$ for all
+large $d$ even if the correcting coefficients are
+large. One may use $Y=f$ or a random sign of mean
+$f$. The Boolean construction below uses the
+same notation for its exact mean on the ten bits.
+
+\paragraph{The first fit.}
+At $r=0$ the cubic of $g$ is a positive multiple
+of $E_3(y_A)$. Its positive maximum is uniquely
+$e_A$ with strictly negative definite spherical
+Hessian, by the elementary symmetric mean inequality
+and the equality of all triple signs. The projected
+one-neuron flow with an extra independent Gaussian
+from the small seed in this direction converges
+to the teacher with a positive Hessian at the fit
+\cite{five,seq}. The conclusion of that flow
+calculation persists for small changes of the
+teacher and conditional mean which keep the fit
+stationary. Indeed the spherical maximum continues
+by the implicit function theorem and compactness,
+the small-radius exit is continuous by the
+entrance proof in \cite{regular}, and the remaining
+entry into a strongly convex ball occurs in finite
+time. Hessian positivity persists by continuity,
+including the outside block. Here stationarity
+holds exactly by the chosen tests. This proves
+the required first capture, taking $r,\delta$
+and then $\epsi$ sufficiently small in that order.
+
+By symmetry the limiting first positive peak has
+the form $e=\nu_A e_A+\nu_B e_B$. We have
+$\nu_B>0$. To see this, differentiate $Q_g$
+in $r$ at zero. Each monomial with two $A$ inputs
+and one $B$ input has positive derivative because
+\[
+   \E[X_1X_2\phi'((\log 2)S_A)]
+       =\frac1{20}\E[(S_A^2-5)\phi'((\log 2)S_A)]<0
+\]
+for distinct $1,2$ in $A$, by strict decrease
+with $S_A^2$. Thus the implicit derivative of
+the $B$ coordinate of the maximizer is positive.
+The degree-five terms do not change that cubic.
+The peak $e_d$ of $Q_f=Q_g+\epsi D$ converges
+to $e$. The first limiting time is
+$T=Q_g(e)^{-2}$.
+
+At the center the full fitted prediction is
+$\Pi f+Pg=g$, and the remaining function
+$A_0=\epsi H_3+\delta H_5$ has cubic $\epsi D$.
+The two leading correlations of a new neuron
+near the direction $e_B$ will have the same sign,
+because $-E_3$ and $+E_5$ have opposite signs
+and the third and fifth Gaussian derivative
+averages of tanh have opposite signs.
+
+\paragraph{Local optimization.}
+Once the first training transition is justified,
+all retained rows at completion have scaled
+displacement at most a logarithmic power. The
+completed row and the test prediction are within
+inverse powers of the center and its prediction.
+Apply the trained-state local optimization
+theorem \cite{static}, with one old neuron,
+$k=3$ and $m=d^{2+\alpha}$ up to rounding.
+Stationarity gives orthogonality to the old
+projected feature, which is nonzero. The upper
+and lower gain estimates of that theorem are
+constant multiples of $\max_{\sph}|Q_{A_0}|^2$
+up to inverse-power errors. Its uniform estimates
+permit changing the coefficients in \eqref{eq:label}.
+Since $\epsi$ is at least an inverse power of $L$,
+the gain is indeed $\Theta(\epsi^2)$. One can
+also freeze the learned readout.

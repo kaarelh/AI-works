@@ -1,0 +1,169 @@
+\section{Random features on arbitrary subsets}
+\label{sec:stack}
+
+We work in both population and empirical
+second norm. In each space let $P'$ project
+off the lower odd characters. In population
+this is $P$. In empirical norm project
+orthogonally for the sample inner product.
+Write $Z(w)=\phi(w^\top X)$, $g_i=w_i^0$,
+and for unit directions $h_l$ put
+\[
+ B_{ij}[h_1,\ldots,h_j]=
+     P'\left(\phi^{(j)}(g_i^\top X)
+                            \prod_{l=1}^j(h_l^\top X)\right),
+       \qquad 1\le j\le k.
+\]
+All norms in the next two sections are in
+the indicated function space unless marked
+otherwise. Constants can depend on $k$.
+With high probability the empirical $2k$th
+moments of unit linear forms are bounded
+uniformly. Indeed the sample Gram of the
+characters up to degree $k$ differs from
+identity by an inverse power, by matrix
+Bernstein using $O(d^k)$ characters and
+$n\ge d^{k+\epsilon}$. Use the expansion of
+the $k$th power and the population moment
+bound. In particular $B_{ij}$ is bounded in
+either norm.
+
+\begin{lemma}\label{lem:subset}
+With probability tending to one, simultaneously
+over all subsets $I$ of $r$ indices, all
+$1\le j<k$, unit directions and $|b|\le1$,
+\[
+  \left\|\sum_{i\in I} b_i
+         B_{ij}[h_{i1},\ldots,h_{ij}]\right\|
+       \le(\log d)^C(1+\sqrt{r d^{j-k}}).
+\]
+\end{lemma}
+
+The dependence on $r$ matters here. Applying
+the bound for $m$ rows to a few large changes
+would give a power loss. We first obtain
+estimates for a fixed set. A Gaussian distance
+bound then lets us compare at least half of
+any chosen rows to a well-behaved set of the
+same size. Taylor expansion transfers the bounds
+on this half. We repeat on the remaining rows.
+
+\begin{proof}
+Let $\mathcal W_j$ consist of the Walsh monomials
+of degrees at most $j$ and parity $j$. Replace
+the product in $B_{ij}$ by a general linear
+combination of these monomials, calling the
+map from its coefficients $D_{ij}$.
+It has bounded operator norm in both spaces,
+conditionally in the empirical case on the
+sample Gram event above. Products of $j$
+unit forms have coefficient norm $O(1)$.
+In population, averaging over $g_i$,
+\begin{equation}
+   \left\|\E_g D_{ij}D_{ij}^*\right\|_{\op}
+                                      \le C d^{j-k}.
+                                                    \label{eq:moment}
+\end{equation}
+This is the covariance bound of
+\cite[random features under arbitrary small moves]{row}.
+Indeed the kernel before projection is the
+sum of the monomial kernels on $\mathcal W_j$
+times a nonnegative mixture of powers of
+$X^\top X'/d$ from the Hermite coefficients.
+The monomial kernel at degree $l$ is bounded
+in positive semidefinite order by $d^l$ times
+that power of $X^\top X'/d$. After projection
+only odd levels at least $k$ remain. On each,
+the eigenvalues of any power are $O_k(d^{-k})$
+by the parity-counting argument there.
+
+For the empirical version first evaluate
+the population-projected columns at the
+sample. Their averaged kernel is a Gram kernel
+of the vector
+\[
+  T(X)=\left(
+   P\left[\chi_S\phi^{(j)}(g^\top X)\right](X)
+                               \right)_{S\in\mathcal W_j}
+             \in L^2(g;\R^{|\mathcal W_j|}) .
+\]
+Here a projection inside brackets acts on
+the input function. The squared length of
+$T(X)$ is constant by sign symmetry of $g$
+and invariance of the projection under bit
+flips. Its value is at most $Cd^j$ by
+averaging. The population covariance of $T$
+has norm at most $Cd^{j-k}$ by \eqref{eq:moment},
+since a map and its adjoint have the same
+singular values. These vectors span a space
+of dimension at most $2^d$; the trace bound
+below avoids an exponential factor. The
+sample covariance has the same upper estimate
+with high probability: use the trace Chernoff
+inequality of \cite{row} for the sum of $n$
+positive matrices bounded by $aI$,
+\[
+ \Pp(\|\textstyle\sum X_l\|_{\op}>t)
+ \le
+ \frac{\gamma e^{\gamma\|M\|_{\op}}\tr M}
+                  {e^{t/a}-1},\qquad
+  M=\sum\E X_l,\quad\gamma=(e-1)/a .
+\]
+Take $a=Cd^j$, $t=C'n d^{j-k}$ with $C'$
+large. The exponent dominates logarithms
+and the trace is polynomial. Applying the
+empirical projection kills the difference
+between the raw and population-projected
+columns and is contractive. Thus
+\eqref{eq:moment} holds conditionally on
+a high probability sample event for the
+empirical maps also.
+
+Fix $I$ of size $r$. The operator norm of
+the horizontal stack of $D_{ij}$ has expectation
+$O(\sqrt{\log d}+\sqrt{r d^{j-k}})$, using the
+same trace inequality on the sum of
+$D_{ij}D_{ij}^*$, their bounded norms and
+polynomial traces. The tail beyond a large
+constant times this bound is smaller than
+any prescribed inverse power, and the norm
+is deterministically $O(\sqrt r)$.
+
+Call an ordered list of $r$ initial rows good
+if all the stack bounds just proved hold, with
+sufficiently large constants, for $1\le j<k$.
+Such lists have probability at least $1/2$
+under the product Gaussian, for both function
+spaces together. Given the sample event, the
+distance in standard normal coordinates to
+this set is 1-Lipschitz with median zero.
+Gaussian concentration therefore shows that
+with probability tending to one every subset
+of size $r$ is within $C\sqrt{r\log d}$ of
+a good list, simultaneously in $r$. Use a
+union bound over $\le m^r$ choices.
+In physical coordinates at least half the
+rows of each subset then have distance
+$\le C'\sqrt{\log d/d}$ to their counterparts
+in the good list.
+
+On that half expand each $B_{ij}$ at its
+counterpart through order $k-j-1$. At order
+$l$ the good stack, with the other coefficients
+set to zero, bounds the sum in norm by
+\[
+ C(\log d/d)^{l/2}
+           (\sqrt{\log d}+\sqrt{r d^{j+l-k}}).
+\]
+The new polynomial factors have coefficient
+norm bounded by the product of the input
+lengths times a constant, by the linear-form
+moment inequality. The remainder is bounded
+by $C\sqrt r(\log d/d)^{(k-j)/2}$ by
+Cauchy--Schwarz and the uniform $2k$th moment
+bound. Apply the same argument on the discarded
+indices, using the simultaneous distance event
+with their smaller cardinality. After at most
+$1+\log_2 m$ iterations there are none left.
+Summing the bounds proves the lemma.
+\end{proof}

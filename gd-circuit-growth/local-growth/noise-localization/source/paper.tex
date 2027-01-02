@@ -1,0 +1,183 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How a diffuse noise weight picks a single input bit},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\ang}{\nabla_{\!\sph}}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{How a diffuse noise weight picks a single input bit}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\J}{\mathcal J}
+\newcommand{\Hz}{\mathrm{He}}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\PT}{\operatorname{pr}}
+\begin{abstract}
+A mixed Gaussian minimum uses both a signal and an
+independent Gaussian input. At such a fit the
+orientation of the noise is immaterial in the
+Gaussian model. We study a projected population
+gradient flow when the two inputs are instead
+linear combinations of many independent signs.
+Starting close to a strict mixed minimum in the
+three scalar parameters, a random diffuse noise
+weight develops one coordinate of constant size
+in time asymptotic to a specified constant times
+$d/\log d$, and the loss decreases by a constant.
+All other coordinates stay small, and which bit
+is selected can be predicted from the initial row.
+A fourth-order correction has a fixed sign because
+of radial stability of the Gaussian fit. This
+calculation concerns the one-neuron population
+fitting problem and isolates a difficulty in
+following such fits over longer training times.
+\end{abstract}
+
+\section{A direction that looks neutral}
+
+Suppose a target depends on the equal-weight sum of
+$d$ input bits. A neuron fitting this target may keep
+a large weight in an independent direction. For
+example, a bounded smooth target can produce a strict
+local minimum in the readout, signal and noise weights
+when the input sums are replaced by Gaussians
+\cite{mixed}. In the Gaussian model, allowing
+more noise directions gives a sphere of equivalent
+minima by rotation.
+
+For actual signs this sphere acquires a small slope.
+We show that the slope has a universal tendency to
+concentrate weight on an individual bit. The effect
+appears in a projected squared loss, in which linear
+functions have already been fitted. We analyze the
+population gradient flow of the remaining neuron.
+This also gives precise conditions on its initial
+state. Verifying a reduction from a full network
+over the time considered here is a separate question.
+
+\subsection{Scalar Gaussian fit}
+
+Take a bounded smooth odd function $f$ with bounded
+derivatives through order ten. Let $G,Z$ be independent
+standard normals. Use $\phi=\tanh$. For
+$\theta=(a,u,r)$ with $r>0$ put
+\[
+  L_\theta(G,Z)=f(G)-a\phi(uG+rZ),\qquad
+  R_\theta=L_\theta-\E[G L_\theta]G-\E[Z L_\theta]Z,
+  \qquad F_\theta=\tfrac12 R_\theta^2 .
+\]
+Use the same functions at other arguments, retaining
+the Gaussian coefficients of the two subtracted
+terms. Suppose
+\[
+      J(\theta)=\E F_\theta(G,Z)
+\]
+has a stationary point $\theta_*=(a_*,u_*,r_*)$
+with positive definite Hessian, $r_*>0$.
+Define
+\begin{equation}\label{eq:ab}
+      \alpha_*=\frac{\E\partial_Z^4 F_{\theta_*}}{3r_*^2},
+      \qquad
+      \beta_*=\frac{\E\partial_G\partial_Z^3 F_{\theta_*}}
+                            {r_*^2},
+\end{equation}
+where the expectations use the Gaussian inputs.
+We will prove $\alpha_*>0$.
+
+\subsection{Dynamics on the sign cube}
+
+Let $X$ have $d$ independent uniform sign coordinates,
+$g=d^{-1/2}\mathbf 1$ and $P_d$ be projection off
+the linear functions on this cube. Run ordinary
+negative gradient flow in $(a,w)\in\R\times\R^d$
+of the population loss
+\[
+       J_d(a,w)=\tfrac12
+          \big\|P_d\big(f(g^\top X)-a\phi(w^\top X)\big)\big\|_2^2 .
+\]
+Decompose
+\[
+      w=ug+rv,\qquad |v|=1,\quad v\perp g,\qquad
+      M=\max_i |v_i|,\qquad \theta=(a,u,r).
+\]
+Initialize $\theta(0)=\theta_*+o_{\Pp}(1)$ and
+$v(0)$ uniformly on the unit sphere in $g^\perp$.
+The initial scalar errors need not be independent
+of the direction.
+
+\begin{theorem}\label{th:main}
+Fix any sufficiently small $\delta>0$ independent
+of $d$. Let $T_\delta$ be the first time $M=\delta$.
+Then
+\[
+           T_\delta=(1+o_{\Pp}(1))\,\frac{d}{4\alpha_*\log d}.
+\]
+With probability tending to one the first index
+reaching this size is
+\[
+ i_*=
+ \begin{cases}
+      \arg\max_i v_i(0),&\beta_*>0,\\
+      \arg\min_i v_i(0),&\beta_*<0,\\
+      \arg\max_i |v_i(0)|,&\beta_*=0 .
+ \end{cases}
+\]
+It keeps its initial sign and
+\[
+       \max_{t\le T_\delta,\ i\ne i_*}|v_i(t)|
+                         = O_{\Pp}\big((\log d)^2/\sqrt d\big).
+\]
+At this time $\theta(T_\delta)=\theta_*+O(\delta^4)+o_{\Pp}(1)$
+and
+\[
+ J_d(a(0),w(0))-J_d(a(T_\delta),w(T_\delta))
+             =\frac{\alpha_* r_*^2}{4}\delta^4
+                         + O(\delta^6)+o_{\Pp}(1) .
+\]
+All constants in the powers of $\delta$ are uniform
+for sufficiently small fixed $\delta$.
+\end{theorem}
+
+The selected input has no distinguished role in
+the teacher. Initially every bit makes a contribution
+of order $d^{-1/2}$ to the signal. At $T_\delta$ a
+single bit has acquired weight close to $r_*\delta$
+in absolute value in the learned neuron.
+
+\input{heat}
+\input{expand}
+\input{times}
+\input{identity}
+\input{outlook}
+\small
+\begin{thebibliography}{9}
+\bibitem{mixed} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../retained-noise/paper.pdf}{\emph{A learned feature
+that keeps its Gaussian noise}}.
+\bibitem{heat} Same authors,
+\href{../capture-minima/paper.pdf}{\emph{Why a fitted neuron
+discards independent Gaussian noise}}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,76 @@
+\section{The cost of the lower degrees}\label{sec:lower}
+
+For lower bounds we may fix the state at initialization.
+We first use random labels with a bounded conditional
+mean, and then remove the label randomness in
+Section~\ref{sec:boolean}. We give a bound valid
+at every $k$ including $k=3$.
+
+Let $p=\binom{d}{k-2}$ and let $z$ be the list
+of degree-$(k-2)$ characters of $X$. Draw
+$\theta\sim N(0,I_p/p)$ and set
+\[
+     f_\theta(X)=\tau\tanh(\theta^\top z),\qquad
+                   0<\tau\le 1/2 .
+\]
+Take $Y$ a sign with mean $f_\theta(X)$.
+The local optimum can fit the entire lower part by
+Section~\ref{sec:local}, using $\mu=0$ there.
+The expected improvement over the zero predictor is
+therefore at least
+\begin{equation}\label{eq:gainlow}
+       \E_\theta\|\low f_\theta\|_2^2-d^{-c}
+            \ge \tau^2\big(\E G\tanh G\big)^2-d^{-c}.
+\end{equation}
+Indeed inner product with $\theta^\top z$ and
+Cauchy--Schwarz on the joint space give this bound
+since $\theta^\top z$ is standard normal at every
+input. On exceptional banks the optimum still does
+at least as well as zero.
+
+Let $S$ be all the observations available to the
+learner, including initialization. The mutual
+information with the parameter satisfies
+\[
+                       I(\theta;S)\le n\tau^2.
+\]
+Compare the joint law with the same input and
+initialization law and independent unbiased sign
+labels. Conditional on $\theta$, the divergence in
+natural units costs at most $\tau^2$ per example
+by bounding relative entropy by chi-squared
+divergence. The average conditional divergence to a
+common reference exceeds the mutual information
+by the divergence of the marginal to that reference.
+
+For any function $g$ with $\|g\|_2=1$, the
+map $\theta\mapsto\ip{f_\theta}{g}$ has mean zero
+under the Gaussian prior $\pi$ by symmetry and
+is $\tau$-Lipschitz by orthogonality of $z$.
+Gaussian concentration in its exponential moment
+form \cite{ledoux} gives
+\[
+   \log\E_{\pi}\exp\big(a\ip{f_\theta}{g}\big)
+                           \le a^2\tau^2/(2p).
+\]
+For every posterior law $\rho$ the expectation
+of $a\ip{f_\theta}{g}$ under $\rho$ is bounded
+above by this log moment plus $\KL(\rho\|\pi)$
+by Jensen's inequality. Optimizing in $a>0$
+and taking a supremum over $g$ gives
+\[
+   \|\E_\rho f_\theta\|_2^2\le
+                      (2\tau^2/p)\KL(\rho\|\pi).
+\]
+Under squared loss the best possible average
+improvement given $S$ is the squared norm of the
+conditional mean predictor. Averaging, even with no
+network constraint, its improvement over zero is at
+most $2n\tau^4/p$.
+
+Take $\tau^2=c_0\min\{1,p/n\}$ for a sufficiently
+small fixed $c_0$. Comparing with \eqref{eq:gainlow}
+gives minimax excess at least
+$c_1\min\{1,D/n\}-d^{-c}$. This proves the required
+lower bound at all $k\ge5$. The next calculation
+explains the different power at $k=3$.

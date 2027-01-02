@@ -1,0 +1,84 @@
+\section{Implementing the limiting optima}\label{sec:lower}
+
+We next construct matching networks for the two cases just proved. Keep the old neurons at their current positions, including their readouts. Let $L=\rho$ for $a\to r>0$ finite, and $L=t^k$ for $a\to\infty$. Each active bulk readout will be $c_k L A_i/(\sigma^2\sqrt m)$ for a bounded mark $A_i$. We may use auxiliary randomness independent across the rows and establish success with probability tending to one, since we are proving existence.
+
+\paragraph{A reserve for the low levels.}
+Reserve a fixed small fraction $\omega>0$ of all indices in advance, keeping their actual inputs and initially setting their readouts to zero. Scale the vector of low population coefficients at degree $j$ by $\sqrt{d^j/m}$. The operator from reserve readouts to the whole scaled low vector has Gram on the low space bounded below by a positive constant depending on $\omega$. Indeed this holds at initialization by the initial frame of \cite{sample} restricted to that fraction. The change to current inputs costs $o(1)$ in operator norm by the fitted low stack estimate \cite[Following an entire discovery]{phase}. This holds on any sublist by restriction. The estimate uses $o(1)$ scaled input movements on the typical set and Gaussian tail bounds for the exceptional set. Deleting a bounded number of old rows preserves the lower bound since each scaled column has norm at most $C\sqrt{d^{k-2}/m}$.
+
+We will ensure that the active output has scaled low coefficients of norm $o(L)$. The target low vector after subtracting old outputs also costs $o(L)$, since $\sqrt{d^{k-2}/m}=o(\rho)$. Use the least Euclidean norm solution on the reserve to restore the population low levels exactly. Its Euclidean norm is $o(L)$ and its maximum entry is at most
+\[
+             C_\omega\sqrt{d^{k-2}/m}\,L.
+\]
+The latter follows by writing the solution as the transpose applied to the low Gram inverse and then using the column bound. Thus reserve readout costs in $\ell^p$ are $o(s)$, since
+\[
+   m^{1/p}\sqrt{d^{k-2}/m}\,L/s
+         =\sqrt{d^{k-1}/m}\,L/a=o(1).
+\]
+The same holds for initial and proposed active readouts using their maximum bounds \eqref{eq:fit} and $O(L/\sqrt m)$ respectively. We will leave fixed fractional slack in the input budget to accommodate all these costs.
+
+The empirical low norm is then $o(L)$ as well. The fixed centered label has empirical low projection $o(\rho)$, the old displacement is $o(\rho)$, and the list of population high features has empirical low cross operator $o(1)$, multiplied here by readouts of total length $O(L)$. At initialization this is the sample cross bound of \cite{sample}. For the changes use the heterogeneous movement estimate of \cite[Testing the initial columns]{phase}, in the empirical norm even before empirical projection, since the unnormalized $\ell^{2k}$ movements from initialization tend to zero. This argument avoids requiring a simultaneous low coefficient test with a separate error for every shifted column.
+
+\paragraph{Actual centers and deletion.}
+The assignments below first use original independent Gaussian rows and a partition of all indices, without removing the bounded old list. When an old index is subsequently omitted from the construction, it changes the proposed output by at most $O(L/\sqrt m)$ in both norms, and the loss of its score in \eqref{eq:finite} or \eqref{eq:large} is negligible. In applying the movement cost, if $a$ is larger than $N^{C+2}$ with $C$ from \eqref{eq:fit}, every current input is within $o(a)$ in scaled units of its initial position. Otherwise discard from the assignment those rows outside the typical set in \eqref{eq:fit}, leaving their actual inputs with zero readout. This only deletes a fraction smaller than every inverse logarithm, with $o(L)$ loss in the scaled low norm. Indeed all proposed movements from initialization are then at most a fixed logarithmic power in scaled units, so the entire scaled low operator has norm at most a logarithmic power \cite[High and low stacks]{sample}, and the deleted readouts have length $o(N^{-J}L)$ for every fixed $J$. Their score contribution is negligible for the same reason using the polynomial bounds. On all used rows the error from measuring movement from the actual position instead of initialization is now $o(a)$ uniformly. These precautions include $p=\infty$.
+
+\subsection{At the scale of initialization}
+
+Take a joint law $(G,Z,A)$ in \eqref{eq:J}--\eqref{eq:mark} with bounded movement and mark, exact mean cancellation and slack, as justified above. On each unreserved row draw $(Z_i,A_i)$ conditionally given $G_i$. Set
+\[
+              w_i'=(g_i+V(Z_i-G_i))/\sqrt d .
+\]
+The cost obeys \eqref{eq:budget} with slack, including the actual positions by the preceding paragraph. For finite limiting exponent this follows by the law of large numbers for the bounded movements and the convergence of exponents. With infinite limiting exponent the strict maximum bound suffices.
+
+To see the low coefficient estimate, write $\pi_j$ for the coefficient vector at level $j$. As in \cite[Construction on the actual input bits]{critical}, one has
+\[
+     \left|\E A_i\pi_j\phi((w_i')^\top X)\right|=o(d^{-j/2}).
+\]
+Here the expectation is over the assignments and Gaussian weights. For a deterministic unit coefficient test on the $j$-sets, the leading scaled test is $\mu_j$ times its multilinear polynomial at $VZ_i+g_i^\perp$, where $g_i^\perp=(I-VV^\top)g_i$. The approximation in second norm used there is uniform in the choice of the deterministic coefficient test, since the shift is bounded. Conditional on $(G_i,Z_i,A_i)$ the perpendicular part is an independent Gaussian of covariance $I-VV^\top$. Thus each square-free product averages to a linear combination of the entries of $M(Z_i)$ of degree $j$. This follows by taking the corresponding square-free coefficient in
+\[
+       \exp\big((V^\top u)^\top Z_i-|V^\top u|^2/2\big)
+\]
+as a polynomial series in $u$. The weighted expectation is zero by the constraint on the mark. Duality proves the displayed estimate. Consequently the mean contribution in scaled low norm is $o(L)$. Fluctuations before scaling are $O_{\Pp}(L)$ by independence and bounded second moments, hence negligible after scaling. We can apply the reserve construction.
+
+The gain in \eqref{eq:finite} now has leading normalized value
+$(1-\omega)\E[2A D(Z)-A^2]-\E D(G)^2$. This follows by the law of large numbers, with a negligible contribution from the reserve by its readout norm and the list bound on the score polynomial. Taking approximations to the supremum and $\omega$ arbitrarily small proves the lower bound.
+
+\subsection{Larger than the scale of initialization}
+
+Now let $a\to\infty$. Use a bounded pair $(Z,A)$ in \eqref{eq:C}--\eqref{eq:mark} with slack and exact mean cancellation. Set $\delta=a/\sqrt d=t m^{-1/(2k)}$. The main assignment uses movement $\delta VZ$ from initialization, with $(Z,A)$ independent of the initial Gaussian row. For clarity split off a second fixed small fraction $\omega$ for adjustments, leaving $1-2\omega$ for the main assignment.
+
+The leading moments cancel exactly. In fact for each odd $j<k$ and each subset of distinct indices of size $j$, the product of the specified entries of $VZ$ belongs to the span of $M_0(Z)$. There is at most one occurrence of each distinguished sign coordinate and the remaining linear forms use only diffuse coordinates. This implies
+\[
+             \E A\prod_{i\in S}(VZ)_i=0\qquad (|S|=j).
+\]
+But the mean low prediction can also contain terms involving repeated indices, whose unnormalized size need not be negligible. We describe how to remove them.
+
+\paragraph{Correcting repeated powers.}
+Let $\nu$ be the signed measure assigning expected mark on movement directions $v$ in the main assignment, including its fraction. In particular $\|\nu\|_{\rm TV}=O(1)$ with support in a fixed ball. Write $P_j$ for projection onto Walsh level $j$ and define
+\[
+   p_j(v)=P_j(v^\top X)^j/j!,\qquad
+           T_j\nu=\int p_j(v)\,\dif\nu(v).
+\]
+We have $T_j\nu=0$ for every odd $j<k$. With $w^0$ a fresh starting row, the normalized low terms of the average activation are, through order $k$ in $\delta$,
+\begin{align}
+ \frac{P_j\int \E_{w^0}\phi((w^0+\delta v)^\top X)\,\dif\nu(v)}
+             {\mu_j\delta^j}
+    &= T_j\nu + E_j\nu+O_{L^2}(\delta^{k+1-j}),\notag\\
+ E_j\nu &=\sum_{\substack{j<l\le k\\l\ {\rm odd}}}
+  \frac{\mu_l\delta^{l-j}}{\mu_j\,l!}
+                 P_j\int(v^\top X)^l\,\dif\nu(v).
+                                                         \label{eq:repeat}
+\end{align}
+Indeed $(w^0)^\top X$ is standard Gaussian at each fixed input. Use bounded derivatives and bounded moments of the sign forms.
+
+Use the norm on level $j$ defined by the minimum total variation needed to realize a moment $T_j$ on the unit ball. By \cite[Enforcing the lower moments]{row}, $E_j\nu$ has norm at most $C\delta^2\|\nu\|_{\rm TV}$, with $C$ depending on the fixed support bound. The estimate follows by grouping the repeated slots in each power, using $\sum_i|v_i|^b\le |v|^b$ for $b\ge2$, and polarization on the slots giving the retained degree. The interpolation argument there permits prescribing all the $T_j$ simultaneously by a measure on the unit ball of variation bounded by a constant times the sum of these norms. One extracts the required coefficient of the scaling parameter on each radial line by polynomial interpolation.
+
+Add such a measure cancelling the values of $T_j+E_j$ for the current measure. Its own $E_j$ terms are smaller by a factor $O(\delta^2)$. Iterating $k$ times gives a total adjustment of variation $O(\delta^2)$ with remaining normalized errors $O(\delta^{2k})$ or smaller in addition to the Taylor remainders in \eqref{eq:repeat}. The moment norm dominates second norm up to a constant by boundedness of $p_j(v)$ in that norm. Thus the unnormalized mean low error of the resulting activation integral is $O(\delta^{k+1})$ in second norm, and
+\[
+                     \sqrt m\,L\,\delta^{k+1}=o(L)
+\]
+since $\sqrt m\,\delta^k=t^k$.
+
+Use the second block of fraction $\omega$ for the adjustment. Draw from the normalized variation measure with movement $\delta v$ and signed mark equal in magnitude to its total variation divided by $\omega$. The assignment is zero if the adjustment vanishes. These movements satisfy the budget with slack. For finite $P_0$ this follows from the bound of one on their normalized lengths, the slack in the main law and the law of large numbers. For $P_0=\infty$ one needs a strict margin also in this block. Use interpolation on the ball of radius $1/2$ throughout the adjustment instead, which changes only fixed constants by rescaling. Rounding the block counts costs $O(L/\sqrt m)$ in mean output. The total random fluctuations of the low output are $O_{\Pp}(L)$ by independence, negligible after scaling. Therefore the reserve construction applies.
+
+Finally the positions $\zeta_i$ in \eqref{eq:large} on the main rows agree with the proposed $Z_i$ up to $o(1)$ uniformly on the used set. The adjustment marks tend to zero and the reserve readouts have length $o(L)$. It follows that the leading gain in \eqref{eq:large} is
+$(1-2\omega)\E[2A Q(Z)-A^2]$. Taking the desired accuracy arbitrarily small as above proves the lower bound.

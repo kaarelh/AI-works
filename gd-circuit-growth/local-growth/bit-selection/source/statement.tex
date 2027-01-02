@@ -1,0 +1,161 @@
+
+\subsection{Model and Gaussian fitting condition}
+
+Use $d$ independent uniform signs $X$, and set
+$g=d^{-1/2}{\bf 1}$, $h=d^{-1/2}$, $L=\log d$.
+The label conditional mean is $f(g^\top X)$, with
+$f$ fixed, odd, smooth and bounded with all derivatives
+bounded. The response is bounded. Train
+\[
+      \sum_{j=1}^m a_j\phi(w_j^\top X),\qquad
+      \phi=\tanh,\qquad
+      w_j^0\sim N(0,I_d/d),\qquad a_j^0\sim N(0,1/m)
+\]
+from independent initialization. Use ordinary
+simultaneous gradient descent in all entries on
+half the sample mean squared error, with common
+step size $\eta$ and the same independent sample
+of $n$ iid pairs at every update. Assume
+\[
+  m=\lceil d^{2+\zeta}\rceil,\quad
+       0<\zeta\le 10^{-4},\quad n\ge d^6,\quad
+       0<\eta\le d^{-600},\qquad n,\eta^{-1}\le d^{O(1)}
+\]
+with fixed exponents. Physical time is step count
+times $\eta$. We interpolate linearly in time.
+Test loss is half the mean squared error on a new
+input, using the conditional mean as label. All
+norms of predictors below are in population $L^2$.
+Replacing the label by a new response adds a constant
+to test loss.
+
+Let $G,Z$ be independent standard normals, with
+$Z$ the noise. On odd functions write $P$ for
+projection off all linear functions, either on the
+Gaussian pair or on the sign cube, according to
+the argument. Write $\Pi=1-P$ for the linear part.
+Use the three parameters $\theta=(a,u,r)$ and
+\[
+       R_\theta=P(f(G)-a\phi(uG+rZ)),\qquad
+                   J(\theta)=\tfrac12\E R_\theta^2.
+\]
+With $\Hz_3(G)=G^3-3G$, put
+\[
+        \lambda=-\E[f(G)\Hz_3(G)]/6,\quad
+        c_3=|\E\phi'''(G)|,\quad \sigma^2=\E[(P\phi(G))^2] .
+\]
+Take $\lambda>0$, allowing a label reversal.
+Start the negative gradient flow of $J$ at
+\[
+             u=x_0>0,\qquad r=1,\qquad
+             a=x_0^3 c_3\lambda/\sigma^2 .
+\]
+Use its limit as $x_0\downarrow0$ at $u=s$ for
+sufficiently small fixed $s>0$, then continue
+the limiting trajectory. This entrance exists by
+\cite{aggregate}. Our \emph{mixed fit condition}
+is that the trajectory converges to a stationary
+point $\theta_*=(a_*,u_*,r_*)$ with positive definite
+Hessian of $J$ and $r_*>0$. This occurs for bounded
+finite sums of sines \cite{mixed}. The readout
+$a_*$ is nonzero by the positive Hessian. Set
+\begin{equation}\label{eq:ab}
+ \alpha_*=\frac{\E \partial_Z^4(R_{\theta_*}^2/2)}{3r_*^2},
+    \qquad
+ \beta_*=\frac{\E \partial_G\partial_Z^3(R_{\theta_*}^2/2)}{r_*^2}.
+\end{equation}
+By \cite{bit}, $\alpha_*>0$. In fact for
+$H(v)=\E R_{\theta_*}(G,\sqrt v Z)^2/2$,
+Gaussian integration by parts gives
+$H''(1)=3r_*^2\alpha_*/4$. Projecting off the
+linear terms at each variance gives
+$H''(1)\ge r_*^2 J_{rr}(\theta_*)/4$.
+
+\subsection{Statement}
+
+Write $z_j^0=\sqrt d\,w_j^0$, $s_j=g^\top z_j^0$
+and let $j_*$ maximize $|s_j|$. Orient this neuron
+by reversing its readout and input simultaneously
+throughout if necessary to have $s_{j_*}>0$ after
+orientation. Denote its parameters by $(a,w)$.
+Write
+\[
+             w=ug+rv,\qquad r>0,\quad |v|=1,\quad
+                 g^\top v=0,\qquad e=v(0).
+\]
+Thus $e$ is uniform on the unit sphere in $g^\perp$.
+Write $M=\max_i |v_i|$. Let $t_s$ be the first
+time $u=s$ for the sufficiently small fixed $s$
+above, and put $t_b=t_s+L$. The use of a logarithmic waiting period here
+allows the three scalar parameters to settle.
+
+\begin{theorem}\label{th:main}
+Under the mixed fit condition the following hold.
+\begin{enumerate}
+\item With probability tending to one $j_*$ is
+the first neuron to reach $|g^\top w_j|=s$.
+We have
+\[
+ t_b=(1+o_{\Pp}(1))
+           \frac{d^2}{12(c_3^2/\sigma^2)(2\log m)^2\lambda^2},
+       \qquad
+      (a,u,r)(t_b)=\theta_*+o_{\Pp}(1),\qquad
+         |v(t_b)-e|=o_{\Pp}(1).
+\]
+The test loss at $t_b$ tends in probability to
+$J(\theta_*)$.
+\item Fix any sufficiently small $\delta>0$.
+Let $T_\delta$ be elapsed time from $t_b$ to the
+first $M=\delta$. Then
+\[
+        T_\delta=(1+o_{\Pp}(1))\,\frac{d}{4\alpha_*\log d}.
+\]
+With probability tending to one the selected index
+is $\arg\max_i e_i$ for $\beta_*>0$, $\arg\min_i e_i$
+for $\beta_*<0$, and $\arg\max_i |e_i|$ for
+$\beta_*=0$. It retains its initial sign. Every
+other entry of $v$ on $[t_b,t_b+T_\delta]$ has
+magnitude $O_{\Pp}(L^2/\sqrt d)$. All other
+neurons have input weights within a fixed
+logarithmic power times $1/\sqrt d$ in Euclidean
+distance of their respective initializations
+through this time.
+\item The decrease in test loss between $t_b$
+and $t_b+T_\delta$ is
+\[
+                  \frac{\alpha_*r_*^2}{4}\delta^4
+                              + O(\delta^6)+o_{\Pp}(1).
+\]
+At either time a population optimizer can decrease
+test loss by a fixed positive amount with probability
+tending to one by moving each input row by at most
+$m^{-1/6}$ and changing the readouts freely.
+At the second time further gradient descent also
+gives a constant drop within a bounded additional
+physical time.
+\end{enumerate}
+\end{theorem}
+
+The powers of $\delta$ have uniform constants for
+small fixed $\delta$. The label need not assign any
+special role to the selected bit. Each coordinate
+has the same influence before training. The local
+optimization result here is a positive instance
+at two stages with a mixed fit. It does not
+classify all mixed fits or rule out other reasons
+for a gain.
+
+\paragraph{Proof plan.}
+First use the training comparison of \cite{aggregate}
+up to the growing neuron's arrival at a small
+signal strength. We need information on the
+dependence of the remaining rows on their initial
+conditions. We extract this from the same comparison
+with the winning neuron omitted. We then estimate
+the force of those other rows after optimizing their
+readouts, including its derivatives with respect to
+their initialization. Conditional symmetry gives an
+extra cancellation in the angular equation. We
+control readout lag, follow the noise through the
+first fit, and finally compare its coordinates
+over the $d/L$ interval.

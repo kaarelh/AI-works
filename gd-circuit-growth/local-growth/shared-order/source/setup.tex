@@ -1,0 +1,194 @@
+\section{The learning problem}
+
+Put one independent bit on every edge of an unknown graph.
+Every vertex applies a function to its incident bits. Can
+a learner recover these functions from observations of
+their \emph{sum}? This question involves two kinds of
+interaction. A learner fitting one rule might also change
+its fit to a neighboring rule. And training might favor a
+neuron with weights spread across a whole collection of
+rules. We will exclude both possibilities in a class of
+examples that includes graphs with an arbitrary pattern
+of cycles. One interaction persists. The probability of learning one vertex before another can
+change because of a third vertex they encounter earlier.
+
+\paragraph{Targets.}
+Let $X\in\{-1,1\}^d$ have independent fair entries.
+Fix $q$ and finite nonempty supports $I_1,\ldots,I_q$,
+embedded in the input coordinates in any order. Their
+incidences are fixed as $d\to\infty$, with
+\[
+                    |I_i\cap I_j|\le1\qquad (i\ne j).
+\]
+Write $\phi=\tanh$. On support $I_j$ take one rule
+\[
+ g_j(X)=c_j\phi(\beta_j e_j^\top X),\qquad
+          c_j>0,\quad \beta_j>0,\quad |e_j|=1 ,
+\]
+with fixed coefficients. Here $|\cdot|$ means Euclidean
+norm, and the support of $e_j$ is exactly $I_j$. We
+also allow a small change of strength
+\[
+          g_{jd}=(1+\xi_j/L)g_j,\qquad L=\log m
+\]
+where $m$ is the learner width and the $\xi_j$ are
+arbitrary fixed numbers, usually zero. The training
+label $Y$ is uniformly bounded and
+\begin{equation}\label{eq:f}
+       f(X)=\E[Y\mid X]=l^\top X+\sum_{j=1}^q g_{jd}(X)+R(X).
+\end{equation}
+One can just take $l=0$, $R=0$ and $Y=f(X)$. When
+$|f|\le1$ the label can be a single random sign of
+this conditional mean. No intermediate labels or positions
+of the relevant bits are given. The linear term can
+depend on dimension. The optional remainder $R$ is a
+fixed finite sum of characters $\chi_S=\prod_{i\in S}X_i$
+with fixed coefficients satisfying
+\begin{equation}\label{eq:R}
+              |S|\ge5,\qquad |S\setminus I_j|\ge3
+                                     \quad\text{for all }j .
+\end{equation}
+This allows interactions invisible at the stages we study.
+
+\paragraph{Learner.}
+Use one hidden layer with a direct linear readout and
+no biases,
+\[
+      F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+      w_i^0\sim N(0,I_d/d),\quad a_i^0\sim N(0,1/m),
+\]
+where all initial entries are independent. Draw $n$
+iid pairs independently of the initialization and
+use that same dataset at every update. Apply full-batch
+gradient descent to half the empirical mean squared error,
+updating all parameters at the same fixed rate $\eta$.
+Use
+\[
+ m=\lceil d^{2+\alpha}\rceil,\quad
+ 0<\alpha\le 1/100,\qquad n\ge d^{3+\epsilon},\qquad
+               0<\eta\le d^{-600},
+\]
+where $\alpha,\epsilon$ are fixed, and $n,\eta^{-1}$
+are polynomial in $d$. In particular the number of
+parameters can exceed the sample size by a power of $d$.
+The step bound is very conservative. Time means number
+of updates times $\eta$, with rounding to a step.
+
+\paragraph{The scale of a rule.}
+Let $\Pi$ project in test $L^2$ onto the linear span
+of the input coordinates and put $P=1-\Pi$. Write
+$\|\cdot\|_2$ for test root mean square conditional on
+the training run. Define
+\[
+ Q[g](z)=-\sum_{|S|=3}\E[g\chi_S]\prod_{i\in S}z_i,
+ \quad Q_j=Q[g_j],\quad\lambda_j=\max_{|z|=1} Q_j(z),
+ \qquad T_j=\lambda_j^{-2}.
+\]
+These maxima will be positive. For $G$ standard normal
+put
+\[
+ c_3=-\E\phi'''(G)>0,\quad
+ \sigma^2=\min_b\E(\phi(G)-bG)^2,\quad
+ \kappa=c_3^2/\sigma^2,\qquad
+ t_0=\frac{d^2}{12\kappa(2L)^2}.
+\]
+Positivity of $c_3$ follows from
+$\E\phi'''(G)=\Cov(G^2,\phi'(G))$.
+When $A$ is the set of rules already fitted write
+\[
+ F_A=\Pi f+\sum_{j\in A}P g_{jd},\qquad
+ R_A=f-F_A=R+\sum_{j\notin A}P g_{jd}.
+\]
+These expressions use the actual strengths in
+\eqref{eq:f}. The leading times $T_j$ use the limiting
+strengths.
+
+\begin{theorem}[Spread-out rules]\label{th:diffuse}
+Fix $0<\beta_-\le\beta_+<\infty$, $C\ge1$ and
+$0<\zeta<1$. There exists $\delta_0>0$, depending
+only on these four constants, with the following property.
+Assume $\beta_-\le\beta_j\le\beta_+$ and
+$0<c_j\le C$. Put $b_{ji}=|e_{ji}|$. In each
+$b_j$ one may set up to two entries to zero to
+form $\tilde b_j$. Suppose that for some such choice
+\begin{equation}\label{eq:spread}
+     \delta\le\delta_0,\quad \delta B\le1-\zeta,\qquad
+  \delta=\max_j\|e_j\|_\infty,\quad
+  B=\left\|\sum_j\tilde b_j\tilde b_j^\top\right\|_{\op}.
+\end{equation}
+The deletion is only for this test. All original
+weights remain in the training problem.
+As $d\to\infty$, with probability tending to one,
+gradient descent discovers each of the $q$ rules in a
+separate neuron, in the following sense.
+\begin{enumerate}
+\item There are disjoint discovery intervals with both
+endpoints $(T_j+o(1))t_0$, one for every $j$. By the
+end of its interval the neuron for $j$ is within $o(1)$
+of $(c_j(1+\xi_j/L),\beta_j e_j)$ up to simultaneous
+sign change, and remains so through time $d^2$. Hidden
+rows that have yet to begin a discovery stay within
+$(\log d)^{O(1)}/\sqrt d$ of their initialization and
+their readouts stay $o(1)$. This includes every
+unselected row.
+\item Between the intervals, from time $C_0\log d$
+for a sufficiently large constant $C_0$ through $d^2$,
+the predictor is within $o(1)$ of $F_A$ in test root
+mean square, uniformly, with $A$ the set of completed
+discoveries. In particular the test mean squared error
+against $f$ is
+\[
+                \|R\|_2^2+\sum_{j\notin A}\|P g_j\|_2^2+o(1).
+\]
+Training thus reaches vanishing error against $f$ if
+$R=0$. Risk against $Y$ adds $\E\Var(Y\mid X)$.
+\item At each such stage, a constant improvement by
+changing the hidden rows through distances at most
+$m^{-1/6}$ and choosing arbitrary readouts is possible
+if and only if another discovery occurs by time $d^2$.
+The leading absolute time of that discovery is determined
+by the best residual correlation obtainable in this
+ball with readout length one, as in
+Theorem~\ref{th:local}.
+\item Among rules tied in $T_j$, the entire order has
+a limiting distribution given by sampling without
+replacement. The weights depend on $\xi_j$ and the
+geometry of the other rules, as in
+Theorem~\ref{th:general}. The joint law of the times
+is specified there too.
+\end{enumerate}
+\end{theorem}
+
+The constants hidden in the limits may depend on the
+whole finite instance. The threshold $\delta_0$ is
+independent of the number of rules and of the ratios
+between their strengths. We give no rate for $q$
+growing with $d$ or strengths vanishing with $d$.
+
+\paragraph{How much sharing is possible?}
+If after the allowed deletions each bit is used at
+most $r$ times then $B\le r$ by Cauchy--Schwarz on
+each support. In particular, for gates of $p$ equal
+weight magnitudes the theorem permits
+$r\le(1-\zeta)\sqrt p$ at sufficiently large $p$,
+with \emph{two exceptions per gate} that may be
+used arbitrarily often. Any fixed $\zeta>0$
+suffices. This threshold is sharp in a worst-case
+sense. Section~\ref{sec:sharp} gives examples
+with a mixed first discovery when
+$r>\sqrt p$ and also examples with just three exceptions
+and all other bits private.
+
+For a graph we may take $r=2$, with no deletions.
+In particular take any fixed simple $p$-regular graph
+for sufficiently large $p$.
+On each vertex use weights of magnitude $\beta/\sqrt p$
+on its incident bits, with arbitrary signs. Take
+$c_j=1/q$ and $\xi_j=0$ so the regression function with
+$l=R=0$ is a valid conditional mean of a binary label.
+The network learns the entire list. By rounding the
+fitted parameters, the signed supports can be recovered
+exactly, up to gate permutation. One can orient every row
+by a positive readout and discard input coefficients below
+$1/\log d$ in magnitude, using the inverse-power
+estimates in Section~\ref{sec:transfer}.

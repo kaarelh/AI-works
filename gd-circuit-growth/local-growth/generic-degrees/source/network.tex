@@ -1,0 +1,106 @@
+
+\section{Implication for learning}\label{sec:train}
+
+Use the regime of \cite{seq}. Let $X$ now be $d$
+independent uniform signs, let $|Y|\le C$, and set
+$f=\E[Y\mid X]$. Assume the odd part of $Pf$ equals
+the fixed $F$ of Section~\ref{sec:generic} on a
+fixed number $p$ of bits $I$ with unknown locations.
+The projections $\Pi,P$ use all $d$ bits and the
+same degree $k$. Train
+\[
+    \sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+       a_i^0\sim N(0,1/m),\qquad w_i^0\sim N(0,I_d/d)
+\]
+from independent initialization on a single independent
+sample of $n$ iid labeled examples. At each step take
+the gradient of half the sample mean squared error
+in all parameters at once and use step size $\eta$.
+Assume
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\quad 0<\alpha\le1/100,
+ \quad n\ge d^{k+\epsilon},\quad
+   0<\eta\le d^{-200k},\qquad n,\eta^{-1}\le d^{O(1)}
+\]
+with fixed $\alpha,\epsilon>0$. Put $c_k=|\E\phi^{(k)}(G_0)|$
+for $G_0$ standard normal and let $\sigma^2$ be the
+mean squared error of projecting $\phi(G_0)$ onto
+polynomials of degree strictly below $k$. Define
+\[
+   \kappa=c_k^2/\sigma^2,\qquad
+   v=k\nu\kappa R^\nu\eta\,(\text{update count})/d^{k-1}.
+\]
+Rank rows by $B_Q(\sqrt d(w_i^0)_I/R)$, $Q=\cC(F)$,
+where $(w_i^0)_I$ is the restriction to the relevant
+bits. Use the first crossing of $\sqrt d\,|(w_i)_I|=K_0$
+for each row, with $K_0=(\log d)^{A_0}$ for the
+sufficiently large fixed $A_0$ of \cite{seq}.
+
+For an arriving direction oriented to a positive
+peak $b$ of the current polynomial $D$, use the
+capture test of \cite{seq}. Start with the empty list.
+Each old list is a stable fit on the $p$ bits with
+positive definite Hessian also in an additional
+input direction. Use the projected gradient flow
+of all old neurons and a new one with an additional
+independent Gaussian $G_0$ available to all neurons.
+Project off all lower odd total degrees in Walsh
+and Hermite products. Initialize the old ones at
+their current fit, and the new one with input
+weights $(x b,1)$ on the bits and the Gaussian,
+and readout $x^k c_k D(b)/\sigma^2$. Use the limiting
+trajectory as $x\downarrow0$, starting at the exit
+from a sufficiently small fixed internal radius
+as in \cite{seq}. Require this trajectory to enter
+the basin of the specified next stable fit of
+the whole list with all Gaussian weights again zero,
+with positive Hessian including those weights.
+Use the new fit to determine the next residual field.
+
+\begin{corollary}
+Consider a fixed number $q$ of changes of field
+under these training conditions, for labels and
+successive fits covered by Theorem~\ref{th:generic}.
+If the prescribed captures succeed almost surely in
+the limiting procedure, one may couple gradient
+descent and that procedure so the recorded ranks,
+directions and times satisfy Theorem~\ref{th:law}.
+Every indicated waiting time is finite. After each
+fit the test prediction agrees in second norm up
+to $o(1)$ with $\Pi f+G(\omega)$, allowing time
+for the transition. Each such fit gives a regular
+observation to which the next improvement criterion
+of \cite{seq} applies.
+\end{corollary}
+\begin{proof}
+The correction in the training comparison of
+\cite{seq} changes the velocity by at most
+$C(\log d)^{-k}(1+|y|)^{2k-3}$ on the bounded
+$v$ horizons in question, fitting \eqref{eq:move}.
+The threshold $K_0/R$ is in the stated range after
+choosing $A_0$ sufficiently large, and the allowed
+delays are $O(L^{-2})$. Theorem~\ref{th:law} gives
+the required integral bound, strictly separated
+crossings and other retained radii
+$O(L^{1/\nu})=O((\log d)^{1/2})$ even through
+the delays on events of arbitrarily high probability.
+There are only finitely many possible stable centers
+at each length. Thus the tests are simultaneous
+over the finite tree and Theorem~\ref{th:generic}
+supplies all direction conditions and the finite
+waits. The recursion theorem of \cite{seq} now gives
+the conclusion. One may observe, for instance, after
+$L^{-3/2}$ additional $v$ time at each crossing, since
+the transition intervals have length $O(L^{-2})$
+and the limiting rescaled gaps are strictly positive.
+\end{proof}
+
+This application concerns real label laws in the
+genericity theorem and requires actual capture in
+the joint fitting flow. A bounded deterministic
+Boolean target need not satisfy that genericity
+theorem. For a specified target, including a Boolean
+one, the same transfer works whenever the two tests
+of Theorem~\ref{th:law}, finite waits, strictly
+attracting peaks and successful captures are
+verified directly.

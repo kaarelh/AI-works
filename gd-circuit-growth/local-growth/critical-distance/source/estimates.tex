@@ -1,0 +1,83 @@
+
+\section{Network estimates at the critical radius}\label{sec:estimates}
+
+Work either in population or on the sample. Write $P'=I-\Pi'$ with $\Pi'$ equal to $\Pi$ or $\Pi_n$ respectively, use the corresponding inner product and put $A'=P'(Y-\Psi(\Omega_d))$. The low empirical Gram matrix is $I+o(1)$ in operator norm. Indeed the Gram of all Walsh characters through degree $k$ has this property by matrix Bernstein since $n\ge d^{k+\epsilon}$. In particular empirical moments through order $2k$ of any unit linear form are bounded, by expanding its $k$th power. Throughout the proof the same high probability events can be used simultaneously for all moves at the specified scale.
+
+Put
+\[
+      t_i=\sqrt d\,w_i'-g_i,\qquad
+      z_i=G_i+V^\top t_i,\qquad u_i=t_i/\sqrt d .
+\]
+By \eqref{eq:init}, feasibility at $r\scrit$ implies $(\mavg|t_i|^{2k})^{1/(2k)}\le r+o(1)$. In the next estimates one only needs $\mavg|t_i|^{2k}\le C$. Thus $\max_i|u_i|\lesssim \scrit$. The distinction between $t_i$ and the movement from the actual weights is important in the score of a typical neuron.
+
+\subsection{High components}
+
+Let $H'$ have columns $P'h_{w_i'}$ and let $T$ be the projected old derivative at $\Omega_d$. We use
+\begin{equation}
+ \|(H')^*H'-\sigma^2 I\|+\|(H')^* T\|=o(1),
+ \qquad \|T\|=O(1).                              \label{eq:frame}
+\end{equation}
+These follow from \cite[Random features on arbitrary subsets through Testing the initial columns]{phase}. In detail, at initialization the two errors vanish by the high frame and fixed tangent tests there. The change in column operator norm is bounded by $C((\sum_i|u_i|^{2k})^{1/(2k)}+d^{-c})$. Here the first term is $O(\scrit)$. The column norm bound holds also with population high projection before evaluating on the sample. This version will let us control the effect of refitting lower levels. In both objectives the old projected Hessian at the center differs from $\nabla^2J(\Omega_d)$ by $o(1)$, and the projected gradient is $o(\rho)$. The empirical gradient rate follows directly by testing each of $O(d)$ old derivative columns against $Y-F_*$ after truncating its fixed low polynomial at a logarithmic power. Scalar Bernstein gives Euclidean error $\poly\sqrt{d/n}$. The residual empirical low projection has norm $\le\poly\sqrt{d^{k-2}/n}=o(\rho)$ and its pairing costs a bounded operator factor. The Hessian comparison is in \cite{phase} and uses only $o(1)$ precision.
+
+We need the full leading signal at random positions. In particular an absolute error $o(1)$ in the norm of the list of scores before scaling by $b$ would be too large. We claim
+\begin{equation}
+      \mavg\left|
+        b\ip{A'}{h_{w_i'}}-c_k D(z_i)\right|^2=o(1).
+                                                         \label{eq:scores}
+\end{equation}
+Here and below the absolute value of a vector uses Euclidean norm. In population the random row approximation of \cite[Approximating the correlations and the low projections]{tensor} gives
+\[
+       b\ip{Y-F_*}{h_{g/\sqrt d}}
+              =c_k Q_d(g)+O(d^{-c})
+\]
+at all $g_i$, including any fixed number of derivatives in scaled $g$, in Hilbert--Schmidt norm. The estimate uses the bounded second norm of the high odd residual. Since $Q_d$ is multilinear it is unchanged by $\exp(-\Delta/2)$. The image of $Q(V^\top\cdot)$ under that operator is $D(V^\top\cdot)$ by the isometry and absence of sign repeats. Thus by \eqref{eq:signal} one can replace $Q_d$ by $D(V^\top\cdot)$ in these approximations. Indeed Gaussian second norms of Wick polynomials and their fixed derivatives are bounded by fixed constants times the tensor norm, and hypercontractivity gives a logarithmic loss on the whole list. The second norm identity follows by expanding $\exp(t^\top g-|t|^2/2)$ and its paired expectation in $t$.
+
+For the empirical case first test the population-projected features against $Y-F_*$. For each order-$j$ physical coordinate derivative through $k$, the test differs from population by at most $\poly/\sqrt n$ simultaneously. Use the bounded raw entries of the derivatives, hypercontractivity of the subtracted low polynomials, truncation, scalar Bernstein and a polynomial union bound. Summing squared errors over $d^j$ entries and scaling by $b d^{-j/2}$ gives $\poly\,b/\sqrt n=O(d^{-c})$. For the final empirical projection correction test the list of population high features against $\Pi_n(Y-F_*)$, of norm at most $\poly\sqrt{d^{k-2}/n}$. By the column bound after \eqref{eq:frame} the resulting error in root mean square after scaling by $b$ is at most
+$\poly\sqrt{d^{k-2}/n}/\rho=o(1)$.
+
+Taylor-expand the tests at initialization through order $k$. The inverse-power errors cost at most $O(d^{-c})(1+|t_i|^k)$, negligible in root mean square. The remainder on the unprojected sample feature is at most $\poly\, b |u_i|^{k+1}$ since the fixed residual has logarithmic sample maximum and $k+1\le 2k$. The population projection of the remainder has the same bound in both norms by population moments and the low Gram. The population test itself uses Cauchy--Schwarz and population moments. Thus the remainder in root mean square is bounded by $\poly\,\scrit$ times a constant, proving \eqref{eq:scores}.
+
+\subsection{Which low moments must cancel?}
+
+Let $\pi_j h$ be the vector of population Walsh coefficients of $h$ on level $j$. Write $\mu_j=\E\phi^{(j)}(G_1)$, nonzero for positive odd $j$ \cite{first}.
+Each entry $M_a$ of $M$ of degree $j$ has a corresponding bit polynomial $U_a$ of pure degree $j$. In this paragraph the index $a$ labels a monomial. Take the top homogeneous part of $M_a$, substitute $V^\top X$, and retain the square-free degree-$j$ terms. Its norm is bounded. We have for either inner product
+\begin{equation}
+    \mavg\left|d^{j/2}\ip{U_a}{h_{w_i'}}
+                           -\mu_j M_a(z_i)\right|^2=o(1).
+                                                       \label{eq:lowtest}
+\end{equation}
+In fact the random row argument just used with degree $j$ and test $U_a$ gives this for the population inner product. The square-free tensor differs from the full embedded one by an inverse power in Hilbert--Schmidt norm: the sign factors are distinct and disjoint from the other factors, and in each tensor product a collision of two diffuse factors has squared norm $O(d^{-2\delta})$ by the maximum entry bound. Symmetrization and the fixed number of pairs preserve the estimate. Applying the Wick transform thus gives $M_a$ up to the required small derivatives. The Taylor remainder at total order $j+1$ costs $O(|t_i|^{j+1}/\sqrt d)$, negligible since $j+1\le k$. For the sample change directly use
+\[
+        \sup_{|w|\le C}\big|(\Emp-\E)U_a h_w\big|
+                         \le \poly\sqrt{d/n}.
+\]
+This follows by truncating the fixed polynomial and using scalar concentration on a polynomial precision mesh of log cardinality $O(d\log d)$. The Lipschitz bound on the feature fills the mesh. Multiplication by $d^{j/2}$ still gives an inverse power for $j\le k-2$.
+
+Let $\xi_i=\sigma^2 b a_i'/c_k$. Whenever $\mavg \xi_i^2=O(1)$ and the loss stays bounded, we get
+\begin{equation}
+                 \mavg \xi_i M(z_i)=o(1).             \label{eq:constraint}
+\end{equation}
+Indeed the full predictor and the old part have bounded norms. Their difference tested on $U_a$ is
+\[
+     \frac{m c_k}{\sigma^2 b\,d^{j/2}}
+                     \left(\mu_j\mavg \xi_i M_a(z_i)+o(1)\right).
+\]
+The factor outside the parentheses diverges, even for $j=k-2$, when its order is $d^\alpha$. This explains why ignoring the fitted lower degrees in a calculation of the possible improvement can change the leading answer.
+
+\subsection{A loss expansion}
+
+Let $h=\Omega'-\Omega_d$ denote displacement of the old list from the reference center. For $|h|=O(\scrit)$ set $\err'=\|\Pi'(Y-F_{\theta'})\|$. By \eqref{eq:frame} and \eqref{eq:scores}, the decrease from the squared reference residual $\|A'\|^2$ is
+\begin{align}
+ &\|A'\|^2-\|Y-F_{\theta'}\|^2 \notag\\
+ &\quad=\kappa\rho^2\,\mavg\big[2\xi_iD(z_i)-\xi_i^2\big]
+       -h^\top \nabla^2J(\Omega_d)h-(\err')^2
+          +o\big(\rho^2+\rho^2\mavg\xi_i^2+|h|^2\big).   \label{eq:loss}
+\end{align}
+Indeed the old linear cost is $o(\rho)|h|$, and the old Taylor remainder is $O(|h|^3)$ by the uniform sixth moment. The mixed term with the bulk is bounded by $o(1)|h||a'_{\rm bulk}|+O(|h|^2)|a'_{\rm bulk}|$. The high score error is $o(\rho)|a'_{\rm bulk}|$, and $|a'_{\rm bulk}|^2=(c_k/\sigma^2)^2\rho^2\mavg\xi_i^2$.
+
+For the starting network the right side is
+$\kappa\rho^2(\Phi(0)+o(1))$ by \eqref{eq:old}--\eqref{eq:init}, the law of large numbers and polynomial continuity from $L^{2k}$ to $L^2$. A bounded number of arbitrary deletions changes the averages of fixed polynomials of $G_i$ negligibly by Gaussian tails. Since $\mavg|D(z_i)|^2=O(1)$ for all feasible moves, positive curvature and \eqref{eq:loss} show that any move with nonnegative gain from the starting network has
+\begin{equation}
+      \mavg\xi_i^2=O(1),\qquad |h|+\err'=O(\rho).
+                                                        \label{eq:bounded}
+\end{equation}

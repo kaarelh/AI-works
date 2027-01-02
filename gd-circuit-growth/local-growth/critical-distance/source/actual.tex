@@ -1,0 +1,68 @@
+
+\section{The trajectory from a completed fit}\label{sec:actual}
+
+We prove Theorem~\ref{th:actual}. We use the trajectory comparison of \cite{general} and, for the two mixture applications, \cite{agg,positive}. In these results the bulk neurons are followed until one has signal radius of order a fixed power of $\log d$ times $1/\sqrt d$. It is then tracked jointly with the old neurons through its growth. The bounds we need are finer than convergence of the prediction to within $o(1)$ because the gains tend to zero.
+
+\paragraph{Starting point and waiting period.}
+Use the exact stationary point on the bits, $\Omega_d$ in \cite[From aggregate fits to actual bit centers]{agg}, for each reached center. This choice matters because inverse-power approximation to the limiting center alone need not be $o(\rho)$. The positive Hessian and tensor bound \eqref{eq:signal} are proved there. For targets on a fixed number of signs alone one may take the exact embedded center in the absence of a remainder. The initial center is empty. Use the orientation in which $c_k>0$ and the sign appears in $Q$.
+
+Here are the consequences of the fitted estimates through the next arrival. Write $N=\log d$. On the retained list,
+\begin{align}
+   \max_i |\sqrt d\, w_i-g_i|&\le N^C,\qquad
+   \mavg|\sqrt d\, w_i-g_i|^j=o(1)\quad
+                \text{for every fixed positive }j,           \label{eq:waiting}\\
+   \mavg\left|\frac{\sigma^2 b}{c_k}a_i-D(G_i)\right|^2
+                 &=o(1).                                    \label{eq:waitread}
+\end{align}
+Indeed the typical displacement bound of \cite[Following an entire discovery]{phase} is $o(1)$ in scaled coordinates except on a fraction smaller than any inverse logarithm. The same proof covers every fixed moment in \eqref{eq:waiting}. For \eqref{eq:waitread} use the fitted readouts of \cite[The field for the remaining neurons]{succ}, with the full-dimensional correction of \cite[Before a new neuron grows]{any}, applied on the trajectories of \cite{general,agg}. In scaled units the fitted entries are
+\[
+   \frac{c_k}{\sigma^2}
+   \left(Q_d(\sqrt d\,w_i)-l_0^\top\lowv(\sqrt d\,w_i)\right)
+       +O(d^{-c}),
+\]
+where $\lowv$ is the signed list of square-free monomials on the lower odd levels, and the deterministic moment correction satisfies $|l_0|\lesssim N^{1-k}$. These estimates before selection hold on polynomial grids of the possible schedules. The derivatives at the Gaussian starts of this correction have empirical moments of each fixed order tending to zero by hypercontractivity and concentration of independent averages, as detailed in \cite[Information available at a settled state]{tangent}. Taylor expansion with \eqref{eq:waiting} gives the same conclusion on the retained positions. By the Wick estimate in the proof of \eqref{eq:scores}, the first polynomial differs by $o(1)$ in root mean square from $D(G_i)$ there. The actual and fitted readouts in scaled units differ by $o(\sqrt m)$ in list norm by the relaxation estimates, including through the waiting period. This proves \eqref{eq:waitread}.
+
+After the sufficiently long logarithmic relaxation the old distance from $\Omega_d$ is $O(d^{-0.96})$ by \cite{succ,any}, including the fitted translation. For the low levels let $\chi$ list the characters, $\Gamma=\Emp\chi\chi^\top$, $\pi_n=\Gamma^{-1}\Emp\chi\,\cdot$ and $B$ be the diagonal normalization with entries $\asymp\sqrt{m/d^j}$ on level $j$ from the fitted equations. Those equations give
+\begin{equation}
+      \pi_n(F-Y)=\Gamma^{-1}B^{-1}p_{\rm lin}/b,
+                \qquad |p_{\rm lin}|\le\sqrt m\,N^C.
+                                                        \label{eq:plin}
+\end{equation}
+Thus the empirical low residual is $O(d^{-1} N^C)=o(\rho)$. For transfer to population use the low coefficient discrepancy $o(1)$ in operator norm on the bulk in logarithmic scaled neighborhoods from \cite{sample}, multiplied by readouts of norm $O(\rho)$. The old center and label low coefficients differ by $O(d^{-1}N^C)$ between sample and population by concentration for fixed bounded functions, and the old displacement is negligible. This proves the stated assumptions at the initial fitted predictor. The same estimates throughout the wait show that the entire parameter distance from this state before the next record is $o(\scrit)$, using \eqref{eq:waiting} at $j=2k$ and $\rho=o(\scrit)$.
+
+\paragraph{Growth up to a multiple of $\scrit$.}
+Use the signal radius $x$ of the single growing neuron after the threshold in \cite[Training comparison]{agg}. It starts at $x_0$ of order a fixed large logarithmic power times $d^{-1/2}$, so $x_0=o(\scrit)$. Omit this neuron from the retained list for now. The estimates \eqref{eq:waiting}--\eqref{eq:plin} persist on the remaining list through $x\le 2r\scrit$, with the low identity for the full network. To see the readout precision explicitly, the scaled errors in the fast variables for the retained readouts and the multiplier have norm at most
+\[
+            C d^{-c}+d^{-0.36+o(1)}(\sqrt d\,x)^k
+                            =o(\sqrt m)
+\]
+by the single-arrival load estimate in \cite[Simultaneous growth and the test loss]{any}, as applied in \cite{agg}. Here $(\sqrt d\,\scrit)^k=\sqrt m$. The retained trajectory still has inverse-power tracking error in the scaled inputs. The old translation and the entrance estimates give
+\[
+    |\Omega-\Omega_d|\lesssim d^{-0.96}+x^{2k-1}
+                         +d^{-0.46}x^k+d^{-c}/b=o(\rho).
+\]
+For the population low transfer the newly separated row has readout $O(\rho)$ and its individual low coefficient error is $o(1)$ uniformly at bounded weights \cite[Justification of the empirical estimates]{succ}. Thus both low residuals still have norm $o(\rho)$.
+
+Orient the winner by simultaneous sign reversal of its input and output weights if necessary. Write $\epsilon_*\in\{-1,1\}$ for this orientation relative to its actual parameters and $i_*$ for its index. On $c_0\scrit\le x\le 2r\scrit$, for any fixed $0<c_0<r$, we have
+\begin{align}
+      w_{i_*}-w_{i_*}^0&=\epsilon_* x V e+o(\scrit),
+                            \notag\\
+      a_{i_*}&=\epsilon_* x^k(c_k Q(e)/\sigma^2+o(1)).   \label{eq:winner}
+\end{align}
+We justify the precision in the first line. The angular contraction estimate in \cite[Entrance and stability]{agg} gives angle within $O(x)+o(1)$ of the limiting direction. Its embedded frame differs from $V$ by $O(d^{-0.48})$. The initial projection error at $x_0$ costs $O(N^C/\sqrt d)$ in physical norm. The Gaussian component in the direction of initialization has derivative in $x$ bounded by
+\[
+         C\left(x+d^{-0.46}+\frac{N^C}{\sqrt d\,x}\right).
+\]
+Thus its change is $O(x^2+d^{-0.46}x+N^{C+1}/\sqrt d)=o(\scrit)$. This proves the first line, with the weaker length bound $O(x)+o(\scrit)$ also from $x_0$ onward. For the second line, the scaled readout $a_{i_*}/x^k$ in the chosen orientation has damping coefficient $\sigma^2+o(1)$ in physical time and forcing $c_k Q(e)+o(1)$ there. This follows from the readout equation in the same entrance estimate, since $\dot x/x=O(x^{2k-2})$, the initial readout ratio already has the indicated limit and the error envelope from $x_0$ is $o(1)$. These are small-radius estimates and do not require interchanging a fixed-radius limiting flow with evaluation at a shrinking radius.
+
+The distance on this interval is consequently $x+o(\scrit)$. The retained input movement is $o(\scrit)$ by \eqref{eq:waiting}, and all readout and old movements together cost $O(\rho)=o(\scrit)$. Taking $c_0$ sufficiently small and bracketing gives the first exit at $x=(r+o(1))\scrit$ with high probability. Step rounding is negligible by the learning rate and the trajectory bounds.
+
+\paragraph{Loss at the exit.}
+Now include $i_*$ in the bulk for \eqref{eq:loss}. Its scaled position and readout obey
+\[
+    m^{-1/(2k)} z_{i_*}=\epsilon_* r e+o(1),\qquad
+    \frac{\xi_{i_*}}{\sqrt m}
+       =\epsilon_* r^k Q(e)+o(1)
+       =\frac{D(z_{i_*})}{\sqrt m}+o(1)
+\]
+since $Q$ is the top homogeneous part of $D$. Hence its contribution to the average score is $r^{2k}Q(e)^2+o(1)$. The other neurons contribute $\Phi(0)+o(1)$ by \eqref{eq:waiting}--\eqref{eq:waitread}. The old and low costs are $o(\rho^2)$ in both spaces. Subtracting the initial fit score proves Theorem~\ref{th:actual}.

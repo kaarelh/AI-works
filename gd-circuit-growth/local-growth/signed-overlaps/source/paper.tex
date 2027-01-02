@@ -1,0 +1,182 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How the sign of a correlation changes the order of learning},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\eps}{\epsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sphere}{\mathrm{sph}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Id}{\operatorname{Id}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\act}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\flow}{\mathcal V}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\oc}{o_{\Pp}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\dif}{\mathrm d}
+\newcommand{\teacher}{\mathcal T}
+\newcommand{\A}{\mathcal A}
+\newcommand{\I}{\mathcal I}
+\newcommand{\M}{\mathcal M}
+\newcommand{\N}{\mathcal N}
+\newcommand{\wh}{\widehat}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\sig}{\sigma}
+\newcommand{\D}{\mathsf D}
+\newcommand{\ttc}{\mathsf t}
+\newcommand{\F}{\mathcal F}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\W}{\mathcal W}
+
+\newcommand{\vv}{\mathsf v}
+\newcommand{\scal}{A_d}
+\newcommand{\Pset}{\mathcal P}
+\newcommand{\Qb}{Q_{\I}}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\phase}{\xi}
+\title{How the sign of a correlation changes\\the order of learning}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study a wide one-hidden-layer tanh network learning a sum of tanh rules on nearly orthogonal input directions. Their correlations can have either sign. We give a scalar differential equation for each of the neurons close to winning the first competition. A change of fitted model can reverse the direction in which these equations run. Under strict comparisons the equations determine the joint law of the successive rules, neuron identities and time gaps. The result holds as the correlations vanish more slowly than $(\log d)^{-1/(2k-2)}$ at width slightly above $d^{k-1}$, for any fixed odd $k\ge3$. Ordinary gradient descent trains both layers on one training set and recovers every rule. Changing only the first teacher direction can prescribe any limiting probability for the order of the last two rules. Even with a deterministic order of three rules, the initial rank of the third neuron can have a power-law tail of any prescribed positive exponent. We also prove unbounded support of the rank distribution in a family with fixed small correlations.
+\end{abstract}
+
+\section{A change of direction during training}
+
+Consider two rules that a network has yet to learn. A neuron growing toward a positive correlation with one rule might be moving away from a negative correlation with the other. If another neuron learns the first rule, what happens to this one? It can stop growing toward the first, reverse course and learn the other rule. The extra time spent reversing course can let many different neurons arrive ahead of it.
+
+We give a law for these reversals under squared-loss gradient descent. In a suitable regime each competing neuron uses a single real coordinate to track progress. One endpoint corresponds to learning the remaining rule with the highest positive score, the other to learning the most negative. Which way the neuron moves depends on where it was at the last discovery. This can differ across neurons.
+
+\paragraph{Network and data.}
+Let $X$ be uniform on $\{\pm1\}^d$. Take a uniformly bounded response $Y$ with
+\[
+      f(X)=\E[Y\mid X]=\sum_{j=1}^q c_j\phi(\beta_j u_j^\top X),
+                          \qquad \phi=\tanh .
+\]
+Here $q\ge2$, $c_j>0$ and $\beta_j>0$ are fixed. Each $u_j$ is a unit vector with $\|u_j\|_\infty\le d^{-\gamma}$ for fixed $\gamma>0$. For a fixed symmetric array $H$ of real numbers, allow
+\begin{equation}
+         u_i^\top u_j=\rho H_{ij}\qquad(i\ne j).
+                                                       \label{eq:gram}
+\end{equation}
+The high-dimensional directions may vary with dimension. Any such array is feasible for small enough $\rho>0$, for instance using the positive square root of the Gram matrix in a diffuse orthonormal frame. With $\sum c_j\le1$ one may take binary responses of the indicated conditional mean. Coefficients can always be made positive by absorbing signs into directions.
+
+Initialize
+\[
+       F(X)=\sum_{h=1}^m a_h\phi(w_h^\top X),\qquad
+         w_h^0\sim N(0,I_d/d),\qquad a_h^0\sim N(0,1/m)
+\]
+with all entries independent. Draw a single independent sample of $n$ iid pairs. Update all parameters by ordinary gradient descent on half the sample mean squared error, using the same full sample and step size $\eta$ throughout. For fixed odd $k\ge3$ take
+\begin{align*}
+      m&=\lceil d^{k-1+\alpha}\rceil,\qquad 0<\alpha\le1/100,\qquad
+            n\ge d^{k+\epsilon},\quad\epsilon>0,\\
+      0<\eta&\le d^{-200k},\qquad n,\eta^{-1}\le d^{O(1)}
+\end{align*}
+with fixed exponents. Use
+\[
+       p=k-1,\qquad \nu=2p,\qquad N=\log d,\qquad
+       L=\log m,\qquad R=\sqrt{2L}.
+\]
+Except in Section~\ref{sec:fixed}, suppose
+\begin{equation}
+         \rho=\rho_d\longrightarrow0,\qquad
+               \scal=\rho L^{1/\nu}\longrightarrow\infty .
+                                                       \label{eq:regime}
+\end{equation}
+This regime makes several discoveries occur close together in time, while giving a nontrivial law on a finer time scale.
+
+\paragraph{Strict comparisons.}
+For standard normal $G$ put
+\[
+        \lambda_j=\frac{c_j\beta_j^k}{k!}
+                         |\E\phi^{(k)}(\beta_j G)|,\qquad
+        \sig_j=\lambda_j^{1/(p-1)},\qquad
+        S_j=\sig_j H_{1j}\quad(j\ge2).
+\]
+The strengths $\lambda_j$ are positive \cite{dense}. Assume that
+\begin{enumerate}
+\item $\lambda_1>\max_{j>1}\lambda_j$,
+\item the $S_j$ for $j\ge2$ are distinct,
+\item for every nonempty subset $\A\subseteq\{2,\ldots,q\}$,
+\begin{equation}
+                         \sum_{j\in\A}\lambda_j H_{1j}^k\ne0 .
+                                                       \label{eq:sum}
+\end{equation}
+\end{enumerate}
+These exclude a finite union of equality conditions. In particular $S_j\ne0$. There is no sign or nonzero condition on $H_{ij}$ for $i,j\ge2$. Only the correlations with rule one will enter the order law.
+
+\paragraph{Recording discoveries.}
+Work in the span of the $u_j$, identified isometrically with $\R^q$. A record is the first crossing by a neuron of
+\[
+                \sqrt d\,|\proj_{\mathrm{span}(u_1,\ldots,u_q)}w_h|
+                                      = N^{A_0}
+\]
+from below, with fixed sufficiently large $A_0$. Use linear interpolation and count each neuron once. Record the teacher axis closest in direction there, allowing either sign. As a time unit use
+\[
+  v=k\nu\kappa(R^2/d)^{k-1}\eta\,(\text{step number}),\qquad
+       \kappa=\frac{(\E\phi^{(k)}(G))^2}
+                  {\min_{\deg P<k}\E(\phi(G)-P(G))^2}.
+\]
+To rank neurons at initialization put
+\[
+       Q_\varnothing(y)=\sum_{j=1}^q\lambda_j(u_j^\top y)^k,\qquad
+       T_\rho=\left[\max_{|y|=1}Q_\varnothing(y)\right]^{-2}.
+\]
+For each neuron, start $y$ at its projected $\sqrt d\,w_h^0/R$ and calculate the time to infinity under $\dot y=Q_\varnothing\nabla Q_\varnothing/(k\nu)$. Use increasing order of these times. Ranking and the other uses of the teacher in the analysis impose no operations on training.
+
+\begin{theorem}[Recovery and the order law]\label{th:main}
+Under the preceding assumptions the first $q$ records learn the $q$ different rules with probability tending to one. In particular, at any fixed $v>\lambda_1^{-2}$ they agree with the teacher neurons up to permutation and simultaneous input and readout sign changes, with $o_{\Pp}(1)$ Euclidean errors. The test prediction then agrees with $f$ up to $o_{\Pp}(1)$ in second norm.
+
+Let $V_1,\ldots,V_q$ be the record times in $v$ units. Use arbitrary conventions on failure. The first record has initial rank one and learns rule one with probability tending to one, and
+\[
+             V_1=T_\rho+O_{\Pp}(\log L/L).
+\]
+The joint law of the successive rule indices, the initial ranks of the corresponding neurons, and
+\[
+                    \big(L\rho^\nu(V_j-V_{j-1})\big)_{j=2}^q
+\]
+converges to the experiment of Section~\ref{sec:law}. All limiting gaps are strictly positive and finite almost surely.
+
+At each completed fit, including after initial relaxation, the following are equivalent with probability tending to one.
+\begin{enumerate}
+\item At least one rule remains.
+\item Continued training yields a constant decrease in test mean squared error in bounded additional $v$ time.
+\item Optimizing all readouts and changing each current hidden row through distance at most $m^{-1/(2k)}$ yields a constant decrease in test mean squared error.
+\end{enumerate}
+Here completed fits exclude the brief transitions of duration $O(N^{-2})$ in $v$ about the records. The comparison concerns fixed additional $v$ horizons and constants for the given teachers.
+\end{theorem}
+
+We prove the result for the empirical network with one fixed learning rate. The proof uses the Gaussian coordinate comparison of \cite{agg} and the first record analysis of \cite{law}. For fixed weak positive correlations, \cite{arb} obtains recovery even with ties, and \cite{random} shows that a unique strongest rule forces the neurons to arrive in their initial rank order. We will see that allowing both signs can destroy this property even in the regime \eqref{eq:regime} where all pairwise correlations vanish. Our analysis leaves open arbitrary fixed signed correlations and the transition where $\scal$ stays of order one.
+
+\input{law}
+\input{examples}
+\input{tail}
+\input{fields}
+\input{comparison}
+\input{transfer}
+\input{fixed}
+\input{refs}
+\end{document}

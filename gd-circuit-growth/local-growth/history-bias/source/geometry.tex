@@ -1,0 +1,173 @@
+\section{Stability of fitted rules and the preference formula}
+\label{sec:geometry}
+
+We complete the proof of Theorem~\ref{th:order}.
+Apply the joint timing and order theorem of
+\cite{shared} without any width-dependent perturbation
+of strengths. Its one-bit intersection and sampling
+hypotheses hold. Here are the remaining checks.
+
+\paragraph{Single and joint fits.}
+An isolated rule satisfies the projected Gaussian
+seed-flow condition for $h=\log2$ and $0<c_j\le1$
+by \cite{five}, as applied in \cite{seq}. In detail,
+adjoin an independent normal $G$ to the bits, include
+it among the linear coordinates removed by $P$, and
+take the gradient flow for half the squared norm of
+\[
+             P(g_j-a\phi(p^\top (X_{I_j},G))) .
+\]
+Starting at $p=e_G+r(\theta_j,0)$,
+$a=c_3\lambda_j r^3/\sigma_G^2$ it reaches a fixed
+small displacement from $e_G$, and enters any given
+neighborhood of the exact fit in bounded additional
+time as $r\downarrow0$. The Hessian there is positive
+definite by the derivative argument of
+\cite[example section]{seq}. The readout and common
+input direction are independent modulo linear terms
+since the ratio of the fifth and third Fourier
+coefficients of a gate has nonzero derivative in
+$h$. In fact the ratio is
+$-4u^2(2+u^2)/(1+u^2)^2$ with $u=\tanh h$.
+Differences of input directions have positive Gram
+matrix on the zero-sum space by symmetry and the
+nonlinear contribution from
+$(X_1-X_2)\phi'(h S)$ after orienting the signs.
+The Gaussian derivative has an independent factor
+and positive variance.
+
+For a subset $A$ consisting of the strongest gates
+with any tie choices, consider the Hessian at the
+specified fit of half the squared error after
+projecting off linear terms. We give the details
+of the comparison with the common-strength argument
+in \cite{overlap}. A projected internal derivative
+uses at least three bits of its gate. A projected
+derivative in an external bit $k$ is
+\[
+       c_j X_k\big(\phi'(h\textstyle\sum_{p\in I_j}s_{jp}X_p)
+                                               -\E\phi'(hS)\big).
+\]
+It uses at least two bits of the old gate. Thus the
+residual is orthogonal to all first derivatives.
+The Gram matrix is positive definite. Indeed every
+external derivative uses a character of its chosen
+bit with four internal bits, with nonzero coefficient
+as checked below. This character occurs in no other
+derivative. The remaining internal derivative spaces
+are mutually orthogonal with positive Gram matrices
+as above.
+
+Set
+\[
+ V=\Var(\phi'(h S)),\quad C_2=\E X_1\phi''(h S),\quad
+                    C_4=\E X_1X_2X_3X_4\phi'(h S) .
+\]
+Direct summation over the $32$ sign assignments gives
+\[
+ C_3<0,\qquad C_4>0.05,\qquad
+                       V>0.08,\quad 3|C_2 C_3|<0.03 .
+\]
+All tests are rational using
+$\phi(h S)=(4^S-1)/(4^S+1)$,
+$\phi'=1-\phi^2$, $\phi''=-2\phi\phi'$.
+
+The only second derivatives having nonzero pairing
+with a remaining gate $i$ are in two distinct
+private coordinates of that gate for a fitted gate
+$j$ in the same component. Only the triple consisting
+of these two coordinates and the center can pair.
+For each ordered pair $j,i$ the four associated
+external first derivatives have Gram matrix
+$c_j^2 V\Id$ and are orthogonal to every other
+first derivative. Indeed no other old gate contains
+those private coordinates, and two gates share at
+most one internal bit. On this block the residual
+correction has zero diagonal and off-diagonal
+entries of magnitude $c_j c_i|C_2 C_3|$. As
+$c_i\le c_j$ the block is positive definite by
+diagonal dominance. This verifies the joint Hessian
+condition for every possible prefix. The lower bound
+is uniform in $d$ since extra unused coordinates
+give copies of a fixed positive block.
+
+\paragraph{Clock curvature.}
+Section~\ref{sec:energy} checks the global maximum
+test at every stage as well as the scheduled
+comparison. We compute the remaining local tests
+and the order correction. Use the ray for gate $j$.
+The logarithmic radius $s$ on this ray corresponds
+to time $v=T_j(1-e^{-4s})$. Let $Q$ be the sum of
+cubics still present at that time. On the tangent
+space at $\theta_j$ define
+\[
+   H(s)=-\nabla_{\sphere}^2\log|Q|(\theta_j),\qquad
+   \Phi'=-H\Phi/3,\quad\Phi(0)=\Id,\qquad
+   M_j=\int_0^\infty 4 e^{-4s}\Phi^\top H\Phi\,\dd s .
+\]
+As in \cite{shared}, the discovery rate for gate
+$j$ is $\det(M_j/2)^{-1/2}$ provided $M_j$ is
+positive definite and the external Hessian test
+holds when $j$ is strongest.
+
+Here $H=3\Id-\nabla^2 Q(\theta_j)/\lambda_j$ on
+the tangent space by homogeneity. After orienting
+the signs, the internal Euclidean Hessian has
+off-diagonal entries $3\lambda_j/2$ and zero
+diagonal. Its restriction to the four internal
+tangent directions is $-3\lambda_j\Id/2$.
+This gives $H=9\Id/2$, strictly positive as
+required, and $M_j/2=9\Id/7$ there. There are
+no mixed internal and external entries. Each
+other active gate $i$ in the same component
+contributes a block on its four private coordinates.
+Orient its private signs. The Euclidean Hessian
+has off-diagonal entries $\sigma\lambda_i/2$
+and zero diagonal there, with $\sigma$ the relative
+sign on the center. Thus the eigenvalues divided by
+$3\lambda_j$ are
+\[
+                    \nu=\sigma R/2,\quad
+                        -\sigma R/6\ \text{(three times)},
+                              \qquad R=c_i/c_j .
+\]
+The external operator norm divided by $3\lambda_j$
+is at most $1/2$ when $j$ is strongest, below the
+required $0.505$. All remaining external directions
+have $H=3\Id$ and $M_j/2=\Id$.
+
+On each displayed mode $H$ equals $3(1-\nu)$
+up to $s_R$ and then $3$. Thus
+$\Phi(s)=\exp(-s+\nu\min(s,s_R))$ there.
+Integration in $M_j/2$ gives $D_R(\nu)$ of
+\eqref{eq:F}. For example the integral before
+$s_R$ contributes
+$6(1-\nu)\int_0^{s_R}e^{-(6-2\nu)s}\,\dd s$
+and the remainder contributes $e^{-(6-2\nu)s_R}$.
+If $\nu\le0$ then $D_R(\nu)\ge1$. If
+$0<\nu\le R/2$ and $R\le8/5$, then
+$1-D_R(\nu)\le2\nu/(3-\nu)<1$. For larger $R$
+use $s_R\le 1/(4(R^2-1))$ to obtain
+\[
+     1-D_R(\nu)\le 2R s_R e^{R s_R}
+          \le \frac{20}{39}e^{10/39}
+          \le \frac{20}{29}<1.
+\]
+Thus even a temporary negative angular curvature
+in $H$ leaves positive timing curvature in $M_j$.
+
+We have verified every condition of the joint timing
+and order theorem. The determinant over the internal
+modes gives the common factor $(7/9)^2$. Those
+for the other components give one, and the four
+modes per neighbor give \eqref{eq:weights}. This
+proves Theorem~\ref{th:order}. \hfill$\square$
+
+\paragraph{Scope.}
+The preference here is a shift in the distribution
+of closely competing arrival times, on a scale smaller
+than the leading discovery times. Other mechanisms
+can change even the leading times, as happens when
+an earlier near miss rapidly accelerates under the
+new residual in \cite{relay}. Neither effect requires
+a change in the training algorithm.

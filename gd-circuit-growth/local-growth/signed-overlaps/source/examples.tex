@@ -1,0 +1,42 @@
+
+\section{Two consequences of reversing direction}
+\label{sec:examples}
+
+We first derive two predictions of the experiment. By Theorem~\ref{th:main} both describe the actual learning algorithm.
+
+\begin{proposition}[Prescribing an order probability]\label{prop:tune}
+For every $\mu\in[0,1]$ there is a four-rule problem for which the limiting order is $1234$ with probability $\mu$ and $1243$ with probability $1-\mu$. Across this family only the first teacher direction has to change. The final three may stay mutually orthogonal.
+\end{proposition}
+
+\begin{proof}
+Use $\lambda_1>1$, $\lambda_2=\lambda_3=\lambda_4=1$ and fix all lengths. This is possible by choosing the readouts. Let
+\[
+                   S_2=M,\qquad S_3=1,\qquad S_4=-\vartheta^{1/k}
+\]
+for $1\le\vartheta\le3/2$ and large fixed $M$. These scores are realized with fixed remaining orthonormal directions and with the first direction given the indicated small projections onto those three, the remaining component on a fourth orthogonal direction. Take all four basis vectors diffuse. The strict comparisons hold for $\vartheta>1$. The value $\vartheta=1$ is used only for continuity.
+
+Rank two first reaches the positive endpoint $\xi_2^*$, since every rank starts with positive velocity and only $D_i$ distinguishes them. Every survivor's coordinate then lies strictly between zero and $\xi_2^*$. At $\vartheta=1$ we have $P_{\{3,4\}}(0)=0$, so all survivors move right and the next rule is three. At $\vartheta=3/2$ the value at zero is strictly negative. Taking $M$ sufficiently large makes $\xi_2^*$ so small that $P_{\{3,4\}}(\xi_2^*)<0$, forcing rule four next.
+
+The probability of rule three next is continuous on this closed parameter interval. At a fixed parameter the third winner is unique almost surely, also at $\vartheta=1$ by the proof of Lemma~\ref{lem:ties} since all survivors have strictly positive coordinates. For almost every sample of the exponentials this winner persists for all sufficiently small parameter changes. In fact the times to a fixed large value of the divergent coordinate vary continuously, and the remaining time goes uniformly to zero as that value grows by the divergent positive or negative power in \eqref{eq:P}. Competitors with no finite arrival stay interior through any fixed horizon by continuous dependence. Only finitely many ranks need be considered locally by the bounded speeds near zero, uniformly in the parameter. This proves continuity by bounded convergence. All intermediate probabilities follow. To realize probability one within the strict assumptions use $\vartheta<1$ close to one, making $P_{\{3,4\}}(0)>0$. A common reduction in readouts allows binary responses, rescaling time and all scores without changing the order.
+\end{proof}
+
+The example fixes all the later rules, but varying the first changes the full target. After fitting the first two, the leading remaining predictor to learn is the same sum of the last two projected rules, since the fitted parameters tend to the teacher parameters. The surviving neurons retain information about the first rule that changes the order probability.
+
+\begin{proposition}[An arbitrarily late initial rank can learn third]\label{prop:skip}
+For every $q\ge3$, take $S_2=M>0$ sufficiently large and all other $S_l$ for $l\ge3$ fixed, distinct and negative. In the experiment the rules are learned in order one, two, then the remaining rules in decreasing order of $|S_l|$. The third record has positive probability of coming from each initial rank $h\ge3$.
+\end{proposition}
+
+\begin{proof}
+The first remaining field $P_{\{2,\ldots,q\}}$ is positive at zero. After rank two reaches $\xi_2^*$, all survivors are in $(0,\xi_2^*)$. For large $M$ the field $P_{\{3,\ldots,q\}}$ is strictly negative throughout $[0,\xi_2^*]$, as is every nonempty subsum over those remaining rules. Each stays negative on the earlier part of its interval by strict increase. Therefore the most negative endpoint score among those still active selects the next rule at each stage, since the closest left endpoint belongs to the rule with the largest absolute score.
+
+Fix $D_2>0$. For $D>D_2$, write $x(D)$ for the coordinate at the second record and let $\B=\{2,\ldots,q\}$, $\A=\B\setminus\{2\}$. Then
+\[
+             D\int_0^{x(D)}\frac{\dif z}{P_\B(z)}
+                =D_2\int_0^{\xi_2^*}\frac{\dif z}{P_\B(z)}.
+\]
+Thus $x(D)\uparrow\xi_2^*$ as $D\downarrow D_2$ and $x'(D)\to-\infty$ since $P_\B$ diverges there. The next lifetime $D J_\A(x(D))$ has derivative tending to negative infinity, since $J_\A'=-\nu/P_\A$ is strictly positive and finite at $\xi_2^*$. This lifetime decreases on a nonempty interval. The larger initial rank can now arrive earlier.
+
+Place $D_3,\ldots,D_h$ in increasing order in such an interval and $D_{h+1}$ sufficiently large that no subsequent rank can interfere. The choice is possible on an open set, also varying $D_2$ slightly. The joint density of these exponential ratios is strictly positive there. This gives the assertion for each fixed $h$.
+\end{proof}
+
+In particular no fixed cutoff on the initial ranks yields all records with probability tending to one in this example. Finite truncations can still attain any fixed desired probability of success by choosing the cutoff large enough.

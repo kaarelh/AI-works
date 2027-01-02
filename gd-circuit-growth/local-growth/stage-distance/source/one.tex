@@ -1,0 +1,244 @@
+\section{Exactly one new neuron and the next term}
+\label{sec:one}
+
+Continue to assume the positive Hessian and
+stationarity condition of Section~\ref{sec:small}.
+In this section assume $\lambda_k\ge\lambda_0>0$.
+
+\begin{theorem}[One new neuron]\label{th:one}
+For sufficiently small $s>0$ the infimum in
+\eqref{eq:costvalue} is attained with $h=1$.
+The radius bound depends only on $k$, the uniform
+size bounds, the Hessian gap and $\lambda_0$.
+In any minimizer with more fresh neurons, after
+renumbering, all changes are confined to the
+learned neurons, the first fresh neuron and the
+first Gaussian coordinate.
+\end{theorem}
+
+\begin{proof}
+Fix $h\ge1$ and take a minimizer, which exists
+by compactness. Its gain is at least that of
+the one-row construction. Use $U_i,U_i^0$ for
+fresh features, $b_i$ for fresh readouts and
+$T,D_o$ for the old change as before.
+By \eqref{eq:sharp} and the positive curvature
+estimate preceding it,
+\[
+             |b|+D_o=O(s^k).
+\]
+Indeed retaining half the positive quadratic
+cost in $D_o$ leaves a readout cost at least
+$\sigma^2|b|^2/2$ and a benefit at most
+$C|b|s^k$. From Theorem~\ref{th:leading} we can
+number the fresh rows so that
+$x=|u_1|=s(1-o(1))$ and
+$\max_{i>1}|u_i|=o(s)$ as $s\downarrow0$.
+Also for $\theta=u_1/x$,
+\begin{equation}
+            b_1 c_k Q_k(\theta)\ge c s^k .         \label{eq:orient}
+\end{equation}
+In fact the other rows contribute at most
+$o(s^{2k})$ to the linear benefit by
+Cauchy--Schwarz and the Taylor estimate for
+$\ip{A}{U_i}$. All these bounds are uniform in
+$h,d$ by their proofs.
+
+Remove every fresh row after the first and
+set the corresponding Gaussian weights of all
+surviving neurons to zero. Write $Z$ for the
+norm of the deleted Gaussian columns on the
+old list, $r$ for their norm on the first row,
+and put
+\[
+ H=\sum_{i>1}(|u_i|^2+|v_i-e_i|^2),\qquad
+ J=\sum_{i>1} b_i^2,\qquad
+               W=H+J+Z^2+r^2 .
+\]
+This frees $W$ in squared movement. We claim
+the loss before deletion minus that just after
+it is at least
+\begin{equation}
+              c'(Z^2+J)-o(s^{2k-2})(H+r^2).      \label{eq:oneerase}
+\end{equation}
+
+First discard the rows $i>1$ without changing
+the other parameters. Their squared norm in
+prediction is at least $\sigma^2J/2$.
+The sum of squares of their individual feature
+tests against $A-T-b_1U_1$ is at most
+\[
+     o(s^{2k-2})H+C s^{2k}H+C(Z^4+s^{2k}r^2).
+\]
+For $A$ use $\sum_{i>1}|u_i|^{2k}$ and
+$\max_{i>1}|u_i|=o(s)$. Test $T+b_1 U_1$ first
+against the differences $U_i-U_i^0$, using
+$\|T+b_1U_1\|_2=O(s^k)$. For the remaining
+tests against $U_i^0$, the terms independent
+of $G_2,\ldots,G_h$ drop out, and so do the
+first-order terms of $T$ in its deleted columns.
+They have degree one in those coordinates.
+The rest costs $O(Z^2+|b_1|r)$ in second norm,
+so use Bessel's inequality. Absorb the cross
+term with the deleted readouts into half their
+squared cost plus a constant times this bound
+on the sum of squares.
+
+Next zero the Gaussian columns. The old-only
+loss falls by at least $c Z^2$ by strong convexity
+and vanishing first derivative at zero columns.
+The first-row squared norm term changes by
+$O(b_1^2 r^2)$ by symmetry and bounded second
+derivatives. Its cross term changes by at most
+\[
+         C|b_1|\big((s^k+D_o)r^2+Z^2+Zr\big).
+\]
+Indeed its test against $A$ starts at order
+$x^k$, even after differentiating twice in the
+deleted columns. This follows by Taylor expansion
+in $u_1$ since the Gaussian variables are independent
+of the signs. For the old change with zeroed
+columns use its second norm $O(D_o)$. All these
+tests are even under simultaneous sign reversal
+of the deleted columns. The changes in both
+surviving parts together use bounded mixed and
+old second derivatives. Absorb the $Zr$ product
+using the positive $Z^2$ term. This proves
+\eqref{eq:oneerase}.
+
+Finally increase $x$ to $(x^2+W)^{1/2}$ at fixed
+direction. The derivative of loss in $x$ throughout
+this short interval is
+\[
+       -2 k b_1 c_k Q_k(\theta)x^{k-1}
+                     +O(|b_1|(s^k+D_o+|b_1|)).
+\]
+Use the differentiated expansion at level $k$
+and the bounded feature derivative. This is
+at most $-c s^{2k-1}$ by \eqref{eq:orient}, so
+the gain is at least $c' s^{2k-2}W$. By
+\eqref{eq:oneerase} this is a strict improvement
+if $W>0$. Thus $W=0$ and the minimizer uses
+only one fresh row. This works at every $h\ge1$,
+which proves the theorem.
+\end{proof}
+
+
+\subsection{How far to move away from the initial direction}
+
+Let $G$ now be a single standard normal. Define
+\begin{align}
+ B(r)&=\|P\phi(rG)\|_2^2,\qquad
+ \beta=\frac{B'(1)}{2\sigma^2},\qquad
+ H_k=\frac{c_{k+2}}{c_k}-\beta,\notag\\
+ D(\theta)&=\frac{\E A(X)(\theta^\top X)^{k+2}}{(k+2)!},
+ \qquad
+ L(\theta)=\frac{c_k^2 Q_k(\theta)^2}{\sigma^2},\notag\\
+ J(\theta)&=\frac{2 c_k c_{k+2}}{\sigma^2}Q_k(\theta)D(\theta)
+                  -\beta L(\theta).\label{eq:definitions}
+\end{align}
+In particular $H_k<0$. The $c_j$ at odd orders
+alternate in sign, and $B'(1)>0$.
+For the latter fact expand in orthonormal Hermite
+polynomials. The absolute coefficient at odd
+degree $j$ is
+\[
+ \frac{r^j|\E\phi^{(j)}(rG)|}{\sqrt{j!}}
+ =\frac1{\sqrt{j!}}\int_0^\infty
+       x^{j-1}e^{-x^2/2}\frac{x/r}{\sinh(\pi x/(2r))}\,\dif x .
+\]
+This follows from the sine integral of $\tanh$
+as in \cite{row}. The integrand has positive
+derivative in $r>0$ by strict increase of
+$\sinh t/t$ for $t>0$. Differentiation on compact
+subintervals is justified by exponential decay.
+Thus every squared coefficient is increasing,
+and even just the $j=k$ term gives a strictly
+positive lower bound on $B'(1)$. The derivative
+exists by boundedness of $\phi'$ and Gaussian
+second moments.
+
+\begin{proposition}[Second term]\label{prop:second}
+Under the assumptions of Theorem~\ref{th:one},
+\begin{equation}
+ \GG(s)=s^{2k}\max_{|\theta|=1}
+    \left[L(\theta)+s^2
+       \left(J(\theta)+\frac{H_k^2}{k}L(\theta)\right)\right]
+                                      +O(s^{2k+4}). \label{eq:second}
+\end{equation}
+The fresh Gaussian weight in a one-row optimum
+is $1+H_k s^2/k+O(s^3)$.
+\end{proposition}
+
+\begin{proof}
+Write $x\theta$ for the signal, $1+z$ for the
+Gaussian coefficient, $b$ for the fresh readout,
+and $U=P\phi(x\theta^\top X+(1+z)G)$.
+We know $x\sim s$ and $|b|+D_o=O(s^k)$ at the
+optimum. The old changes improve over keeping
+the old fit fixed by at most $O(s^{4k-2})$.
+Indeed
+\[
+       |\ip{T}{U}|\le C D_o(x^{k-1}+D_o).
+\]
+Every old tangent has Gaussian degree at most
+one and total degree at least $k$ after projection.
+Taylor-expand the fresh feature in $x$ through
+order $k-2$ to eliminate those tests. Absorb
+the resulting cross term into the old curvature
+as before. Here $4k-2\ge2k+4$.
+
+For $M=\ip{A}{U}$ and $B_*=\|U\|_2^2$,
+Taylor expansion gives
+\begin{align}
+ M/x^k
+   &= c_k Q_k(\theta)+c_{k+2}
+             \big(z Q_k(\theta)+x^2 D(\theta)\big)
+               +O(z^2+x^4),\notag\\
+ B_*&=\sigma^2+B'(1)(z+x^2/2)+O(z^2+x^4).
+                                                    \label{eq:expand}
+\end{align}
+The first uses odd symmetry and Gaussian integration
+by parts, giving derivative $c_{k+2}$ of
+$\E\phi^{(k)}(rG)$ at one. For the second expansion
+the function is even in $x$ and its terms through
+order two agree with those obtained by replacing
+$\theta^\top X$ by an independent standard normal.
+Indeed the first derivative column uses just that
+unit first-degree function, and the second is
+paired with a function of $G$ alone, so uses
+only its second moment. In the Gaussian case
+rotational invariance of total degree gives
+$B(\sqrt{(1+z)^2+x^2})$. All remainders here
+use uniform moment bounds.
+
+The frozen-old gain is at most $M^2/B_*$.
+Choosing $z=0$, $\theta$ maximizing $L$ and
+$x$ shortened as in Theorem~\ref{th:leading}
+gives at least $s^{2k}(\max L-O(s^2))$.
+On the other hand the upper bound with
+$x^2\le s^2-z^2$ gives
+\[
+         c z^2/s^2\le C(|z|+s^2),
+\]
+using $\max L$ bounded below. Thus $z=O(s^2)$.
+Now \eqref{eq:expand} and $x^2\le s^2-z^2$
+give the upper bound
+\begin{equation}
+ \frac{\GG(s)}{s^{2k}}\le L(\theta)
+    +s^2\left[J(\theta)+L(\theta)
+          \big(2 H_k t-k t^2\big)\right]+O(s^4),
+                    \qquad t=z/s^2 .              \label{eq:complete}
+\end{equation}
+Here a maximizer uses the full budget by
+\eqref{eq:orient} and the radial derivative
+in the proof above, hence $x^2=s^2-z^2+O(s^{2k})$.
+For any unit $\theta$ and bounded $t$ the right
+side is attained to the stated order. Take
+$z=t s^2$, $x^2=s^2-z^2-C s^{2k}$ with $C$
+sufficiently large, $b=M/B_*$ and leave the old
+list unchanged. Maximizing the quadratic in $t$
+gives \eqref{eq:second}. Since $L(\theta)$ stays
+positive at an optimum, completing the square
+also gives $t=H_k/k+O(s)$.
+\end{proof}

@@ -1,0 +1,145 @@
+\section{The residual fields on a common region}
+\label{sec:cone}
+
+Use a fixed orthonormal frame for the span in
+\eqref{eq:overlap} with coordinates of the
+$u_i$ independent of $d$. Write $V:\R^q\to\R^d$
+for the frame isometry, and $u_i$ also for the
+directions in frame coordinates. Its entries
+are $O(d^{-\gamma})$, so decrease $\gamma$
+slightly if needed. The limiting input in
+the frame is standard Gaussian in $\R^q$.
+In that model let $P$ project onto odd Hermite
+degrees at least $k$. For a subset $\old$ of
+recovered rules, let $\Omega_{\old}$ be the
+stationary fit of that sublist near its teacher
+parameters for the loss
+$\|P(f-\Psi(\Omega))\|_2^2/2$, with $\Psi$ the
+sum of these neurons. The fit exists for all
+small $\rho$, with positive definite Hessian
+even with one additional independent Gaussian
+input allowed. This follows by the argument
+of \cite[effect of fitting earlier neurons]{order}.
+Indeed at $\rho=0$ each tangent block is
+positive definite by the one-rule calculation
+of \cite{dense}. Cross blocks and second
+derivatives against unlearned rules vanish by
+orthogonality and $k\ge3$. Apply the implicit
+function theorem to each of finitely many subsets.
+The fit uses the teacher span by reflection
+invariance. For the full set it is exactly
+the teacher.
+
+Write $\ac$ for the remaining indices. The
+growth polynomial is
+\[
+ Q_{\old}(y)=\sum_{j=1}^q\lambda_j (u_j^\top y)^k-
+        \sum_{i\in\old}\widehat\lambda_i
+                             (\widehat u_i^\top y)^k
+\]
+using strengths and unit directions at the fit.
+All assertions about a field below suppose
+$\ac\ne\varnothing$. Write $y=\sum z_i u_i$
+and use the closed region
+\begin{equation}
+ z_j\ge0\ (j\in\ac),\qquad
+ \sum_{i\in\old}(-z_i)_+
+          \le C_0\rho \sum_i |z_i| .               \label{eq:cone}
+\end{equation}
+Use $C_0$ sufficiently large before taking
+$\rho$ small. On its unit sphere part we have
+\begin{enumerate}
+\item $Q_{\old}$ bounded below by a positive
+constant for fixed $\rho$;
+\item the angular field
+$F_{\old}=\nabla_{\sph}\log Q_{\old}/k$
+points strictly inwards at the boundary;
+\item on moving an index from $\ac$ to
+$\old$, every point of the region still belongs
+to the next region.
+\end{enumerate}
+Precisely, for the first two assertions apply
+the positive progress lemma of \cite{order} with
+the current subset as an initial segment. Its
+proof only uses strictly positive bounded
+$H_{ij}$ with a positive lower bound. To recall
+the argument, write $\nabla Q_{\old}/k=\sum g_i u_i$,
+$U=\sum_{\ac}z_i$, $O=\sum_{\old}|z_i|$ and
+$M=U+\rho O$. The radial and angular changes
+of each fitted neuron have projection factors
+strictly below one on degree $k$, giving
+\[
+ Q_{\old}\ge cM^k,\quad \sum_{\ac}g_i\ge cM^{k-1},
+ \qquad \sum_{\old}|g_i|\le C\rho M^{k-1},
+                 \qquad g_i>0\ (i\in\ac,\ z_i=0).
+\]
+For the negative-mass boundary the increase of
+the left side in direction $g$ is at most
+$C\rho M^{k-1}$ whereas the increase of the
+right side is at least
+$C_0\rho(c-C\rho) M^{k-1}$. Radial normalization
+does not change the strict boundary signs.
+Thus these assertions hold also for uniformly
+small angular perturbations, with $\rho$ fixed.
+The third follows directly.
+
+\begin{lemma}\label{lem:critical}
+On the region all spherical critical points are
+hyperbolic. Local maxima lie near single active
+axes, one per active teacher at most. Every
+other critical point has an expanding direction.
+The largest eigenvalue of the derivative of
+$F_{\old}$ at each critical point is at most
+$k-2+o_\rho(1)$ as $\rho\downarrow0$.
+\end{lemma}
+\begin{proof}
+At a critical point $g_i=Q_{\old}z_i$, so
+$O\le C\rho U$ by the gradient bounds. All
+limits as $\rho$ decreases therefore use only
+nonnegative active coordinates. At zero correlation
+the critical points in those directions satisfy
+$\lambda_j z_j^{k-2}=Q_{\old}$ on a nonempty
+subset of positive coordinates, with zero
+others. There is one such point per subset.
+On the tangent space the derivative of the
+angular field has eigenvalue $k-2$ in the
+positive subset perpendicular to the radius,
+and $-1$ in the remaining directions.
+This follows by differentiating the gradient
+and subtracting the radial multiplier.
+Invertibility and the implicit function theorem
+give the result by compactness. In particular
+the critical directions near single axes
+are within $O(\rho)$ of them.
+\end{proof}
+
+The positive global peaks of the first field
+are near individual axes by the same
+orthogonal-limit argument on the full sphere.
+They are in the interior of the initial region:
+at a positive peak $Q_\varnothing z_i=
+\lambda_i(u_i^\top y)^{k-1}$ gives nonnegative
+coefficients and then strict positivity by
+the overlaps. There are finitely many such
+peaks with negative definite angular Hessian.
+All statements apply on the negative region
+by simultaneous sign reversal.
+
+\paragraph{Capture.}
+Every reached maximum in the lemma passes the
+joint fit test of \cite{agg} with the associated
+active teacher added. At zero correlation, with
+a new Gaussian nuisance coordinate at launch,
+the new row follows the isolated projected
+two-input flow. Its strict improvement and
+entry into the attracting ball of the true
+teacher follow from \cite{dense}; the old
+neurons do not move by independence.
+Continuity of the entrance at a small fixed
+radius as proved in \cite{agg}, followed by
+finite-time continuity, gives entry into the
+respective perturbed convex balls. The proof
+uses the uniform negative angular Hessian at
+the maximum, and can be applied to every
+subset and new teacher without requiring a
+particular order.

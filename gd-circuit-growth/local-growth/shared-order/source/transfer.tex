@@ -1,0 +1,171 @@
+\section{From the crossing calculation to the network}
+\label{sec:transfer}
+
+We complete the proof of Theorem~\ref{th:general}
+by applying the transfer theorem of
+\cite[sections 2--4]{regular}. This result separates
+the competition among small neurons from the joint
+gradient flow of a new neuron and the earlier ones.
+We specify the inputs and consequences of the
+transfer here.
+
+\paragraph{The required checks.}
+For the model of Section 1, the transfer theorem
+allows the nonlinear odd part of the target to
+converge on a fixed set $I$. Use a fixed finite
+tree of successive fits, each a stationary point
+of the projected loss of its fitted neurons with
+a positive limiting Hessian, allowing weights on
+all coordinates. The parameters of each center
+must converge. Use the corrected competition
+\eqref{eq:ref} for the current residual on the
+retained list until a row reaches $|\zeta_I|=K$.
+Omit that row, and permit any delay between zero
+and $L^{-2}$ in $v$ time before switching to
+the next residual. For a bounded number of stages
+on a bounded $v$ horizon one needs the following
+two tests uniformly for all such delays.
+\begin{enumerate}
+\item Each crossing has a unique winner while all
+other retained radii are $o(K)$ at the crossing
+and through the delay. The competition obeys
+\eqref{eq:env} and the corresponding integral bound.
+\item The oriented crossing direction tends to a
+positive local maximum of the limiting residual
+cubic. Here all these maxima are strict, allowing
+arbitrary rates of convergence of the coefficients.
+The joint gradient flow starting in this direction
+must enter the basin of the prescribed next fit.
+\end{enumerate}
+We describe this last flow explicitly below.
+
+For a prefix $A$ use the exact list of its gates,
+with strengths $c_j(1+\xi_j/L)$ for $j\in A$.
+The tree consists of all such prefixes, with
+all permutations within each successive tie group.
+The target after projecting off the linear part
+and retaining the odd part converges on $I$ by
+\eqref{eq:f}. The stationary point and Hessian
+requirements follow from Condition 2. Stationarity
+is exact also for the slightly varying coefficients
+by the character argument there, and the $O(1/L)$
+strength perturbation preserves the lower Hessian
+bound since derivatives through order three into
+test $L^2$ are uniformly bounded by the moment
+bounds for linear forms. The cubic of $R_A$ is
+exactly the sum of actual cubics used in
+\eqref{eq:ref} by \eqref{eq:R}.
+
+\paragraph{Arrival.}
+With probability tending to one the order of
+$B_j^*$ is a path in this tree by
+Lemma~\ref{lem:exp}. For every prescribed delay
+the first switch is within $o(\Delta)$ of the first
+minimum by Lemma~\ref{lem:cross} since
+$L^{-2}=o(\Delta)$. Induction gives the same
+statement through all switches. That lemma also
+verifies the first test and gives limiting directions
+$\pm\theta_j$ on the whole set $I$ after padding.
+We may pass to subsequences with fixed order and
+orient each winner by simultaneous sign change.
+Condition 3 and the strict single-rule maximum in
+Condition 1 give a positive strict local maximum
+of the residual cubic at $\theta_j$. Indeed every
+other term uses at least two external coordinates,
+so the negative internal and external spherical
+Hessian blocks have zero cross terms.
+
+\paragraph{Capture.}
+Use limiting coefficients in this test. Adjoin
+one independent standard Gaussian $G$ and include
+it among the removed linear coordinates. Let
+$\Phi(u)=\phi(u^\top(X_I,G))$. All old neurons
+may now use $G$ too. The joint gradient flow is
+for the projected loss
+\[
+        \tfrac12\|P(f-\Psi_A(\Omega)-a\Phi(u))\|_2^2
+\]
+with limiting nonlinear target. Start the old rows
+at their center, and the new one at
+\[
+        u=e_G+r\theta_j,\qquad a=c_3\lambda_j r^3/\sigma^2
+\]
+with zero padding. Follow it to a fixed small radius
+on the bit coordinates and take the limit
+$r\downarrow0$ as specified in \cite{regular}.
+
+Along this ideal flow the old rows stay fixed and
+the new one uses only $I_j$ and $G$. In fact
+the new feature on that subspace is orthogonal
+after projection to all old derivatives, which
+each use at least two bits of their own gate,
+including for derivatives in the Gaussian coordinate.
+The other remaining rules and $R$ have zero tests
+against the feature and its first derivatives,
+since these derivatives use at most one bit outside
+$I_j$ in addition to the Gaussian. Thus the vector
+field is tangent to this subspace and the new row
+follows exactly \eqref{eq:J}. By Condition 1 it
+enters an arbitrarily small ball of its teacher in
+bounded further time. To pass from the reset in
+Condition 1 to the bit-radius reset, the seed estimates
+in \cite[section 3]{regular} give change $O(x^2)$ in
+the noise coefficient and $\dot x\asymp x^5$
+up to small fixed bit radius $x$. One may use the
+reset at total displacement $2x$ with bounded extra
+time. The same entry conclusion holds on taking
+the limit of the exit points by continuous dependence,
+using a strictly smaller ball first. The enlarged fit
+has positive Hessian also with the added Gaussian.
+At zero Gaussian weights this adds exactly the block
+for an unused sign, since only its first two moments
+enter. Therefore the joint flow passes the second test.
+
+\paragraph{Consequences for the actual updates.}
+The transfer theorem now gives the specified indices
+and times for a choice of delays, with crossing errors
+$o(L^{-2})$ in $v$ time. In the estimates of
+\cite[section 4]{regular} the actual scaled retained
+input rows follow \eqref{eq:ref} up to an inverse
+power in maximum row length, also during the fast
+passages of other winners. Their readouts remain
+$o(1)$, including the initial relaxation. To recall
+the orders, the fitted retained readouts are
+$O(L^{O(1)}/d^{3/2})$ and the individual errors during
+growth and joint relaxation are at most an inverse
+power. The old neurons and new winner reach their
+joint center within an inverse power after a passage
+of length
+\[
+    O(R_0^4 K^{-4}+t_0^{-1}\log d)=o(L^{-2})
+\]
+in $v$ time. Although the transfer theorem generally
+allows the old rows to move by a constant during
+a new discovery, here they remain within $o(1)$ of
+their teachers. The small-radius old displacement
+bound of \cite[section 3]{regular} is
+$O(x^5)+o(1)$ up to any sufficiently small fixed
+$x$. From there on the limiting flow leaves them
+fixed, with convergence on bounded additional times
+and exponential relaxation in the joint ball.
+Taking the reset radius arbitrarily small proves
+the claim. The convergence to $F_A$ between
+discoveries follows from the retained prediction
+comparison there.
+
+After the last switch the residual has zero cubic
+exactly. The zero-field continuation in
+\cite[section 4]{regular} gives the same estimates
+through time $d^2$. In that continuation the
+retained reference rows are constant and the
+derivative envelope may be taken equal to one.
+Take intervals of radius a sufficiently large
+constant times $L^{-2}$ around the reference crossings
+in $v$ time. They are disjoint by
+Lemma~\ref{lem:exp}, and every point of gate $j$'s
+interval lies within $o(\Delta)$ of $B_j^*$.
+Since $L\Delta\to0$, this proves the timing law.
+The risk formula follows by orthogonality of $R$
+and the projected gates, and Theorem~\ref{th:local}
+gives the local conclusions. This finishes the
+proof of Theorem~\ref{th:general}. \hfill$\square$

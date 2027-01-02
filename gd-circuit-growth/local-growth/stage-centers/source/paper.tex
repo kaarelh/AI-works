@@ -1,0 +1,159 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Counting isolated fits of neural networks on signs and Gaussians},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\dif}{\mathrm d}
+
+\title{Counting isolated fits of neural networks on signs and Gaussians}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\low}{\mathsf L}
+\newcommand{\high}{\mathsf H}
+\newcommand{\ev}{\mathsf V}
+\newcommand{\remov}{\mathsf E}
+\newcommand{\HS}{\mathrm{HS}}
+\begin{abstract}
+Consider a neural network on $d$ independent fair signs,
+with a bounded number of hidden neurons. How many
+well-separated fits can it have for one regression
+problem? With fixed bounds on the parameters, the
+target second moment and the inverse Hessian, the
+number of stationary points is polynomial in $d$.
+The count includes saddles and allows arbitrary
+targets and a simultaneous fit of all lower degrees.
+There are examples with order $d^s$ distinct stable fits
+using $2s$ tanh neurons. For standard Gaussian
+inputs the bound is independent of dimension.
+The proof uses the same small matrix to approximate
+the hidden-parameter gradient and most of its Hessian.
+We also find a sharp sample threshold for estimating
+the projected Hessian on signs. As an application,
+a local optimization formula for much wider networks
+applies after any well-conditioned collection of
+neurons has been fitted, without having to specify
+a family of possible learned features in advance.
+\end{abstract}
+
+\section{The number of possible fits}
+
+Even one neuron has $d$ incoming weights. A direct
+packing of their bounded Euclidean ball gives an
+exponential bound on the number of separated local
+minima. Here we get a polynomial bound. We impose
+a curvature condition at the minima themselves.
+We allow the target to vary arbitrarily with $d$.
+
+We are also interested in a network consisting
+of these fitted neurons and a large number of
+neurons that have moved little from initialization.
+A formula for the gain achievable by moving all
+its weights locally \cite{static} uses a short list
+of possible fits of the first group of neurons.
+If these fits depend adaptively on the entire training
+history, it is unclear why we should have such a
+list. Our count supplies one for every target, even
+when each feature can depend on every coordinate.
+
+\subsection{Setup}
+
+Take independent inputs $X_1,\ldots,X_d$, either
+uniform signs or standard Gaussians. Write
+$\|\cdot\|_2$ for the population second norm and
+$|\cdot|$ for Euclidean length, including the
+Frobenius norm on parameter lists. Degrees refer
+to the product Walsh basis on signs, or products of
+normalized probabilists' Hermite polynomials on
+Gaussians, with total degree. Let $P=P_{\ge k}$
+keep levels at least $k$, for fixed integer $k\ge0$.
+When $k=0$ it is the identity.
+
+For a real target $f$ consider the loss
+\begin{equation}\label{eq:J}
+ J(W,\beta)=\tfrac12\|P(\Psi-f)\|_2^2,\qquad
+ \Psi(X)=g(\beta,WX),\quad
+ W\in\R^{q\times d},\quad \beta\in\R^p .
+\end{equation}
+Equivalently fit the degrees below $k$ by an
+additional unconstrained regression. When $g$ is
+odd in its second argument, we may also choose
+to fit only the \emph{odd} lower degrees. This
+changes the loss by an additive constant depending
+only on the target. The choice matters later when
+using empirical projections.
+
+Use a bound $B\ge2$. Assume $q,p\le B$, $\|f\|_2\le B$
+and $g$ has continuous derivatives through order three,
+with their operator norms and $|g|$ bounded by $B$
+on $|\beta|\le B_0+1$, $z\in\R^q$, for some
+$1\le B_0\le B$. We count points $(W,\beta)$ with
+$|(W,\beta)|\le B_0$. For example, a layer of tanh
+neurons uses
+\[
+              g(a,z)=\sum_{i=1}^q a_i\tanh z_i .
+\]
+Its derivative bounds are polynomial in $q$ and
+$B_0$. The setup allows more layers as long as the
+bounds above hold for the resulting function of
+the first layer's preactivations and the remaining
+parameters.
+
+Let the gap of a symmetric matrix be the smallest
+absolute value of its eigenvalues. A stationary
+point has zero gradient in the \emph{full} parameter
+space. Points counted at the boundary obey this
+condition too. We count ordered parameter lists,
+including permutations of a fit. In the following
+statements $C$ can increase between uses and may
+depend on $k$.
+
+\begin{theorem}[Counting stationary points]\label{th:count}
+Within the stated bounds, the number of stationary
+points with Hessian gap at least $1/B$ is at most
+\[
+  \begin{cases}
+        (2d)^{B^C} &\text{on signs},\\
+        \exp(B^C) &\text{on standard Gaussians}.
+  \end{cases}
+\]
+This includes all stationary points with Hessian
+bounded below by $B^{-1}I$. If the gradient norm is
+at most $\gamma\le B^{-C}$ and the gap is at least
+$1/B$, the point lies within $2B\gamma$ of an
+exact stationary point with gap at least $1/(2B)$
+in the ball of radius $B_0+1/2$.
+\end{theorem}
+
+In particular when all bounds are $d^{o(1)}$, a
+deterministic list of at most $\exp(d^{o(1)})$ exact
+fits suffices to approximate every such nearly
+stationary point. Ill-conditioned or flat families
+are outside the theorem. There can be continua
+of such fits even for zero loss, for instance
+when a readout vanishes along with the target.
+
+\input{proof}
+\input{sharp}
+\input{empirical}
+\input{barrier}
+\input{application}
+\input{references}
+\end{document}

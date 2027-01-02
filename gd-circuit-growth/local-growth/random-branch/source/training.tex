@@ -1,0 +1,289 @@
+
+\section{The order in gradient descent}\label{sec:training}
+
+We apply the comparison for full-batch training in
+\cite[section on full-batch training]{relay}, with
+the finite-sequence extension in
+\cite[section on transfer to the network]{cascade}.
+For clarity we give the required estimates and the
+changes for the present targets. In particular the
+first residual vanishes at the initial peak, the
+direction selected next depends on the row, and the
+final residual is allowed to be nonzero.
+
+\subsection{The reference schedule}
+
+As in those comparisons let $\tau=t/d^2$ and on $I$
+start reference rows at $\zeta_i(0)=\sqrt d(w_i^0)_I$.
+In each stage with cubic $U$ the reference equation is
+\[
+ \frac{\dif\zeta}{\dif\tau}
+     =\kappa\omega S(\zeta)\nabla S(\zeta),\qquad
+ S(z)=U(z)-\ell^\top z,\qquad
+ \ell=(\E\zeta\zeta^\top)^{-1}\E\zeta U(\zeta).
+\]
+Here $\omega$ is the smooth cutoff of \cite{relay}
+between $2K$ and $3K$ on initial norm and displacement.
+For any schedule the expectations use a fresh Gaussian
+initial row evolved on that schedule without deletions.
+The successive cubics are $Q,D,D_J$ and finally that
+of $f-g_A-g_B-g_C$. Stop tracking a reference row once
+it reaches $K$, and allow time at most $L^{-2}$ in
+$v$ units to change the field on the remaining rows.
+
+For any of these schedules of bounded $v$ duration
+one has $|\ell|=O(L^{-2})$ with bounded $\tau$ derivative
+inside each stage. Indeed each multilinear cubic is
+initially orthogonal to linear functions of the Gaussian
+coordinates. For initial norms up to $L^{1/8}$, while
+$|\ell|\le1$ the total movement is bounded by
+$C L^{-2}(1+|\zeta(0)|^5)$ from the velocity bound,
+since $\tau=O(L^{-2})$. On the complement the cutoff
+times Gaussian tails makes every required fixed moment
+of the movement and velocity negligible. The moment
+equations give both bounds by continuation, including
+after a switch.
+
+Up to threshold the retained rows $y=\zeta/R$ thus
+satisfy
+\[
+ \left|\frac{\dif y}{\dif v}
+              -\frac{U(y)\nabla U(y)}{12}\right|
+                    \le C L^{-3}(1+|y|)^5 .
+\]
+Here the field uses the linear correction $\ell/R^2$
+and the initial maximum $|y|$ is bounded with high
+probability. The threshold $K/R$ lies between $L^2$
+and $L^{201}$ for large $d$. The simple-zero law
+\cite[theorem on the delay and corollary on a further
+switch]{delay} now applies. Indeed the initial peak
+and the nonzero transverse derivative satisfy
+Lemma~\ref{lem:tune}, and all three subsequent exit
+conditions follow from Lemma~\ref{lem:turn}. The
+first arrival tends to time $T$, at direction $\theta$
+up to sign. At the second arrival a symmetric
+nondegenerate Gaussian mark times a positive function
+of $S'_2/S'_1$ determines the side of the zero. Orient
+the initial cubic positively. The positive side gives
+$B$, the negative side $C$, and the third arrival
+then approaches the peak of the remaining gate up to
+sign. The joint limit in Theorem~\ref{th:time} and
+the rank assertions hold for the reference crossings.
+The comparison is simultaneous for both choices of
+$J$ and all allowed delays.
+
+On events of probability arbitrarily close to one,
+with constants depending on the event, the same
+result gives
+\[
+ \max_{\text{other retained}}|y_i|=O(L^{1/4})
+          \ \text{at each crossing},\qquad
+ \int (1+\max_{\text{retained}} |y_i|)^4\,\dif v
+                                                    =O(\log L).
+\]
+The first bound holds through delays and even for
+another $2L^{-3}$ in $v$ time after the third switch,
+since the speed in the final field is bounded by
+$C(1+|y|)^5$. This extension preserves the integral
+bound. Thus in unit neighborhoods of the retained
+$\zeta_i$ one has
+\[
+       |\nabla^j S|\le C H_0^{3-j}\quad(0\le j\le3),
+       \qquad \int H_0^4\,\dif\tau=O(\log L),
+       \qquad H_0=C R(1+\max_{\rm retained}|y_i|).
+\]
+
+\subsection{Fitting the recorded neurons}
+
+Here we spell out the transfer of this schedule.
+The small-row comparison in \cite{relay,cascade}
+uses the reduced empirical estimates of \cite{seq}
+with moving fits as in \cite{vote}. At each prefix
+the old stationary center is the indicated list of
+gates, including the empty list. The residual label
+after subtracting the center is bounded, its projected
+conditional mean uses the fixed set $I$, and the
+full old Hessian is uniformly positive by
+Sections~\ref{sec:construction} and~\ref{sec:boolean}.
+These facts supply the sample and fit hypotheses.
+There are finitely many deterministic centers, and
+only polynomially many lists of omitted rows and
+switches rounded to integer physical time. This
+permits the same independent deletion estimates for
+the adaptive order. The scaled movements of the
+retained rows are bounded by powers of $\log d$,
+with the typical Gaussian movement bound just proved.
+The differentiated reduced velocity estimate uses
+$O(H_0^4)$, including through a switch, costing
+only fixed powers of $L$ in Gronwall's inequality.
+
+It follows by the small-row estimates of \cite{relay}
+that after the initial and restart relaxations,
+outside the growth intervals, each retained scaled
+input row is within an inverse power of $d$ of
+the reference in Euclidean norm, with unchanged
+off-$I$ reference coordinates. The scaled readouts
+$d^{3/2}u_i$ are $c_3 S(\zeta_i)/\sigma^2$ up to
+inverse powers. The fits use the current population
+center with the empirical translation bounded by
+$d^{0.54}/d^{3/2}$. This gives the predicted linear
+part $\Pi f$ and high part $P$ of the fitted list
+up to inverse powers in test norm. The same estimates
+apply on the short last interval with nonzero cubic,
+using the extended envelope above.
+
+At a crossing let $x$ be the norm on $I$ of the
+growing row, $\xi$ its internal direction and
+$u_*=\beta x^3$ its readout. Simultaneously negate
+the parameters if necessary. On entry
+\[
+ \sqrt d\,x=K+o(1),\qquad
+ \xi=\xi_*+o(1),\qquad
+ \beta=\frac{c_3}{\sigma^2}U(\xi_*)+o(1),
+\]
+where $\xi_*$ is the selected positive local peak.
+The external vector is within $o(1)$ of the initial
+direction, a diffuse unit vector with maximum
+coordinate $O((\log d)/\sqrt d)$. Through the growth
+transition the empirical comparison in
+\cite{relay} uses the projected joint population
+gradient field for the growing row and translated
+old parameters. We verify the hypotheses for entering
+the correct basin, since global maximality of the
+peak would give the wrong rule on half the runs.
+
+Let $\Delta$ denote the size of the perturbation from
+disjoint equal-weight teachers at the chosen readouts,
+including the rational adjustments. It can be made
+arbitrarily small after fixing the three strengths.
+For Boolean labels include the added address term
+separately. The disjoint comparison at a crossing
+keeps old gates fixed and fits the selected new
+gate by the one-neuron flow of \cite{five}, with one
+extra normal replacing the diffuse direction.
+All other projected gates vanish against this flow
+and in its first tests by their Fourier supports.
+The old gates likewise remain stationary. The new
+peak is within $O(\Delta)$ of the corresponding
+$e_j$ and is strictly contracting for the leading
+angular field $\nabla_{\sph}\log U/3$ in log radius.
+For the correlations and first derivatives on this
+comparison, even after dividing by $x^3,x^2$
+respectively, the changes are $O(\Delta)+o(1)$.
+Indeed the projected residual has no terms below
+degree three, so integral Taylor remainders give
+those orders with bounded derivatives. The Boolean
+address term contributes zero along the disjoint
+comparison since it uses at least five extra bits.
+Its derivatives on a neighborhood satisfy the same
+bounded estimates by $|Y|\le1$ and fixed moments.
+
+For old derivative tests against the growing projected
+feature the terms through first order in $x$ vanish.
+Internal old derivatives have no linear part and
+external derivatives have a centered even factor in
+the old bits. Pairings vanish identically at the
+disjoint comparison. Thus the old force from the
+new feature is $O(x^5(\Delta+|\xi-e_j|))$ in the
+population comparison, using readout $O(x^3)$ and
+the bounded second-order Taylor remainder including
+the extra normal direction. This also gives the
+damped old displacement estimate of \cite{relay}
+by the positive old Hessian. The estimates for
+off-span errors there use the stationary center
+supported on $I$, the Taylor orders just checked
+and the diffuse coordinate bound. The sample
+tests on bounded weights in the fixed span have
+the same net bounds since $|I|$ is fixed.
+
+Consequently the equal-radius comparison in
+\cite[closing the growth estimates]{relay} applies.
+In its notation, up to small fixed $x=s$, the running
+suprema $H_1,H_2,H_3$ of angular, normalized readout
+and external vector errors relative to the disjoint
+comparison obey, with $E_0=\Delta+o(1)$,
+\[
+\begin{aligned}
+ H_1&\lesssim E_0+s(H_2+H_3)+s^3 H_1,\\
+ H_2&\lesssim E_0+H_1+H_3,\qquad
+ H_3\lesssim E_0+s^2(H_1+H_2+H_3).
+\end{aligned}
+\]
+Angular contraction absorbs the constant forcing,
+and the readout has damping of order $x^{-4}$ in
+log radius. This closes the estimates with
+$O(\Delta)+o(1)$ error, radial speed comparable to
+$x^5$ in physical time, and the same bulk and
+perpendicular controls as in \cite{relay}. In
+particular the disjoint comparison starts with
+common internal weight $x/\sqrt5$ and readout
+$c_j c_3\,10 b(h_0)(x/\sqrt5)^3/\sigma^2$.
+For each fixed strength the flow theorem of
+\cite{five} puts it in an arbitrarily small fixed
+neighborhood of the fitted gate in bounded additional
+physical time after $s$. Finite-time continuity,
+with the extra bits inactive on the comparison,
+then puts the perturbed list inside a fixed strongly
+convex neighborhood of the next center. Choose $s$
+first, then $\Delta$ sufficiently small for all
+possible crossings.
+
+The relaxation and restart estimates of \cite{relay}
+give translated error at most $d^{-0.795}$ after
+$C\log d$ physical time, scaled old and maximum
+bulk readout errors at most $d^{0.71}$ and scaled
+bulk readout and low error norms at most $d^{1.08}$.
+They therefore restart the small-row comparison
+after another $C\log d$. The total cost per
+transition in $v$ units is
+\[
+             O((R/K)^4+R^4(\log d)/d^2)=o(L^{-3}),
+\]
+well within the permitted delays. This proves the
+induction through all three fits. As in \cite{relay},
+bracketing the radius from $K/(2\sqrt d)$ to
+$2K/\sqrt d$ gives the same time error for the
+actual displacement records. Other retained rows
+are far smaller than the threshold during this
+bracket. Removing the probability truncations
+proves Theorem~\ref{th:time} and the claims in
+Theorem~\ref{th:main} about trained predictions,
+MSE drops and directions.
+
+\subsection{Biasing the order}
+
+For real or randomized labels one can continuously
+vary the limiting branch probabilities. Take the
+untouched real construction \eqref{eq:label} at its
+tuned value $\rho_0$ and let
+\[
+     a=\left.\frac{\dif}{\dif\rho}
+                    D_\rho(\theta_\rho)\right|_{\rho_0}
+               \ne0,\qquad
+              \rho_m=\rho_0+\frac{\mu}{a}L^{-\gamma}.
+\]
+Nonvanishing follows from Lemma~\ref{lem:tune} and
+continuity from $\delta=0$. The new cubics converge
+at inverse powers of $L$, all fitted centers are
+unchanged and $L^\gamma D_{\rho_m}(\theta_{\rho_m})\to\mu$.
+Let $P_h$ project on the $h$-eigenspace and put
+\[
+ \nu^2=g^\top P_h(2T M^{-1})P_hg>0,\quad
+ M=\nabla_{\sph}^2 B_Q(\theta),\qquad
+ A_2=(2\log(S'_2/S'_1))^{-1/4}.
+\]
+The Hessian $M$ is positive definite by the initial
+peak estimate in \cite{delay}. The biased version
+of that theorem gives
+\[
+         \Pp(J=B)\ \longrightarrow\
+           \E\,\Phi\left(\mu A_2^h/\nu\right),
+\]
+where $\Phi$ is the standard normal CDF. This continuous
+strictly increasing function takes every value in
+$(0,1)$. The proof above still applies, since the
+directional and fitting estimates are uniform in
+these perturbations. Alternatively a positive bias
+of order $L^{-r}$ with $0<r<\gamma$ gives the
+weaker feature second with probability tending to one,
+with $r$ replacing $\gamma$ in the leading second wait.

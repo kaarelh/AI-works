@@ -1,0 +1,56 @@
+
+\section{The optimization over Gaussian positions}\label{sec:dual}
+
+Write $B_l=D-l^\top M$ and
+\[
+      L_{\gamma,l}(g)=\max_z
+                     \{B_l(z)^2-\gamma|z-g|^{2k}\}.
+\]
+For $\gamma>\lambda^2$ the objective is coercive downward, since the leading homogeneous part of $B_l$ is $Q$. On compact sets of such parameters all maximizing points satisfy $|z|\le C(1+|g|)$. Indeed outside this range the leading negative gap in $|z|^{2k}$ dominates all terms from $g$ and lower degrees. The maximum is locally Lipschitz in $g$ and in the parameters, with polynomial envelopes in $g$. It is differentiable in $g$ almost everywhere by Rademacher's theorem. At a differentiability point every maximizing $z$ gives the same gradient $2k\gamma |z-g|^{2k-2}(z-g)$, by comparison with that fixed $z$. Hence the maximizer is unique there. An almost surely measurable version is obtained from the gradient, with arbitrary values on the exceptional null set.
+
+\paragraph{The minimizing pair.}
+Testing at $z=g$ bounds the quantity being minimized in \eqref{eq:dual} below by $\gamma r^{2k}+\Phi(0)+|l|^2$. It cannot remain bounded as $\gamma\downarrow\lambda^2$ with bounded $l$. Indeed choose a unit $e_*$ attaining $|Q(e_*)|=\lambda$ and use $z=T e_*$ with $T$ large on $1\le G^\top e_*\le2$, $|G|\le3$. At the endpoint $\gamma=\lambda^2$ the coefficient of $T^{2k-1}$ in the maximand is $2k\lambda^2 G^\top e_*>0$, since all lower degrees of $B_l$ are $\le k-2$. This gives arbitrarily large lower bounds on an event of fixed positive probability near that endpoint, using $z=g$ elsewhere. Thus an interior minimizing pair exists.
+
+For this pair put $Z=Z_r(G)$ and $C=C_r(G)$. By uniqueness of the pointwise maximum almost surely and the polynomial envelopes, one may differentiate the expectation with respect to the parameters. More explicitly, bound each difference quotient by those with the old and the new maximizer held fixed. Compactness and uniqueness give pointwise convergence of the maximizers and polynomial bounds give domination. The two first-order conditions and the value are therefore
+\begin{equation}
+     \E|Z-G|^{2k}=r^{2k},\qquad
+     \E C M(Z)=0,\qquad
+     \Phi(r)=\E C^2.                              \label{eq:normal}
+\end{equation}
+
+\paragraph{An equivalent maximization.}
+For any possibly randomized pair $(Z',C')$ coupled to $G$ with
+$\E |Z'-G|^{2k}\le r^{2k}$, $\E(C')^2<\infty$ and $\E C'M(Z')=0$,
+\begin{align}
+ \E[2C'D(Z')-(C')^2]
+ &=\E[B_l(Z')^2-(C'-B_l(Z'))^2]\notag\\
+ &\le \gamma r^{2k}+\E L_{\gamma,l}(G)=\Phi(r).
+                                                 \label{eq:weakdual}
+\end{align}
+Equality holds for $(Z,C)$. It requires $C'=B_l(Z')$ and $Z'=Z$ almost surely.
+
+The law of $Z$ is absolutely continuous. At every maximizer,
+\begin{equation}
+       \nabla(B_l^2)(Z)=2k\gamma |Z-G|^{2k-2}(Z-G).
+                                                      \label{eq:station}
+\end{equation}
+Away from the zeros of the polynomial vector on the left, this determines $G$ as a locally Lipschitz function of $Z$. At a zero one has $Z=G$. Thus for any null set of possible $Z$, the corresponding $G$ values form a null set, using a countable cover of the open region. Since $\nabla(B_l^2)$ is a nonzero polynomial vector, also $Z\ne G$ almost surely. Two minimizing pairs must agree on $Z,C$ by \eqref{eq:weakdual}. They give the same $l$ by absolute continuity and independence of the polynomials in $M$ as a linear family. They then give the same $\gamma$ by \eqref{eq:station}.
+
+\paragraph{The gap and its endpoints.}
+At any minimizing pair,
+$\E L_{\gamma,l}(G)>\Phi(0)$, since $Z=G$ is suboptimal almost surely. This and $\gamma>\lambda^2$ give \eqref{eq:strict}. For $r'>r$ use this pair as an upper bound at $r'$ to obtain
+\[
+  \frac{\Phi(r')-\Phi(0)}{(r')^{2k}}
+      \le\gamma+\frac{\E L_{\gamma,l}(G)-\Phi(0)}{(r')^{2k}}
+      <\frac{\Phi(r)-\Phi(0)}{r^{2k}} .
+\]
+For $r$ large, $\E D(Z)^2\le \lambda^2(r+\|G\|_{2k})^{2k}
++O(1+r^{2k-2})$ by the degree bound. Equation \eqref{eq:normal} gives $\Phi(r)\le \E D(Z)^2$, proving the large-$r$ expansion.
+
+For $r$ small write $Z'=G+T$, $\|T\|_{2k}\le r$. Uniformly,
+\[
+  \E D(Z')^2=\Phi(0)+\E\ip{\nabla(D^2)(G)}T+O(r^2),
+  \]\[
+  \E D(Z')M(Z')=O(r),\qquad \E M(Z')M(Z')^\top=I+O(r).
+\]
+These are polynomial expansions with H\"older's inequality using total degree at most $2k$. The best $C'$ in \eqref{eq:weakdual} at fixed $Z'$ is the residual after projecting $D(Z')$ off $M(Z')$, losing only $O(r^2)$ in the squared norm. Maximize the linear term by equality in H\"older's inequality. This gives the small-$r$ expansion and finishes Proposition~\ref{prop:ratio}.

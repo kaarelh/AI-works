@@ -1,0 +1,129 @@
+\section{How precise must statistical queries be?}
+\label{sec:queries}
+
+For the upper bound in Theorem~\ref{th:sq},
+query every $\wh f(S)$ through degree $k$ via
+$Y\chi_S$. With tolerance $c_\eps d^{-k/2}$
+the Euclidean error over all coefficients is
+$O_k(c_\eps)$. This gives the required estimates
+for the matrix and scalar tests of
+Section~\ref{sec:matrix}, with $c_\eps$ small
+enough. The search and construction apply directly.
+Only independent unlabeled signs are needed for
+the other simulations.
+
+\subsection{A family of hidden directions}
+
+For the lower bound let $s$ be uniform on
+$\{\pm1\}^d$, and consider the functions
+\[
+        f_s(X)=\sum_{j=1}^{(k+1)/2} a_j
+                 \sin(t_j s^\top X/\sqrt d)
+\]
+for distinct fixed $t_j>0$. Choose $a_j$ so
+$\sum |a_j|\le1$, all odd degrees below $k$
+vanish, and
+\[
+   \wh f_s(S)=\left(\prod_{i\in S}s_i\right)b_{|S|},
+     \qquad b_k=c_* d^{-k/2},\qquad
+       |b_l|\le C_k^l d^{-l/2}\quad(l\ge k)
+\]
+with fixed $c_*>0$. Indeed the sine expansion
+at odd level $l$ uses columns
+\[
+ (-1)^{(l-1)/2}\cos(t_j/\sqrt d)^d\tan(t_j/\sqrt d)^l .
+\]
+Multiplying each equation by $d^{l/2}$ for
+$l=1,3,\ldots,k$ gives a matrix converging to
+an invertible signed and scaled Vandermonde
+matrix on the $t_j^2$. Solve for sufficiently
+small $c_*$, and use the same expansion for
+the other bound. Even levels are zero.
+
+At $v=s/\sqrt d$ we have
+\[
+                 Q_{f_s}(v)=c_* d^{-k}\binom dk
+\]
+bounded below by a positive constant. This
+alone gives a constant improvement over zero
+by a local network with high probability over
+the initial bank. In fact by interpolation on
+$[0,1]$ a signed measure on the segment from
+zero to $v$ of bounded total variation has
+zero lower moments and $M_k\mu=p_k(v)$. Use
+a small multiple with the sign of $c_k$ in
+\eqref{eq:V}. The linear improvement beats
+both quadratic costs. The construction in
+Section~\ref{sec:construction} also applies
+to any fixed choice of measure with true low
+target, so this proves the claim.
+
+\paragraph{Small correlations with every fixed test.}
+For a function $v(X)$ of second norm at most
+one and $p\ge2$ with $p\le C'\log d$, cube
+hypercontractivity on the \emph{hidden signs}
+gives
+\begin{align}
+ \|\ip{f_s}{v}\|_{L^p(s)}
+     &\le\sum_{l\ge k}(p-1)^{l/2}|b_l|\|\Pi_l v\|_2
+       \le C_k'(p/d)^{k/2}.                           \label{eq:tails}
+\end{align}
+The second inequality is a geometric sum for
+sufficiently large $d$. Hence for any prescribed
+polynomial number of tests, with high probability
+over $s$ all correlations are at most
+$\tau/2$ in absolute value. Take $p$ a sufficiently
+large multiple of $\log d$ and then $C_0$ large.
+
+\subsection{A deterministic Boolean instance}
+
+Given $s$, draw a truth table $h$ of independent
+signs $h(x)$ with means $f_s(x)$. Use deterministic
+labels $Y=h(X)$ after this draw. For any fixed
+$v$ of second norm at most one, conditional on
+$s$ the correlation $\ip{h-f_s}{v}$ has variance
+at most $2^{-d}$. In particular
+$Q_h(s/\sqrt d)$ remains bounded below with
+high probability. This ensures the same constant
+local improvement by the preceding construction.
+
+Run a putative learner first with every query
+answered as if the label were an independent
+fair sign. Conditional on the learner's randomness
+and its independent bank, the queries and any
+final predictor along this transcript are fixed.
+For each query the difference between its true
+mean and that answer is
+\[
+       \ip{h}{v},\qquad v(X)=
+                  \tfrac12(q(X,1)-q(X,-1)).
+\]
+Use \eqref{eq:tails} together with the variance
+bound for the truth table, simultaneously for
+all queries and for the predictor divided by
+its second norm if nonzero. They show that with
+probability tending to one these answers are all
+valid. Also the predictor has correlation at
+most $\tau$ after normalization. It suffices to
+take $\tau$ equal to the displayed lower threshold
+in the theorem, since these answers are still
+valid at larger tolerances. The risk is therefore
+at least $1-\tau^2=1-o(1)$ by completing the square.
+
+The oracle can use the specified answers whenever
+valid and the true means otherwise. Averaging
+over truth tables yields deterministic Boolean
+instances on which the learner fails with
+probability tending to one and the local gain
+is bounded below with probability tending to
+one. This proves Theorem~\ref{th:sq}.\hfill$\square$
+
+\paragraph{What remains open.}
+The algorithm finds a good local change, but
+uses samples of labeled inputs in a specific
+way. The statistical query obstruction explains
+a limitation of learning from noisy expectations.
+It leaves open how far a computationally efficient
+sample learner can go below $d^{3/2}$ examples
+at degree three, and how far ordinary gradient
+descent can go with a smaller training sample.

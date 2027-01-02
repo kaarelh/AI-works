@@ -1,0 +1,183 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={How much can a trained tanh network gain from local changes?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{How much can a trained tanh network gain from local changes?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\ton}{\mathfrak m}
+\newcommand{\low}{\mathsf L}
+\newcommand{\high}{\mathsf H}
+\newcommand{\ev}{\mathsf V}
+\newcommand{\remov}{\mathsf E}
+\newcommand{\bbB}{\mathbb B}
+\newcommand{\ang}[1]{\left\langle#1\right\rangle}
+\newcommand{\const}{\mathsf C}
+\newcommand{\gains}{\mathcal D}
+\newcommand{\pg}{\mathcal P}
+\newcommand{\Rclass}{\mathcal R}
+\newcommand{\fp}{\mathop{\mathrm{FP}}\nolimits}
+\begin{abstract}
+Suppose a few neurons have learned features and many
+more are close to their initial Gaussian weights.
+What is the best improvement in squared error available
+by small changes to this network? On independent sign
+inputs, a convex problem gives the answer to vanishing
+additive error. It fits a sum of powers of linear forms,
+with a squared penalty for the total absolute coefficient
+and constraints cancelling all lower odd moments.
+The approximation holds simultaneously for many
+possible training histories and also for empirical
+optimization on the training data themselves.
+For example, for parity on $k$ unknown bits we obtain the
+limiting loss at the critical radius $m^{-1/(2k)}$,
+where $m$ is width. Applying the formula after
+successive feature discoveries shows when similar gains
+are available to gradient descent and what the value
+of the local optimization leaves undetermined.
+\end{abstract}
+
+\section{Introduction}
+
+Consider a one-hidden-layer tanh network
+\[
+     F(X)=\sum_{i=1}^m b_i\phi(w_i^\top X),\qquad
+                         \phi=\tanh ,
+\]
+with $d$ independent fair signs as input. Start the
+hidden rows with independent entries of variance $1/d$
+from centered Gaussians. Gradient descent on squared loss
+can find one feature, then another, in a sequence of
+short intervals separated by long periods with little
+change to the predictions \cite{successive,overlap}.
+How much could an ideal local search accomplish during
+one of these periods?
+
+For the first constant improvement beyond a polynomial fit,
+a known comparison \cite{local} agrees with a simple
+optimization. Allow a move of at most $m^{-1/(2k)}$ per
+hidden row, where $k$ is the next odd degree after those
+already fitted. Refit every readout freely. In a range
+of widths and training times, a constant gain in test
+squared error is possible exactly when gradient descent
+can achieve one. The comparison uses the maximum of a
+degree-$k$ polynomial of label correlations.
+Several questions remain. Can the optimization be centered
+at the actual trained network after one or more features
+have grown? What if the best gain is small? What does
+this optimization predict about which feature comes next?
+
+We compute the optimal value itself. The assumptions on
+the network's state concern the already learned neurons
+and the maximum distance of the other rows from their
+initial positions. We allow histories chosen using all the
+data and all the initial weights. For typical initial
+weights in the stated regime, our conclusions apply to
+every such state simultaneously. We also allow the
+local search and evaluation to use the same training
+sample. The answer distinguishes two effects.
+\begin{itemize}
+\item A coherent addition made by moving many
+neurons gives a sum of powers of linear forms.
+The sum must cancel lower moments, a condition
+irrelevant to the mere possibility of a constant
+gain but important for its size.
+\item Even though each individual readout can be
+adjusted freely, the initial random features introduce
+a cost quadratic in the total absolute coefficient
+of the sum. The proof identifies the exact coefficient
+of this cost in the limit.
+\end{itemize}
+The local problem concerns available gains. For actual
+learning guarantees we combine it with results on training.
+In particular, after an earlier discovery, near ties
+in the training dynamics can affect arrival times even
+when the local optimum has a deterministic limit.
+
+\input{model}
+\input{consequences}
+\input{frame}
+\input{moments}
+\input{risk}
+\input{realize}
+\input{sample}
+\input{examples}
+\input{references}
+\end{document}

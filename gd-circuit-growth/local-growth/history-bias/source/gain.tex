@@ -1,0 +1,95 @@
+\section{Even the full local gain curve can agree}
+\label{sec:gain}
+
+The examples have a stronger coincidence than a common
+test error and a common answer to whether another gain
+is possible. An optimizer allowed to search a small
+neighborhood of the \emph{actual trained parameters}
+obtains the same limiting gains across problems,
+including with the original training data.
+
+\begin{corollary}\label{cor:gain}
+In Theorem~\ref{th:main} observe the trained network
+after all early gates and any number of late gates
+have been learned, between discovery intervals.
+For any deterministic $u=u_d>0$ with
+$\max(u,1/u)\le d^{o(1)}$, allow moves of every
+hidden vector by at most $u m^{-1/6}$ with all
+readouts free. Measure gain as current squared error
+minus the infimum after such a move. At equal numbers
+of remaining gates, the differences in optimal test
+gains between any two problems tend to zero in
+probability. The same holds for gains on the training
+sample. With probability tending to one these
+comparisons hold up to vanishing errors at every
+such stage, irrespective of the identities of the
+late gates already fitted.
+\end{corollary}
+
+\begin{proof}
+Use the local approximation and empirical comparison
+theorems of \cite{static} with $k=3$. The required
+width range includes $m$ here. The retained rows
+are within $(\log d)^{O(1)}/\sqrt d$ of initialization.
+The fitted rows are within inverse powers of their
+specified parameters by \cite{shared}, which allows
+only finitely many possible lists here. The projected
+features of these gates are pairwise orthogonal with
+positive norm, so their linear map has smallest singular
+value bounded away from zero. The stage prediction
+$F_A$ is the ideal baseline of that result by
+orthogonality. The actual prediction differs by a
+vanishing amount in test norm. The empirical theorem
+applies also to that prediction and accounts for the
+noise variance in the same way for both errors.
+
+Here is the gain formula supplied by those results.
+Write $X$ for a test input. For a signed measure
+$\mu$ on the Euclidean unit ball in $\R^d$, let
+\[
+    M(\mu)=\int\sum_{i<j<k} y_i y_j y_k X_iX_jX_k
+                                  \,\dd\mu(y) .
+\]
+Let $D_A$ be projection onto the orthogonal complement
+of the old projected features $P g_i$, $i\in A$.
+The gain, up to $o(1)$, is
+\begin{equation}\label{eq:value}
+ \max_{\int y\,\dd\mu=0}
+   \big\{2c_3 u^3\ip{R_A}{M(\mu)}
+          -c_3^2u^6\|D_A M(\mu)\|_2^2
+          -\sigma_G^2\|\mu\|_{\rm TV}^2\big\}.
+\end{equation}
+We have reversed the sign of the optimizing measure
+to use $c_3=-\E\phi'''(G)>0$. The moment constraint
+cancels the linear term.
+
+Let $J$ consist of all bits of the remaining late
+gates. Conditional expectation given these bits
+annihilates every old projected feature. Indeed it
+uses at most one bit of each old gate, which has
+only degrees three and five after projection.
+The residual $R_A$ depends on $J$ only.
+Push $\mu$ forward by setting all coordinates
+outside $J$ to zero. This preserves its vanishing
+first moment and cannot increase total variation.
+Its cubic becomes $\E[M(\mu)\mid X_J]$, which
+also equals $\E[D_A M(\mu)\mid X_J]$ and is itself
+orthogonal to the old projected features.
+Thus the first term in \eqref{eq:value} stays the
+same and neither penalty can increase. The reduced
+optimization uses only $J$, $R_A$ and the identity
+in place of $D_A$. Those objects agree up to
+permutation for a given number of remaining late
+gates. The argument includes the empty set $J$,
+where the optimal gain vanishes.
+\end{proof}
+
+For example one can ask for the best gain at each
+of any fixed number of radii and include the test
+error of the resulting local solutions. These values
+can agree asymptotically throughout the late stages
+while the next rule chosen by continued training has
+different probabilities. This conclusion concerns
+the limiting optimal \emph{values}. It does not
+claim that every observable of the trained parameters
+has the same distribution.

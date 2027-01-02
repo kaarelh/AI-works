@@ -1,0 +1,183 @@
+\section{How a single row can change the low levels}
+\label{sec:gauss}
+
+The main difficulty in attaining the formula is
+controlling \emph{unscaled} low coefficients. A small
+error in $M_l\nu_b$ can be amplified by the diverging
+factor $s\sqrt m\,R^l$. Furthermore $b$ may have been
+chosen to correlate strongly with the original rows.
+We will reserve a small fraction of the rows to repair
+the low levels. It will be helpful to measure directions
+on these levels by their Gaussian moments.
+
+Let $B=\low B$ be a test on the low levels. Write
+$B_S=\ip{B}{\chi_S}$. Take $d^{-1/2+c}\le R\le d^{-c}$
+for some fixed $c>0$, let $p=dR^2$ and put
+\[
+ \begin{split}
+ W_B(g,h)&=\ip{B}{Z(g/\sqrt d+h)},\\
+ P_l(g)&=c_l d^{-l/2}\sum_{|S|=l}B_S\prod_{j\in S}g_j,
+          \qquad P(g)=\sum_l P_l(g),\\
+ D_R(B)&=\sum_l \|P_l(g)\|_{L^p(g)},\qquad g\sim N(0,I_d).
+ \end{split}
+\]
+All sums over $l$ in this section use odd $l<k$.
+The $c_l$ are nonzero. Indeed
+\[
+ \tanh x=\int_0^\infty\frac{\sin(tx)}{\sinh(\pi t/2)}\,\dif t,
+ \qquad
+ c_l=(-1)^{(l-1)/2}
+         \int_0^\infty\frac{t^l e^{-t^2/2}}{\sinh(\pi t/2)}\,\dif t.
+\]
+The first identity follows by expanding the reciprocal
+hyperbolic sine into exponentials and taking the logarithmic
+derivative of the product for $\cosh x$.
+
+\begin{lemma}[One row]\label{lem:row}
+There is a constant $a_k>0$ such that
+\begin{align}
+ D_R(B)&\ge a_k\sqrt p\,d^{-(k-2)/2}\|B\|_2,\label{eq:minD}\\
+ \Pga\left(\min_{\pm}\sup_{|h|\le R}\pm W_B(g,h)
+                      <a_k D_R(B)\right)&\le d^{-c},\label{eq:osc}\\
+ \sup_{|h|\le R}\operatorname{Var}_g W_B(g,h)
+                     &\le d^{-c}D_R(B)^2.\label{eq:var}
+\end{align}
+In \eqref{eq:osc} one may choose the move $h$ after
+seeing $g$. In \eqref{eq:var} it is fixed before drawing $g$.
+\end{lemma}
+
+\begin{proof}
+We use the moment and concentration inequalities for
+Gaussian measure in \cite{ledoux}. Constants may depend
+on $k$.
+
+\paragraph{Polynomial estimates.}
+Write $P_l(g)=T_l[g,\ldots,g]$ for the symmetric
+coefficient tensor, zero on repeated indices, and
+take independent standard Gaussian vectors $g_1,\ldots,g_l$.
+By polarization,
+\begin{equation}\label{eq:decouple}
+  \|T_l[g_1,\ldots,g_l]\|_p\le C_k\|P_l(g)\|_p .
+\end{equation}
+In fact the left variable is a fixed signed combination
+of $P_l(\sum_i\pm g_i)$, whose arguments have the law
+of $\sqrt l\,g$. Conditional on all blocks but one,
+the multilinear form is Gaussian of standard deviation
+equal to the length of its coefficient vector. Thus
+its $p$th norm is at least a constant times $\sqrt p$
+times its second norm, by monotonicity of norms for
+that vector. The second norm is $\|T_l\|_{\Fr}$,
+equal to $\|P_l\|_2/\sqrt{l!}$ since the diagonal
+entries vanish. This proves \eqref{eq:minD}.
+
+For fixed $|v|\le1$, replacing one independent
+Gaussian argument by $v$ decreases the bound on the
+$p$th norm by a factor $C/\sqrt p$, by the same
+conditioning. Iterating this estimate and using the
+extra factor $\sqrt p$ between the second and $p$th
+norms when a Gaussian argument remains gives
+\[
+ p^{j/2}\|T_l[\underbrace{v,\ldots,v}_j,\cdot,\ldots,\cdot]\|_{\Fr}
+   \le C_k\,p^{-1/2}\|P_l\|_p,\qquad j<l .
+\]
+The remaining tensor still vanishes on repeated
+indices. Expanding $P_l(g+\sqrt p\,v)$ and subtracting
+its constant term thus gives
+\begin{equation}\label{eq:polyvar}
+       \sup_{|v|\le1}\operatorname{Var}_g P(g+\sqrt p\,v)
+                                      \le C_k\,D_R(B)^2/p .
+\end{equation}
+
+We also need oscillation on a ball for the polynomial.
+The norm $\|P\|_p$ is comparable to $D_R(B)$, uniformly
+for $p\ge2$. To see this take standard independent
+$g'$ and use the operators
+$U_t P(g)=\E_{g'}P(tg+\sqrt{1-t^2}g')$,
+$0\le t\le1$. These are contractions in $L^p$ and
+$U_t P=\sum_l t^l P_l$ by multilinearity. Interpolation
+at fixed points gives each $P_l$. Gaussian hypercontractivity
+on a homogeneous chaos gives
+$\|P_l\|_b\le ((b-1)/(a-1))^{l/2}\|P_l\|_a$
+for $2\le a\le b$. Consequently $\|P\|_{2a}\le
+C_k\|P\|_a$ and $\|P\|_a\ge c_{k,\theta}D_R(B)$
+for $a=\theta p$ with any fixed $0<\theta<1$ and
+sufficiently large $d$.
+
+For nonzero $B$ apply Paley--Zygmund to $|P|^a$,
+then use oddness. Each of the sets
+\[
+       \{\pm P\ge \tfrac12\|P\|_a\}
+\]
+has Gaussian measure at least $\exp(-C_k a)$, with
+$C_k$ independent of $\theta$. Choose $\theta$ small
+enough. Gaussian isoperimetry implies that the
+$\sqrt p$ enlargement of each set has measure
+at least $1-\exp(-c_k p)$. Indeed for initial measure
+$\Phi(z)$ the enlargement has measure at least
+$\Phi(z+\sqrt p)$, with $\Phi$ the standard normal
+distribution function. The Gaussian tail bound gives
+$z\ge-\sqrt p/2$ for this choice of $\theta$.
+This proves the two oscillation bounds for $P$,
+with threshold some fixed multiple of $D_R(B)$.
+
+\paragraph{Uniformly comparing the row to the polynomial.}
+We claim
+\begin{equation}\label{eq:approx}
+ \left\|\sup_{|h|\le R}|W_B(g,h)-P(g+\sqrt d\,h)|\right\|_{L^2(g)}
+                                \le d^{-c}D_R(B).
+\end{equation}
+First, by square-free multilinearity and the Gaussian
+density shift,
+\[
+ P_l(g+y)=
+ \E_{g'} P_l(g+g')\,\exp(y^\top g'-|y|^2/2).
+\]
+H\"older with exponents $p,p/(p-1)$ costs
+$\exp(|y|^2/(2(p-1)))$ for the exponential. Thus
+\begin{equation}\label{eq:ball}
+ \left\|\sup_{|y|\le2\sqrt p}|P_l(g+y)|\right\|_{L^2(g)}
+      \le C_k\|P_l\|_p
+\end{equation}
+using $g+g'\stackrel{\rm law}=\sqrt2\,g$.
+
+Assume $\|B\|_2=1$ by scaling.
+Outside an event of probability smaller than any
+inverse power,
+\[
+  \left||g|/\sqrt d-1\right|\le d^{-1/4},\qquad
+                       \max_i|g_i|\le\log d .
+\]
+The discarded event contributes negligibly to
+\eqref{eq:approx}, since $|W_B|\le1$, the shifted
+polynomials are bounded by fixed powers of $1+|g|+d$,
+and \eqref{eq:minD} is an inverse-polynomial lower bound.
+Put $w=g/\sqrt d+h$ and $0<t\le(\log d)^2$. For
+large $d$ all $\cos(t w_i)$ are positive. The level-$l$
+pairing with $\sin(t w^\top X)$ is exactly
+\[
+ (-1)^{(l-1)/2} t^l
+    \bigg(\prod_i\cos(t w_i)\bigg)\frac{P_l(\sqrt d\,z)}{c_l},
+          \qquad z_i=\tan(t w_i)/t .
+\]
+Uniformly on our event, $\max|w_i|\le 2R$, and
+\[
+ \left|\prod_i\cos(t w_i)-e^{-t^2/2}\right|\le d^{-c},
+ \qquad |z-w|\le C(\log d)^4 R^2 .
+\]
+The first bound follows by expanding $\log\cos$ and
+using $\sum_i w_i^4=O(R^2)$ and
+$|w|^2=1+O(R+d^{-1/4})$. For the second, use the
+cubic remainder for $\tan$. Hence for the polynomial
+arguments the change is $O((\log d)^4 R\sqrt p)$.
+On any line through $g+\sqrt d\,h$, the interval of
+radius $\sqrt p$ stays inside the double ball in
+\eqref{eq:ball}. The univariate Markov inequality on
+this interval bounds the change by $d^{-c}$ times the
+supremum on the double ball. Apply \eqref{eq:ball}
+and integrate the sine formula, using integrability
+of $t^l/\sinh(\pi t/2)$ and the negligible exponential
+tail above $(\log d)^2$. This proves \eqref{eq:approx}.
+It gives \eqref{eq:var} together with \eqref{eq:polyvar}
+and transfers the two polynomial oscillation bounds by
+Markov's probability inequality.
+\end{proof}

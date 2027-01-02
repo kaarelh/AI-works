@@ -1,0 +1,141 @@
+\section{Why adaptive shifts cannot remove every level}
+
+Fix odd $a\le t<l$ and let
+$H_t b=\sum_i b_i\Pi_t Z(w_i^0)$.
+As in the Gram estimate above applied at
+cutoffs $t$ and $t+2$,
+$H_t^*H_t=(c_t^2/t!)I+o(1)$ in operator norm.
+The projection onto fixed functions on $I$
+is again negligible. In particular for bounded
+loss the change
+\[
+                   W=\Pi_t F_b-H_t b
+\]
+has bounded norm. We will prove
+\begin{equation}
+             |\langle H_t b_D,W\rangle|=o(1)
+                                                     \label{eq:noise}
+\end{equation}
+uniformly, even though the optimizer sees the
+entire initialization. A norm bound on the
+Taylor remainder alone would not give this
+conclusion.
+
+\paragraph{Covering the changes.}
+For $|w|\le2,|v|\le2$ use atoms
+\[
+  \pm r^{-1}\Pi_t\left[Z(w+rv)-Z(w)\right].
+\]
+They have bounded norm and are Lipschitz in
+$w,v$ with constant at most $C/r$ by bounded
+first derivative of tanh. With high probability
+all initial rows are in this ball. The change
+$W$ belongs to $C\sqrt m r$ times the convex
+hull, including zero. For $\epsilon=d^{-\eta}$
+with $\eta$ small, it is within $\epsilon$
+of the scaled average of at most
+$C' m r^2/\epsilon^2$ atoms, by sampling the
+mixture and bounding the expected squared
+error. Cover these atoms using polynomially
+fine Euclidean nets and retain the resulting
+sums of bounded norm only. Thus a deterministic
+$2\epsilon$-net for such changes has log size
+\begin{equation}
+             O(d m r^2\epsilon^{-2}\log d).
+                                                  \label{eq:net}
+\end{equation}
+Use also an $\epsilon$-net of log size
+$O(m\log d)$ inside the allowed set
+$|b'|\le C$, $|b'|_\infty\le C d^\zeta/\sqrt m$.
+
+\paragraph{A square-free Gaussian matrix.}
+In operator norm $H_t$ differs by $o(1)$ from
+the matrix with columns $c_t p_t(w_i^0)$.
+Indeed on the permutation and sign invariant
+event for a single $w$ that
+$\|w\|_\infty+||w|^2-1|\le C\log d/\sqrt d$,
+the coefficient on any $t$-set $S$ is
+\[
+         \left(\prod_{j\in S}w_j\right)
+                        (c_t+O(\log d/\sqrt d)).
+\]
+Use a centered finite difference at each bit
+in $S$ to obtain an average of $\phi^{(t)}$
+with those signs replaced by uniforms on
+$[-1,1]$. Restoring the signs costs
+$O_t(\|w\|_\infty)$. Gaussian replacement
+costs $O_t(\sum |w_j|^3)$ by Taylor expansion.
+Changing the variance to one gives the
+remaining error. Thus the column error norm
+is $O(\log d/\sqrt d)$ on this event. The
+truncated second moment matrix is diagonal
+and scalar by the symmetries, of norm
+$O(d^{-1-t}\log^2 d)$. Apply the matrix
+Chernoff bound \cite{tropp} to the sum of
+the independent error outer products, and
+use $m=o(d^t)$ and a union bound for the
+truncations. The same argument for columns
+$p_{t-1}(w_i^0)$ of bounded norm on this
+event gives squared operator norm at most
+\begin{equation}
+              C\log d\,(1+m/d^{t-1})
+                                                    \label{eq:block}
+\end{equation}
+with high probability. This last bound
+also holds on deleting arbitrary sets of rows
+of the matrix, indexed by $(t-1)$-subsets.
+
+\paragraph{Condition on all but one block.}
+Fix a coloring of the $d$ coordinates with
+$t$ colors. In the test of
+$\sum b'_i p_t(w_i^0)$ against a fixed
+bounded level-$t$ vector $W_0$, retain just
+subsets containing all colors. Given the
+first $t-1$ color blocks this is centered
+Gaussian. If the restricted $(t-1)$-matrix
+on subsets using the first colors once each
+obeys \eqref{eq:block}, the conditional
+variance is at most
+\[
+     C\frac{d^{2\zeta}\log d}{md}(1+m/d^{t-1}).
+\]
+Indeed slice $W_0$ by the last coordinate,
+apply the restricted transpose to each
+slice, multiply by the diagonal of $b'$ and
+sum squared lengths with factor $1/d$.
+The restricted event uses only the conditioned
+blocks. Empty blocks give the zero test.
+
+For sufficiently small $\zeta,\eta>0$ the
+Gaussian tail exponent for exceeding $\epsilon$
+dominates \eqref{eq:net}, $m\log d$ and
+$d\log t$ by a polynomial factor, because
+\[
+        d m r^2\ll\min(md,d^t),\qquad
+              m\ll\min(md,d^t)
+\]
+by polynomial factors. Union bound these
+tails on their respective restricted events
+over both nets and all $t^d$ colorings.
+The single full matrix event \eqref{eq:block}
+ensures all restrictions simultaneously.
+Averaging all colors then gives the full
+test multiplied by $t!/t^t$. Net errors cost
+$o(1)$ by the bounded operator norms. This
+proves \eqref{eq:noise}.
+
+Separate $H_t b_D$ from $H_t b_S+W$
+and the bounded fixed-support terms in the
+level-$t$ loss. The Gram estimate,
+\eqref{eq:noise} and the fixed tests give
+a lower bound $(c_t^2/t!)|b_D|^2-o(1)$.
+Adding to \eqref{eq:highcost} over these
+levels gives the penalty $\sigma_a^2|b_D|^2$.
+Now $\|\mu_d\|_{\TV}\le |b_D|$. Pass to a
+weakly converging subsequence on the fixed
+ball and use lower semicontinuity of total
+variation to obtain the lower bound in
+\eqref{eq:value}. This compactness argument
+is uniform for bounded fixed-support data
+by passing to subsequences also of their
+coefficients.

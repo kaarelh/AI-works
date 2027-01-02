@@ -1,0 +1,151 @@
+\section{Arbitrary preferences from earlier rules}
+\label{sec:history}
+
+For $s\le k-3$ the timing matrices are those of
+the separate rules because each other monomial
+has at least three external positions. This
+cannot be extended by one more position, even
+for a single common set of shared bits per group.
+We give a version at every $k$ here of the
+cubic phenomenon in \cite{history}.
+
+\begin{theorem}\label{th:history}
+Fix $q_0\ge2$, finitely many strictly positive
+probability vectors on $q_0$ choices, and
+$\epsilon>0$. There are as many learning problems
+as vectors, satisfying Case 3 of Theorem~\ref{th:main},
+with common supports, common absolute coefficients,
+and readout ratio at most $1+\epsilon$.
+The final $q_0$ rules are identical across
+problems and tie in leading time. Earlier rules
+have distinct leading times, also identical
+across problems. The function remaining after
+the earlier rules is identical. In each problem,
+among the final rules the entire limiting order
+uses the specified probabilities for sequential
+sampling without replacement.
+\end{theorem}
+
+Here all labels can be binary. Only signs on
+shared positions of earlier rules need change.
+The residual assertion concerns the population
+function after subtracting the ideal fitted
+predictor, to which the actual trained predictor
+is close in test root mean square. The target
+changes between problems. This is a statement
+about different training problems with the
+same residual.
+
+\begin{proof}
+Use a group per final rule. Each group has
+$k-2$ common bits read by every rule in that
+group, with all other bits private. Take
+$p$ positive or signed normalized coefficients
+of magnitude $1/\sqrt p$ per rule for sufficiently
+large $p$ and all $\beta=1$. The final rule
+in each group is all positive with readout $c$.
+Earlier rules have readouts $cR$ with
+$1<R<1+\epsilon$. Write $\varepsilon\in\{\pm1\}$
+for the product of their signs on the common bits.
+
+\paragraph{Contribution of one earlier rule.}
+Consider the angular matrix at the positive
+direction of its own group's final rule. The
+Hessian of the earlier normalized polynomial
+has entries only on its $n=p-k+2$ private bits.
+After orienting the private signs, the off-diagonal
+entries are all $\varepsilon p/\binom p k$ by
+the equal-weight polynomial in Section~\ref{sec:sharp}.
+The diagonal vanishes. Thus the eigenvalues
+after dividing by $k$ and before the common
+sign are
+\[
+      \mathcal A=\{(n-1)a,-a,\ldots,-a\},\qquad
+                          a=\frac{p}{k\binom p k}.
+\]
+Each earlier rule acts on a different coordinate
+block. For $x\in\varepsilon\mathcal A$, the
+corresponding eigenvalue of $H_j/k$ in
+\eqref{eq:M} is $1-Rx$ up to
+$b_R=-\log(1-R^{-2})/h$, and one afterwards.
+Solving the scalar linear equation and integrating
+gives the eigenvalue of $M_j/(k-1)$
+\[
+ D_R(x)=1-\frac{(k-1)R x}{k-Rx}
+                  \left(1-e^{-2(k-Rx)b_R}\right).
+\]
+Hence each such earlier rule contributes a
+factor
+\[
+            F_\varepsilon(R)=\prod_{x\in\varepsilon\mathcal A}
+                                             D_R(x)^{-1/2}
+\]
+to the order weight of that final rule, and no
+factor to the weights of other groups. The
+remaining factor is identical for every final
+rule. These functions are positive real analytic
+for all $R>1$, extending at $Rx=k$ by integration.
+Indeed for each fixed $R>1$ the learning theorem
+applies at the same $p$ by choosing $c$ sufficiently
+small. Thus positivity follows from the timing
+matrix. Also $F_\varepsilon(R)\to1$ at infinity
+because $b_R=O(R^{-2})$.
+
+At $R\downarrow1$ we have
+$D_R(x)\to k(1-x)/(k-x)$, with all $|x|<1$.
+In the limit $F_+(1)>F_-(1)>1$. Both are
+strictly above one by strict convexity of
+$-\log(k(1-x)/(k-x))$ and the zero eigenvalue
+sum. For the strict comparison expand this
+function as $\sum_{l\ge1}(1-k^{-l})x^l/l$.
+All odd power sums of $\mathcal A$ above degree
+one are positive since $n>2$.
+
+\paragraph{Realizing the requested laws.}
+Let $W$ be the number of probability vectors.
+Write $U(R)=\log F_-(R)$ and
+$V(R)=\log F_+(R)-\log F_-(R)$.
+Both $V$ and $V+W U$ are nonconstant analytic
+functions by their limits. In one block of $W$
+earlier rules with ratios $R_1,\ldots,R_W$ use
+the positive common sign product on rule $i$
+only in problem $i$. The vector of contributions
+to the log weight of its group's final rule
+across all problems is
+\[
+      \mathcal L(R)=\sum_i U(R_i)\one+\sum_i V(R_i)e_i ,
+\]
+where $e_i$ here are the standard coordinate
+vectors. At equal ratios in $(1,1+\epsilon)$
+chosen so that $V'$ and $V'+W U'$ are both nonzero,
+the derivative is invertible. Such a choice
+exists by analyticity. Thus some open ball about
+a vector $b\one$ is attained with a smooth local
+inverse.
+
+For each group $j$ take $m_0\ge3$ copies of the
+block. Let $l_j$ be the vector of logarithms of
+the probabilities requested for choice $j$.
+Take $m_0$ so large that $b\one+l_j/m_0$ lies
+in that open ball for all $j$. One can choose
+block contributions near these vectors adding
+to $m_0 b\one+l_j$ exactly and making all earlier
+readout ratios distinct. Indeed use the open
+set of contributions subject to these sums.
+Any one block or pair of blocks may be varied
+freely locally, compensating in a third block
+of the same group as needed. The local inverse
+is a diffeomorphism, so equality of any two
+ratios is a closed set of empty relative interior.
+Avoid their finite union. The common offsets
+cancel in the order law of Theorem~\ref{th:law},
+giving exactly the specified laws.
+
+Take $c$ small enough that the sum of the
+readouts is at most one. With $l=0$ this allows
+binary labels, and signs on one common bit per
+earlier rule suffice for all changes. The
+projected residual after fitting all earlier
+rules is the sum of the same final projected
+rules in every problem. This proves the theorem.
+\end{proof}

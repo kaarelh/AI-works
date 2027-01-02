@@ -1,0 +1,171 @@
+\section{An independent Gaussian for each random direction}
+\label{sec:lift}
+
+The following substitution will be used on
+parameters that can depend on the starting
+rows. A replacement valid only on a deterministic
+curve would be insufficient.
+
+Let $L$ have orthonormal columns spanning at most
+$d^{2\chi}$ initial rows, with $\chi>0$ sufficiently
+small. Use $S=\ker L^\top$. Write a physical
+direction as $u+Lr$, $u\in S$. The substitution
+is
+\[
+               u^\top X+r^\top L^\top X
+                 \quad\mapsto\quad u^\top X+r^\top G
+\]
+with $G$ an independent standard Gaussian vector.
+We allow the signal coefficient $u$ also to
+include bounded combinations of a fixed number of
+specified center vectors, without subtracting their
+projections. In particular one can leave an old
+center untouched and substitute only in its
+increment. Derivative directions are split
+orthogonally. Use $P$ in the substituted problem
+for projection off the odd Walsh--Hermite levels
+of total degree below $k$.
+
+\begin{lemma}[Uniform substitution]\label{lem:sub}
+With probability tending to one, simultaneously
+for all these lists, the following estimates
+hold on bounded parameter sets.
+\begin{enumerate}
+\item For a prescribed $A$ as in \eqref{eq:q},
+expectations against $A$ of any fixed smooth
+function of a fixed number of the displayed forms
+change by $O(d^{-0.49})$. Assume derivatives
+through order three have at most fixed polynomial
+growth. The bound is uniform given these constants.
+\item Pairings of two projected features, as
+well as their physical derivatives of total
+order at most two, change by $O(d^{-0.48})$.
+This also applies to the old objective's derivatives.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For a function $F$ on signs define
+$\partial_i F$ by the half difference and
+$\mathcal D F$ by multiplication of its Walsh
+coefficients by their degree. For each column
+$z$ of $L$ we have, up to logarithms,
+\begin{equation}
+ |z|_\infty + \max_{w\ {\rm center}}|z^\top w|
+ +\left\|(1+\mathcal D)^{-1/2}
+              \sum_i z_i\partial_i A\right\|_2
+                    \pl d^{-1/2+\chi} .            \label{eq:ib}
+\end{equation}
+In fact
+$\sum_i\|(1+\mathcal D)^{-1/2}\partial_i A\|_2^2
+\le\|A\|_2^2$ by orthogonality. Thus each Gaussian
+starting vector satisfies the three bounds with
+$\chi=0$ by Gaussian moments and a union bound.
+All sublists under consideration have Gram
+matrices close to identity by pair concentration.
+Cauchy--Schwarz proves \eqref{eq:ib} on their
+unit spans.
+
+For a smooth test $h$ of several linear forms
+write $\nabla_i h$ for the ordinary derivative
+in the ambient input coordinate. Conditional
+on all other signs, the product rule with
+averages $\mathcal M_i$ gives
+\[
+ \E X_i A h
+ =\E[(\partial_i A)\mathcal M_i h
+                 +(\mathcal M_i A)\partial_i h]
+ =\E[(\partial_i A)h+A\partial_i h].
+\]
+The first term summed with weights $z_i$ is
+small by \eqref{eq:ib} since
+$\|(1+\mathcal D)^{1/2} h\|_2^2
+ =\E h^2+\sum_i\E(\partial_i h)^2=O(1)$.
+For the second term replace $\partial_i h$
+by $\nabla_i h$ at cost $O(b_i^2)$ in second
+norm, where $b_i$ is the sum of the absolute
+coefficients on that coordinate. This follows
+by the mean value theorem and bounded moments.
+Since $\sum b_i^2=O(1)$ the total cost is
+$O(|z|_\infty)$. Consequently
+\[
+ \E (z^\top X) A h
+       =\E A\nabla_z h+O(d^{-1/2+2\chi})
+\]
+for large $d$. This also holds with independent
+Gaussians present in the forms, by the same
+moment estimates.
+
+Rotate $L^\top X$ to $G$ along
+$\cos t\,L^\top X+\sin t\,G$, $0\le t\le\pi/2$.
+Apply the identity to the derivatives of the
+test and Gaussian integration by parts to $G$.
+The derivatives through the rotated variables
+cancel because $L^\top L=I$. The signal terms
+are $O(d^{-1/2+2\chi})$ per column by
+\eqref{eq:ib} and orthogonality. Summing and
+integrating proves the first assertion.
+
+For the second assertion first consider the
+unprojected product on two copies with paired
+correlation $t_0\in[-1,1]$. Use the corresponding
+pair of Gaussians in the rotation. No factor
+$A$ is needed. In the first-copy integration
+by parts the ordinary derivative is now the
+first derivative plus $t_0$ times the second-copy
+derivative. Indeed expand in both signs at that
+position through first order, with second-order
+cost $O(b_i^2)$, and average. The same covariance
+rule holds for the Gaussians. Thus we get error
+$O(d^{-0.49})$ uniformly in $t_0$ even with the
+two extra linear forms from parameter derivatives.
+The contribution of each degree $j$ is the
+coefficient of $t_0^j$ in the noise expansion,
+by orthogonality. Coefficients are absolutely
+summable with bounded sum of absolute values by
+Cauchy--Schwarz. Interpolate at $q+1$ equally
+spaced points in $[0,d^{-0.49/(q+1)}]$.
+The tail after degree $q$ costs $O(d^{-0.49})$,
+so comparison of coefficient $j$ costs
+$O_q(d^{-0.49(1-j/(q+1))})$. Choose $q>100k$.
+Subtract the low coefficients from the value
+at one to finish the pairing comparison.
+For fixed target terms use the first assertion
+after removing the low part from the target.
+Indeed the odd residual is $A$ plus a fixed
+list of projected center features. Functions
+of the bits orthogonal to the low space remain
+so on adjoining independent Gaussians.
+\end{proof}
+
+\paragraph{A small displacement.}
+Suppose $w^0$ belongs to the chosen span,
+$w=w^0+\Delta$ and $|\Delta|\le C x$,
+$y=\sqrt d\,x\ge1$. In the value and first
+physical derivative of $\ip{A}{h_w}$, the
+substitution error improves to
+\begin{equation}
+             C x^{k-j}(d^{-0.49}+N^{C_k}/y),
+                    \qquad j=0,1.                 \label{eq:smalllift}
+\end{equation}
+Indeed the Taylor terms below total order $k$
+in the Gaussian problem vanish by the absence of
+low levels of $A$. In the original problem the
+order-$l$ derivative at $w^0$ costs
+$N^{C_k}d^{-(k-l)/2}$ for $l<k$, by the initial
+row estimate of \cite{first} and hypercontractivity
+of the derivatives of $Q$. These are simultaneous
+operator norm bounds. On the integral remainder
+apply Lemma~\ref{lem:sub} with $k-j$ forms of
+direction $\Delta/x$ and up to one arbitrary unit
+form. This proves \eqref{eq:smalllift}.
+
+\paragraph{The old center.}
+The Hessian of $J$ after substitution, restricted
+to signal increments in $S$ and free Gaussian
+increments, is positive uniformly by the lemma.
+The center is exactly stationary there, since
+the extra Gaussian coordinates have mean zero.
+The signal and Gaussian blocks are orthogonal
+in the Hessian. This avoids a separate assumption
+on stability to adding noise inputs.

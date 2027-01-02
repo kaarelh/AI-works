@@ -1,0 +1,274 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When can a wide tanh network improve after earlier discoveries?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{When can a wide tanh network improve after earlier discoveries?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\Cl}{\mathfrak C}
+\newcommand{\Lip}{\mathrm {Lip}}
+\newcommand{\Gs}{\mathsf G}
+\newcommand{\Es}{\mathcal E}
+\newcommand{\Zs}{\mathcal Z}
+\newcommand{\nuu}{2k-2}
+\newcommand{\Vg}{\mathcal V}
+\newcommand{\Wg}{\mathcal W}
+\newcommand{\Prj}{\mathrm{pr}}
+\newcommand{\ux}{\mathsf u}
+\newcommand{\ste}{\mathsf J}
+\newcommand{\inj}{\mathrm{inj}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\sph}{\mathbb S}
+\begin{abstract}
+After a few neurons have grown in a randomly
+initialized network, can gradient descent get
+another constant drop in mean squared error?
+We give an equivalence with a local optimization
+problem at the current parameters. It allows
+arbitrary bounded targets on the discrete cube
+when the remaining input rows have moved by at
+most a constant times the Gaussian extreme scale.
+We give a second version allowing larger movements
+when the residual tensor has a fixed limiting
+shape. Both involve only a test of the history so
+far. No restrictions on the number, separation
+or shapes of the next competing maxima are needed.
+The proof uses an integration by parts estimate
+for a random direction on the cube, uniform in
+the directions already learned. The learner is a
+one-hidden-layer tanh network trained in all its
+parameters by ordinary gradient descent on one
+fixed training set.
+\end{abstract}
+
+\section{The question at a fitted predictor}
+
+Suppose several neurons have learned features
+and settled at a stable fit. Can another round
+of training help? Consider the following comparison.
+An optimizer with access to the true distribution
+can change every input weight vector by a small
+Euclidean distance and choose all the output
+coefficients freely. Gradient descent has just
+the training data, and it can move much farther
+on a few neurons. We ask when the two procedures
+agree on the \emph{existence} of an improvement.
+
+For a first discovery the answer in a range of
+widths is known in terms of a homogeneous polynomial
+of label correlations \cite{first,local}. For
+later discoveries, \cite{succ} proves the equivalence
+for labels with nonlinear part on a fixed number
+of bits. Here there need be no such set, even
+approximately. Our sufficient conditions concern
+how far earlier training has moved the other rows.
+The two conditions give different tradeoffs between
+memory of earlier stages and the kinds of residuals
+allowed. The second includes polynomials arising
+from both individual bits and linear combinations
+of all the bits. The distinction matters. In
+\cite{weak}, a signal that gives vanishing local
+gain can have a large effect on a neuron that
+already started to grow at an earlier stage.
+
+\subsection{Network, scales and fitted states}
+
+Let $X$ be uniform on $\{\pm1\}^d$, let $Y$ be
+uniformly bounded and put $f(X)=\E[Y\mid X]$.
+The joint law may change with $d$. Train
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+ \phi=\tanh,\qquad w_i^0\sim N(0,I_d/d),\qquad
+ a_i^0\sim N(0,1/m)
+\]
+with independent initialization. Use simultaneous
+gradient descent on half the sample mean squared
+error on a single training set of $n$ iid
+pairs. All parameters have step size $\eta$.
+Fix an odd integer $k\ge3$ and take
+\begin{equation*}
+ m=\lceil d^{k-1+\alpha}\rceil,\qquad
+ 0<\alpha\le 1/100,\quad
+ n\ge d^{k+\epsilon},\quad\epsilon>0,\qquad
+ 0<\eta\le d^{-200k},\quad n,\eta^{-1}\le d^{O(1)}
+\end{equation*}
+with fixed exponents. Time $t$ is the number of
+steps times $\eta$. Use
+\[
+ N=\log d,\quad R=\sqrt{2\log m},\quad
+ b=d^{k/2},\quad D=d^{k-1},\quad \tau=t/D,\qquad
+ v=2k(k-1)\kappa R^{2k-2}\tau .
+\]
+Here $c_k=|\E\phi^{(k)}(G)|$, $\sigma^2$ is the
+squared error of the best polynomial approximation
+of degree $<k$ to $\phi(G)$, $G$ is standard normal
+and $\kappa=c_k^2/\sigma^2$. Both constants are
+positive \cite{first}. In particular one unit
+of $v$ is a constant times $(d/\log d)^{k-1}$
+in physical time.
+
+Use $\Pi$ for projection onto the odd Walsh
+levels below $k$, $P=1-\Pi$, and $f_0=(Pf)_{\rm odd}$.
+For a bounded number of neurons with parameters
+$\Omega$ write $\Psi(\Omega)$ for their sum.
+A center $\Omega_*$ has bounded Euclidean norm
+and is stationary for
+\[
+     J(\Omega)=\tfrac12\| f_0-P\Psi(\Omega)\|_2^2
+\]
+with all Hessian eigenvalues at least a fixed
+positive constant. Use population second norm
+on functions. Include the empty center. The
+centers can vary with $d$ and use all $d$ bits.
+Use a deterministic family of size $d^{o(1)}$.
+We will discuss the size restriction below.
+At the center define
+\begin{align}
+   F_*&=\Pi f+P\Psi(\Omega_*),\qquad
+                   A=f_0-P\Psi(\Omega_*),\notag\\
+   Q(z)&=\frac{(-1)^{(k-1)/2}}{k!}
+                   \E A(X)(z^\top X)^k,\qquad
+        \lambda=\max_{|z|=1} |Q(z)| .                  \label{eq:q}
+\end{align}
+Thus $Q$ is multilinear, with coefficients the
+degree-$k$ Walsh coefficients of $A$ up to sign.
+Write $Q$ also for the symmetric tensor with
+this diagonal. Its Hilbert--Schmidt norm is
+bounded. We use the injective norm, the supremum
+over unit vectors in each slot. This is equivalent
+with constants depending on $k$ to the diagonal
+norm by polarization.
+
+\paragraph{Regular history.}
+We use the following conditions through an
+observation at bounded $v$. They specify the
+sense in which earlier neurons have settled and
+the rest have stayed small. They are quantitative
+conditions on an actual training trajectory, and
+are stronger than a test of prediction error.
+Interpolate linearly starting at
+$t_{\rm in}=C_{\rm in}\log d$ with a sufficiently
+large constant. Use a bounded number of main
+intervals with nested lists of assigned neurons
+starting with the empty list. Allow transition
+intervals of length at most $C_0\log d$ between
+them. Changes can be taken at integer physical
+times, increasing the constants and combining
+short intervals if needed. Write $B$ for the
+final assigned list, $U=d^{o(1)}\ge1$ for a
+specified allowance and
+$j_i=|a_i|+|\dot a_i|+|a_i|\,|\dot w_i|$.
+\begin{enumerate}
+\item Assigned parameters in each main interval
+are in a sufficiently small fixed ball about a
+center. Rows of $B$ have bounded parameters
+throughout. Each such row has
+$|w_i^\top w_j^0|\le d^{-0.44}$ for every $j\notin B$.
+Rows outside $B$ stay within $U/\sqrt d$ of their
+initial input weights.
+\item Before assignment in main intervals
+(including all main intervals for unassigned
+rows), parameters are bounded and per row
+\[
+    \int j_i\,\dif t\le d^{(k-2)/2+0.02},
+       \qquad
+    \int j_i^2\,\dif t\le d^{0.02}.
+\]
+\item Observe after the last assignment in a
+main interval ending with at least $C_1\log d$
+time up to observation during which $b j_i\le U$
+on unassigned rows. Take a sufficiently large
+fixed $C_1$. Observation at $t_{\rm in}$ itself
+is allowed without this last requirement.
+\end{enumerate}
+For example on a growth trajectory of radius $x$
+with $\dot x\asymp x^{2k-1}$ and $j_i=O(x^k)$
+from $x\ge d^{-1/2}$, the two integrals cost
+$O(d^{(k-2)/2})$ and $O(1)$ respectively.
+
+\input{results}
+\input{stack}
+\input{lift}
+\input{early}
+\input{compact}
+\input{escape}
+\input{gain}
+\input{references}
+\end{document}

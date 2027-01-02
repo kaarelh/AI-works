@@ -1,0 +1,142 @@
+\section{Attaining the value}
+
+First work with the entire initial bank.
+Reserve a separate group of $M=\lfloor m
+d^{-\zeta}\rfloor$ independent rows for each
+odd $t<a$, with a sufficiently small fixed
+$\zeta>0$. Let $m_0=m-o(m)$ denote the
+remaining main group. Use a radius
+$R=(1-o(1))r$ leaving room to move from the
+actual state. Fix a minimizing $g,\mu$
+in \eqref{eq:value}. It suffices to construct
+a feasible predictor for each deterministic
+template and target, before deleting the
+eventual old indices.
+
+\paragraph{Signal on the relevant bits.}
+Consider the expected score
+\[
+     \sqrt m\int \E_w Z(w+Rv)\,\dif\mu(v),
+            \qquad w\sim N(0,I_d/d).
+\]
+It is supported on $I$ because $w^\top X$
+is standard normal for every fixed $X$.
+By Taylor expansion its levels at least $l$
+equal $u^l c_l M_l\mu+o(1)$. Its lower odd
+coefficients at level $t$ are
+$O(\sqrt m R^{t+2})$ by $M_t\mu=0$.
+We can change the measure by $o(1)$ in total
+variation so that these lower levels equal
+the ones of $f-g$ exactly. For each $t$-set
+$S$ on $I$ use shifts on $S$ of size
+$1/\sqrt t$ with all signs and signed mass
+$2^{-t}$ times their product. The resulting
+integral is a multiple of the character
+on $S$ alone by symmetry. Including the
+$\sqrt m$ factor the coefficient is
+$\sqrt m R^t(c_t t^{-t/2}+O(R^2))$. Thus the
+correction costs $O(R^2+1/(\sqrt m R^t))=o(1)$
+per coefficient. There are only finitely many.
+
+Call the modified variation $V_*$. For
+$V_*>0$ choose shifts independently according
+to the normalized variation measure and
+use readouts $\pm V_*\sqrt m/m_0$ according
+to the signs. For zero variation use zero
+readouts. The mean is the above corrected
+score. The centered prediction on levels
+from $a$ up has squared norm
+\[
+              \sigma_a^2 \|\mu\|_{\TV}^2+o_{\Pp}(1)
+\]
+and vanishing pairing with any fixed bounded
+test. Indeed the sum of the centered changes
+from the individual shifts has expected
+squared norm $O(R^2)$ by independence.
+The unshifted part has the indicated norm
+by the high Gram bound since $\beta<a$,
+and its fixed tests vanish. All lower-level
+errors on the full cube, including outside
+$I$, have bounded second norm in probability
+by the bounded expected squared norm of the
+centered sum. They can be as large as order
+one. We next cancel them.
+
+\paragraph{A small reserve can synthesize a whole level.}
+Fix odd $t<a$, and condition on a level-$t$
+function $T=\sum_{|S|=t}T_S\chi_S$ of norm
+at most $\log d$ to be added. This is the
+needed correction left by the main group
+on all $d$ bits. For an independent initial
+row $w$ define
+\begin{equation}
+ A_i(w)=\sum_{\substack{|S|=t\\i\in S}}T_S
+                       \prod_{j\in S\setminus\{i\}}w_j,
+ \qquad
+ \E_w[\phi'(w^\top X) A(w)^\top X]
+                =t c_t d^{-(t-1)}T(X).
+                                                  \label{eq:identity}
+\end{equation}
+Integrate by parts once on each of the $t-1$
+distinct coordinates; $\phi^{(t)}$ has mean
+$c_t$ for this fixed input. Also
+$\E|A|^2=t d^{-(t-1)}\|T\|_2^2$ by orthogonality.
+The same square-root scale bounds every fixed
+moment norm up to constants by Gaussian
+hypercontractivity applied entrywise and
+Minkowski to the sum of squares.
+
+Put $\omega=d^{-\zeta}$ and
+$\lambda=d^{t-1}/(t c_t\omega\sqrt M)$.
+Then for some fixed $\delta>0$
+\[
+          \||\lambda A|\|_{L^q(w)}\le r d^{-\delta}
+\]
+for every fixed finite $q$ and large $d$.
+Indeed the ratio to $r$ costs up to logarithms
+$d^{3\zeta/2}\sqrt{d^{t-1}/(mr^2)}$, polynomially
+small for suitably small $\zeta$. Use a large
+fixed moment and a union bound over all
+reserve rows to enforce the radius with slack.
+
+We need the linear term in expectation even
+when a bound by the sum of absolute quadratic
+errors would diverge. Choose a signed measure
+$\gamma$ on $[-1,1]$ with moments through
+a large fixed order $J$ all zero except
+moment one equal to one, by Vandermonde
+interpolation. Independently per row draw
+$h$ by normalized variation, shift by
+$h\lambda A(w)$, and use readout
+$\pm\omega\|\gamma\|_{\TV}/\sqrt M$ with
+the corresponding sign. Taylor expansion,
+\eqref{eq:identity} and the moments of $\gamma$
+give expected total score $T+o(1)$ in
+second norm, including all degrees. Indeed
+the error is at most
+\[
+      C_J\omega\sqrt M\,
+                   \E_w |\lambda A(w)|^{J+1}=o(1)
+\]
+by bounded derivatives, the sign moments
+of a linear form and sufficiently large $J$.
+The centered sum has expected squared norm
+$O_J(\omega^2)$ by independence and boundedness.
+This construction is feasible with probability
+tending to one. In particular it proves
+existence for typical initial weights, without
+needing shared or cloned initializations.
+
+Apply the construction on the independent
+reserves for the finitely many levels $t<a$.
+Their total extra error vanishes in second norm.
+All readouts are $O(m^{-1/2})$ since
+$\omega/\sqrt M=O(m^{-1/2})$. Removing any
+bounded number of slots therefore costs
+$o(1)$ in prediction even after using the
+whole bank to choose the corrections. Insert
+the trained neurons at their current positions
+with the specified readouts, at cost $o(1)$
+relative to $g$. The constructed output gives
+the upper bound in \eqref{eq:value}, finishing
+the proof.\hfill$\square$

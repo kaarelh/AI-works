@@ -1,0 +1,127 @@
+\subsection{A recursion and a test for further improvement}
+
+Keep one point $y_i=V_d^\top(\sqrt d\,w_i^0)/R$
+per neuron. Evolve the retained points under
+the current polynomial by
+\begin{equation}
+  Q_L=\exp(-\Dg/(4L))Q,\qquad
+  \left|\frac{\dif y_i}{\dif v}
+              -\frac{Q_L(y_i)\nabla Q_L(y_i)}{k\nu}\right|
+       \le C L^{-2}(1+|y_i|)^{\nu+1}.              \label{eq:race}
+\end{equation}
+Here $\Dg$ is the Laplacian on the last $q$
+coordinates and its exponential is a finite sum.
+The small tolerance indicates which accuracy of
+the calculation is needed. Remove the first
+point reaching radius $K_0/R$, $K_0=N^{A_0}$
+with $A_0$ sufficiently large. Let the rest
+continue under this field for a delay between
+zero and $N^{-2}$ and then change the center,
+keeping the retained positions. One can restrict
+\eqref{eq:race} to perturbations with bound
+$C N^{-k}(1+|y_i|)^{2k-3}$ plus any sufficiently
+small inverse power of $d$, as proved below.
+
+\paragraph{The fit at a crossing.}
+Orient the limiting direction $e$ of a removed
+point so $Q(e)>0$, reversing input and readout
+signs together when needed. Require a local maximum on the
+sphere with negative definite spherical Hessian.
+Add a fresh Gaussian input $G$ independent of $B$.
+Use the negative gradient flow in all parameters
+of
+\[
+  \tfrac12\|P(h-\Psi(\Omega)-a\phi(u^\top B+rG))\|_2^2 ,
+\]
+allowing the old neurons also to use $G$. Start at
+$\Omega_*, u=x_0 e, r=1, a=x_0^k c_k Q(e)/\sigma^2$.
+At $|u|=s$ for sufficiently small fixed $s>0$
+take the limit as $x_0\downarrow0$. This limit
+exists. Require the resulting flow to enter
+a sufficiently small strongly convex ball about
+a specified next center with the new neuron
+included. We call this capture.
+
+\begin{theorem}[Successive discoveries]\label{th:main}
+Consider any fixed finite number of crossings in
+bounded $v$ time. Suppose \eqref{eq:race}, uniformly
+over the indicated errors and delays, gives the
+same sequence of indices and directions up to
+$o(1)$ in directions, with all fits passing the
+above maximum and capture tests. Use a finite
+tree of possible centers and consistent choices
+of fits at limiting directions. Suppose moreover
+that at every removal the other radii through
+its delay are $O(N^{1/\nu+\delta_0})$ with
+$\delta_0=1/(100k^2)$, that the first crossing
+in each stage is unique, and that
+\[
+             \int(1+\max_{\rm retained}|y_i|)^\nu
+                                \,\dif v=O(\log N).
+\]
+After a removal one may omit any subset of the
+remaining points from the integral from that time
+onward, still evolving them in the competition,
+provided for each excluded point the following hold
+throughout its exclusion: radius
+$O(N^{1/\nu+\delta_0})$, and $Q_L$ and its first
+two derivatives bounded in its $1/R$ neighborhood.
+One may use the smaller perturbations following
+\eqref{eq:race} in all these hypotheses.
+
+With probability tending to one, on sequences
+satisfying the tests, actual training records
+the same indices and directions up to $o(1)$
+direction error, using the first crossings of
+$\sqrt d\,|V_d^\top w_i|=K_0$ among the remaining
+neurons. Times agree up to $o(N^{-2})$ in $v$
+with a choice of allowed errors and delays.
+Outside $O(N^{-2})$ intervals about the arrivals,
+from initial relaxation through the last completed
+fit, test predictions equal the successive $F_*$
+up to $o(1)$ in second norm. At each completion
+the assigned parameters agree up to $o(1)$ with
+the new center embedded by $V_d$.
+
+After each such fit, including the empty one
+after initial relaxation, the following are
+equivalent:
+\begin{enumerate}
+\item $Q\ne0$ for the current residual.
+\item One can decrease test mean squared error
+by a constant by moving every hidden row by at
+most $m^{-1/(2k)}$ from its current position and
+freely changing readouts.
+\item Further gradient descent decreases test
+mean squared error by a constant in bounded
+additional $v$ time.
+\end{enumerate}
+No tests on future crossings or captures are
+needed for the last assertion. When $Q=0$ the
+prediction stays $F_*+o(1)$ on every fixed
+further $v$ horizon.
+\end{theorem}
+
+One may impose the hypotheses on events of
+arbitrarily high probability with constants
+depending on the event bound. Limiting tests
+may be applied subsequentially. Training is
+compared on high probability events before
+any restriction on the outcomes of the calculation.
+In particular the hypotheses on the competition
+are available from the joint distribution theorem
+of \cite{hermite} through every almost surely finite stage under
+its peak and ray conditions
+when the reached maxima are nondegenerate and
+the fitting test succeeds. The order at the first
+arrival can already depend on the Laplacian term.
+For instance at $k=3$ the bounded label
+$-3^{3/2} X_1 X_2 X_3+6e^{1/2}\sin(B_{d,4})$
+gives $Q(y)=3^{3/2}y_1 y_2 y_3+y_4^3$.
+The probability of the aggregate arriving first
+tends to $e^{-2/3}/(8/3+e^{-2/3})$ by
+\cite{hermite}, about $0.161$ instead of the
+homogeneous calculation's $3/11$. Recording
+a first direction only uses the comparison
+up to crossing, so this example requires
+no capture assertion.

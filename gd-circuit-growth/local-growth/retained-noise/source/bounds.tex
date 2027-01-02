@@ -1,0 +1,84 @@
+
+\section{Curvature bounds}\label{sec:bounds}
+
+We give details of the interval calculation in
+\href{verification/check.py}{\texttt{verification/check.py}}.
+It uses only integer arithmetic for the interval
+endpoints. The following identities specify the
+finite check.
+
+Write $I_j(r)=(-1)^{(j-1)/2}\E\phi^{(j)}(rZ)$ for
+odd $j$ and $I_j=I_j(1)$. Gaussian integration
+by parts gives $I_j'(r)=-r I_{j+2}(r)$, whence
+$I_j''(1)=I_{j+4}-I_{j+2}$. Also
+\[
+       K(r)=1-I_1(r)-r^2 I_1(r)^2
+\]
+by $\phi'=1-\phi^2$. At $r=1$ set
+$\kappa=K'/(2K)$, $\kappa'=K''/(2K)-2\kappa^2$.
+The formulas used are
+\[
+\begin{aligned}
+ K'&=(1+2I_1) I_3-2I_1^2,\\
+ K''&=-(1+2I_1)(I_5-I_3)+8I_1 I_3-2I_3^2-2I_1^2,\\
+ m_j&=I_{j+2}/I_j,\qquad
+               \beta_j=(m_j+\kappa)/j,\\
+ S_{yy}&=\sum_{j\in\mathcal I}j(j-1)v_j,\qquad
+ S_{yr}=-\sum_{j\in\mathcal I}j(m_j+\kappa)v_j,\\
+ S_{rr}&=\sum_{j\in\mathcal I}
+  (I_{j+4}/I_j-m_j+2\kappa m_j+\kappa^2-\kappa')v_j .
+\end{aligned}
+\]
+All derivatives of $S$ here are at $(1,1)$.
+
+For the required odd $j\le23$ evaluate
+\[
+ I_j=(-1)^{(j-1)/2}
+   \frac{\int_0^\infty \He_j(x)\tanh(x)e^{-x^2/2}\,\dif x}
+        {\int_0^\infty e^{-x^2/2}\,\dif x}
+\]
+by Gaussian integration by parts. We bound each
+integral separately as follows.
+\begin{enumerate}
+\item On $x\ge16$ one has $|\He_j(x)|\le(2x)^j$
+by the recurrence
+$\He_{j+1}=x\He_j-j\He_{j-1}$. Thus both tails
+are bounded by $32^{23}e^{-128}/14<10^{-21}$,
+using the log derivative of $x^{23}e^{-x^2/2}$
+on this interval.
+\item Divide $[0,16]$ into 64 intervals of length
+$1/4$. On each disk of radius one about a midpoint
+we have $|\tanh z|\le2$ from $|\Im z|\le1$,
+$|\exp(-z^2/2)|<2$, and $|\He_j(z)|\le40^j$ from
+$|z|\le17$ and the recurrence. By Cauchy's bound,
+integrating degree-96 Taylor polynomials on each
+real interval gives total truncation error at most
+\[
+                16\cdot4\cdot40^{23}\,
+                 \frac{8^{-97}}{1-1/8}<10^{-45}.
+\]
+\item Compute the coefficients at each midpoint $c$
+by the Hermite recurrence and the differential
+equations $w'=-xw$, $\phi'=1-\phi^2$ for
+$w=\exp(-x^2/2)$ and $\phi=\tanh$. The initial
+values use $\exp(-c^2/2)$ and
+$\tanh c=(1-\exp(-2c))/(1+\exp(-2c))$.
+For $0\le x\le128$ bound $\exp(-x/256)$ by
+alternating sums through orders 100 and 101,
+then square eight times. The same calculation
+bounds the tail constant. Integrate the Taylor
+polynomials exactly on symmetric intervals up
+to interval rounding.
+\item All operations round outward to integer
+multiples of $10^{-100}$. Widen each integral by
+$10^{-20}$ in both directions for the truncation
+and tails, then use the displayed formulas and
+the definition of $v_j$. All $I_j$ used have
+positive lower endpoints. Besides \eqref{eq:bounds}
+the resulting intervals give
+\[
+  0.0274<K(1)<0.0275,\quad
+  220.73<S_{yr}<220.74,\quad
+               -180.37<S_{rr}<-180.36 .
+\]
+\end{enumerate}

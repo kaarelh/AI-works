@@ -1,0 +1,66 @@
+
+\section{A finite-dimensional formula for the gap}
+
+At $r>0$ define
+\begin{align}
+ \Phi(r)&=\min_{\gamma>\lambda^2,\,l}
+   \left\{\gamma r^{2k}+
+      \E\max_{z\in\R^a}
+       \left[(D(z)-l^\top M(z))^2-\gamma |z-G|^{2k}\right]\right\},
+                                                    \label{eq:dual}\\
+ \Phi(0)&=\E D(G)^2,\qquad G\sim N(0,I_a).\notag
+\end{align}
+The coefficient $l$ has the dimension of $M$. It accounts for the lower degrees that must stay fitted in any profitable move. For each $r>0$ take a minimizing pair and denote the maximizing point for $G$ by $Z_r(G)$. Put $C_r(G)=(D-l^\top M)(Z_r(G))$.
+The extrema exist, the pair is unique and the maximizing point is unique almost surely, as proved in Section~\ref{sec:dual}.
+
+\begin{theorem}[Optimal gain and movement]\label{th:opt}
+At states satisfying Section~\ref{sec:state}, for each fixed $r>0$,
+\begin{equation}
+ \frac{\maxgain(r\scrit;\theta)}{\kappa\rho^2},
+ \quad \frac{\wh\maxgain(r\scrit;\theta)}{\kappa\rho^2}
+                 =\Phi(r)-\Phi(0)+o(1).              \label{eq:opt}
+\end{equation}
+Both conclusions hold with probability tending to one, simultaneously over the respective states. For either objective every move in the ball achieving optimal gain to $o(\rho^2)$ satisfies
+\begin{align}
+   \mavg\left|\sqrt d(w_i'-w_i)
+               -V(Z_r(G_i)-G_i)\right|^{2k}&=o(1),\notag\\
+   \mavg\left|\frac{\sigma^2 b}{c_k}a_i'-C_r(G_i)\right|^2&=o(1).
+                                                       \label{eq:rigid}
+\end{align}
+The optimal motion uses all but a vanishing fraction of its budget on the bulk input vectors. Any $o(m)$ neurons, however chosen, account for only a vanishing fraction of the budget in $2k$th powers.
+\end{theorem}
+
+In particular, the formula describes both how far to move the typical random row and how to refit its output coefficient. There is no need to fit only those rows extremely well aligned with the target at initialization.
+
+\begin{theorem}[Further gradient descent]\label{th:actual}
+Consider the successive discoveries of \cite{general}, with the full hypotheses there at the stages under consideration. For the final arrival one may use the nonzero leaf version with its angular tests alone. Start just after a completed fit with nonzero limiting residual polynomial $Q$, including the initial fit after the logarithmic relaxation. Use sufficiently large relaxation constants. Let $e$ be the selected unit arrival direction in the next discovery. At the first exit from the ball $\Drow<r\scrit$ for fixed $r>0$, the training and test gains under continued gradient descent, each divided by $\kappa\rho^2$, are
+\[
+                    Q(e)^2 r^{2k}+o(1).
+\]
+The hypotheses of Theorem~\ref{th:opt} hold at the starting fit. Thus on the same high probability events, for any fixed number of such comparisons, the fraction of the possible gain achieved by training is
+\begin{equation}
+                 \frac{Q(e)^2 r^{2k}}{\Phi(r)-\Phi(0)}+o(1).
+                                                       \label{eq:ratio}
+\end{equation}
+The result also applies to the successive recovery of orthogonal and sufficiently weakly positively correlated tanh rules under the hypotheses of \cite{agg,positive}.
+\end{theorem}
+
+In the main application the nonlinear label is a fixed function of a finite number of bits and diffuse orthogonal sums of the other bits. The angular tests in \cite{general} require nondegenerate critical points of nonzero value and a condition on singular zeros shared across stages. Each possible positive local maximum must lead to a successful joint fit with the earlier neurons. These are substantive restrictions. The static conclusion of Theorem~\ref{th:opt} only uses the local assumptions in Section~\ref{sec:state}.
+
+\begin{proposition}\label{prop:ratio}
+For each $r>0$,
+\begin{equation}
+                    \Phi(r)-\Phi(0)>\lambda^2 r^{2k}.      \label{eq:strict}
+\end{equation}
+For a fixed arriving direction with $Q(e)>0$, the leading fraction in \eqref{eq:ratio} increases strictly from zero to $Q(e)^2/\lambda^2$ as $r$ goes from zero to infinity. More precisely, with $q_* =2k/(2k-1)$,
+\[
+ \Phi(r)-\Phi(0)=
+ \begin{cases}
+   r\|\nabla(D^2)(G)\|_{L^{q_*}}+O(r^2),&r\downarrow0,\\
+   \lambda^2 r^{2k}+O(r^{2k-1}),&r\to\infty .
+ \end{cases}
+\]
+The limits here are limits of the fixed-$r$ formula after taking dimension to infinity.
+\end{proposition}
+
+Even if $e$ maximizes $Q$, the fraction is strictly less than one at every fixed multiple of the critical radius. This is consistent with the leading optimality at larger distances in \cite{phase}. The cost of the optimal move at the scale studied here is necessarily spread across the network, whereas ordinary training spends essentially the whole budget on one neuron.

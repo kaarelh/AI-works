@@ -1,0 +1,244 @@
+\subsection{Stability under the larger initial discrepancy}
+\label{sec:pert}
+
+We prove a variant of the short-segment argument
+in \cite{first,success}. The essential distinction
+is that a change can have a growing Frobenius
+norm, provided the individual row changes stay
+small. We give the estimates for the comparison
+needed here, always at $k=3$.
+
+Fix a schedule in the competition and the
+corresponding empirical reduced trajectory from
+\cite[applying the result to gradient descent]{general}.
+This is the reference trajectory with prescribed
+switch times before comparing to actual training.
+The earlier fit is allowed to move. Keep the
+old field during each delay after deleting an
+arriving row from the retained list. Use the
+initial schedule of the preceding subsection
+through the first delay, which now includes the
+mixed fit. We specify the schedule comparison
+in Section~\ref{sec:resume}. The estimates used
+here hold on the simultaneous events for such
+schedules, with at most logarithmic powers for
+radii and a differential budget
+\begin{equation}\label{eq:h}
+           \int h_0^4\,\dif\tau=O(\log L),
+      \qquad
+      \tau=t/d^2,\qquad
+      h_0=C R\big(1+\max_{\rm retained}|y_j|\big)
+\end{equation}
+in the notation of \cite{general}, where $y_j$
+are normalized projected positions. The reference
+estimates, including the held-out row estimates,
+use only this schedule and the original starts.
+
+\paragraph{Variables of the fitted comparison.}
+We recall the relevant equations of
+\cite[fit and reduced path estimates]{success}.
+Use $\widehat\Pi h=X^\top \pi_n h$ for empirical
+linear projection, let $P_n=1-\widehat\Pi$ and
+put $d_* = d^{3/2}$. Write $\langle\cdot,\cdot\rangle_n$
+for the empirical inner product. Use a positive
+scalar $B_0\asymp S_0$ given by
+$B_0^2=m\,\E_{\rm init}(\E_X X_1\phi((w_1^0)^\top X))^2$,
+and set $J_0=B_0^{-2}(\E_n XX^\top)^{-1}$.
+For a scaled row $Z$ put
+\[
+          \varphi(Z)=\phi(Z^\top X/\sqrt d),\qquad
+       H(Z)=P_n\varphi(Z),\qquad L_0(Z)=B_0^{-1}\pi_n\varphi(Z).
+\]
+Stack these as $H,L_0$ over the retained rows,
+using the empirical inner product for feature
+matrices. Write $Y_0=Y-\Psi(\Omega_d)$ with
+$\Omega_d$ the current exact bit center and
+\[
+     D(V)=d_*\big(\Psi(\Omega_d+V/d_*)-\Psi(\Omega_d)\big),
+         \quad T(V)=P_n D(V),\quad C(V)=B_0^{-1}\pi_n D(V).
+\]
+The fitted readouts $U$, earlier parameter
+increments $V$ and low multiplier $p$ solve
+\begin{align*}
+ \mathcal R&=H^\top U+T(V)-d_*P_nY_0,\\
+ H\mathcal R+L_0 p&=0,\quad
+ T'(V)^*\mathcal R+C'(V)^*p=0,\quad
+ L_0^\top U+C(V)-J_0p=d_*B_0^{-1}\pi_n Y_0 .
+\end{align*}
+The old and readout variables carry the factor
+$d_*$. For a test row $z'$ put
+\[
+ G_0(z')=-\ip{H(z')}{\mathcal R}_n-L_0(z')^\top p,
+ \qquad
+        \mathcal V_j=U_j \nabla G_0(Z_j).
+\]
+Hold the list and fit fixed in the test
+derivative. The reduced velocity in $\tau$
+is $\mathcal V$. In particular $G_0(Z_j)=0$
+for a fitted row. The retained list matrix
+in the following estimates is also written $Z$.
+
+\begin{lemma}\label{lem:shift}
+Let $\Delta Z$ be a displacement from the
+reference list with
+\[
+             |\Delta Z|_{\Fr}\le d^{0.11},\qquad
+             \max_j|\Delta Z_j|\le d^{-c_0}
+\]
+for fixed $c_0>0$. Throughout its joining segment
+the fitted differential bounds
+\[
+ \|\partial_Z(U,V,p)\|\le C h_0^2,\qquad
+       \|\partial_Z\mathcal V\|\le C h_0^4
+\]
+hold in Euclidean operator norm. The individual
+rows satisfy
+\begin{equation}\label{eq:individual}
+ |\Delta\mathcal V_j|\le
+          C h_0^4|\Delta Z_j|+d^{-0.30}.
+\end{equation}
+For a held-out neuron in a growth interval,
+the variation of its test $G_0$ in this change
+of the fitted list costs $O(d^{-0.23})$ both
+in value and in first physical input derivative.
+\end{lemma}
+
+\begin{proof}
+The reference estimates of
+\cite[justification of the empirical estimates]{success}
+and \cite[before a new neuron grows]{any} give
+$\|HH^\top-\sigma^2 I\|=O(d^{-0.48})$,
+$L_0^\top L_0=I+o(1)$, and an $O(d^{-0.48})$
+operator bound on the stack of positive-order
+scaled high derivatives through the required
+fixed orders. These frame bounds are uniform
+in the indicated individual row neighborhoods.
+The stack of scaled first low derivatives,
+weighted by $1+|U_j|$, has bounded norm there
+provisionally while the scalar fitted coefficients
+are within one of their polynomial estimates.
+Indeed the typical-row bound in
+\cite{first,success} tolerates an additional
+$o(1)$ displacement on each scaled row, and
+exceptional rows use only logarithmic powers.
+Also $\|L_0(Z_j)\|=O(S_0^{-1})$ and its positive
+derivatives on unit directions cost
+$O(d^{-1/2}S_0^{-1})$ or less by the empirical
+moment estimates. The fitted displacement has
+$|V|/d_*\le d^{-0.96}$, and $|U|+|p|\pl\sqrt m$
+on the reference trajectory.
+
+Provisionally impose the same small-neighborhood
+conditions on the fit as in the differential
+argument of \cite{success}. These are the
+boundedness of the stated blocks and errors at
+most one in individual fitted readout and row
+derivative approximations. The differential
+bounds then follow as there. In detail the
+linearized fitted system has bounded inverse
+from the positive earlier Hessian, small mixed
+blocks and the high and low frames. With
+$(\delta H,\delta L_0)$ induced by $\delta Z$,
+the right sides after differentiation are
+\[
+ \begin{split}
+    &\big(\nabla G_0(Z_j)^\top\delta Z_j\big)_j
+        - H(\delta H)^\top U,\quad
+      -T'(V)^*(\delta H)^\top U,\quad
+      -(\delta L_0)^\top U .
+ \end{split}
+\]
+Their norms cost $C h_0^2|\delta Z|_{\Fr}$
+using the derivative stacks and
+$\sup|\nabla G_0(Z_j)|\lesssim h_0^2$.
+For the velocity use also
+$|U_j|\lesssim h_0^3$,
+$\|\partial^2 G_0(Z_j)\|\lesssim h_0$.
+The term from varying the fitted residual in
+$\nabla G_0$ uses the high derivative stack
+multiplied by at most logarithmic powers and
+the weighted low derivative stack. This gives
+the second differential estimate.
+
+We check the provisional conditions with
+slack. Integrated on the segment, all fitted
+variables change in norm by at most $d^{0.12}$,
+so the earlier displacement and norm conditions
+persist. The mixed blocks at the fitted earlier
+neurons persist under these variations and
+the individual row displacements by the same
+uniform bounds. The high and low derivative
+stacks give at every positive test order
+needed, for a fixed test row near row $j$,
+a change $O(d^{-0.34})$ in the test from the
+list and fit alone. Indeed the change of
+$\mathcal R$ is $O(d^{0.12})$ by the fit
+bound, bounded $T'$ and
+\[
+              \|(\delta H)^\top U\|_n
+                         \pl d^{-0.48}|\delta Z|_{\Fr}
+\]
+from the positive-order derivative stack
+and the provisional readout entry bound.
+A first or higher test derivative of $H$
+itself costs at most $O(d^{-1/2})$ in second
+norm by the input moment estimates. The low
+multiplier change obeys the same bound after
+testing. Varying the test row itself in the
+reference test costs logarithmic powers times
+$|\Delta Z_j|$ by Taylor expansion there.
+The coefficients through each fixed required
+order have the held-out derivative estimates
+plus the elementary diagonal contribution.
+For the remainder, a derivative of order $l$
+on unit directions costs $O(d^{-3/2})$ for
+$l\ge3$ by the degree-three empirical moment
+bound and $|X|=\sqrt d$. This absorbs even
+the $O(d^{3/2})$ residual norm, and the same
+calculation works for the low block. For
+the first derivative the variation along the
+test segment thus costs $C h_0|\Delta Z_j|$,
+using the second derivative estimate. All
+positive-order tests retain inverse-power errors
+on the provisional segment after comparison
+to the same jets as at its start, evaluated
+at the moving row.
+
+For the readout, differentiate $G_0(Z_j)=0$
+along the segment. On isolating
+$(HH^\top)_{jj}\delta U_j$, the other terms
+are bounded by
+\[
+       C h_0^2 |\delta Z_j|+
+              C d^{-0.46}(|\delta Z|_{\Fr}+|\delta(U,V,p)|).
+\]
+Use the off-diagonal Gram norm, the individual
+low norm and the mixed-block bound on the
+earlier parameters at the center, of order
+$d^{-0.47}$ or better by \cite{any}.
+This yields the same estimate for $\delta U_j$
+up to a constant. Integration closes the
+remaining provisional condition, since the
+individual polynomial itself varies by at most
+$C h_0^2|\Delta Z_j|$. Combining this with
+the gradient variation and the bounds on the
+two velocity factors proves \eqref{eq:individual}.
+
+Finally at a held-out growing row the high stack
+and the earlier parameter block tested against
+the imposed displacement must be distinguished.
+The high term $H^\top\Delta U$ tested in value
+and first physical derivative costs
+$O(d^{-0.36}d^{0.12})$ by \cite{any}. The change
+of $H$ itself costs $\pl d^{-0.48}d^{0.11}$.
+The low multiplier test costs $O(d^{0.12}/S_0)$.
+For $T(V)$, the earlier fitted displacement
+change actually obeys
+$|\Delta V|\pl d^{-0.46}d^{0.11}$.
+Indeed use the earlier-parameter differential
+equation separately, with its positive Hessian,
+the earlier right side above, and the small
+mixed blocks of order $O(d^{-0.47})$ and
+$O(1/S_0)$ on $\delta U,\delta p$.
+These estimates give the last claim.
+\end{proof}

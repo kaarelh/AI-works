@@ -1,0 +1,107 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={The best Euclidean move after a feature discovery},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\dif}{\mathrm d}
+
+\title{The best Euclidean move after a feature discovery}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\low}{\mathsf L}
+\newcommand{\high}{\mathsf H}
+\newcommand{\ev}{\mathsf V}
+\newcommand{\remov}{\mathsf E}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\BU}{\mathbb B}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Pp}{\mathbb P}
+\begin{abstract}
+Suppose a wide tanh network has learned a few
+features and most hidden rows remain close to
+Gaussian initialization. How much can one improve
+its test squared error by moving the whole parameter
+vector a Euclidean distance $s$? We give an
+asymptotically exact variational formula. Its
+variables describe individual neurons added to
+the existing fit. At small $s$, the optimal gain
+has leading term $\kappa\lambda^2s^{2k}$, where
+$k$ is the first odd degree past the fitted
+lower levels and $\lambda$ is a spectral norm of
+the residual's degree-$k$ correlations. When this
+term is positive, one new neuron suffices and
+nearly optimal moves must concentrate on one row.
+We compare with ordinary gradient descent. During
+a single discovery that enters along a maximizing
+direction, its gain is asymptotically optimal
+at its own displacement in the early part of
+the growth phase. We compute the first strict gap.
+To leading order gradient descent decreases
+the length of the new neuron's Gaussian component
+by half as much as the optimum.
+\end{abstract}
+
+\section{A local problem with a single movement budget}
+
+For a network that has just learned one feature,
+consider the following two choices. We can adjust
+many neurons together or spend almost the entire
+budget changing one neuron. The answer depends on
+the metric on parameters. If each row gets its own
+small budget, many small changes can act coherently
+\cite{row}. Here every parameter, including each
+readout, competes for a share of one Euclidean
+budget. We show that, in the small-budget limit
+with nonzero leading signal, the second choice wins.
+
+We give three results.
+\begin{enumerate}
+\item At any fixed budget there is a limiting
+optimization in which each new neuron starts
+on a separate Gaussian input. It can acquire
+dependence on the original bits and on the
+other Gaussian inputs.
+\item At small budgets the first nonzero
+degree of the residual determines the power
+of the best gain, and a nearly optimal change
+must concentrate on one new neuron. In fact,
+with a uniform leading degree-$k$ signal and a
+small fixed budget, the comparison problem has
+an exact optimizer with just one added neuron.
+\item For a class of actual successive discoveries
+by gradient descent we compute the ratio to
+this optimum. The comparison concerns the growth
+of one neuron. The total distance moved over an
+entire preceding quiet interval can be much larger.
+\end{enumerate}
+
+\input{model}
+\input{small}
+\input{one}
+\input{applications}
+\input{random}
+\input{lift}
+\input{value}
+\input{references}
+\end{document}

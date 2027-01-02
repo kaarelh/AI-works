@@ -1,0 +1,107 @@
+\section{Proof of Theorem~\ref{th:static}}
+
+First note that either initial loss is within
+$O(d^{-c})$ of the projected loss at the reference
+center in its respective space. For the population
+loss this follows directly from the hypotheses.
+For the empirical loss use the bounded high
+operator on the initial bulk with the current
+small changes, including with population
+projection, from Section~\ref{sec:tests}.
+The old change is small in both norms, and the
+entire low difference between current prediction
+and $F_*$ is small on the sample by its Gram
+bound. Thus the prediction differs empirically
+from $F_*$ by an inverse power. The response
+$Y-F_*$ has empirical low projection of inverse
+power norm by the same section. Its projected
+loss is exactly the empirical projected loss at
+the center.
+
+Consider a competitor with movement $s$ in
+$D_p$, $2\le p\le2k$. Denote its bulk readouts
+by $b$, its bulk input movements from $g_i$ by
+$u_i$, and its old Euclidean displacement from
+$\Omega_*$ by $z$. Thus $z\le C s+O(d^{-c})$.
+Write $F_b$ for its projected bulk output
+and $W$ for the projected change from the old
+reference prediction. The last sections imply
+\begin{align*}
+ \|F_b\|^2&=(\sigma^2+O(s)+O(d^{-c}))|b|^2,\\
+ |\ip{W}{F_b}|&\le
+           C(z^2+sz+d^{-c})|b|,\\
+ |\ip{A'}{F_b}|&\le
+ (|c_k|\lambda S^k+C S^{k+1}+O(d^{-c}))|b|.
+\end{align*}
+For the second line take the first derivative
+of the old list at the center, apply
+\eqref{eq:initial} and \eqref{eq:weight}, and
+use the quadratic Taylor bound. The positive
+curvature cost in $z$ absorbs this cross term
+up to $O(s^2)|b|^2+O(d^{-c})(1+|b|^2)$.
+Since low squared error is nonnegative, the
+gain over the reference squared loss is bounded
+by
+\[
+ 2(|c_k|\lambda S^k+C S^{k+1}+O(d^{-c}))|b|
+       -(\sigma^2-O(s)-O(d^{-c}))|b|^2+O(d^{-c}).
+\]
+We need no bound on the competitor's readouts.
+Maximize this quadratic and use $S\le s+O(d^{-c})$
+to obtain the upper bound.
+
+For attainment select any one bulk index,
+keep the old neurons at their reference values
+and move that hidden row to $g_i+t y$, where
+$y$ maximizes $|Q|$ on the sphere,
+$t=s(1-C s^{2k-2})-d^{-a}$, with $C$ sufficiently
+large and $a$ sufficiently small and positive.
+Take its readout $b_i=c_k t^k Q(y)/\sigma^2$.
+When $t<0$ the required gain is already
+inverse polynomial and one can stay put.
+The signal calculation and the one-column
+variance estimate give the desired projected
+gain to within $O(s^{2k+1}+d^{-c})$.
+On the remaining bulk rows keep the current
+inputs and choose readouts of inverse-power
+Euclidean norm to correct the population low
+output to $\low f$. Indeed deleting one column
+reduces the lower Gram bound by at most one
+and the low correction has bounded norm.
+These readouts change the high prediction by
+an inverse power in either space, by the
+initial and weighted bounds. All the movement
+costs other than $t,b_i$ are fixed inverse
+powers even in $D_2$, so the choice of $a$ and
+the slack in $t$ suffice. In empirical norm
+the remaining low residual is inverse polynomial
+in norm: the projected response estimate above
+applies, and the population high features on
+the old list and single selected neuron have
+empirical low projections of inverse-power
+norm by the uniform individual comparisons in
+Lemma~\ref{lem:weighted}. This proves attainment
+for both losses.
+
+Finally in the upper bound we could have
+used $(\sum_i Q(u_i)^2)^{1/2}$ in place of
+$\lambda S^k$. Write $h_i$ for the movements
+from the current bulk positions. Replacing
+the $u_i$ by $h_i$ in this expression incurs
+an inverse-power error by H\"older and
+boundedness of the derivative on unit
+directions. For a nearly optimal change,
+assuming the signal lower bound and asymptotic
+regime in the theorem,
+\[
+ (1-o(1))s^{2k}
+ \le\sum_i |h_i|^{2k}\le
+        (\max_i |h_i|)^{2k-p}s^p.
+\]
+If $p<2k$ is fixed, the largest movement
+must have length $(1-o(1))s$. Its directional
+correlation in absolute value must tend to
+$\lambda$ up to $o(1)$ since all others
+contribute $o(s^{2k})$ to the squared
+signal. This completes the proof.
+\hfill$\square$

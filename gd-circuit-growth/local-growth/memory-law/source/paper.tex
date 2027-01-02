@@ -1,0 +1,140 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Predicting successive feature discoveries from the first near misses},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\ang}{\nabla_{\!\sph}}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Predicting successive feature discoveries from the first near misses}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A small number of neurons can compete for the first feature of a wide
+network. After one succeeds, a different residual determines which
+features can grow. We derive a joint law for the times, directions and
+identities of successive discoveries in a switched cubic differential
+equation that arises in the analysis of tanh training. In a generic
+regime, a fixed number of further discoveries take only a fraction of
+order $1/\log m$ of the time needed for the first one at width $m$.
+All the randomness in this law comes from a single Poisson process.
+The next choice depends on which initial directions have already
+been removed and where training has moved the others. Even the third
+discovery can go to a candidate of arbitrarily large initial rank.
+The result concerns the small neurons. Applications to gradient
+descent also require control of how each large neuron fits its feature.
+\end{abstract}
+
+\section{The problem}
+
+Suppose one neuron of a fully connected network has just learned a
+feature. Predicting the next one requires two kinds of information.
+The remaining errors tell us which features would improve the fit.
+The remaining weights tell us which neurons are ready to take
+advantage of these errors. We study the second effect in a model
+where both can matter at leading order.
+
+Let $p$ be fixed. A real homogeneous cubic $D$ on $\R^p$ defines
+\[
+              \dot y=A_D(y), \qquad
+              A_D(y)=\tfrac1{12}D(y)\nabla D(y).
+\]
+Starting at $x$, write $F_D^t(x)$ for this flow,
+$B_D(x)$ for its time to infinity, and $b_D(x)$ for the limiting
+unit direction when the time is finite. We take $B_D(x)=\infty$
+if $D(x)=0$. Large values of $|D|$ make some directions grow
+faster. A neural network reaches a finite threshold before the
+singularity. The identity of the first row reaching it determines
+which row we follow into the ensuing fit.
+
+\paragraph{Where the equation comes from.}
+In a one-hidden-layer tanh network on independent uniform input
+signs, let $g$ be the part of the target left after fitting the
+current features. Take
+\[
+      D(y)=-\sum_{i<j<k}\E[g(X)X_iX_jX_k]\,y_i y_j y_k ,
+\]
+assuming all the nonzero terms use a fixed set of $p$ inputs.
+For a hidden row $w$ initialized with independent $N(0,1/d)$
+coordinates, set
+\[
+ L=\log m,\quad R=\sqrt{2L},\quad
+             y=\sqrt d\,w_{\{1,\ldots,p\}}/R,\quad
+             v=12\kappa R^4 t/d^2
+\]
+after relabeling inputs. Here $t$ is elapsed training time, the
+number of steps times the step size, and $\kappa$ is a positive
+constant. For $\phi=\tanh$ and $G$ standard normal it is
+$(\E\phi'''(G))^2/\min_c\E(\phi(G)-cG)^2$.
+Small rows follow a comparison equation with leading velocity
+$A_D$ in time $v$ in a range of Gaussian-initialized training
+problems \cite{successive,overlap,relay,cascade}. In those
+analyses the large rows fit their features much faster than
+small rows grow. As a result, $D$ in the small-row equation can
+change almost instantaneously.
+
+\paragraph{A first prediction.}
+Assume the first cubic $Q$ has a unique positive maximizing
+direction $\theta$ on the unit sphere with negative definite
+spherical Hessian. Put $T=Q(\theta)^{-2}$. Following the first
+crossing, replace $Q$ by $D$ with $D(\theta)\ne0$.
+The first time tends to $T$. Under the regularity conditions below
+the second crossing comes from the runner-up, after a delay with law
+\[
+               \frac{2B_D(\theta)}{L}\,\mathsf E
+                         +o_{\Pp}(L^{-1}),\qquad
+                        \mathsf E\sim\operatorname{Exp}(1),
+\]
+in a coupling. Its direction approaches $b_D(\theta)$ up to sign.
+This conclusion has appeared in a specific two-teacher model
+\cite{relay}. From the third crossing on even the identity of the
+next row can be substantially more complicated. We give a recursion
+using the full collection of near misses and an equivalent conditional
+probability rule.
+
+\input{law}
+\input{hazard}
+\input{geometry}
+\input{generic}
+\input{proof}
+\input{examples}
+
+\small
+\begin{thebibliography}{9}
+\bibitem{successive} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../successive/paper.pdf}{\emph{How a wide tanh network learns one hidden rule after another}}.
+\bibitem{overlap} Same authors,
+\href{../overlap/paper.pdf}{\emph{Learning overlapping rules one
+neuron at a time}}.
+\bibitem{relay} Same authors,
+\href{../relay/paper.pdf}{\emph{How a near miss speeds up the next
+discovery in a tanh network}}.
+\bibitem{cascade} Same authors,
+\href{../cascade/paper.pdf}{\emph{How weak links control the order
+of learning in a wide tanh network}}.
+\bibitem{selection} Same authors,
+\href{../selection/paper.pdf}{\emph{Which feature wins in a wide
+tanh network?}}
+\bibitem{loj} S.~\L ojasiewicz, Sur les trajectoires du gradient
+d'une fonction analytique, \emph{Seminari di Geometria 1982--1983},
+Universit\`a di Bologna (1984), 115--117.
+\end{thebibliography}
+\end{document}

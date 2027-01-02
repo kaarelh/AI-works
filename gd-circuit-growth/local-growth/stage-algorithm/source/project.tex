@@ -1,0 +1,332 @@
+\section{Reducing the dimension without losing feasibility}
+\label{sec:project}
+
+This section serves two purposes. It gives a finite
+search using the estimate of Section~\ref{sec:matrix}.
+It also proves the lower bound \eqref{eq:risk}
+at a learned state without a prescribed list of
+possible old neurons.
+
+\subsection{Choosing a subspace}
+
+Let $\mathcal T$ contain $f$ and all old
+features. Suppose we have the matrix
+$\sum_{h\in\mathcal T}T_hT_h^\top$ up to operator
+error $O(a_0^2)$. This holds by Lemma~\ref{lem:product}
+and independent sign simulations. Take an
+orthonormal matrix $W$ whose columns span the
+large eigendirections of the estimate, using
+a sufficiently large fixed multiple of $a_0^2$
+as threshold. The number of columns is
+$O(a_0^{-2})$ by the trace bound on the true
+sum. Also
+\[
+       \|(I-WW^\top)T_h\|_{\op}\le C a_0
+                                  \qquad(h\in\mathcal T)
+\]
+by nonnegativity of every summand in the true sum.
+
+As in the moment argument of \cite{static}, take
+$J$ to be the indices of rows of $W$ of length
+above $a_0^3$. It has at most $C a_0^{-8}$ elements.
+Zero these rows to give $W_0$. Let $P$ project
+onto the coordinate axes in $J$ together with
+the left singular vectors of $W_0$ with singular
+values at least $a_0^2$. Then
+\begin{align}
+  t=\operatorname{rank} P&\le C a_0^{-8},&
+   Pe_j&=e_j\ (j\in J),&
+          |Pe_j|&\le C a_0\ (j\notin J),\notag\\
+    \|(I-P)T_h\|_{\op}&\le C a_0,&
+  |Q_h(v)-Q_h(Pv)|&\le C a_0\quad(|v|\le1).        \label{eq:P}
+\end{align}
+The row bound uses the inverse singular value
+on the retained subspace. The first operator
+bound after projection uses $\|(I-P)W\|\le a_0^2$.
+For the polynomial bound replace its arguments
+one at a time in the symmetric product. With one
+argument perpendicular to the range, the coefficients
+after contraction in that slot have second norm
+$O_k(\|(I-P)T_h\|_{\op})$, and the remaining
+product tensor has norm at most one.
+
+Exact spectral decomposition is unnecessary.
+For the first matrix use plane rotations until
+the off-diagonal Frobenius norm is at most $a_0^2$,
+then threshold the diagonal. Selecting the
+largest off-diagonal entry each time removes at
+least a fraction $1/d^2$ of the squared off-diagonal
+norm per rotation. The same argument on $W_0^\top W_0$
+to tolerance $a_0^4/4$ and threshold $a_0^4$
+gives a retained right subspace on which $W_0$
+has smallest singular value at least $a_0^2/2$,
+and operator norm at most $2a_0^2$ on its
+orthogonal complement. Take the image of the
+retained space, orthonormalizing in the usual
+Euclidean metric. This gives \eqref{eq:P}
+up to constants in polynomial time. Reject to
+zero prediction if the first rank exceeds the
+prescribed bound.
+
+\subsection{Projected moments}
+
+Write $\mathcal M_l(\nu)=\int v^{\otimes l}\dif\nu(v)$.
+For an ordered tensor write $\mathcal D_l$ for
+the operation setting entries with repeated
+indices to zero, and $\mathcal D_l^J$ for doing
+this only when the repeated coordinate belongs
+to $J$. The latter operation preserves tensors
+on the range of $P$, using its orthonormal basis
+starting with the axes in $J$. We have
+\[
+       \|\mathcal D_l\mathcal M_l(\nu)\|_{\HS}
+                         =\sqrt{l!}\|M_l\nu\|_2 .
+\]
+In the search we require a measure supported in
+the range of $P$ satisfying the stronger conditions
+\[
+        \mathcal D_l^J\mathcal M_l(\mu)=0
+                       \qquad(l<k\text{ odd}).
+                                                        \tag{C}
+\]
+These imply feasibility, since another application
+of $\mathcal D_l$ removes all remaining collisions.
+
+\begin{lemma}\label{lem:push}
+Given $\|\nu\|_{\TV}\le C$ and
+$\|M_l\nu\|_2\le b_0$ at all lower odd levels,
+there is a measure $\mu$ satisfying (C) obtained
+by projecting the atoms by $P$ and adding a
+measure of mass in total variation at most
+\[
+             C_k'(a_0^2+t^{k/2}b_0).
+\]
+The added measure has zero $k$th tensor moment.
+For $\nu_P$ the projected measure,
+\[
+ \begin{split}
+ \|\mathcal D_k\mathcal M_k(\nu_P)\|_{\HS}
+   &\le\|P^{\otimes k}\mathcal D_k\mathcal M_k(\nu)\|_{\HS}
+                                                    +C_k' a_0^2 ,\\
+ |\ip{h}{M_k\nu_P-M_k\nu}|&\le C_k'a_0
+                                    \quad(h\in\mathcal T).
+ \end{split}
+\]
+\end{lemma}
+\begin{proof}
+For any order $l\le k$, the part on distinct
+indices after applying $P^{\otimes l}$ has
+Frobenius norm at most $\sqrt{l!}\|M_l\nu\|_2$,
+where here we mean projecting the tensor that
+had distinct indices \emph{before} projection.
+Its expansion into products of unit basis vectors
+in the range of $P$ has sum of absolute coefficients
+at most $t^{l/2}$ times this bound.
+
+For the part with repeated indices, expand the
+indicator of a collision by inclusion-exclusion
+over pairs of equal indices as in \cite{static}.
+On projecting one atom, each term has singleton
+factors $Pv$, and at least one block of size
+$b\ge2$ contributing
+\[
+                  \sum_i v_i^b(Pe_i)^{\otimes b}.
+\]
+In every such block the terms $i\in J$ are
+killed by $\mathcal D_l^J$. Discard them.
+The sum of absolute coefficients times products
+of vector lengths in the remaining block is at
+most $C_k a_0^b$ by \eqref{eq:P} and
+$\sum_i|v_i|^b\le1$. Thus up to terms killed by
+$\mathcal D_l^J$ the projected repeated part is
+a sum of products of unit vectors in the range,
+with total absolute coefficient $O(a_0^2)$.
+The statement also holds after integration by
+compactness of the product unit balls. This
+proves the first inequality for $k$ by the
+triangle inequality and contraction. The second
+is \eqref{eq:P}.
+
+For each $l<k$ symmetrize the product representation,
+which preserves equality after $\mathcal D_l^J$.
+By polarization each symmetrized product of unit
+vectors is a sum of powers of vectors in the
+ball with total absolute coefficient bounded
+only in terms of $k$. Use interpolation in
+a scalar multiple in $[0,1]$ at $k+1$ distinct
+nodes to isolate degree $l$. This gives any
+such correction at level $l$ with all other
+moments through $k$ zero and with only a
+constant factor in total variation. Subtract
+the corrections at all lower odd levels.
+\end{proof}
+
+\subsection{The search}
+
+Apply Lemma~\ref{lem:push} to a minimizing
+measure in \eqref{eq:V}. Here $b_0=0$.
+The squared norm of the $k$th moment increases
+by at most $O(a_0^2)$ and its pairings with
+$f$ and the old columns change by $O(a_0)$.
+It follows that the optimum under (C) in the
+chosen subspace is within $O(a_0)$ of $V$.
+
+For explicit finite computation, take fixed bounds
+on $|a|,\|\mu\|_{\TV}$ with slack, and use
+Carath\'eodory's theorem on the full tensors
+through $k$ in the subspace. At most
+$C_k(1+t)^k$ atoms suffice, retaining the moment
+values and increasing no total variation.
+Indeed one uses the signed atoms and the origin
+in the convex hull with a fixed mass bound.
+Use a grid of mesh $a_0^{100k}$ in each coordinate
+for the atoms, weights and old readouts in their
+bounded regions, rounding atom coordinates toward
+zero. The tensor errors, including the errors in
+(C), are $O_k((1+t)^{k+1}a_0^{100k})$.
+Remove the errors in (C) exactly by expanding
+them in the subspace basis and applying the
+polarization and interpolation construction
+above. The additional factor is at most
+$C_k(1+t)^{k/2}$, hence the total variation
+increase is $O(a_0^2)$. Discard any candidate
+exceeding the bounds with slack. It suffices
+to charge the sum of the absolute weights for
+each representation, since the rounded and
+corrected representation for the optimizer has
+the required upper bound on that sum.
+
+The logarithm of the search size is at most
+$C_k(1+t)^{k+1}\log(2/a_0)=o(\log d)$ under
+the lower bound on $\eps$. Score by the
+objective \eqref{eq:V} less the constant
+$\|\high f\|_2^2$. All pairings with the
+label can be estimated to $O(a_0)$ by
+Section~\ref{sec:matrix}. For the old terms
+use $\ip{f}{\high Z(w)}=\ip{f}{Z(w)}
+-\ip{\low f}{\low Z(w)}$. Costs in the
+other terms are computed by the finite
+moment coordinates and sign simulation.
+Bounded total weight ensures that errors
+in individual target tests cost $O(a_0)$
+overall. Choosing the best candidate therefore
+returns $a,\mu$ with objective at most
+$V+O(a_0)$, also when charging the actual sum
+of absolute weights used.
+
+
+\subsection{Why a few large readouts cannot do better}
+
+We now prove the lower bound \eqref{eq:risk}.
+In this argument choose $P$ anew from the
+\emph{true} matrices, with exact diagonalization
+and $a_0=d^{-\tau}$ for a sufficiently small
+fixed $\tau>0$. This precision is not required
+for the algorithm. First we establish
+\begin{equation}
+          \max_{i\ {\rm bulk}}|P g_i|\le d^{-\gamma_1}
+                                                        \label{eq:pg}
+\end{equation}
+for some $\gamma_1>0$ independent of all
+sufficiently small $\tau$.
+
+Indeed $\max_i|T_f^\top g_i|\le d^{-0.49}$ with
+high probability by the deterministic Frobenius
+bound and Gaussian moments. For $h=Z(w)$ the
+quantity $T_h^\top u$ is the coefficient vector
+at level $k-1$ of $\sum_j u_j\partial_j Z(w)$,
+where $\partial_j$ is half the difference on
+changing the $j$th sign from minus to plus one.
+Taylor expansion gives
+\begin{equation}
+        \partial_j Z(w)=w_j\phi'(w^\top X)+O(w_j^2),
+\quad
+ |T_{Z(w)}^\top u|\le C\left(
+        |u^\top w|+\sum_j |u_j|w_j^2\right).
+                                                       \label{eq:diff}
+\end{equation}
+For an old $w$ and $u=g_i$ from the bulk the
+right side is at most $d^{-c}$ by the hypothesis
+and the initial entry bound. Hence
+$|W^\top g_i|\le C a_0^{-1}d^{-c}$ by the
+eigenvalue threshold and the true sum of squares.
+Adding the coordinates from $J$ costs at most
+$C\sqrt{|J|}\log d/\sqrt d$, and the singular
+value truncation of $W_0$ loses at most an
+additional factor $a_0^{-2}$. This proves
+\eqref{eq:pg}.
+
+For a level-$k$ function $D$ write $\mathcal R_k D$
+for the ordered tensor on distinct indices with
+values its Walsh coefficients on the corresponding
+sets divided by $\sqrt{k!}$ and zero elsewhere.
+This map preserves second norm. For each bulk row,
+\begin{equation}
+       \|P^{\otimes k}\mathcal R_k\Pi_k Z(g_i)\|_{\HS}
+                                                    \le d^{-c_1}
+                                                        \label{eq:kill}
+\end{equation}
+for $c_1>0$ fixed independently of small $\tau$.
+In fact even projection on the first slot suffices.
+Apply \eqref{eq:diff} with $w=g_i$ to each unit
+basis vector of the range of $P$, and use
+\eqref{eq:pg},
+$\sum_j |u_j|(g_i)_j^2\le |g_i|_\infty|g_i|$
+and the rank bound. Squaring and adding these
+bounds gives the result.
+
+For any network split $b=b_D+b_S$ where $b_S$
+contains the entries larger in absolute value
+than $d^{-\xi}|b|$, with $0<\xi<c_1/2$ chosen
+sufficiently small. There are at most $d^{2\xi}$
+of these. Their contribution to the measure
+$\nu_b$ is negligible in total variation,
+at most $d^\xi|b|/\sqrt m$. Write
+$\nu=\nu_{b_D}$. As in \cite[controlling all
+coefficients]{static}, \eqref{eq:frame}--\eqref{eq:dec}
+and $(*)$ give
+\begin{align}
+  \|\high F\|_2^2
+   &=\sigma^2|b_D|^2+\|W_1\|_2^2+
+                        O(d^{-c})(|a|^2+|b|^2),\notag\\
+  W_1&=Ua+c_k M_k\nu+H b_S .                       \label{eq:W}
+\end{align}
+In particular the diffuse term is orthogonal to
+the moment up to inverse powers by \eqref{eq:wide}.
+The Gram and singular value bounds and $(*)$
+imply
+\[
+ |a|+|b_S|\le C\|Ua+Hb_S\|_2
+                          \le C'(\|W_1\|_2+|b_D|).
+\]
+Absorption in \eqref{eq:W} gives bounded readouts
+in total norm whenever the prediction norm is
+bounded. It is enough to consider these networks
+since zero prediction is allowed.
+
+Put $F_1=\high f-Ua$. Up to inverse-power error,
+the squared high residual equals
+\[
+ \|F_1\|_2^2+\sigma^2|b_D|^2
+      -2c_k\ip{F_1}{M_k\nu}
+                         +\|c_k M_k\nu+H b_S\|_2^2 .
+\]
+For the last term project first to level $k$,
+then use $\mathcal R_k$ and $P^{\otimes k}$.
+The contribution of $Hb_S$ after projection is
+at most $C d^{\xi-c_1}$ by \eqref{eq:kill}.
+As $\mathcal R_k M_k\nu=
+\mathcal D_k\mathcal M_k(\nu)/\sqrt{k!}$,
+Lemma~\ref{lem:push} bounds this last term
+below by $c_k^2\|M_k\nu_P\|_2^2-O(d^{-c})$.
+The same lemma shows we can use $\nu_P$ in the
+linear term at inverse-power cost, and correct
+its lower moments at inverse-power cost. Indeed
+$\|\nu\|_{\TV}\le|b_D|$ and $b_0\le d^{-c}$
+by \eqref{eq:dec}, so choose $\tau$ sufficiently
+small compared to that exponent and to $\xi$.
+All exponents used before this last choice are
+valid uniformly over smaller $\tau$. The result
+is at least $V-O(d^{-c})$. Adding the inevitable
+even and conditional noise costs proves the lower
+bound \eqref{eq:risk}.

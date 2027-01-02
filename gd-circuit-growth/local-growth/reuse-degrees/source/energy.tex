@@ -1,0 +1,292 @@
+\section{Bounding a comparison system}\label{sec:energy}
+
+For starts away from the signed unit peaks we compare
+the field to a system with nonnegative coefficients.
+The large initial projections are represented by
+separate coordinates. Smaller ones can still matter
+collectively at the scale \eqref{eq:rate}. The key
+fact is that a weighted sum of powers of projections
+controls growth through all the switches.
+
+Take $|y_0|\le1$ outside the uniform neighborhoods
+of Section~\ref{sec:rays}. Thus
+$\max_i|e_i^\top y_0|\le1-\epsilon_0$ for a fixed
+$\epsilon_0>0$ by \eqref{eq:one}. Put
+\[
+   t=\delta^{1-\gamma},\qquad
+   \gamma=1/(10k),\qquad D=\{i:s_i(y_0)\ge t\},
+                      \qquad n_0=|D|\lesssim t^{-2}.
+\]
+For Case 2 of Theorem~\ref{th:main} set
+$\Delta_0=\delta\sqrt{s-\ell+1}$, and in
+Cases 1 and 3 set $\Delta_0=\delta$.
+In every case $r\Delta_0^{k-2}\le1-\zeta$
+when $\delta$ is sufficiently small.
+
+Use coordinates $x=(u,z)$, one scalar $u_i$
+per index in $D$ and a copy $z$ of the full
+input space. Define
+\[
+  (p_i,\alpha_i)=
+  \begin{cases}
+    (\text{unit coordinate on }u_i,1),&i\in D,\\
+    ((0,\tilde b_i/\Delta_0),\Delta_0^k),&i\notin D.
+  \end{cases}
+\]
+Then
+$\sum_i\alpha_i p_i p_i^\top\preceq
+\diag(\Id,(1-\zeta)\Id)$ by \eqref{eq:gram}.
+Let
+\begin{equation}\label{eq:pos}
+     Q_*(x)=\sum_i\alpha_i\nu_i(p_i^\top x)^k,\qquad
+           x'=W_w(x)=Q_*(x)\nabla Q_*(x)/(kh).
+\end{equation}
+The polynomial with all $\nu_i$ replaced by one
+is uniformly bounded on the unit ball by
+\eqref{eq:power}. We need
+\begin{lemma}\label{lem:compare}
+Solutions of \eqref{eq:pos} with nonnegative
+initial entries,
+\begin{equation}\label{eq:init}
+  |x_0|\le1+o(1),\qquad
+     u_i(0)\le1-\epsilon_0\quad(i\in D),\qquad
+     \tilde b_i^\top z(0)\le2t\quad(i\notin D),
+\end{equation}
+have norm and total variation uniformly bounded
+for sufficiently small $\delta$. Initial means
+at $v=0$ and the allowance $o(1)$ tends to zero
+with $\delta$.
+\end{lemma}
+
+\subsection{Counting the large projections}
+
+In Case 2 we need more than the elementary Gram
+bound. We exploit the number of shared bits by
+fixing some of them first.
+
+\begin{lemma}\label{lem:count}
+For a unit vector $y$ and $0<\tau<1/2$,
+\[
+  \#\{i:\tilde s_i(y)>(1+\tau)\Delta_0\}
+                        \lesssim \delta^{-(k-1)}\tau^{-2}
+\]
+in Case 2. In Cases 1 and 3 the same bound holds.
+\end{lemma}
+\begin{proof}
+In Cases 1 and 3 this follows from
+\eqref{eq:gram}. In Case 2 discard the indices
+using, in their retained support, a position
+with $|y_a|>\tau/(2k)$. This costs $O(r/\tau^2)$
+indices. For any remaining counted index,
+and any set $U$ of $\ell-1$ of its retained
+positions, the projection after dropping $U$
+is greater than $(1+\tau/2)\Delta_0$.
+All counted indices containing this same $U$
+have pairwise overlaps at most $s-\ell+1$
+after dropping it. Their Gram bound is therefore
+$1+n'\Delta_0^2$ for $n'$ such indices, implying
+$n'\lesssim\delta^{-2}/\tau$.
+
+Each counted index under consideration satisfies
+\[
+            \sum_{U}|y_U|^2\gtrsim\delta^{2(\ell-1)}
+\]
+summing the indicated sets within its retained
+support. Indeed the nonnegative numbers
+$\tilde b_{ia}|y_a|$ sum to at least $\delta$
+and each is at most $\tau\delta/(2k)$ there.
+Summing their products over ordered distinct
+$(\ell-1)$-tuples gives at least
+$(\delta/2)^{\ell-1}$ by sequential choice.
+Apply Cauchy--Schwarz and $\sum_U b_{i,U}^2\le1$.
+Summed over the rows the left side is at most
+$C\delta^{-2}/\tau$ by the multiplicity bound
+and $\sum_U |y_U|^2\le1$ on all such sets.
+Since $2\ell=k-1$ this proves the result.
+\end{proof}
+
+\subsection{Two-dimensional projections}
+
+Append a constant coordinate $\delta^\gamma$ to
+$z$, padding all $p_i$ by zero there. This leaves
+the original motion unchanged and ensures a
+lower bound on $|z|$. Stop the solution at any
+fixed large radius $R_*$, taking $\delta$ small
+depending on $R_*$. On any such interval
+\[
+        \int Q_*(x)\,\dd w\lesssim R_*^k,\qquad
+         \tilde b_i^\top z\le3t\quad(i\notin D).
+\]
+The coordinates increase weakly, so for the
+integral take their end values and integrate
+each $\nu_i$. Until the second bound is reached,
+\[
+    (\tilde b_i^\top z)'
+        \lesssim Q_*(x)\left((3t)^{k-1}
+                       +\delta^2\sum_{j\notin D}\tilde s_j(z)^{k-1}\right).
+\]
+Indeed off-diagonal dot products are $O(\delta^2)$.
+The sum is $O_{R_*}(1/\delta)$ by
+\eqref{eq:power}. The integrated bound is
+$o(t)$, proving the assertion.
+
+Write $R=|x|$, $\theta=x/R=(\theta_u,\theta_z)$,
+$a_i=p_i^\top\theta$. For $R\ge1/2$, any unit
+$b\perp\theta$ and any subset $J$ we claim
+\begin{equation}\label{eq:trace}
+ \sum_{i\in J}\alpha_i a_i^{2k-4}
+           \big(a_i^2+(p_i^\top b)^2\big)
+       \le\sum_{i\in J}\alpha_i a_i^2+o(1)|\theta_z|^2 .
+\end{equation}
+This is immediate for $i\in D$ since $|p_i|=1$.
+For the others, take $\tau=\delta^\gamma$ and
+a $\tau$-net of $O(1/\tau)$ directions on the
+circle in the plane of $\theta,b$. A projection
+of $p_i$ of length above $1+2\tau$ gives a
+dot product above $1+\tau$ with one of them.
+By Lemma~\ref{lem:count} the exceptional set $D'$
+therefore satisfies
+$|D'|\lesssim\delta^{-(k-1)}\tau^{-3}$.
+Its Gram bound gives
+\[
+       \sum_{i\in D'}\alpha_i\left(a_i^2+(p_i^\top b)^2\right)
+       \lesssim\delta^{k-2}(1+\delta^2 |D'|)
+                                    \lesssim\delta/\tau^3 .
+\]
+Since $a_i\lesssim t/\delta$ there, the exceptional
+contribution to \eqref{eq:trace} is
+$O(\delta^{1-(2k-1)\gamma})=o(1)|\theta_z|^2$
+by the appended coordinate. Outside $D\cup D'$
+use the projection bound $1+2\tau$ and
+$\sum_{i\notin D}\alpha_i a_i^2\le(1-\zeta)|\theta_z|^2$.
+This proves \eqref{eq:trace}.
+
+\subsection{A decreasing energy across removals}
+
+We prove Lemma~\ref{lem:compare}. Put
+$d_i=\min(v\lambda_i^2,1)$, so $d_i'=\nu_i^2$
+away from switches. Use the energy
+\begin{equation}\label{eq:energy}
+        E=|x|^h-\sum_i d_i\alpha_i(p_i^\top x)^h ,
+                       \qquad e=E/R^h .
+\end{equation}
+Every removed term stays in this expression
+with $d_i=1$. The energy is continuous through
+all removals. We give the higher-degree version
+of the quartic argument of \cite{shared}.
+
+Let $J$ denote the active set and write
+\begin{align*}
+ A&=\sum_{i\in J}\alpha_i a_i^2,\quad B_0=1-A,\qquad
+ K=\sum_{i\in J}\alpha_i\nu_i^2 a_i^h,\quad
+ M=\sum_{i\notin J}\alpha_i a_i^h,\quad e=1-K-M,\\
+ F&=\sum_{i\in J}\alpha_i\nu_i a_i^{k-1}p_i,\quad
+ q_0=Q_*(\theta)=F^\top\theta,\quad
+ V=K-q_0^2,\quad
+ D_0=\sum_i\alpha_i d_i a_i^{h-1}p_i .
+\end{align*}
+Then $|F|^2\le K$ by the operator bound and
+$q_0^2\le A K$ by Cauchy--Schwarz. In particular
+$V\ge B_0 K$ and $B_0\ge\zeta|\theta_z|^2$.
+From \eqref{eq:trace} on the weak directions,
+for sufficiently small $\delta$ we have
+\[
+     e\ge(\zeta/2)|\theta_z|^2+
+           \sum_{i\in D}\theta_{u,i}^2(1-\theta_{u,i}^{h-2}).
+\]
+Thus $e\ge0$, with a fixed positive lower bound
+away from the positive unit coordinate vectors in
+$D$. Write $\perp$ for projection perpendicular
+to $\theta$. Direct differentiation gives
+\begin{align*}
+   (\log R)'&=R^h q_0^2/h,\qquad
+             \theta'=R^h q_0 F_\perp/h,\qquad
+                        |F_\perp|^2\le V,\\
+    E'&=R^{2h}( e q_0^2-q_0 D_{0,\perp}^\top F_\perp)-R^h K.
+\end{align*}
+We claim
+\begin{equation}\label{eq:energybound}
+     E'\le -R^h\big[(1-E-o(1))K+0.02 E V\big].
+\end{equation}
+
+To check the angular term, write $D_0=D_a+D_o$
+for its active and removed parts. For $q_0>0$
+take $b=q_0/A$. With $\eta_1=o(1)$ sufficiently
+large to absorb the errors in \eqref{eq:trace}
+and $B_1=(1+\eta_1)B_0$, we have
+\[
+ |(D_a-b F)_\perp|^2\le(A-K+\eta_1)(K-q_0^2/A),
+             \qquad |D_{o,\perp}|^2\le(B_1-M)M.
+\]
+Indeed test against a unit tangent $l$.
+Apply Cauchy--Schwarz with weights $\alpha_i$
+to $a_i^{k-2}(p_i^\top l)$ and
+$\nu_i a_i(\nu_i a_i^{k-2}-b)$ for the first
+and $a_i^{k-1}$ for the second. The first factor
+is controlled by \eqref{eq:trace}, using
+$B_0\ge\zeta|\theta_z|^2$ for the old terms.
+For the active second factor discard a multiplier
+$\nu_i^2\le1$ after squaring. Also $M\le B_1$.
+
+For $K\ge0.3 A$ completing a square yields
+\begin{align*}
+  -q_0D_{0,\perp}^\top F_\perp
+    &\le A |(D_0-b F)_\perp|^2/4\\
+    &\le (e+2\eta_1)(V-B_0 K+A M)/4
+                                      \le0.85(e+2\eta_1)V .
+\end{align*}
+Use Cauchy--Schwarz on the preceding estimates
+and $A M\le(1+\eta_1)B_0 K/0.3$.
+When $K<0.3 A$, the square completion for
+$D_a$ alone gives at most $(e+2\eta_1)V/4$,
+and for $B_0>0$ the other term costs
+\[
+ q_0|D_{o,\perp}^\top F_\perp|\le
+    V\sqrt{A M(B_1-M)/B_0}
+       \le V\sqrt{1+\eta_1}\,(A+B_1-M)/2
+       \le 0.72(e+\eta_1)V .
+\]
+Indeed $K<0.3(A+B_1-M)$. For $B_0=0$ this term
+vanishes. In both cases the total is at most
+$0.98e V+o(1)K$. This also holds if $q_0=0$,
+proving \eqref{eq:energybound} since $R\le R_*$.
+
+Start the energy argument at $v=0$ or on first
+reaching radius $1/2$ if the initial radius is
+smaller. Up to any fixed radius $R_1\le R_*$
+we have $\int R^h K\,\dd w\le R_1^h$.
+Indeed use the final values of all coordinates
+by monotonicity, $\int\nu_i^2\,\dd w=1$, and the
+nonnegativity argument for $e$ at the final
+point with all $d_i$ replaced by one. Gronwall
+in \eqref{eq:energybound} now gives $E\le1+o(1)$.
+
+If a sufficiently large fixed $R_1$ is reached,
+$E$ must already be below one by a fixed amount.
+This is immediate for an initial radius at most
+$1-\epsilon_0/2$. Otherwise the initial angle
+is a fixed distance from the positive unit vectors
+on $D$ by \eqref{eq:init}. At $R_1$ we have
+$e\le2/R_1^h$, so the angle must have traveled
+a fixed positive distance, or for $D$ empty the
+radius is impossible. Since
+\[
+ h\int|\theta'|\,\dd w\le
+     \left(\int R^h K\,\dd w\right)^{1/2}
+     \left(\int R^h V\,\dd w\right)^{1/2},
+\]
+the second integral is bounded below away from
+zero. If $E$ falls below $1/2$ it stays there
+by \eqref{eq:energybound}. Otherwise integration
+of the term $0.02 E V$ gives the desired deficit.
+
+Take this bound at $R_1$ to be $E\le1-2c$
+and choose $R_*=R_1\exp(1/c)$. For sufficiently
+small $\delta$, \eqref{eq:energybound} now gives
+$E'\le-c R^h K$ from $R_1$ to a proposed stop.
+This bounds the increase of $\log R$ by $1/(ch)$,
+excluding that stop. Finally the integral bound
+for $Q_*(x)$ and uniform gradient bounds on the
+bounded ball give the required variation estimate.
+This proves Lemma~\ref{lem:compare}.
+\hfill$\square$

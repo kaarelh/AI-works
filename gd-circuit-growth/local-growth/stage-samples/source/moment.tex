@@ -1,0 +1,132 @@
+\section{Preparing the initial score}\label{sec:prepare}
+
+For interpolation we use the prescribed readouts
+$s/\sqrt m$. Put $Z(w)=\phi(w^\top X)$ and
+\[
+       H b=\sum_i b_i\high Z(w_i^0).
+\]
+Two facts about the initial features will be useful.
+
+\begin{lemma}[Moments of the high part]\label{lem:Lp}
+For each fixed finite $p\ge2$, with probability
+tending to one,
+\[
+           \sup_{|b|\le1}\|H b\|_{L^p(X)}\le C_{p,k}.
+\]
+\end{lemma}
+\begin{proof}
+Increase $p$ to an even integer. The unshifted
+high Gram estimate in \cite[section on random
+features]{static} gives $\|H b\|_2\le C_k$.
+Fix an odd integer $l>4kp$. Through degree $l-1$
+the result follows by hypercontractivity on the cube.
+It remains to bound sums of the tails
+$T_i=\sum_{j\ge l}\Pi_j Z(w_i^0)$. Each individual
+$T_i$ has every fixed moment bounded by a fixed
+constant, by subtracting the lower polynomial from
+a bounded function.
+
+For a fixed test $B$,
+$\E_{w_i^0}|\ip{T_i}{B}|^2\le C_l d^{-l}\|B\|_2^2$.
+Indeed the kernel of $Z(w_i^0)$ is a nonnegative
+mixture of powers of $\rho=X^\top X'/d$ with
+bounded total weight by the Gaussian Hermite expansion.
+Each power $\rho^a$ has eigenvalue on $\chi_S$
+equal to the probability that $a$ iid uniform
+coordinate draws have odd-count set $S$. If
+$|S|\ge l$ and $a\le 2l$ this is $O_l(d^{-l})$
+by specifying positions for $l$ fixed indices.
+For larger $a$ use $\E|\rho|^{2l}=O_l(d^{-l})$.
+
+Expand the $p$th moment of $\sum b_i T_i$.
+When some index occurs only once, condition on
+all other rows. Their product has bounded second
+norm by H\"older. The test estimate and Markov's
+inequality show that the corresponding mixed moment
+has absolute value at most $d^{-l/4}$ except with
+probability $O(d^{-l/2})$. Union over all $m^p$
+tuples. The sum of absolute weight products is
+at most $m^{p/2}$, so these terms are negligible.
+For the other tuples group by equality of indices.
+There are a bounded number of partitions, and
+$\sum_i |b_i|^a\le1$ for each multiplicity $a\ge2$.
+The bounded moments of the individual rows suffice.
+\end{proof}
+
+\paragraph{Repairing the lower odd levels.}
+Split the bank into three deterministic groups
+$A,B,J$ as equal in size as possible. Write
+\[
+     H_C=\frac s{\sqrt m}\sum_{i\in C}\high Z(w_i^0)
+                       \quad(C=A,B,J),\qquad
+     f_<=\low \E[Y\mid X].
+\]
+Here and below $\low$ is a population projection.
+We first prepare the baseline predictor
+\begin{equation}\label{eq:background}
+                 F_0=f_<+H_A+H_B+H_J .
+\end{equation}
+With high probability, using just the rows in
+$J$ for moves of size at most $r d^{-c}$, before
+seeing the sample we can attain this score to
+inverse-power accuracy in population norm. For
+completeness, we give the argument, stating the
+support estimate used from \cite{profile}.
+
+For a radius $d^{-1/2+c}\le R\le d^{-c}$, a low
+test $V=\low V$ of unit norm, and a fixed constant
+$a>0$ depending only on $k$, that estimate gives
+\begin{equation}\label{eq:osc}
+    \sup_{|h|\le R}\ip{V}{Z(w_i^0+h)}
+                \ \ge\ a\sqrt d R\,d^{-(k-2)/2}
+\end{equation}
+for all but a fraction $d^{-c}$ of the rows, uniformly
+for all such tests, on events of probability tending
+to one. More precisely the lower bound proved there
+is $a D_R(V)$ for a norm $D_R$ that dominates the
+displayed scale up to a constant. The same uniform
+estimates of \cite[sections on single rows and the
+bank]{profile} give
+\[
+         \frac1m\sum_i|\ip{V}{Z(w_i^0)}|^2
+                                   \le d^{-c}D_R(V)^2 .
+\]
+Thus the support of low scores attainable on $J$,
+with the given readouts, is at least
+$c_k' s\sqrt m\,D_R(V)$ in every unit direction.
+Use the good rows of $J$ in \eqref{eq:osc} with the
+stronger bound, and leave the rest unchanged, bounding
+their negative contribution by Cauchy--Schwarz.
+
+Take $R=r d^{-\zeta}$ for sufficiently small fixed
+$\zeta>0$. The support bound grows as a power of $d$
+by \eqref{eq:regime}. The desired low output of $J$,
+namely
+\[
+     f_<-\frac s{\sqrt m}\sum_{i\in A\cup B}\low Z(w_i^0),
+\]
+has norm at most $\log d$ with high probability by
+independence, centering and second moments. Thus it
+is in the convex hull of the attainable low scores.
+Realize it in expectation by a random choice of
+moves, conditional on the bank. Use independent
+moves with those same marginal laws. The variance
+of the low output in second norm is then at most
+$s^2R^2$ by comparison with the unshifted rows,
+since $Z$ is one-Lipschitz in population second norm.
+Some choice attains the desired accuracy. At the
+same time the high part changes by at most
+$C_k s\sqrt m R^k+d^{-c}\le d^{-c}$ under \emph{any}
+such moves, by the high decomposition of \cite{profile}
+at radius $r$ with each normalized shift of length
+at most $d^{-\zeta}$. This proves the asserted fit
+of \eqref{eq:background}. One may choose a measurable
+approximation, for instance by a sufficiently fine
+deterministic grid. Since the choice is independent
+of the examples it also gives inverse-power error in
+empirical norm with high probability by Markov's inequality.
+
+This argument uses the support estimate in an
+existence proof and can depend on $f_<$. The two other
+groups are left untouched at this point. They will
+be moved using the examples themselves.

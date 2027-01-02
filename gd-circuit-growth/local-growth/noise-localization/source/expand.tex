@@ -1,0 +1,137 @@
+
+\section{The angular equation for discrete inputs}
+
+Work uniformly in a fixed small neighborhood of
+$\theta_*$, where $r$ stays bounded away from zero.
+Use $h=d^{-1/2}$, $s_i=(h,v_i)$, $\sigma_i=|s_i|$,
+$Y=\sum_i s_i X_i$ and
+\[
+      S_j=\sum_i v_i^j,\qquad
+      Q=\sum_i\sigma_i^4=S_4+3/d .
+\]
+Then $Q\le4M^2$, $\sum_i\sigma_i^6\lesssim M^2 Q$
+and $\sum_i s_i s_i^\top=I_2$. Write
+$D_i=h\partial_G+v_i\partial_Z$. Unless specified
+as Gaussian, expectations below are over $X$.
+Let $\E_0$ denote Gaussian expectation.
+
+\begin{lemma}\label{lem:expand}
+The scalar gradient and loss obey
+\begin{align}
+     \nabla_\theta J_d&=\nabla J(\theta)+O(Q),\label{eq:scalar}\\
+     J_d&=J(\theta)-\tfrac1{12}\E_0\partial_Z^4 F_\theta\, S_4
+                    +O(\sqrt{Q/d}+M^2 Q).\label{eq:loss}
+\end{align}
+The angular flow admits the representation
+\begin{equation}\label{eq:v}
+  \dot v_i=\alpha v_i^3+\beta h v_i^2+\gamma v_i+b+E_i
+\end{equation}
+with $\alpha=\E_0\partial_Z^4 F_\theta/(3r^2)$ and
+$\beta=\E_0\partial_G\partial_Z^3 F_\theta/r^2$.
+Its remaining coefficients satisfy
+\begin{equation}\label{eq:errors}
+ |E_i|\lesssim M^2(|v_i|^3+h^3),\quad
+   |\gamma|\lesssim Q,\quad
+   |b|\lesssim\sqrt Q/d,\qquad \gamma\le C/d
+\end{equation}
+when $M$ is sufficiently small.
+\end{lemma}
+
+\begin{proof}
+The decomposition of the Euclidean metric on $w$
+gives $\dot\theta=-\nabla_\theta J_d$ at fixed $v$
+and $\dot v=-r^{-2}\mathcal P\nabla_v J_d$, with
+$\mathcal P=I-vv^\top-gg^\top$. The same formulas
+hold using the ambient derivative of any smooth
+extension off the sphere.
+
+For a smooth test $U$ with derivatives through
+order four of polynomial growth, replacing signs by
+Gaussians one coordinate at a time gives
+$\E U(Y)=\E_0 U+O(Q)$ by matching moments through
+order three. All intermediate sums have bounded
+moments of every fixed order. With eight derivatives
+one obtains
+\begin{equation}\label{eq:replace}
+ \E U(Y)=\E_0 U-\tfrac1{12}\sum_i \E_0 D_i^4 U
+                                             +O(M^2Q).
+\end{equation}
+Indeed expand through order five at the sum omitting
+coordinate $i$. The fourth derivative term has
+coefficient $(1-3)/4!$ and the sixth-order errors
+sum to $O(M^2 Q)$. Replacing the other coordinates
+in each fourth derivative and restoring the missing
+Gaussian costs $O(\sigma_i^4(Q+\sigma_i^2))$ in
+that term. A second formula from expansion at the
+omitted sum is
+\begin{equation}\label{eq:parts}
+  \E X_i U(Y)=
+      \E D_i U(Y)-\tfrac13\E D_i^3 U(Y)+O(\sigma_i^5).
+\end{equation}
+In fact the two first-order expressions on the two
+sides have cubic coefficients $1/6$ and $1/2$
+at the omitted sum. All uses of these identities
+have the stated derivative and growth bounds.
+
+Suppress $\theta$ and set
+\[
+          p_i=\E X_i R(Y),\qquad T=\sum_i p_i X_i .
+\]
+Because the subtracted terms in $R$ are linear,
+\[
+              J_d=\E F(Y)-\tfrac12 |p|^2 .
+\]
+Since $\E_0\nabla R=0$, \eqref{eq:parts} implies
+$p_i=O(Q\sigma_i+\sigma_i^3)$, also after one
+scalar parameter derivative. Thus $|p|^2\lesssim
+Q^2+\sum\sigma_i^6\lesssim M^2Q$. This gives
+\eqref{eq:scalar}, and \eqref{eq:replace} gives
+\eqref{eq:loss} since $h\sum_i |v_i|^3\le\sqrt{Q/d}$
+and the remaining mixed terms cost $O(1/d)$.
+
+For the angular derivative use
+\[
+          \partial_{v_i} J_d=
+                 \E X_i \big(F_Z(Y)-T R_Z(Y)\big) .
+\]
+To apply \eqref{eq:parts}, regard $T$ as a third
+coordinate with increment $p_i$, first holding
+the coefficients $p_j$ fixed. Its moments in the
+Taylor estimate are bounded, and
+$|p_i|\lesssim\sigma_i$. Thus the expression equals
+\begin{align*}
+   &\E\big[D_i F_Z-T D_i R_Z\big]
+          -\tfrac13\E\big[D_i^3 F_Z-T D_i^3 R_Z\big]\\
+   &\hspace{2em} -p_i \E R_Z+p_i\E D_i^2 R_Z+O(\sigma_i^5),
+\end{align*}
+with evaluations at $Y$. The first bracket is
+linear in $(h,v_i)$ with coefficients common to
+all $i$, hence killed by $\mathcal P$. For the
+second use $|p|\lesssim M^2$ and the fourth-order
+replacement bound, giving
+$-\tfrac13\E_0 D_i^3 F_Z+O(M^2\sigma_i^3)$.
+In $-p_i\E R_Z$ the factor $p_i$ is a common
+linear expression in $(h,v_i)$ up to $O(\sigma_i^3)$
+and $\E R_Z=O(Q)$. The final product is
+$O(Q\sigma_i^3+\sigma_i^5)$.
+
+Expanding the surviving cube, terms constant
+or linear in $v_i$ are again projected out.
+The angular equation becomes $\dot v=\mathcal P W$
+with
+\[
+            W_i=\alpha v_i^3+\beta h v_i^2+E_i,\qquad
+            |E_i|\lesssim M^2(|v_i|^3+h^3).
+\]
+It follows that
+\[
+   \gamma=-v^\top W=-\alpha S_4-\beta h S_3+O(M^2 Q),
+       \qquad b=-d^{-1}\sum_j W_j .
+\]
+Using $|S_3|\le\sqrt{S_4}$ gives the absolute
+bounds in \eqref{eq:errors}. By \eqref{eq:sign}
+the coefficient $\alpha$ is positive and bounded
+below in our neighborhood. Absorbing the error
+and using $h\sqrt{S_4}\le\epsilon S_4+C_\epsilon/d$
+gives $\gamma\le C/d$ as claimed.
+\end{proof}

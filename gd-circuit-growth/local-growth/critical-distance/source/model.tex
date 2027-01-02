@@ -1,0 +1,79 @@
+
+\section{The cost of concentrating a move}
+
+Suppose training a wide network has left a particular degree-$k$ correlation in the residual. Changing a single hidden row by $s$ can unlock a reduction in mean squared error proportional to $s^{2k}$. This motivates adding up $2k$th powers of row displacements. At a sufficiently small \emph{fixed} distance in this metric, an arriving neuron moving in a globally best direction gives the leading optimal gain as dimension grows, then distance shrinks \cite{phase}.
+
+Consider the smaller budget that allows changing one coordinate by $1/\sqrt d$ in every neuron. A different strategy becomes profitable. Each row can exploit the actual random projections it started with. For example, for a parity of three bits it can keep the initial signs on those three bits and increase whichever magnitudes are most useful given the other two. There are many such contributions to collect. We will show that this effect survives at any fixed multiple of that budget, even though the typical trained row has already moved in response to the data.
+
+\subsection{The network and the comparison}
+
+Let $X$ have $d$ independent uniform sign coordinates, $Y$ be uniformly bounded, and $f(X)=\E[Y\mid X]$. The learner uses one training set of $n$ independent pairs and the network
+\[
+ F_\theta(X)=\sum_{i=1}^m a_i h_{w_i}(X),\qquad
+ h_w(X)=\phi(w^\top X),\qquad \phi=\tanh .
+\]
+Initialize all $w_i^0=g_i/\sqrt d$ and $a_i^0$ independently with $g_i\sim N(0,I_d)$ and $a_i^0\sim N(0,1/m)$, independently of the sample. Use simultaneous gradient descent on half the training mean squared error, reusing the sample at every step. Fix an odd $k\ge3$. With fixed exponents take
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\quad 0<\alpha\le 1/100,\quad
+ d^{k+\epsilon}\le n\le d^{O(1)},\quad \epsilon>0,\qquad
+ 0<\eta\le d^{-200k},\quad \eta^{-1}\le d^{O(1)},
+\]
+where $\eta$ is the common learning rate. Time means number of steps times $\eta$.
+
+For a change of all parameters put
+\begin{align}
+ \Drow(\theta,\theta')&=
+   \left(\sum_i(|w_i'-w_i|^2+|a_i'-a_i|^2)^k\right)^{1/(2k)},
+                                                 \label{eq:metric}\\
+ b&=d^{k/2},\qquad
+ \rho=\sqrt m/b,\qquad \scrit=m^{1/(2k)}/\sqrt d=\rho^{1/k}.
+                                                 \label{eq:scale}
+\end{align}
+Our scale for distance is $\scrit$, our scale for gain is $\rho^2=m/d^k$, and both tend to zero. Let $\maxgain(s;\theta)$ denote the best drop in \emph{test} mean squared error in the ball $\Drow\le s$ about $\theta$. Write $\wh\maxgain$ for the training analogue. These optima include readouts and all neurons learned earlier.
+
+\subsection{Describing a fitted state}\label{sec:state}
+
+The results apply to the successive discoveries of \cite{general}, including the initial fit with no discovered neurons. We first give a static formulation. It specifies how closely a network must have settled for a comparison at this precision.
+Let $\Pi$ denote population projection onto the low odd Walsh degrees $<k$, and $P=I-\Pi$. Use the population second norm on functions. At most a fixed number of old neurons with parameters $\Omega$ contribute a sum $\Psi(\Omega)$. Call the remaining indices the bulk, indexed by $i$. At a prescribed center $\Omega_d$ of bounded norm assume stationarity and Hessian $\ge cI$ for a fixed $c>0$ in the objective
+\[
+        J(\Omega)=\tfrac12\|P(f-\Psi(\Omega))\|_2^2.
+\]
+This includes the empty center. Define the reference fit and its residual polynomial by
+\[
+  F_*=\Pi f+P\Psi(\Omega_d),\quad
+  Q_d(u)=\frac{(-1)^{(k-1)/2}}{k!}
+                       \E[(Y-F_*)(u^\top X)^k].
+\]
+The latter is multilinear with the signed level-$k$ Walsh coefficients of $f-F_*$. Tensor norms of homogeneous polynomials below are Hilbert--Schmidt norms of their symmetric coefficient tensors, i.e. the polynomial evaluated at $u$ is the tensor evaluated on $k$ copies of $u$.
+
+Use a fixed-dimensional isometry $V:\R^a\to\R^d$. Its first $p$ columns are coordinate vectors, its remaining $q$ columns have maximum entry $O(d^{-\delta})$ for a fixed $\delta>0$, and $a=p+q$. Assume a fixed nonzero homogeneous polynomial $Q$ of degree $k$, with at most one power of each of the first $p$ coordinates, satisfies
+\begin{equation}
+      \|Q_d-Q(V^\top\cdot)\|_{\HS}=O(d^{-c}).              \label{eq:signal}
+\end{equation}
+The exponent $c>0$ may decrease from line to line. Either $p$ or $q$ can be zero. More generally use any fixed finite list of the centers and corresponding signal descriptions.
+
+Write $z=(x,y)\in\R^p\times\R^q$ and define
+\begin{align}
+   D(z)&=\exp(-\Delta_y/2)\,Q(z),\qquad
+   \lambda=\max_{|z|=1}|Q(z)|,\notag\\
+   M(z)&=\left(x_S\,\He_\gamma(y)/\sqrt{\gamma!}
+        : |S|+|\gamma|<k\ \text{odd}\right),               \label{eq:wick}
+\end{align}
+where $x_S=\prod_{i\in S}x_i$ and $\He_\gamma$ is the product of the probabilists' Hermite polynomials. The exponential of the Laplacian is a finite sum here. Thus $D$ replaces each ordinary power in $y$ by its Hermite polynomial. At $G\sim N(0,I_a)$, $D(G)$ is orthogonal to $M(G)$ and the entries of $M(G)$ are orthonormal. Both $x$ and $y$ in this calculation are Gaussian \emph{weight} coordinates. For a one-dimensional standard normal $G_1$ use
+\[
+ c_k=|\E\phi^{(k)}(G_1)|,\qquad
+ \sigma^2=\min_{\deg h<k}\E(\phi(G_1)-h(G_1))^2,\qquad
+ \kappa=c_k^2/\sigma^2 .
+\]
+Both constants are positive \cite{first}.
+
+\paragraph{Accuracy of the fit.}
+Write $G_i=V^\top g_i$ and $\mavg v_i=m^{-1}\sum_{i\ \mathrm{bulk}}v_i$, dividing by the full width. Require
+\begin{align}
+   |\Omega-\Omega_d|+\|\Pi(F_\theta-f)\|_2&=o(\rho),
+                                                   \label{eq:old}\\
+   \mavg|\sqrt d\,w_i-g_i|^{2k}&=o(1),\qquad
+   \mavg\left|\frac{\sigma^2 b}{c_k} a_i-D(G_i)\right|^2=o(1).
+                                                   \label{eq:init}
+\end{align}
+For the training conclusion also require empirical low error $o(\rho)$, i.e. $\|\Pi_n(F_\theta-Y)\|_{2,n}=o(\rho)$ with $\Pi_n$ the sample-orthogonal projection on the same low characters. None of the choices of old indices or the parameters in these conditions need be independent of the sample or initialization. The rates in the assumptions can be any fixed rates. Section~\ref{sec:actual} verifies them for the training application.

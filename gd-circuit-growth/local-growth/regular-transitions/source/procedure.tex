@@ -1,0 +1,251 @@
+\section{Two calculations per stage}\label{sec:procedure}
+
+\paragraph{The current fit.}
+Keep a list $\Omega$ of the learned neurons and
+write $\Psi(\Omega)$ for its output. Each stage has
+a center $\Omega_*$ supported on $I$. The first
+list is empty. Define
+\[
+   J(\Omega)=\tfrac12\|f_0-P\Psi(\Omega)\|_2^2,\qquad
+   F_*=\Pi f+P\Psi(\Omega_*),\qquad A=f_0-P\Psi(\Omega_*).
+\]
+Require $\Omega_*$ to be stationary with positive
+definite Hessian in all its parameters, including
+outside weights. This test uses just $p$ bits and
+one extra input. At zero outside weights the extra
+blocks are identical and uncoupled by independence,
+and only the second moment of each extra input enters.
+Use a fixed finite tree of centers, with ordered
+lists of increasing length. Each can depend on $d$
+if it converges and has a positive limiting Hessian.
+Signs of both the readout and the weights of any
+one neuron can be reversed together.
+
+\subsection{Competition among small neurons}
+
+The current polynomial is
+\[
+    Q(y)=-\!\sum_{i<j<k\ \text{in }I}
+               \E[A(X)X_i X_j X_k]\,y_i y_j y_k .
+\]
+Keep one point in $\R^p$ for each retained neuron,
+starting at $y_i=\sqrt d\,(w_i^0)_I/R$.
+In the simplest version of the calculation evolve
+these points in time $v$ by
+\begin{equation}
+          y_i'=\frac1{12}Q(y_i)\nabla Q(y_i).
+                                                    \label{eq:bare}
+\end{equation}
+When the first point reaches radius $K/R$, record its
+index, time and direction. Remove it, give the others
+a short additional time in the current field, then
+switch to the cubic of the next fit. Keep the remaining
+points where they are at the switch. The allowed delay
+is any number in $[0,L^{-2}]$ in $v$ time. We can take
+switches on the grid of integer physical times.
+
+There is a small correction to \eqref{eq:bare} due
+to fitting the linear part. A convenient sufficient
+test below is robust to errors larger than this correction.
+One can also use the exact corrected calculation
+in the test. Put $\tau=t/d^2$ and solve for an auxiliary
+point $z$ started as a standard Gaussian in $\R^p$,
+\begin{equation}
+ \frac{\dif z}{\dif\tau}=\kappa\omega S(z)\nabla S(z),\quad
+ S(z)=Q(z)-\ell^\top z,\qquad
+ \ell=(\E zz^\top)^{-1}\E zQ(z).
+                                                     \label{eq:correct}
+\end{equation}
+Use the same switch schedule, fixed in taking the
+expectations. Keep the whole Gaussian distribution
+including its tails, with a smooth velocity cutoff
+$\omega$ from one to zero between $2K$ and $3K$ in
+initial norm and in displacement. Now the points in
+the actual competition satisfy
+\[
+    y_i'=\tfrac1{12}(Q(y_i)-l^\top y_i)
+                     (\nabla Q(y_i)-l),\qquad l=\ell/R^2.
+\]
+Use this corrected equation up to removal. For $v=O(1)$
+we have $|l|\le C L^{-3}$, and $l=0$ on any stage with
+$Q=0$. Indeed the initial mixed moment is zero for
+every multilinear cubic. While $|\ell|\le1$, initial
+norms up to $L^{1/8}$ move by
+$O(L^{-2}(1+|z(0)|^5))$ by continuation. On the
+remaining tail any fixed power of the cutoff times
+its probability is negligible. These bounds in
+\eqref{eq:correct} give $|\ell|\lesssim L^{-2}$,
+bounded $\tau$ derivative between switches and
+invertible covariance, closing the estimate. A
+standard local existence argument in bounded
+displacements gives the cutoff flow. Thus a test
+uniform over velocity errors
+\[
+           C L^{-3}(1+|y_i|)^5
+\]
+about \eqref{eq:bare}, for every fixed $C$, suffices.
+
+\subsection{What an arriving point does}\label{sec:flow}
+
+For this second calculation take the \emph{limiting}
+coefficients, denoted by the same letters. Orient the
+arrival so that its limiting direction $e$ satisfies
+$Q(e)>0$. Require $e$ to be a local maximum of $Q$
+on the sphere. We allow a nonstrict maximum. When the maximum is
+nonstrict we additionally require the cubic coefficients
+to converge at some inverse-power rate in $d$. Use a
+single Gaussian $G$ independent of $X_I$, extending
+$P$ to remove all linear terms including $G$.
+Allow all old neurons to use $G$ as well. Put
+\[
+     \Phi(u,r)=P\phi(u^\top X_I+rG),\qquad
+     \calJ(\Omega,a,u,r)=
+        \tfrac12\|f_0-P\Psi(\Omega)-a\Phi(u,r)\|_2^2.
+\]
+Start the ordinary negative gradient flow of $\calJ$
+at
+\begin{equation}
+        \Omega=\Omega_*,\qquad u=x_0 e,\qquad r=1,
+        \qquad a=x_0^3 c_3 Q(e)/\sigma^2 .
+                                                     \label{eq:start}
+\end{equation}
+Run it to $x=|u|=s$, for any sufficiently small
+fixed $s>0$. Take the limit of the exit point
+as $x_0\downarrow0$. Section~\ref{sec:entrance} proves
+existence, consistency across $s$ and independence
+of small entrance errors. This limit specifies a
+trajectory. Setting $x_0$ directly to zero would
+give a stationary point and no discovery.
+
+Follow this trajectory in ordinary physical time.
+The \emph{capture test} requires it to enter the
+basin of the next listed center in the space with
+one extra Gaussian. Equivalently it must enter a
+sufficiently small strongly convex ball about the
+center in some finite further time. The next center
+has one more neuron, but any of the old ones may
+have changed. Its weights on $G$ must again vanish.
+The test is one of local attraction, with no need to
+find a global minimizer.
+
+\subsection{Arrival conditions and conclusion}
+
+Here are precise hypotheses for using these calculations.
+Consider a bounded number of stages on a fixed bounded
+$v$ interval, allowing room for their delays. Use the
+corrected competition. On a sequence of instances,
+at each claimed arrival require the following.
+\begin{enumerate}
+\item The winning point is unique. At its removal
+the other points have norms $o(K/R)$, and remain
+that small throughout the allowed delay. Throughout
+the schedule, counting retained rows until removal,
+require
+\begin{equation}
+         \int(1+\max_i |y_i|)^4\,\dif v=O(\log L).
+                                                     \label{eq:env}
+\end{equation}
+The maximum after removing all points means zero.
+One can instead use the following more flexible
+condition on the corrected paths. It permits a
+large but inactive part of a candidate. For some
+$1\le h_0\le L^{O(1)}$, varying with time, require
+on unit neighborhoods of the retained $R y_i$
+\[
+    |S|\lesssim h_0^3,\quad
+    |\nabla S|\lesssim h_0^2,\quad
+    (1+|S|)\|\nabla^2 S\|\lesssim h_0^4,\quad
+                  \int h_0^4\,\dif\tau=O(\log L).
+\]
+These bounds need only hold for the corrected
+competition, even when other tests are verified
+for a larger class of perturbations.
+\item The oriented arrival direction converges to
+a positive local maximum of the limiting cubic.
+It passes the capture test for the next center.
+\end{enumerate}
+Require the tests for all allowed delays. In the
+convergence condition one may pass to subsequences:
+every sequence of allowed schedules must have
+a further subsequence giving the indicated limits
+and successful tests along its branch. Choices of
+the next branch must be consistent with capture at
+every such limit, with the sign and order conventions
+of the lists. The tests can stop at any fixed
+depth of the tree, or on reaching a terminal center.
+It suffices for these conditions to hold after
+restriction to events of arbitrarily high probability
+with fixed constants on each restriction. We specify
+the probability convention further below.
+
+\begin{theorem}[Transfer of successive discoveries]
+\label{th:transfer}
+There are events of probability tending to one
+such that along every sequence in them satisfying
+the preceding tests, the following conclusions hold
+for a choice of delays in the stated range.
+\begin{enumerate}
+\item The neuron indices are the recorded ones in
+order. More precisely use the first crossings of
+$\sqrt d\,|(w_i)_I|=K$ for neurons not previously
+recorded. Their times agree with the calculated
+ones up to $o(L^{-2})$ in $v$ time and their
+directions agree up to $o(1)$. One can use full
+input displacement $\sqrt d\,|w_i-w_i^0|=K$ for
+the times and indices as well.
+\item After a relaxation of $C\log d$ physical time
+at initialization, and except in an $O(L^{-2})$
+neighborhood of each arrival, the test prediction
+agrees in second norm with the respective $F_*$
+up to $o(1)$, through the last completed fit.
+Each transition ends at a regular observation in
+the sense of \cite{next}. The old neurons are then
+within an inverse power of their center. Remaining
+input rows are within $(\log d)^{O(1)}/\sqrt d$
+of their original positions. Every transition
+strictly reduces limiting test squared error.
+\item At any completed fit with fixed residual cubic,
+the following alternatives hold. If the cubic is
+nonzero, gradient descent
+achieves a further constant test gain within $O(t_0)$
+time. An optimizer moving each input row by at most
+$m^{-1/6}$ from the trained weights, with arbitrary
+readouts and full knowledge of $f$, can also gain
+a constant. If the cubic is identically zero at
+that fit for every $d$, neither gain is possible,
+and the prediction stays within $o(1)$ of $F_*$
+through $t=d^2$.
+\end{enumerate}
+\end{theorem}
+
+In part 3 there are no arrival or capture conditions
+on the \emph{next} gain. For a fixed target on $I$
+and fixed centers the cases exhaust the possibilities.
+For varying cubics let $Q_\infty$ be the limiting
+one and put $H=1+\max_i\sqrt d\,|(w_i)_I|/R$
+among remaining rows at completion. The same
+equivalence on bounded additional $v$ intervals
+holds if
+\begin{equation}
+              H^2\|Q-Q_\infty\|=o(1),
+                                                    \label{eq:small-drift}
+\end{equation}
+using any fixed coefficient norm. For nonzero
+$Q_\infty$ this gives a further gain by some fixed
+additional $v$ time, and for zero $Q_\infty$
+neither optimizer makes a constant gain on this
+scale. We reserve the longer conclusion through
+$t=d^2$ for $Q=0$ exactly.
+
+The sequence formulation permits random limits.
+For example, suppose the competitions have been
+coupled to a finite random tree with convergence
+in probability and almost sure tests at the limit.
+From any subsequence one can extract almost sure
+convergence by a further subsequence, including
+membership in the events of the theorem. The
+conclusions then hold in probability. The same
+argument works restricted to successful limiting
+branches, by bounding the probability of failure
+intersected with that event. It requires no assertion
+about a sample conditioned on a rare history.

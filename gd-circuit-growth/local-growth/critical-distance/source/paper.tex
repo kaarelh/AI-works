@@ -1,0 +1,77 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={One neuron or the whole network? A sharp comparison at the scale of initialization},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\dif}{\mathrm d}
+
+\title{One neuron or the whole network? A sharp comparison at the scale of initialization}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\low}{\mathsf L}
+\newcommand{\high}{\mathsf H}
+\newcommand{\ev}{\mathsf V}
+\newcommand{\remov}{\mathsf E}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\BU}{\mathbb B}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wh}{\widehat}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\cl}{\operatorname{clip}}
+
+\newcommand{\wa}{\widetilde}
+\newcommand{\Dx}{\mathrm D}
+\newcommand{\maxgain}{\mathcal G}
+\newcommand{\move}{\mathcal C}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\scrit}{s_{\rm c}}
+\newcommand{\Drow}{D_{2k}}
+\newcommand{\err}{\mathcal E}
+\newcommand{\pot}{\mathcal P}
+\newcommand{\lowv}{\mathfrak m}
+\newcommand{\mavg}{\mathbb A}
+\newcommand{\refit}{\mathcal J}
+\newcommand{\K}{\mathcal K}
+\newcommand{\order}{\mathcal B}
+\newcommand{\He}{\operatorname{He}}
+\begin{abstract}
+Immediately after a wide tanh network has fitted several features, we compare the next feature discovery with an optimal move from the same weights. We measure distance by an $\ell^{2k}$ norm across neurons, where $k$ is the odd Fourier degree currently being learned. We identify a critical radius. It allows every neuron to change a few of its coordinates by the standard deviation of their Gaussian initialization, or a single neuron to move much farther. At every fixed multiple of this radius, \emph{every} nearly optimal move must distribute its cost over a positive fraction of the network. Gradient descent instead concentrates the cost on the next growing neuron. We compute the exact limiting gap in both training and test loss by a finite-dimensional optimization involving a standard Gaussian, the degree-$k$ residual and a regression on lower degrees. Even when gradient descent selects a globally best direction, it loses a strict fraction of the possible improvement.
+\end{abstract}
+
+\input{model}
+\input{laws}
+\input{dual}
+\input{estimates}
+\input{optimal}
+\input{actual}
+\input{example}
+\input{refs}
+\end{document}

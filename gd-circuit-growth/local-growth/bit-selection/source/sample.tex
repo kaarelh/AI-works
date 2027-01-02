@@ -1,0 +1,134 @@
+\subsection{Using one training set}\label{sec:sample}
+
+We record here the sampling estimates for
+Lemma~\ref{lem:early} and for the rest of the
+proof. For the vectors of unprojected gates
+$T=(\phi(q_j^\top X))_j$ write
+\[
+ \cM=\E TT^\top=G_{\rm b}+CC^\top,\qquad
+ \widehat\cM=\E_n TT^\top ,
+\]
+where $\E_n$ is the empirical average. In a
+$d^{0.08}$ scaled Frobenius neighborhood of the
+population reference through $\mathfrak t_{\max}$,
+the following estimates hold with probability
+tending to one:
+\begin{align}
+ \|\widehat\cM-\cM\|&\le d^{-1.47},&
+ |(\E_n-\E)TY|&\le d^{-1.95},                     \label{eq:samp}\\
+ \max_i\|(\E_n-\E)
+       [X\phi'(q_i^\top X)T^\top]\|
+                          &\le d^{-1.88}.          \label{eq:sampder}
+\end{align}
+Also, uniformly over any bounded physical inputs,
+inner products of two gates or a gate and the
+bounded response have errors at most $d^{-2.49}$
+through two physical directional derivatives.
+For this last assertion use a polynomial-precision
+net in the inputs and unit test directions of log
+size $O(d\log d)$. Each test has bounded second moment
+by the sign moment bounds, is bounded by $O(d)$
+and has polynomial Lipschitz constant. Bernstein's
+inequality suffices since $n\ge d^6$.
+
+For \eqref{eq:samp}--\eqref{eq:sampder} first work
+on a polynomial time mesh on the population path.
+It is determined by the initialization, so the
+sample is independent. The norm of $\cM$ is
+$O(S_0^2)$ by \eqref{eq:frame}. The gate vector
+has norm at most $\sqrt m$. Matrix Bernstein
+\cite{tropp} gives
+$\|\widehat\cM-\cM\|\pl\sqrt{m S_0^2/n}+m/n$.
+Scalar Bernstein for each entry of $TY$ gives
+a vector bound $\pl\sqrt{m/n}$. In
+\eqref{eq:sampder} the summands have norm at most
+$\sqrt{d m}$ and both variance operators are
+$O(m)$, using $d\|\cM\|\lesssim m$ and
+$\|\E XX^\top\|=1$. Thus the matrix bound here
+is $\pl\sqrt{m/n}+\sqrt{d m}/n$. Polynomial meshes
+suffice by the velocity bounds. For a perturbation
+of the physical row matrix of Frobenius norm
+$D\le d^{-0.42}$, the two matrix deviations
+change by at most $C\sqrt m\,D d^{-2.49}$ by
+the uniform directional estimates and the triangle
+inequality on columns or rows. The vector deviation
+changes by at most $D d^{-2.49}$. This proves
+the assertions.
+
+\paragraph{Replacing an empirical reduced path.}
+For the deleted list in Lemma~\ref{lem:early},
+let $b_*$ be its population optimum with $a=0$
+and $\widehat b$ its empirical optimum at the
+same positions. We work at scaled Frobenius
+distance at most one from $\cB_t$ with row
+distances at most one. Then, with
+$\Delta b=\widehat b-b_*$,
+\[
+       |\Delta b|\le d^{-1.9},\qquad
+                   |C^\top\Delta b|\le d^{-2.39}.
+\]
+Indeed by \eqref{eq:read} and \eqref{eq:samp}
+the right side of
+$\widehat\cM\Delta b=(\E_n-\E)TY-
+ (\widehat\cM-\cM)b_*$
+has norm at most $d^{-1.91}$. Use bounded
+inverse and the same right side in the
+$\cM$ equation after absorbing
+$(\widehat\cM-\cM)\Delta b$ as forcing. The low
+bound follows from the last block of
+\eqref{eq:fit} with zero last-block right hand
+side.
+
+In physical time, the two scaled reduced input
+velocities at the same list differ by at most
+$d^{-2.25}$ in Frobenius norm. To see this write
+the row velocity as $\sqrt d\,b_{*,i}$ times
+the physical gradient test
+$\E X\phi'(q_i^\top X)(Y-T^\top b_*)$,
+and likewise for the empirical velocity. The
+population test has norm at most $d^{-0.92}$
+by the pairing rule with the teacher, the
+off-diagonal derivative bound in the proof of
+Lemma~\ref{lem:jets}, the diagonal
+$O(|b_{*,i}|)$ term and
+$|\lambda_0|/S_0$. The effect in the test of
+changing to $\widehat b$ is bounded by
+\[
+ C\big(d^{-0.49}|\Delta b|
+            +|\Delta b_i|+|C^\top\Delta b|\big).
+\]
+The empirical test change at $\widehat b$ is at
+most $d^{-2.49}+d^{-1.88}|\widehat b|$ by
+\eqref{eq:sampder}. Multiply these errors by
+$\sqrt d|\widehat b|$ for the Frobenius bound,
+using $\sqrt d|\widehat b|_\infty|\Delta b|$
+on the diagonal term. The remaining prefactor
+change costs at most
+$\sqrt d|\Delta b|d^{-0.92}$. These give the
+stated estimate.
+
+Integrated to $\mathfrak t_{\max}$ this forcing
+in physical time costs $O(d^{-0.25})$. The
+population velocity differential used in
+Lemma~\ref{lem:early} costs only logarithmic
+powers by Gronwall, throughout the local tube.
+Here a tube of scaled radius $d^{-0.1}$ suffices.
+Indeed the provisional fitted and derivative
+tests of \cite[the correspondence proposition]{first}
+have strict inverse-power slack around the
+population path. At such distances the fitted
+variable changes in scaled norm by at most the
+distance times logarithmic powers. In row derivative
+tests of positive order, the high and low
+derivative stacks have norm at most logarithmic
+powers. For the change of the testing row itself
+use the bounds there on tests through two more
+orders, or Taylor expansion at the path through
+a sufficiently large fixed order with the stated
+stack bounds for the remainder. Equivalently
+one can use the short-segment argument there
+with exponent $0.1$. This suffices to retain the
+provisional bounds of one and the differential
+bound by continuation. Thus the two reduced
+paths agree to inverse-power accuracy, including
+the replacement used in Lemma~\ref{lem:early}.

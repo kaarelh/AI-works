@@ -1,0 +1,97 @@
+
+\section{Separating the aggregate slopes}
+
+Write $h_r(x)=\E_Z\phi(x+rZ)$. Its derivative
+with respect to $r$ is $r h_r''(x)$ by Gaussian
+integration by parts. A vector of changes
+$(d_j,v_j,l_j,b_j)$ in $(a_j,w_j,u_j,r_j)$
+belongs to $\ker A$ exactly when
+\begin{equation}\label{eq:kernel}
+ \sum_{j=1}^s \big[
+    d_j h_{r_j}(q_j)+a_j(v_j^\top X+l_j^\top G)h'_{r_j}(q_j)
+                       +a_j r_j b_j h''_{r_j}(q_j)\big]=V(X,G),
+     \qquad q_j=w_j^\top X+u_j^\top G,
+\end{equation}
+where $V$ is a polynomial of odd total degree below
+$k$. This identity holds everywhere by continuity.
+
+Group rows with $u_j\ne0$ into classes of equal
+aggregate vector $u_j$ up to sign and equal absolute
+$r_j$. Orient the rows within a class to have
+identical $u_j$, by simultaneously reversing all
+parameters of a neuron and their variations when
+necessary. For each fixed $X$, partition each
+class further according to the shift $w_j^\top X$.
+
+\begin{lemma}\label{lem:poles}
+In each such shift group, \eqref{eq:kernel} implies
+\begin{equation}\label{eq:group}
+  \sum_j d_j=0,\qquad \sum_j a_j v_j^\top X=0,\qquad
+     \sum_j a_j l_j=0,\qquad \sum_j a_j r_j b_j=0 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Restrict $G$ to $t\ell$ on a generic real line.
+After orientation take the nonzero slopes
+$\lambda=u_j^\top\ell$ positive. Equality of
+absolute slopes occurs only for equal vectors up
+to sign. Each group contributes a term
+\[
+     d h_r(\lambda t+s)+(\alpha+\beta t)h_r'(\lambda t+s)
+                           +\gamma h_r''(\lambda t+s)
+\]
+with $s$ its common shift, $r=|r_j|$, and $d,\alpha,
+\beta,\gamma$ the four sums in \eqref{eq:group}
+with the third dotted into $\ell$. The terms with
+$u_j=0$ are polynomial in $t$. All nonzero slope
+terms are bounded at both infinities, so their sum
+is a constant. Differentiate it in $t$ and Fourier
+transform with kernel $\exp(-i\xi t)$.
+
+For clarity the transform of $h'_r(\lambda t+s)$
+on $\xi>0$ is
+\[
+       K(\xi)=\frac{\pi\xi}{\lambda^2\sinh(\pi\xi/(2\lambda))}
+              \exp\left(-\frac{r^2\xi^2}{2\lambda^2}
+                                  +i\frac{s\xi}{\lambda}\right).
+\]
+This follows by Gaussian convolution and the transform
+of $\sech^2 t$, obtained by substituting $y=e^{2t}$
+in the integral to get
+$2\Gamma(1-i\xi/2)\Gamma(1+i\xi/2)
+=\pi\xi/\sinh(\pi\xi/2)$ before rescaling.
+The transform of the differentiated group term is
+\[
+   \left(d\lambda+i\alpha\xi-\gamma\xi^2/\lambda
+                        -\beta\xi K'(\xi)/K(\xi)\right)K(\xi).
+\]
+Indeed $t$ in the term with $\beta$ gives
+$i\partial_\xi$, and its derivative cancels the
+constant from differentiating $t$ itself.
+
+Take the slowest decay among the classes, first
+minimizing $r^2/\lambda^2$, then maximizing $\lambda$.
+This fixes one class. Factoring out its common
+decaying magnitude leaves an exponentially small
+remainder from other classes as $\xi\to\infty$.
+With $a=\pi/(2\lambda)$, use
+$\coth(a\xi)=1+O(e^{-2a\xi})$. Up to a remainder
+tending to zero, the sum in this class is therefore
+a sum of the distinct frequencies $e^{is\xi/\lambda}$
+times polynomials
+\[
+     d\lambda-\beta+
+       \big(i(\alpha-\beta s/\lambda)+a\beta\big)\xi+
+       (\beta r^2/\lambda^2-\gamma/\lambda)\xi^2 .
+\]
+A finite sum of this form tending to zero at
+infinity has all polynomial coefficients zero.
+Divide by the highest power of $\xi$, average against
+each conjugate frequency on $[T,2T]$ and let $T$
+grow, then repeat for lower powers. The real part
+of the linear coefficient forces $\beta=0$ and
+the other coefficients give $d=\alpha=\gamma=0$.
+Delete this class and continue. Varying the
+generic line gives the vector assertion.
+\end{proof}

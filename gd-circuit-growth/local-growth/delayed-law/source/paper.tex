@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When angular fluctuations decide the next feature},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\ang}{\nabla_{\!\sph}}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{When angular fluctuations decide the next feature}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In a model of successive discoveries by gradient descent,
+the neuron that almost learned the first feature may learn
+the next one. What if the new correlation vanishes in precisely
+the direction in which that neuron was moving? For a simple
+zero we obtain an intermediate time scale. The next wait,
+relative to the first, is of order $\log\log m/\log m$ at
+width $m$. Its limiting law is exponential. The neuron exits
+on one of two trajectories, with an asymptotically fair
+choice governed by a small angular fluctuation. We calculate
+the effect of a small bias and give a joint law for a fixed
+number of such switches. The model is the switched cubic
+differential equation for small neurons. The results specify
+when it is safe to use the predictions in comparisons with
+perturbed trajectories.
+\end{abstract}
+
+\section{Why an intermediate delay occurs}
+
+Consider training a network of $m$ tanh neurons on
+independent uniform signs. After fitting some features,
+let $f$ be the remaining conditional mean of the label.
+Suppose the cubic correlations of $f$ are supported on
+a fixed number $p$ of inputs. Define
+\[
+   D(z)=-\sum_{i<j<k}\E[f(X)X_iX_jX_k]z_i z_j z_k,
+          \qquad A_D(z)=\tfrac1{12}D(z)\nabla D(z).
+\]
+The equation $\dot y=A_D(y)$ describes leading growth of
+candidate neurons in several analyses of full-batch gradient
+descent with a common small step size and Gaussian fan-in
+initialization \cite{seq,relay,cascade}. The coordinates $y$
+are the relevant input weights multiplied by
+$\sqrt{d/(2\log m)}$ in ambient dimension $d$.
+Learning a feature can switch this equation to a new cubic.
+We study the resulting comparison dynamics, including bounds
+on allowed errors. The analysis of the fitting of the
+features themselves is separate.
+
+Write $L=\log m$. Suppose many neurons are competing
+for one feature, with a unique best direction $e$ up to
+sign. At the first discovery, the closest competitors have
+radii of order $L^{1/4}$ and their directions approach $e$,
+after orienting them. If the next cubic is nonzero there,
+they can grow large in time of order $1/L$ by homogeneity
+\cite{memory}. If it vanishes there, this prediction ceases
+to apply. A small angular deviation can then be decisive.
+
+In fact along the new equation,
+\[
+          \frac{\dif}{\dif v}\log |D(y)|
+                             =\frac{|\nabla D(y)|^2}{12}
+\]
+away from its zeros. If $D(e)=0$ but $\nabla D(e)\ne0$,
+an angular fluctuation of size $L^{-\gamma}$ can be amplified
+exponentially at rate of order $L$ in the original time
+variable $v$. This suggests a wait of order $\log L/L$.
+The difficulty is that $m$ different candidates can attempt
+this route. We show that the initial runner-up wins, compute
+the exponent $\gamma$ from the earlier field, and determine
+the two possible directions at the next arrival.
+
+\input{result}
+\input{seeds}
+\input{escape}
+\input{iterations}
+\input{illustration}
+\small
+\begin{thebibliography}{9}
+\bibitem{seq} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob,
+\href{../successive/paper.pdf}{\emph{How a wide tanh
+network learns one hidden rule after another}}.
+\bibitem{relay} Same authors,
+\href{../relay/paper.pdf}{\emph{How a near miss speeds up the next
+discovery in a tanh network}}.
+\bibitem{cascade} Same authors,
+\href{../cascade/paper.pdf}{\emph{How weak links control the order
+of learning in a wide tanh network}}.
+\bibitem{memory} Same authors,
+\href{../memory-law/paper.pdf}{\emph{Predicting successive feature
+discoveries from the first near misses}}.
+\end{thebibliography}
+\end{document}

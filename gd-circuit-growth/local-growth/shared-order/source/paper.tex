@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Successive feature discovery in tanh networks with shared inputs},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\eps}{\epsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sphere}{\mathrm{sph}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Id}{\operatorname{Id}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\act}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\flow}{\mathcal V}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\oc}{o_{\Pp}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Successive feature discovery in tanh networks with shared inputs}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A fully connected network sees one final label per input.
+When does it learn a sequence of hidden rules, even if
+every bit of every rule is used elsewhere? We give a
+sufficient condition for gradient descent with a single
+tanh layer, Gaussian fan-in initialization and squared loss.
+Any two rules may share one bit. For a rule using $p$
+equal-magnitude weights of order $p^{-1/2}$, two
+of its bits can be reused arbitrarily often and we
+allow up to $c\sqrt p$ uses of each other bit for
+any fixed $0<c<1$, once $p$ is large enough. Examples
+just above $\sqrt p$ or allowing three unrestricted
+bits per rule show that the first new neuron can
+instead combine many rules.
+
+Each discovery fits a new neuron, leaving earlier fits
+accurate. At every stage a constant improvement in test
+squared error is possible by a small change in the hidden
+weights exactly when training will make another such gain
+on the stated time horizon. A local correlation predicts
+the absolute time of that next discovery. If several rules
+tie to leading order, their discovery order has a limiting
+law that depends even on rules already learned. We give
+the formula under more general conditions on the geometry
+of the rules and their interactions.
+\end{abstract}
+
+\input{setup}
+\input{criterion}
+\input{local}
+\input{clocks}
+\input{crossing}
+\input{transfer}
+\input{gaussian}
+\input{diffuse}
+\input{mixture}
+\input{frame}
+\input{sharp}
+\input{examples}
+
+\begin{thebibliography}{99}
+\bibitem{regular} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\href{../regular-transitions/paper.pdf}{\emph{A finite-dimensional
+procedure for successive discoveries in a wide tanh network}}.
+\bibitem{overlap} Same authors.
+\href{../overlap/paper.pdf}{\emph{Learning overlapping rules one neuron at a time}}.
+\bibitem{seq} Same authors.
+\href{../successive/paper.pdf}{\emph{How a wide tanh network learns one hidden rule after another}}.
+\bibitem{local} Same authors.
+\href{../local-gain/paper.pdf}{\emph{What can gradient descent learn by finding a single local rule?}}
+\bibitem{tensor} Same authors.
+\href{../local-tensors/paper.pdf}{\emph{Which functions are near a random tanh network?}}
+\bibitem{selection} Same authors.
+\href{../selection/paper.pdf}{\emph{Which feature wins in a wide tanh network?}}
+\bibitem{vote} Same authors.
+\href{../all-majority/paper.pdf}{\emph{The learning curve of a hidden majority vote}}.
+\bibitem{wider} Same authors.
+\href{../wider/paper.pdf}{\emph{Which higher-degree feature
+does a wider tanh network learn?}}
+\bibitem{history} Same authors.
+\href{../history-bias/paper.pdf}{\emph{The same residual can lead to arbitrary discovery preferences in gradient descent}}.
+\end{thebibliography}
+\end{document}

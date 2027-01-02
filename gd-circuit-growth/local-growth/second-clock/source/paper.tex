@@ -1,0 +1,209 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Three time scales for the second feature in a wide tanh network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{Three time scales for the second feature in a wide tanh network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\sph}{\mathbb S}
+\newcommand{\Th}{\mathcal T}
+\newcommand{\Fl}{\mathcal F}
+\newcommand{\Ga}{\mathcal G}
+\begin{abstract}
+After the first feature has been learned, when
+will ordinary gradient descent make another
+constant improvement? Under a nondegenerate
+first maximum and stable first fit, we give
+an exhaustive classification for a fixed
+finite-dimensional signal on uniform signs
+at a fixed odd degree. A nonzero next polynomial
+gives three possible orders for the additional
+time. They depend on whether the new field
+is nonzero, vanishes simply, or has a singular
+zero at the first maximizing directions.
+The respective factors relative to the first
+time scale are $1/\log m$, $\log\log m/\log m$,
+and one, where $m$ is the width. We give limit
+laws, including the leading coefficient in
+the simple-zero case without a generic
+alignment hypothesis. We need no regularity
+test on the second polynomial or convergence
+assumption on the second fit.
+\end{abstract}
+
+\section{After the first neuron has settled}
+
+A neuron which almost made the first discovery
+can be much closer than a typical neuron to
+making another. This benefit can persist even
+when the new directional correlation vanishes
+on its limiting direction. We determine how
+much earlier the second improvement takes
+place. The relevant test in the zero case is
+whether the gradient of that correlation is
+zero too.
+
+We consider one hidden layer of width
+$m=\lceil d^{k-1+\alpha}\rceil$ for fixed odd
+$k\ge3$ and fixed $0<\alpha\le0.01$, with
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+ \phi=\tanh,\qquad w_i^0\sim N(0,I_d/d),\
+                              a_i^0\sim N(0,1/m).
+\]
+All entries are initialized independently.
+Inputs have independent uniform signs and
+labels $Y$ are uniformly bounded with conditional
+mean $f$. Take $n\ge d^{k+\epsilon}$ independent
+examples independently of initialization,
+with fixed $\epsilon>0$. Reuse them at every
+full-batch gradient step on half the sample
+mean squared error. All entries are trained
+simultaneously at common step size
+$0<\eta\le d^{-200k}$, with $n,\eta^{-1}$
+polynomial. Time is step count times $\eta$.
+Write
+\[
+ L=\log m,\quad R=\sqrt{2L},\quad \nu=2k-2,\qquad
+ t_0=\frac{(d/R^2)^{k-1}}{k\nu\kappa},
+            \qquad v=t/t_0 .
+\]
+
+\paragraph{Signal and first fit.}
+Let $Z_d=V^\top X$ consist of a fixed number
+of individual signs and a fixed number of
+normalized sums of the other signs with
+orthonormal coefficient vectors and maximum
+entry $O(d^{-\gamma})$ for fixed $\gamma>0$.
+Either group may be empty. Let $Z$ have the
+limiting law on these $b\ge1$ inputs:
+independent fair signs and standard normals.
+Use $\Pi$ for projection onto odd levels
+below $k$ and $P$ for odd levels at least
+$k$, using Walsh or Walsh--Hermite degree
+as appropriate. Take $Pf=P h(Z_d)$ with
+fixed bounded $h$ smooth with bounded
+derivatives through $k+6$ in the real
+variables. This includes every fixed truth
+table as far as the signal representation
+is concerned. The other parts of $f$ are
+unrestricted within the label bound.
+
+For a residual $A$ on the limiting space set
+\[
+ \mathcal Q(A;y)=(-1)^{(k-1)/2}\E A(Z)(y^\top Z)^k/k!.
+\]
+Let $Q=\mathcal Q(P h;\cdot)$, $\lambda=\max_{|y|=1}Q(y)>0$,
+$T=\lambda^{-2}$. Assume the positive global
+maximizers $\mathcal M$ have negative definite
+spherical Hessian. In particular there are
+finitely many. Put $c_k=|\E\phi^{(k)}(G)|$,
+$\sigma^2=\|P\phi(G)\|_2^2$, $\kappa=c_k^2/\sigma^2$
+for a standard normal $G$.
+
+Use the first capture test of \cite{agg} at all
+$e\in\mathcal M$. In the gradient flow of
+\[
+     \tfrac12\|P(h-a\phi(u^\top Z+rG))\|_2^2
+\]
+with $G$ independent, launch from
+$u=x e$, $r=1$, $a=x^k c_k Q(e)/\sigma^2$
+as $x\downarrow0$, observing the entrance at
+a fixed small signal radius. Require convergence
+to a stationary center with $r=0$ and positive
+definite Hessian including that coordinate.
+Write $\Psi_e$ for this neuron's output.
+For the first winning peak $e_1$ let
+\[
+      B=\mathcal Q(P(h-\Psi_{e_1});\cdot),\qquad
+      F_*=\Pi f+P[\Psi_{e_1}(Z_d)] .
+\]
+Here $F_*$ uses projection on the actual input
+bits. The state used in the calculation depends
+on the first outcome.
+\input{main}
+\input{starts}
+\input{tails}
+\input{nonzero}
+\input{jet}
+\input{simple}
+\input{passive}
+\input{transfer}
+\input{refs}
+\end{document}

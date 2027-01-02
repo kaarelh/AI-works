@@ -1,0 +1,348 @@
+\section{Several growing rows at once}\label{sec:joint}
+
+We next prove an estimate for a perturbed gradient
+flow. Section~\ref{sec:transfer} will verify precisely
+this perturbation for the sample-trained network.
+In the comparison problem keep the signs on $I$ and
+replace the other inputs by a vector $G$ of independent
+standard Gaussians. Project off the bits and all these
+Gaussians in defining $P$. Only the odd nonlinear
+target $f_0=(Pf)_{\rm odd}$ enters this problem.
+Use the notation
+\[
+ \Phi(u,v)=P\phi(u^\top X_I+v^\top G),\qquad
+ \mathcal J=\frac12\left\| f_0-P\Psi(\Omega)
+                -\sum_{i\in\Ex}a_i\Phi(u_i,v_i)\right\|_2^2 .
+\]
+Here $v_i$ denotes a vector of nuisance coefficients,
+as distinguished from the scalar time $v$.
+$\Omega$ is the old list in the comparison, including
+its readouts, and $Z_o$ is the matrix of its nuisance
+coefficients. Use the physical time $t$. To avoid
+subscripts in estimates write $X_*=X_{\max}$,
+$y_*=\sqrt d\,X_*$ and
+\[
+         p_i=\max(x_i,\omega X_*),\qquad x_i=|u_i|,
+  \qquad S_6=\sum_{i\in\Ex}p_i^6,\quad
+         H_5=\left(\sum_{i\in\Ex}p_i^{10}\right)^{1/2}.
+\]
+The subscript on $S_6$ distinguishes this aggregate
+from the centered polynomial of the previous sections.
+A useful feature of $p_i$ is that it ties all error
+scales to the fastest row even if one row has ceased
+moving.
+
+\begin{lemma}[Collective gain]\label{lem:joint}
+Use the initial radii, directions and readouts of
+Section~\ref{sec:launch}, $|\Ex|\le d^\chi$, initial
+$|v_i^\top v_j-\mathbf1_{i=j}|\le d^{-0.48}$, and initial old displacement
+from $\Oldfit$ at most $d^{-c}/b$. Let the physical
+velocity equal $-\nabla\mathcal J$ up to additive errors
+satisfying
+\begin{align}
+ |e^a_i|&\le o(1)p_i^3,\qquad
+ |e_i^{u,v}|\le p_i^5 E(X_*),\qquad
+ |e_o|\le d^{-0.70}X_*^3+d^{-c}/b,                 \label{eq:pertjoint}\\
+ E(X_*)&=d^{\rho}\big(d^{-0.46}
+               +d^{-c}/y_*+N^4/y_*^2\big).         \notag
+\end{align}
+Here $c>0$ for the second term of $E$ is fixed,
+and $\rho$ can be decreased as necessary. Then
+for sufficiently small fixed $s>0$, the first time
+$S_6=s^2$ occurs within $C X_0^{-4}$ and at that
+time
+\[
+              2\mathcal J\le\|A\|_2^2-c' s^2
+\]
+for a fixed $c'>0$. Throughout, $X_*$ has speed
+between fixed positive multiples of $X_*^5$, and
+the nuisance vectors, including the old ones, stay
+within $o(d^{-0.44})$ of their initial joint span,
+in Frobenius distance (one can use any subspace containing the fresh vectors
+up to $d^{-0.48}$ total initial distance).
+\end{lemma}
+
+\subsection{Bounds from Gaussian covariance}
+
+For a pair of projected neurons let
+\[
+  B(u,s;u',s';h)=\ip{\Phi(u,v)}{\Phi(u',v')},
+     \qquad s=|v|^2,\quad s'=|v'|^2,\quad h=v^\top v'.
+\]
+Here $s,s'$ are local variance arguments. On bounded
+sets this function has bounded derivatives of any fixed
+order on the covariance cone, including one-sided
+derivatives at its boundary. The derivatives are found
+by Gaussian integration by parts (or differentiating
+the density at positive variance and passing to the
+boundary). A covariance derivative differentiates
+once in each argument and a variance derivative gives
+one half of a second derivative. The linear projection
+subtracts the product pairing on the bits and the term
+$h\,\E\phi'(u^\top X_I+v^\top G)\E\phi'((u')^\top
+X_I+(v')^\top G)$.
+
+If $|u|\le p$, $|u'|\le p'$ and $|h|\le pp'$,
+with $p,p'\le1$, these formulas give
+\begin{equation}
+ |B|+|\partial_s B|+|\partial_{s'}B|\lesssim p^3(p')^3,
+ \quad |\partial_u B|\lesssim p^2(p')^3,\quad
+ |\partial_h B|\lesssim p^2(p')^2 .                 \label{eq:pair}
+\end{equation}
+Indeed Taylor-expand in $h$ at zero. The constant
+term retains only odd bit levels at least three.
+The first coefficient is a covariance of two even
+functions of the bits, each centered and of order
+$O(p^2),O((p')^2)$ respectively. The second coefficient
+is a pairing of odd functions of orders $O(p)$ and
+$O(p')$. The remainder is $O(|h|^3)$. These orders
+follow by Taylor expansion on the fixed bits,
+and persist under variance derivatives. A bit-weight
+derivative reduces the corresponding power by one.
+The same proof works with $p'=1$ for a bounded old
+neuron, with $|h|\le p$. In particular, the value
+and internal derivative of the fresh test against
+the change of an old neuron are bounded by
+\begin{equation}
+        C p^{3-j}\left(D_o+|h|/p\right),\qquad
+ j=0,1,\qquad D_o=|\Omega-\Oldfit|.                  \label{eq:change}
+\end{equation}
+Use the expansion at zero covariance and compare
+the old parameters there to their center. This also
+applies to the readout-weighted tests. No cancellation
+between different old neurons is needed.
+
+\subsection{An invariant region}
+
+On $S_6\le s^2$ impose initially the bounds
+\begin{align}
+ &|a_i|\le C_0 p_i^3,\quad
+      |v_i|^2=1+O(\varepsilon),\quad D_o\le\varepsilon,
+                  \notag\\
+ &|v_i^\top v_j|\le p_i p_j+d^{-0.45}\quad(i\ne j),
+                \qquad |Z_o v_i|\le\varepsilon p_i,
+                                                    \label{eq:invariant}\\
+ &Q(u_i/x_i)\ge 2a,\qquad
+             c_0 \le a_i/x_i^3\le C_0
+                    \quad\text{while } x_i\ge\omega X_* .
+                                                    \notag
+\end{align}
+Use the orientation at entry for the rows in the last
+line. The constants are chosen in order: first
+the angular level $a$ from \eqref{eq:KL}, then small
+$c_0$ and large $C_0$, then $\varepsilon$ sufficiently
+small and finally $s$ sufficiently small. Constants
+in the estimates can depend on the first three
+choices. One can take the variance tolerance to be
+$\varepsilon$.
+
+The additive allowance on a pair is needed to absorb
+the small accumulated errors in nuisance vectors. We
+can use \eqref{eq:pair} in the equations as if the
+allowance were zero, at the following cost. Whenever a
+pair exceeds $p_i p_j$, evaluate its covariance terms
+at the same sign times $p_i p_j$. Each value or first
+derivative changes by at most $C d^{-0.45}$ by the
+bounded covariance derivatives. Use this replacement
+only if $p_i p_j<d^{-0.45}$; otherwise the factor two
+on $p_i p_j$ is harmless in \eqref{eq:pair}. A replacement
+thus occurs only at $X_*\le d^{-0.22}$. In a readout
+equation it costs in total at most
+$C d^{-0.45+\chi}X_*^3=o(p_i^3)$.
+In an input equation it costs at most
+$C d^{-0.45+\chi}p_i^3 X_*^3=o(d^{-0.6}p_i^5)$,
+which we add to the allowed error. This is a bound
+on each pair separately; there is no need to realize
+the modified covariances jointly.
+
+Using \eqref{eq:pair}--\eqref{eq:change}, the fresh
+readout and internal equations become
+\begin{align}
+ \dot a_i&=c_3 Q(u_i)-\sigma^2 a_i+
+                    O\big((\varepsilon+s^{1/3}+o(1))p_i^3\big),
+                                      \notag\\
+ \dot u_i&=c_3 a_i\nabla Q(u_i)+
+                    O\big((\varepsilon+s^{1/3}+o(1))p_i^5\big).
+                                                  \label{eq:angle}
+\end{align}
+For the signal expand in $u_i$ using support on $I$,
+oddness and projection. Its third-order term is
+$-\E\phi'''(|v_i|G_1)Q(u_i)$ and the remainder
+is $O(p_i^4)$ with gradient $O(p_i^3)$.
+The self norm squared is $\sigma^2+O(p_i+\varepsilon)$
+with bounded derivatives. The sum of pair terms in
+the readout equation is bounded by $C p_i^3 S_6$.
+Here $X_*\le s^{1/3}$, and $E(X_*)=o(1)$ for
+$y_*\ge K$.
+
+For the rows above cutoff, Euler's identity now
+gives $\dot x_i\asymp x_i^5$. At the lower and upper
+barriers for $a_i/x_i^3$ the readout equation points
+strictly inwards, since the contribution from the
+change of scale is $O(x_i^4)$ in this ratio.
+At $Q(\theta_i)=2a$ the angular derivative of $Q$
+is positive by \eqref{eq:angle} and the positive lower
+bound on $|\nabla_{\rm sph}Q|$ there. Thus the fastest
+radius satisfies $\dot X_*\asymp X_*^5$. A row below
+cutoff has $|\dot x_i|\le C(\omega X_*)^5$ while the
+cutoff moves at speed at least $c\omega X_*^5$.
+Consequently no such row can enter from below,
+and the upper bound on $|a_i|/p_i^3$ holds by
+the same damping. In particular, throughout the
+comparison $p_i$ are nondecreasing, and
+\begin{equation}
+    \dot p_i\ge c p_i^5,\qquad
+    \int p_i^5\,dt\lesssim p_i,\qquad
+    \int H_5^2\,dt\lesssim S_6 .
+                                                      \label{eq:integral}
+\end{equation}
+These bounds at each time use integrals from entry.
+They apply across changes of maximizing index and cutoff
+by absolute continuity.
+
+\subsection{Preventing alignment of the nuisance coordinates}
+
+In the Gaussian equations the nuisance directions
+enter only through covariances. By \eqref{eq:pair}
+their velocities have the form
+\begin{align}
+ \dot v_i&=b_i v_i+\sum_{j\ne i}b_{ij}v_j+
+                           Z_o^\top h_i+e_i^v,\notag\\
+ \dot Z_o&=-D Z_o+\sum_i k_i v_i^\top+e_o^v,
+                                                    \label{eq:normal}\\
+ |b_i|&\lesssim p_i^6,\qquad
+ |b_{ij}|\lesssim p_i^5p_j^5,\qquad
+ |h_i|+|k_i|\lesssim p_i^5,\qquad D\succeq c\,{\rm Id}.
+                                                    \notag
+\end{align}
+For example the coefficient of another fresh vector
+contains both readouts times the covariance derivative.
+A coefficient of the same vector uses a variance
+derivative. Its signal contribution contains the
+third-order cancellation also after a variance
+derivative. The old objective alone depends on $Z_o$
+through $Z_o Z_o^\top$, so its negative gradient has
+the form $-D_0 Z_o$ for a symmetric $D_0$. At the
+center $D_0$ is the positive nuisance Hessian block,
+and changes continuously. The extra terms in $D$
+are bounded by $C S_6$ from the variance derivatives.
+This proves \eqref{eq:normal}. The bounds use
+only the fixed dimensions of $I$ and the old list,
+even when $|\Ex|$ grows.
+
+For coefficients $l_j$ the provisional pair bound
+implies
+\[
+       \left|\sum_j l_j v_j\right|\le
+          2\left(\sum_j l_j^2\right)^{1/2}
+                            +\sum_j |l_j|p_j .
+\]
+Indeed the additive allowance has operator cost
+$O(d^{-0.45+\chi})$ by the number of rows.
+Thus the forcing on the old parameters from the
+whole fresh list has norm at most $C(S_6+H_5)$.
+For the internal directions use the bounded-old
+version of \eqref{eq:pair}, and for the nuisance
+part use \eqref{eq:normal}. Strong convexity of the
+old objective and integration against exponential
+damping give
+\begin{equation}
+        D_o\lesssim S_6+H_5+d^{-0.70} X_*^3+d^{-c}/b .
+                                                     \label{eq:old}
+\end{equation}
+In particular $H_5\le X_*^2\sqrt{S_6}$. The variance
+bounds improve since the fresh speeds in
+\eqref{eq:normal} are at most $C p_i^5$, giving
+movement at most $C p_i$ by \eqref{eq:integral}.
+For the correlations with old rows differentiate
+$Z_o v_i$. From \eqref{eq:normal},
+\[
+  \frac{d|Z_o v_i|}{dt}\le
+      -c|Z_o v_i|+C(p_i^5+p_i S_6+D_o p_i^5+d^{-0.45+\chi}X_*^5+
+                                     |e_o|).
+\]
+Since $p_i\ge\omega X_*\ge\omega X_0$, the error
+and initial terms are $o(p_i)$ and we obtain
+$|Z_o v_i|\lesssim(p_i^4+S_6+o(1))p_i$.
+This improves the imposed bound.
+
+For the remaining pair bounds write $e=d^{-0.45}$.
+The absolute derivative of $v_i^\top v_j$ is bounded
+by the sum of
+\[
+ C\left(p_i^6 (p_i p_j+e)+p_i^5 p_j^5+
+    p_i^5 (p_j S_6+e d^\chi X_*^5)+p_i^5 |Z_o v_j|\right)
+       +2|e_i^v|
+\]
+and the same expression with $i,j$ exchanged.
+Since $e d^\chi X_*^5=o(p_j)$, the terms other
+than the perturbations integrate to at most
+$C(s^{2/3}+s^{4/3}+s^2+\varepsilon+o(1))(p_i p_j+e)$
+by \eqref{eq:integral}. Meanwhile
+\begin{equation}
+     \int |e_i^v|\,dt
+        \le C\int_{X_0}^{X_*} E(x)\,dx
+                          \lesssim d^{-0.458}.         \label{eq:pairerr}
+\end{equation}
+For the last two terms of $E$ use respectively
+$O(d^{-1/2+\rho-c}\log d)$ and
+$O(N^4 d^{-1+\rho}/X_0)$. This proves the improved
+pair bounds including the $d^{-0.48}$ initial errors and closes
+\eqref{eq:invariant}.
+
+\paragraph{Distance from the initial span.}
+Let $V_\perp$ be the Frobenius norm of the parts
+of the $v_i$ perpendicular to the indicated subspace, and $Z_\perp$ the corresponding norm of
+$Z_o$. Use $V_\perp^+$ for the running supremum.
+Projecting \eqref{eq:normal} and using the damping
+in $D$ gives
+\[
+      Z_\perp\lesssim H_5 V_\perp^+
+                   +d^{-0.70}X_*^3+d^{-c}/b .
+\]
+In the fresh equations the diagonal multipliers
+have maximum $O(X_*^6)$, and the pair matrix has
+norm at most $C H_5^2$. The term using the old
+projection has Frobenius norm at most $C H_5 Z_\perp$.
+The integrals of $X_*^6$ and $H_5^2$ are bounded by
+$C s^{2/3}$ and $C s^2$ respectively. Also
+\[
+ \int H_5(d^{-0.70}X_*^3+d^{-c}/b)\,dt
+       \lesssim d^{\chi/2}(d^{-0.70}+d^{-c}/b)
+\]
+using $H_5\le d^{\chi/2}X_*^5$.
+Integrating and absorbing the small multiples
+of $V_\perp^+$ now gives the asserted
+$o(d^{-0.44})$ by \eqref{eq:pairerr}.
+
+\paragraph{The gain.}
+The lower speed of $X_*$ ensures that $S_6=s^2$
+is reached within $O(X_0^{-4})$ time if the
+comparison continues that far. The gain estimate
+can be seen by tracking the ratio $a_i/x_i^3$.
+While $x_i\ge\omega X_*$, \eqref{eq:angle} gives
+\[
+ \left|\frac{a_i}{x_i^3}-\frac{c_3}{\sigma^2}
+                           Q(\theta_i)\right|
+             \lesssim\varepsilon+s^{1/3}+o(1),
+\]
+by scalar damping and $|\dot\theta_i|\lesssim x_i^4$,
+starting from Section~\ref{sec:launch}. For each
+such row at the stopping point the negative change
+in twice the loss with old parameters at $\Omega$
+and all other fresh rows omitted is
+\[
+       2a_i\ip{f_0-P\Psi(\Omega)}{\Phi_i}
+                    -a_i^2\|\Phi_i\|_2^2\ge c' x_i^6.
+\]
+This uses $Q(\theta_i)\ge 2a$, with the same
+bounds as in the readout equation. The absolute
+contributions from below cutoff sum to at most
+$C d^\chi\omega^6 X_*^6=o(S_6)$. The sum of
+the cross terms is $O(S_6^2)+o(1)$ by
+\eqref{eq:pair} and the additive allowance.
+Finally the change in the old-only objective is
+$O(D_o^2)$ by stationarity. At the stop this is at most
+$C(s^4+s^{10/3})+o(1)$ by \eqref{eq:old}, so it
+can be absorbed. This proves Lemma~\ref{lem:joint}.
+\hfill$\square$

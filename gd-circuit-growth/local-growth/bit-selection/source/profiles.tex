@@ -1,0 +1,150 @@
+
+\section{The profiled loss of the bulk}\label{sec:jets}
+
+For a fixed bulk list $Z_{\rm b}$ use $q_j=z_j/\sqrt d$
+for its physical rows and put
+\[
+ H_j=P\phi(q_j^\top X),\quad
+ C_{ji}=\E X_i\phi(q_j^\top X),\quad G_{\rm b}=(\ips{H_i}{H_j})_{ij},
+ \quad S_0=\sqrt{m/d},\quad A=C/S_0 .
+\]
+Use $P$ on the cube here. At a reference list
+$\cB_t$ the frame bounds are
+\begin{equation}\label{eq:frame}
+   \|G_{\rm b}-\sigma^2 I\|\le d^{-0.47},\qquad
+                   cI\le A^\top A\le CI.
+\end{equation}
+Indeed the normalization of the low stack differs
+from that of \cite{first} by a scalar bounded
+above and away from zero since $\E\phi'(G)>0$.
+Constants denoted by $C$ in bounds need not
+denote the matrix.
+
+Given $a,w$, write $p=\E X(f(g^\top X)-a\phi(w^\top X))$
+and $D_j=\ips{H_j}{f(g^\top X)-a\phi(w^\top X)}$.
+For bulk readouts $b$, the excess population loss
+over
+\[
+          J_d(a,w)=\tfrac12
+                     \|P(f(g^\top X)-a\phi(w^\top X))\|_2^2
+\]
+is
+\[
+            \tfrac12 b^\top G_{\rm b} b-D^\top b
+                         +\tfrac12 |C^\top b-p|^2 .
+\]
+Denote its minimum by $\cE$, as a function of
+$Z_{\rm b},a,w$. Write $b_*$ for the minimizing
+vector here and $\lambda_0=S_0(C^\top b_*-p)$.
+Completing the square or using the normal
+equations gives
+\begin{equation}\label{eq:fit}
+ \cK=\begin{pmatrix}G_{\rm b}&A\\ A^\top&-I/S_0^2\end{pmatrix},
+ \qquad
+ D_*=\binom{D}{p/S_0},\qquad
+ \binom{b_*}{\lambda_0}=\cK^{-1} D_*,
+ \qquad
+       \cE=-\tfrac12 D_*^\top\cK^{-1}D_* .
+\end{equation}
+The inverse has bounded operator norm by the Schur
+complement. In particular $\cE$ is quadratic in $a$
+and independent of $w$ at $a=0$.
+
+\subsection{Directional moments and pair estimates}
+
+We use lists for which all rows have moved at most
+a fixed logarithmic power from the scaled initial
+rows. With arbitrarily small polynomial failure
+probability the following bounds hold for all
+such lists and all unit directions $t$:
+\begin{equation}\label{eq:mom}
+ \begin{gathered}
+ |q_j|\lesssim 1,\qquad
+ \max_i |q_{ji}|+\max_{\ell\ne j}|q_j^\top q_\ell|
+                         +|q_j^\top g|\pl h,\\
+      \sum_j |q_j^\top t|^2\pl d^{1+\zeta},\qquad
+      \sum_j |q_j^\top t|^4\pl d^\zeta .
+ \end{gathered}
+\end{equation}
+For initialization use Gaussian tails, and for
+the two sums the Lipschitz constants of the
+corresponding vector norms as functions of the
+initial scaled matrix are at most $h$. At fixed
+$t$ their expectations are at most
+$C m^{1/2}h$ and $C m^{1/4}h$ respectively.
+Gaussian concentration and a constant-resolution
+sphere net give the bounds, and the row movements
+are allowed by the triangle inequality.
+
+Call a bounded $w$ a reference input if
+$\max_j |q_j^\top w|\pl h$ at the reference list.
+Use $\mu=L^C h$ large enough to cover the first
+line of \eqref{eq:mom} and the reference bound.
+For bounded $w$ write
+\[
+            l_j=\mu+|q_j^\top w|,\qquad
+                 l_j(t)=\mu+|q_j^\top t|.
+\]
+For the pairing $B_j(w)=\ips{H_j}{\phi(w^\top X)}$
+we need the bound $|B_j(w)|\lesssim l_j^3$.
+Up to three derivatives in $w$ along unit vectors
+$t_i$ obey the following rule. Use a sum of products
+of three factors initially $l_j$. Each derivative
+may leave the factors unchanged or replace a
+previously unchanged factor by $l_j(t_i)$. One
+additional derivative in $z_j$ on any unit vector
+costs $C h$ and can drop one factor. The same
+rule holds with a bounded smooth activation having
+bounded derivatives in place of the second tanh.
+
+Here is a proof sharpening the pair estimate in
+\cite[testing the small rows]{any}. Use two sign
+vectors with independent coordinate pairs, each
+pair having correlation $t$. The pairing of the
+two gates on these copies is a polynomial in $t$
+whose coefficient at $t^j$ is their level-$j$
+pairing. Integrating its third derivative with
+Taylor weight recovers the high pairing by parity.
+That derivative sums over ordered distinct triples,
+pairing the threefold half-differences of the two
+gates. This identity follows by testing on Walsh
+characters. Each difference replaces one selected
+sign by an independent uniform variable on $[-1,1]$
+inside a derivative of the gate and contributes
+its weight as a prefactor. Thus each index $i$
+has prefactor $q_{ji}w_i$.
+
+For each index expand the translations of the
+two argument sums together as identity plus
+difference. For a set of marked positions using
+differences the factor in expectation is bounded
+by
+\[
+                  C\prod_{\text{marked }i}
+                                      (|q_{ji}|+|w_i|).
+\]
+It depends only on the marked indices, auxiliary
+uniform variables and the two untranslated full
+forms. This follows by iterated integration of
+the directional derivatives of the product of
+the two third derivatives. Thus each marked sum
+costs $O(\mu)$ since
+$\sum_i |q_{ji}w_i|(|q_{ji}|+|w_i|)\lesssim\mu$.
+The remaining sums retain their signs. A free
+index costs $q_j^\top w$ before exclusions.
+Excluding marked indices costs $O(\mu)$ and
+coincidences of $b\ge2$ indices use
+$\sum_i |q_{ji}w_i|^b\lesssim\mu^b$. Inclusion
+and exclusion gives the assertion. A $w$ derivative
+in a prefactor or translation substitutes its unit
+direction for a weight, preserving these product
+estimates with the stated replacements. A derivative
+of a full form has bounded moments and depends on
+no free index. Differentiating in $q_j$ instead
+can lose one $\mu$ factor, since one entry bound
+$\mu$ is replaced by a unit direction, but all
+other factors persist. For example differentiating
+a marked translation costs at most
+$\sum_i |q_{ji}w_i t_i|\lesssim\mu$ when the
+direction has entries $t_i$. The scaling to
+$z_j$ contributes $h$. This proves the rule.

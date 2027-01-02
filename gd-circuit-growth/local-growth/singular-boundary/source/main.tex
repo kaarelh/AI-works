@@ -1,0 +1,157 @@
+\section{A boundary between two ways to learn}
+
+A wide network can learn a new feature by
+amplifying a neuron that narrowly lost the
+previous competition. It can also select a
+neuron that was far from the lead. The first
+mechanism has a random delay controlled by
+the spacings of extreme initial conditions.
+The second can give a deterministic time,
+the earliest arrival from a ball of initial
+conditions. We characterize the competition
+between the two at the boundary of the
+timing regimes in \cite{singular}. We use
+its training comparison. We recall the full
+setting here.
+
+\subsection{Network and hypotheses}
+
+Use independent uniform signs $X$ in dimension
+$d$ and a bounded response $Y$ of conditional
+mean $f$. Train
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+ \phi=\tanh,\quad w_i^0\sim N(0,I_d/d),\quad
+                      a_i^0\sim N(0,1/m)
+\]
+from independent entries by simultaneous
+gradient descent on all parameters, using
+half the mean squared error on one independent
+sample of $n$ iid pairs at every update.
+For fixed odd $3\le k<l$ and fixed exponents,
+take
+\[
+      m=\lceil d^{k-1+\alpha}\rceil,\quad
+    0<\alpha\le0.01,\qquad n\ge d^{l+\epsilon},
+       \qquad \epsilon>0,\qquad
+   0<\eta\le d^{-200l},\qquad n,\eta^{-1}\le d^{O(1)} .
+\]
+Use physical time equal to step count times
+the common step size $\eta$.
+
+Let $\Pi$ keep odd Walsh levels below $k$
+and $P$ odd levels at least $k$, extending
+this convention in total degree with an
+independent standard Gaussian $G$. Assume
+$Pf$ is fixed on a fixed set $I$ of $p$
+coordinates. For odd $j$ define
+\begin{align*}
+ Q_j(A;y)&=(-1)^{(j-1)/2}
+ \sum_{S\subset I,\ |S|=j}\E\bigg[A\prod_{i\in S} X_i\bigg]
+                                    \prod_{i\in S} y_i ,\\
+ L&=\log m,\qquad R=\sqrt{2L},\qquad
+ c_j=|\E\phi^{(j)}(G)|,\qquad \sigma^2=\|P\phi(G)\|_2^2 ,\\
+ \nu_j&=2j-2,\qquad \nu=\nu_k,\qquad \mu=\nu_l,\qquad
+ t_j=\frac{(d/R^2)^{j-1}\sigma^2}{j\nu_j c_j^2}.
+\end{align*}
+On the unit sphere assume $Q=Q_k(Pf;\cdot)$
+has a unique positive global maximum
+$\lambda$ at $e$, with
+\[
+ H=-\nabla_{\sph}^2\log Q(e)/k>0,\qquad
+ h=\min\operatorname{spec}(H),\qquad
+                        W=\ker(H-h\Id).
+\]
+Use the first fit test from \cite{change}.
+For the loss $\tfrac12\|P(f-a\phi(u^\top X_I+rG))\|_2^2$
+follow negative gradient flow from
+$(a,u,r)=(c_k\lambda x_0^k/\sigma^2,x_0 e,1)$
+in the limit $x_0\downarrow0$ observed at
+sufficiently small fixed $|u|$. Require
+convergence to a stationary fit $\Psi$ with
+$r=0$ and positive definite Hessian. With
+$A=P(f-\Psi)$ assume $Q_j(A)=0$ for odd
+$k\le j<l$ and zero coefficients in
+$\Pi(f-\Psi)$ on all levels $i$ with
+$i+l>2k-2$.
+
+Write $B=Q_l(A;\cdot)\ne0$. Assume $B$ has
+a singular zero at $e$ and all spherical
+critical points at nonzero values have
+nonsingular Hessians. Let $D$ be the leading
+homogeneous term of $B(e+z)$ on $z\perp e$,
+of degree $s\ge2$. Our boundary assumption is
+\begin{equation}\label{eq:boundary}
+            \mu=(s-1)(\nu+2h).
+\end{equation}
+The other two strict cases and the role of
+the slow eigenspace $W$ are studied in
+\cite{singular}.
+
+\subsection{Two candidate times}
+
+Use $\FF_C^t$ for the flow with velocity
+$C\nabla C/(j\nu_j)$ for a form of degree
+$j$ and $\TT_C$ for the explosion time.
+Use infinite time at a zero. Define
+\[
+ T=\lambda^{-2},\qquad
+ M=\nabla_{\sph}^2\TT_Q(e),\qquad
+ U=\inf_{\substack{|y|\le1\\y\ne\pm e}}
+                     \TT_B(\FF_Q^T(y)).
+\]
+Here $M$ is positive definite \cite{singular}.
+For $u\perp e$ let $\tau(u)$ be the lifetime
+from $u$ under
+\[
+             \dot z=D(z)\nabla D(z)/(l\mu).
+\]
+Let $Z_i$ be iid centered tangent Gaussians
+of covariance $(k-1)T M^{-1}$. Independently,
+let $S_i$ be the partial sums of iid
+mean-one exponentials. Define
+\[
+  R_i=(k-1)\log(S_i/S_1),\qquad
+    V_i=\tau\left(\frac{\operatorname{proj}_W Z_i}
+                                      {\sqrt{R_i}}\right)
+                                        \quad(i\ge2).
+\]
+The first fit completes at $(T+o_{\Pp}(1))t_k$
+after the logarithmic relaxation of \cite{change}.
+Its predictor is $F_*=\Pi f+P\Psi$ to vanishing
+second-norm error. Let $D_\delta$ be the
+subsequent delay divided by $t_l$ to a drop
+in test mean squared error of at least
+$\delta$ from $F_*$.
+
+\begin{theorem}\label{th:boundary}
+Under the stated hypotheses, $0<U<\infty$
+and for every sufficiently small fixed
+$\delta>0$,
+\[
+       D_\delta\ \Longrightarrow\
+             V=\min\{U,\inf_{i\ge2}V_i\}.
+\]
+For $0<t<U$,
+\begin{equation}\label{eq:survival}
+ \Pp(V>t)=
+   \left[\E \exp\left\{
+        \frac{1}{k-1}
+        \left(\frac{t}{\tau(\operatorname{proj}_W Z_2)}
+                              \right)^{1/(s-1)}
+                \right\}\right]^{-1}.
+\end{equation}
+At $t=U$ the same expression gives the atom
+$\Pp(V=U)$, taking the reciprocal of infinity
+as zero.
+\end{theorem}
+
+If $D|_W=0$ the limiting time is $U$.
+Otherwise the continuous part below $U$
+is nonempty. As in \cite{change,singular},
+the constant gain is also possible by local
+optimization after the first fit, using a
+radius $m^{-1/(2l)}$ on each hidden row and
+each readout. No such gain is possible at
+a little-oh of that radius. These local
+claims use only the static comparison.

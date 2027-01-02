@@ -1,0 +1,118 @@
+\section{A second role for an input bit}
+
+A teacher gives all input bits equal weight.
+In the first learned neuron most of the input
+weight may still point along its original
+noise direction. In an approximation by two
+Gaussian variables, one for the signal and
+one for the noise, rotating the noise weight
+has no effect. Its first important motion on
+the bit cube can turn one bit into a new
+input with a coefficient of order one. The
+time and choice of this bit were analyzed
+in \cite{pick}. We study the next part of
+training. The bit becomes a separate sign
+variable in a population gradient flow. If
+this leads to a stable fit, the competition
+of the other neurons can be calculated again,
+keeping that bit separate and retaining the
+positions reached before the first discovery.
+
+\subsection{Training}
+
+Use $d$ independent uniform signs $X$ and
+$g=d^{-1/2}{\bf 1}$. The bounded response $Y$
+has conditional mean $f(g^\top X)$ for a fixed
+odd bounded smooth function $f$ with bounded
+derivatives. Train
+\[
+       F=\sum_{j=1}^m a_j\phi(w_j^\top X),
+       \qquad \phi=\tanh,\qquad
+       w_j^0\sim N(0,I_d/d),\quad a_j^0\sim N(0,1/m)
+\]
+from independent initial entries. Update every
+entry simultaneously by gradient descent on
+half mean squared error on a single independent
+sample of $n$ iid pairs used at every step. Use
+a common step size $\eta$, physical time $t$
+equal to step count times $\eta$ and linear
+interpolation. As in \cite{pick}, take
+\[
+    m=\lceil d^{2+\zeta}\rceil,\quad
+     0<\zeta\le 10^{-4},\quad n\ge d^6,\quad
+         0<\eta\le d^{-600},\quad n,\eta^{-1}\le d^{O(1)}
+\]
+with fixed exponents. Test loss is half the
+population mean squared error relative to the
+conditional mean. Our local optimization question
+is whether one can lower test loss by a fixed
+positive constant by moving every current input
+row by at most $m^{-1/6}$ in Euclidean norm,
+allowing arbitrary changes to the readouts.
+
+Use $B$ for a uniform sign, $G,Z$ for standard
+normals, all independent. In each space of
+odd functions let $P$ project off the linear
+functions, and $\Pi=1-P$. Use population
+second norm. Define
+\[
+ c_3=|\E\phi'''(G)|,\qquad
+ \sigma^2=\|P\phi(G)\|_2^2,\qquad
+           \lambda=-\tfrac16\E[f(G)(G^3-3G)] .
+\]
+Assume $\lambda>0$, allowing a label reversal.
+
+\subsection{A mixed fit}
+
+The fitting condition and the first bit
+selection theorem are from \cite{pick}.
+Use $\theta=(a,u,s)$ and define
+\[
+   R_\theta=P(f(G)-a\phi(uG+sZ)),\qquad
+              J(\theta)=\tfrac12\|R_\theta\|_2^2.
+\]
+Take the negative gradient flow of $J$ from
+$u=x_0>0$, $s=1$, $a=x_0^3 c_3\lambda/\sigma^2$.
+Use its limit as $x_0\downarrow0$ at $u$ a
+sufficiently small positive constant and
+continue with that flow. Assume this limiting
+trajectory tends to a stationary point
+$\theta_*=(a_*,u_*,s_*)$ with positive definite
+Hessian and $s_*>0$. Such labels are constructed
+in \cite{mixed}. Put
+\[
+       \alpha_*=\frac{\E\partial_Z^4(R_{\theta_*}^2/2)}{3s_*^2},
+    \qquad
+       \beta_*=\frac{\E\partial_G\partial_Z^3(R_{\theta_*}^2/2)}
+                       {s_*^2}.
+\]
+In particular $\alpha_*>0$ and $a_*,u_*>0$.
+For the last two inequalities, the decrease of $J$ from the
+zero prediction is strict along the entrance
+at positive small radius. Passing through $u=0$
+or $a=0$ would lose this gain.
+
+Write $z_j^0=\sqrt d\,w_j^0$, $x_j=g^\top z_j^0$.
+The first growing neuron has index $j_*$ maximizing
+$|x_j|$. Orient its input and readout to make
+the initial signal positive, and use $(a,w)$
+for that row. Write
+\[
+              w=(g^\top w)g+\widetilde s v,\qquad
+              |v|=1,\quad g^\top v=0,\quad e=v(0).
+\]
+Choose $i$ maximizing $e_i$ for $\beta_*>0$,
+minimizing it for $\beta_*<0$ and maximizing
+$|e_i|$ for $\beta_*=0$. Let $\epsilon$ be the
+sign of $e_i$ and $d_i$ the $i$th coordinate
+unit vector. After the mixed fit, for fixed
+sufficiently small $\delta>0$ let $t_\delta$
+be the time when $\max_j|v_j|$ first reaches
+$\delta$, measured in absolute physical time.
+Here the mixed fit time is defined as in
+\cite{pick}, $\log d$ after the first attainment
+of a sufficiently small fixed positive signal.
+By that theorem, with probability tending to
+one, $v_i(t_\delta)=\epsilon\delta$. The delay
+after the mixed fit is asymptotic in probability
+to $d/(4\alpha_*\log d)$.

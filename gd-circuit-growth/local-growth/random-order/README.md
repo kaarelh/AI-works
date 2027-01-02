@@ -1,0 +1,15 @@
+# When is the order of learning deterministic?
+
+[Paper](paper.pdf) · [Source](source/paper.tex) · [Finite checks](verification/check.py) · [Output](verification/check.txt)
+
+**A near miss can change what a neuron learns.** Consider four hidden tanh rules. The first is strongest and favors the second, then the third, then the fourth. But the second favors the fourth over the third. With positive probability ordinary gradient descent discovers the rules in the order 1234. With positive probability it discovers them in the order 1243. In the second case the neuron that learns rule four came very close to learning rule two.
+
+The [recovery theorem](../arbitrary-overlaps/) covers a fixed number of rules with weak positive correlations. Here we assume a unique strongest rule and give an order criterion for distinct comparison scores. Rank the remaining rules by how much the strongest helps to learn them. Its score for rule $j$ is proportional to the correlation with that rule times its strength raised to $1/(k-2)$, where width is slightly above $d^{k-1}$ and $k\ge 3$ is odd. Apply the same comparison to each rule in turn.
+
+- **When does one order have probability tending to one?** Exactly when each rule agrees with the first on all comparisons among later rules. This proves necessity of the [triangular criterion](../correlated-rules/).
+- **How often does the order change?** If some rule at position $i$ favors a later rule over position $j>i$, let $r$ be the minimum such distance $j-i$. The probability of departing from the first rule's order is asymptotic to an explicit positive constant times $\rho^{(2k-2)r}$. Here $\rho$ scales all pairwise correlations. Dimension tends to infinity first, at fixed small $\rho$. Section 6 gives the coefficient for every order. At leading order a single rule moves ahead of one or more others. Section 7 also gives the full limiting order law at small fixed correlations when only the last two rules can reverse, including every four-rule example under the strict comparisons.
+- **Which neurons learn?** A ranking computed from initialization and the teacher predicts the actual neurons in record order with high probability, even when the rules they learn vary between runs. This result allows ties in later comparisons. It uses monotonicity of the remaining time under the sequence of changes to the fitted network.
+
+The learning algorithm trains both layers with one step size on the same sample at every update. The proof uses [first-stage order statistics](../hermite-discoveries/) and the [training comparison](../arbitrary-overlaps/). For arbitrary conflicts the proof allows ambiguity at unstable directions on a set of smaller probability. It leaves open the exact law at fixed correlation in that generality.
+
+Run `./build.sh` with pdfLaTeX to rebuild. Run `python3 verification/check.py` with Python 3 to check finite examples of the ordering criterion and probability calculations. For the four-rule example with $k=3$ and unit teacher lengths, numerical quadrature gives a leading coefficient of about $0.024$ multiplying $\rho^4$.

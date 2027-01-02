@@ -1,0 +1,75 @@
+
+\section{Which neurons make the records?}
+\label{sec:ranks}
+
+\paragraph{A finite experiment.}
+Let $\Gamma_i$ be the partial sums of independent mean-one exponential random variables. Define
+\begin{equation}
+         D_i=(k-1)\log(\Gamma_i/\Gamma_1),\qquad
+         y_i=D_i^{-1/\nu}e,\qquad 2\le i\le q .
+                                                        \label{eq:d}
+\end{equation}
+We regard these points as the initial positions of ranks $2,\ldots,q$ just after rule one has been learned. Use $\I=\{1\}$. At stage $j$, let $\Delta_j$ be the remaining lifetime $B_\I$ of rank $j$ and advance the later ranks in \eqref{eq:field} by $\Delta_j$. Remove rank $j$, add one active rule to $\I$ and go to stage $j+1$. We can prescribe which rule is added as part of a permutation beginning with one. When rank $j$ has an attracting limiting direction we will take that direction's rule. This prescription needs no choice of winning rank.
+
+\begin{lemma}[Arrival times are ordered]\label{lem:rank}
+Start a point at $D^{-1/\nu}e$. After any fixed list of earlier fields and durations, the domain of $D>0$ on which the point survives with finite position is an interval $(D_*,\infty)$. In the next field the remaining lifetime $B(D)$ is continuous there and
+\begin{equation}
+                  B(D')\ge (D'/D)\,B(D)\qquad(D'>D).
+                                                     \label{eq:ratio}
+\end{equation}
+Consequently every step of the experiment \eqref{eq:d} exists, with positive duration, and every later rank survives each such step strictly.
+\end{lemma}
+\begin{proof}
+At $e$ the coefficients satisfy $Q_\varnothing(e)z_i=\lambda_i t_i^p$ and are positive by positive overlaps. Use amplitude $a=D^{-1/\nu}$. Through all earlier stages let $z$ denote the coefficients of the trajectory. At the very start $a\partial_a z-z=0$. In each stage $w=a\partial_a z-z$ obeys
+\[
+                 \dot w=\dif\F_\I(z)[w]+\nu\F_\I(z)
+\]
+by homogeneity. At each switch $w$ is continuous because the durations are fixed. It remains in $K_\I$ by Lemma~\ref{lem:variation}, variation of constants and enlargement of the cone. In the current field at time $s$ since the last switch,
+\[
+            a\partial_a z-z-\nu s\F_\I(z)\in K_\I ,
+\]
+since the term $\nu s\F_\I(z)$ solves the inhomogeneous equation with initial value zero at this switch.
+
+On any compact subinterval of amplitudes for which the earlier motions exist, take a value $b$ of $G$ above all starting values in the current field. The time $s_b$ to reach it satisfies
+\[
+       \partial_a s_b=-G(\partial_a z)/G(\F_\I(z))
+                                  \le -\nu s_b/a .
+\]
+Hence $a^\nu s_b$ is nonincreasing. Let $b\to\infty$ to obtain \eqref{eq:ratio}. The initial domain is $(0,\infty)$ in $D$. At the end of each stage the additional constraint is $B(D)$ strictly above a fixed duration, so the domain remains an interval of the required form by continuity and \eqref{eq:ratio}. Induction proves the lemma.
+\end{proof}
+
+\paragraph{Observable ranks.}
+For the original network, project $\sqrt d\,w_h^0/R$ onto the teacher span. Rank the neurons by the time to infinity from these projections under the first field \eqref{eq:field}. The homogeneous flow respects simultaneous sign reversal. Orient each projection to give $Q_\varnothing>0$ before measuring time. Exceptional zeros or ties can be ordered arbitrarily. This definition uses the teacher for analysis only. To measure record times $V_1,\ldots,V_q$ use units
+\[
+   v=k\nu\kappa(R^2/d)^{k-1}\eta\,(\text{step number}),\qquad
+   \kappa=\frac{(\E\phi^{(k)}(G))^2}
+                {\min_{\deg P<k}\E(\phi(G)-P(G))^2}
+\]
+where $G$ is standard normal.
+
+\begin{theorem}[Ranks and timing]\label{th:rank}
+Assume \eqref{eq:gram}, the training hypotheses and a unique largest strength $\lambda_1$. Scores may tie. For all sufficiently small fixed $\rho>0$, the first $q$ records are made by initial ranks $1,\ldots,q$ in that order with probability tending to one. Write $T=Q_\varnothing(e)^{-2}$. There is a coupling to \eqref{eq:d} in which
+\[
+ V_1=T+O_{\Pp}(\log L/L),\qquad
+     L(V_j-V_{j-1})=\Delta_j+o_{\Pp}(1)
+                         \quad (2\le j\le q),
+\]
+using in the finite experiment the actual permutation of recovered rules. All scaled gaps and their reciprocals are tight. Whenever the next rank in a prescribed prefix has a limiting direction at a local maximum, its rule agrees with that direction's rule with probability tending to one on the event that the prefix has been followed. More precisely, the probability of such a prefix, an attracting direction and a disagreement tends to zero.
+\end{theorem}
+
+Thus the initial ranking predicts \emph{which neuron} learns next, including in situations where \emph{which rule} it learns has a nontrivial distribution. The use of the realized permutation in the timing formula permits possible angular ambiguity. If the directions in the experiment are almost surely attracting, the experiment itself gives the limiting joint law of the order and scaled gaps.
+
+\begin{proof}
+We specify the training comparison used here. The recovery proof in \cite[deterministic correction, adaptive selection and empirical transfer]{arb} couples all records to the following competition. Start from the projected initial rows used in the rank definition, in the same time $v$. Write $N=\log d$. Within a stage use the smooth field $P_v\nabla P_v/(k\nu)$ from that paper with
+\[
+ P_v=\exp(-\Delta/(4L))Q_\I+
+     O_{\mathrm{coeff}}(N^{-k})\quad\text{in orders below }k,
+\]
+where $\Delta$ here is the Laplacian and the correction has degrees at most $k-2$. Indeed its low Hermite coefficients before scaling are $O(N^{1-k})$ and rescaling supplies the extra $O(N^{-1})$. These bounds are uniform in the schedules on bounded $v$ intervals. The competition switches at radius $N^A$, discarding the winner. With probability tending to one its winning indices and teacher assignments agree with sampled gradient descent and its record times differ by $o(1/L)$. For time accuracy one may increase the lower bound exponent for polynomial spacings in the comparison of \cite{arb} to exceed one. That comparison requires diffuseness, the sample and step bounds, the positive cone, hyperbolicity of critical points and recovery from each attracting peak. It allows arbitrary positive $H_{ij}$ and uses no assumption of a prescribed order. In particular this application does not assume the very rank conclusion being proved.
+
+For the initial stage we use the coupling of \cite[initial order statistics and the first switch]{law}. Its first-stage hypotheses follow from the isolated peak and the displayed corrected field. Its deterministic $1/L$ correction to the initial times is the same for all relevant ranks since the peak is unique. Outside fixed neighborhoods of the signed peak and radius one, no point competes among any fixed number of first ranks with high probability, by the strict gap in homogeneous lifetime and Gaussian radius concentration. Thus that coupling applies with precisely our initial ranking. It gives the asserted first time and winning rank, and after the first switch the positions of any fixed number of surviving ranks, divided by $L^{1/\nu}$, equal those in \eqref{eq:d} up to $o_{\Pp}(1)$. One uses the same formula beyond $q$ if needed. For any fixed $\delta>0$, the supremum of rescaled norms beyond a sufficiently large fixed rank is below $\delta$ with arbitrarily high probability. This is the tail estimate from the initial lifetime gaps in \cite{law}.
+
+For later stages use $x=y/L^{1/\nu}$ and time $L\,\Delta v$. On bounded sets the resulting fields converge uniformly to \eqref{eq:field} by homogeneity. The radial upper speed is $C(|x|+L^{-1/\nu})^{\nu+1}$, so sufficiently small tails cannot interfere on any fixed bounded horizon. For any fixed retained rank in the experiment the position is in the interior of the current cone at stage start, by positivity at $e$, strict inward motion and the switch rule. Its trajectory through any fixed larger radius is approximated by ordinary continuous dependence. Beyond that radius the normalized angular error in log radius tends to zero uniformly, since the relative polynomial correction is $O(N^{-1}|y|^{-2})$ on the unit angular region with $|y|\ge1$. In this cone the angular field points strictly inward and $Q_\I$ on the sphere is bounded below for fixed $\rho$. Hence for a fixed sufficiently large rescaled radius $b$ the remaining time to the rescaled threshold $N^A/L^{1/\nu}$ is at most $C_\rho b^{-\nu}$. This proves convergence of arrival times by letting $b$ grow, including for a limiting saddle direction. If the limiting direction is a maximum, a fixed radius suffices to enter its strictly attracting neighborhood. Contraction there ensures the corresponding teacher assignment.
+
+Apply this argument successively to every prescribed sequence of fields. The competing finite-rank times are strictly separated by Lemma~\ref{lem:rank}. All later retained ranks follow bounded trajectories through a neighborhood of each winner's time, so the time comparison propagates to the next stage. There are finitely many branches. Their maximum total duration and reciprocal minimum duration are almost surely finite. Restrict first to bounded horizons and finitely many retained ranks with arbitrarily high probability, then relax these bounds. The convergence along each branch uses only continuity at the sampled positions for lifetimes, and at attracting directions for assignments. Equivalently one can take almost surely convergent subsequences of the finite initial couplings. This proves all claims.
+\end{proof}

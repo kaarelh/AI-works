@@ -1,0 +1,264 @@
+\section{Successive fitted predictors}
+\label{sec:recursion}
+
+We prove Theorem~\ref{th:rec}. For its separated
+competitions one can use the entire retained list
+as the interior, removing just the winner at each
+record. Take the corrected paths through their
+removal, including continuation under the old
+polynomial during a delay for all other rows.
+All the estimates through Section~\ref{sec:small}
+for the interior now apply with logarithmic powers
+of displacement. Here take
+$h_0=C R(1+\max_i |y_i|)$, or use the alternative
+envelope in the theorem. The bounds for $S$ and
+its first two derivatives used in
+Section~\ref{sec:bounds} are exactly those of
+that envelope. In particular the second derivative
+in the velocity differential is multiplied by
+$U_i$ of size $O(1+|S|)$. All higher tests need
+only logarithmic powers. The Gronwall loss is
+at most a fixed power of $N$ and all deletion
+and velocity errors remain inverse polynomial.
+
+At each removal omit the winner in the empirical
+fit as in the one-row omission estimate. This
+changes the retained fitted variables by inverse
+powers, since the omitted fitted readout is
+logarithmic in scaled units. As in \cite{regular}
+the choice of a bounded number of indices and
+times does not affect the independent tests:
+mesh the crossing times at fine polynomial
+resolution and take a union over indices before
+any selection. The initial fast errors at entry
+are inverse polynomial, as follows at the first
+crossing from the initial estimates and later
+from the restart below. The new row satisfies
+\[
+ x_0=(K_0+O(d^{-c}))/\sqrt d,\qquad
+   \theta=e+o(1),\qquad
+   a/x_0^k=c_k Q(e)/\sigma^2+o(1),
+\]
+and its outside displacement is at most
+$d^{-1/2-c}$. The translated old displacement
+is at most $d^{-c}/b$.
+
+\paragraph{The singular entrance.}
+Use the gradient flow on the old list and one
+new row, allowing a full outside vector $v_*$
+of Gaussian weights for comparison. Write
+$r=|v_*|,\ x=|u|,\ \theta=u/x,\ h=a/x^k$ in
+this paragraph and put $y=\sqrt d\,x$.
+Section~\ref{sec:transfer} with only the new
+row external gives through $x=s$ the physical
+errors
+\[
+ |e_a|\lesssim x^k E_0,\qquad
+ |e_{u,v_*}|\lesssim x^{2k-1}E_0,\qquad
+ |e_o|\lesssim d^{-0.47}x^k+d^{-c}/b,\quad
+ E_0=d^{-0.47}+d^{-c}/y+N^{2k}/y^2 .
+\]
+There is no moving cutoff or loss of $d^{\rho/2}$
+in this case, and the logarithmic $K_0$ is
+sufficient. As in that section impose the speed,
+tube and amplitude bounds provisionally. The
+retained references remain within their bounds
+through the delay. Strong convexity and the old
+tangent test $O(x^{k-1})$ from \eqref{eq:pair}
+give
+\[
+              D_o\lesssim x^{2k-1}
+                       +d^{-0.47}x^k+d^{-c}/b .
+\]
+Indeed at the old center only an outside tangent
+can start at order $k-1$, by the covariance
+derivative. Away from the center the extra
+$O(D_o)$ in this test is multiplied by $a$
+and absorbed. In the fresh test the old increment
+costs $O((x^{k-1}+D_o)D_o)$ in value and outside
+derivative, and $O((x^{k-2}+D_o)D_o)$ in internal
+gradient, by expansion at the old center.
+Here $D_o=O(x^k)$ since $y\ge K_0/2$.
+
+Write $c(r)=|\E\phi^{(k)}(rG)|$,
+$B(r)=\|P\phi(rG)\|_2^2$. The resulting equations
+are
+\begin{align*}
+ \dot a/x^k&=c(r) Q(\theta)-B(r) h+O(x+E_0),\\
+ V_x=\dot x/x^{2k-1}&=k c(r)h Q(\theta)+O(x+E_0),\\
+ \frac{\dif\theta}{\dif\log x}&=
+              k^{-1}\nabla_{\sph}\log Q(\theta)+O(x+E_0),
+       \qquad \left|\frac{\dif v_*}{\dif x}\right|
+                       \lesssim x+E_0 .
+\end{align*}
+Thus $h$ stays in a compact positive interval
+by damping, the angular motion stays near $e$
+by strict contraction and $r=1+O(x^2)+o(1)$.
+These give the speed $\dot x\asymp x^{2k-1}$
+and the required movement. For the tube project
+the outside equations \eqref{eq:normal} on the
+orthogonal complement of the fresh initial
+outside direction. With $P_*,P_o$ the fresh and
+old perpendicular distances this gives
+\[
+ P_o\lesssim x^{2k-1}\sup P_*+d^{-0.47}x^k+d^{-c}/b,
+ \quad
+ \dot P_*\lesssim x^{2k}P_*+x^{2k-1}(P_o+E_0).
+\]
+The integral of $E_0$ in $x$ is $O(d^{-0.46})$,
+so the perpendicular distances are $o(d^{-0.44})$
+by division by speed and integration. This
+closes the provisional bounds.
+
+We check existence and uniqueness of the
+resulting exit state. Pass to subsequential
+limits on each compact positive interval of
+radii, using the bounded derivatives there
+and the reduction to the one outside direction.
+The same estimates apply without errors to
+the limiting Gaussian problem from any
+sufficiently small $x_0$ in the capture test.
+Limit solutions satisfy
+$|\theta-e|=O(x)$ by angular contraction,
+$r=1+O(x^2)$ and
+$Z_c=(\Omega-\Oldfit)/x^{2k-1}$
+bounded.
+In the $\log x$ clock the exact equations are
+\begin{align*}
+ \theta'&=k^{-1}\nabla_{\sph}\log Q+O(x),\qquad
+ r'=O(x^2),\qquad V_x=k c(r)h Q+O(x),\\
+ h'&=\frac{x^{2-2k}}{V_x}
+      (c(r) Q-B(r)h+O(x))-k h,\\
+ Z_c'&=\frac{x^{2-2k}}{V_x}
+   (-H_o Z_c+h T_o(\theta,r)+O(x))-(2k-1)Z_c .
+\end{align*}
+Here $H_o$ is the positive old Hessian,
+$T_o$ is the negative of the leading old tangent pairing
+at order $k-1$ and all remainders hold also
+in $C^1$ of the displayed bounded variables.
+This follows by substituting the scaled
+variables and using the Taylor cancellations
+of \eqref{eq:pair}. The leading quotient in the
+$h$ equation is $1/(kh)-B(r)/(k c(r)Q)$,
+strictly decreasing in $h$. The symmetric part
+of the derivative in $Z_c$ of the corresponding
+quotient is negative definite uniformly.
+For two solutions let $D_i$ be running suprema
+of their differences for each variable $i$
+and $D_{\rm sum}$ their sum. Damping from zero
+has vanishing homogeneous term, since
+$\int_0^x t^{1-2k}\dif t=\infty$. Thus
+\begin{align*}
+ D_h&\lesssim D_\theta+D_r+x D_{Z_c},\qquad
+ D_{Z_c}\lesssim D_\theta+D_r+D_h,\\
+ D_\theta&\lesssim x D_{\rm sum},\qquad
+ D_r\lesssim x^2 D_{\rm sum}.
+\end{align*}
+In the third estimate use normal coordinates
+at $e$ and contraction of the leading angular
+field. Absorbing small factors proves equality
+for small $x$ and uniqueness thereafter. This
+proves the exit assertion and convergence to
+it of the empirical comparison at equal radius.
+
+\paragraph{Completion and induction.}
+Use the capture hypothesis. After a further
+fixed bounded time the limiting Gaussian path
+is in a small strongly convex ball of the next
+center. In this part of the training comparison
+and the following logarithmic time use $J_e$
+enlarged to $C b$ to cover the entire old and
+fresh motion. The same bounds \eqref{eq:gfast}
+with this load give additional cost at most
+logarithmic factors times
+$D^{-1}(d^{-0.44}b+d^{-1.32}b^2)$ for the
+scaled retained movement error. The physical
+parameter errors from the projected Gaussian
+velocity are $O(d^{-0.46})$ by the previous
+tests on bounded sets. Finite-time continuity,
+then exponential contraction in the ball, keep
+the perpendicular distance $o(d^{-0.44})$ by
+invariance of the Gaussian span. After $C\log d$
+physical time the new old list is within
+$O(d^{-0.46})$ of its center. Translating back
+costs $O(d^{-0.96})$.
+
+Switching at the next integer physical time,
+the scaled old error is $O(b d^{-0.46})$, the
+bulk and multiplier errors are $O(b d^{-0.44})$
+and the entrywise readout error is
+$O(b d^{-0.88})$, by continuity of the multiplier
+and the fit jumps above. The same damping proof
+as for \eqref{eq:env} gives inverse-power errors
+after a further $C\log d$ physical time. The
+initial old error decays with forcing bounded
+by $C(d^{-0.44}|E_b|+M^{-1/2}|E_p|+d^{-0.15})$,
+so the tube persists during relaxation.
+The total cost of the delay and relaxation
+in $v$ time is
+$O((R/K_0)^{2k-2}+(\log d)/t_0)=o(N^{-2})$.
+There is room to include the final quiet
+interval of a regular observation: the remaining
+points at removal are $O(N^{1/2})$ and stay
+far below threshold until the switch, and
+cannot cross in a further logarithmic physical
+interval.
+
+For the record comparison, the other rows could
+not have approached the threshold much earlier
+during that stage. Indeed the logarithmic radial
+derivative in the corrected field at radius $r\ge1$
+is bounded below by $-C N^{-2k} r^{2k-6}$,
+by completing the square. To rule out an earlier
+large radius that has since become small, apply
+this bound only on $[C_1 N^{1/2},2C_1 N^{1/2}]$
+with $C_1$ sufficiently large. No such downward
+passage fits in bounded $v$ time. For the winner,
+the angular field near removal in log radius
+converges to the smooth field at a nonzero
+critical direction. A fixed short backward
+interval in log radius therefore has radial
+speed comparable to $r^{2k-1}$ in $v$.
+If there were an earlier near-threshold excursion
+on the winning row, the same positive angular
+signal argument as in Section~\ref{sec:launch}
+from the last passage of $C_1 N^{1/2}$ would
+keep its signal bounded below until removal.
+Indeed at the previous switch the remaining
+points were all small and
+$(C_1N^{1/2})^{k-3}=o(N^k)$.
+Hence it cannot recede after approaching the
+threshold. The uniform scaled errors before
+removal and the subsequent growth bound on
+the actual trajectory bracket the winning
+record to $O((R/K_0)^{2k-2})$ in $v$, with
+direction error $o(1)$.
+
+This proves the induction. For the history tests
+use the integral bounds after \eqref{eq:H} on
+a growing neuron. For any retained neuron its
+readout equation and \eqref{eq:gfast} give
+$j_i\pl b^{-1}+d^{-0.44}x^k$ through growth
+and $j_i\pl b^{-1}$ on quiet intervals.
+A logarithmic interval of bounded velocities
+is harmless for the two integrals. The old
+tube and assigned ball estimates were just
+verified. Condition \eqref{eq:H} holds since
+$H=O(N^{1/2})$ at each completed fit.
+Thus each completion is covered by
+Theorem~\ref{th:equiv}, proving Theorem~\ref{th:rec}.
+\hfill$\square$
+
+\paragraph{Limits of the result.}
+For the equivalence the nonlinear support,
+the number of earlier discoveries and the
+centers are fixed. The recursion also needs
+the separation, direction and capture tests.
+The arguments allow reusing the sample,
+changing earlier neurons during fitting and
+arbitrary lower-degree components of a bounded
+response. A vanishing degree-$k$ polynomial
+as dimension increases is a different problem:
+already at degree three it can lead to a
+constant gain under training even when the
+local optimizer's gain vanishes \cite{weak}.

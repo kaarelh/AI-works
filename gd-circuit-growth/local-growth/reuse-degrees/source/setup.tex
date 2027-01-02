@@ -1,0 +1,201 @@
+\section{Input sharing and successive discoveries}
+
+A hidden rule may use a lot of information that is
+also useful to other rules. This raises two issues.
+A fit to one rule could destabilize earlier fits.
+And a neuron trying to combine many rules could
+become large before any neuron devoted to one
+of them. We show that both effects can be excluded
+in a range with a sharp boundary. In this range
+training learns one rule per neuron. Input sharing
+can still affect which one it learns next.
+
+\paragraph{Model.}
+Let $X$ be uniform on $\{\pm1\}^d$ and let $Y$
+be uniformly bounded. Use $\phi=\tanh$. Fix an odd
+integer $k=2\ell+1\ge5$. Write $\Pi$ for orthogonal
+projection onto Walsh characters of odd degree below
+$k$ and $P=1-\Pi$. Take
+\begin{equation}\label{eq:f}
+  f(X)=\E[Y\mid X]=l(X)+\sum_{j=1}^q g_j(X),\qquad
+    \Pi l=l,\qquad g_j=c_j\phi(\beta_j e_j^\top X),
+                    \quad |e_j|=1 .
+\end{equation}
+Here $|\cdot|$ denotes Euclidean norm. Each $e_j$
+is supported on a set $I_j$. All incidences, vectors,
+positive parameters and the rule count $q$ are fixed
+as $d\to\infty$, with the supports embedded anywhere
+among the inputs. One can take $Y=f(X)$ or, when
+$|f|\le1$, a binary sign of conditional mean $f$.
+The coordinates and the individual rule values
+are unknown to the algorithm.
+
+Use one hidden layer
+\[
+       F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+          w_i^0\sim N(0,I_d/d),\quad a_i^0\sim N(0,1/m),
+\]
+all entries independent. Train all entries by
+simultaneous gradient descent on half mean squared
+error on one independent sample of $n$ iid pairs.
+Fix one step size $\eta$ for the run. Take
+\[
+ m=\lceil d^{k-1+\alpha}\rceil,\quad
+ 0<\alpha\le1/100,\quad n\ge d^{k+\epsilon},\quad
+ 0<\eta\le d^{-200k},\quad n,\eta^{-1}\le d^{O(1)}
+\]
+for fixed $\alpha,\epsilon>0$. Even networks with
+a polynomially larger number of parameters than
+examples are allowed.
+
+\paragraph{Three ways to count input sharing.}
+Write $s$ for an upper bound on pairwise intersections,
+so $|I_i\cap I_j|\le s$ when $i\ne j$. Put
+$\delta=\max_j\|e_j\|_\infty$. When bounding uses
+of each bit by $r$, count the supports containing it,
+possibly omitting specified positions in each support.
+An omission is only for this count. In particular $s$
+counts all intersections, including omitted positions.
+
+\begin{theorem}[Learning with shared inputs]\label{th:main}
+Fix $k$, $0<\beta_-\le\beta_+$, $C\ge1$ and
+$0<\zeta<1$. Assume
+$\beta_-\le\beta_j\le\beta_+$, $0<c_j\le C$.
+For sufficiently small $\delta$, depending only
+on these fixed bounds and $k$, the following
+conclusions hold under any one of these conditions.
+\begin{enumerate}
+\item $s\le\ell-1$, with arbitrary reuse.
+\item $\ell\le s\le k-2$ and
+\begin{equation}\label{eq:rate}
+         r(\delta\sqrt{s-\ell+1})^{k-2}\le1-\zeta .
+\end{equation}
+When $s=\ell$ one may omit any $k-1$ positions
+per rule. For larger $s$ count all positions.
+\item Each rule has at most $k-2$ bits used by
+any other rule, with arbitrary reuse of those bits.
+\end{enumerate}
+With probability tending to one a different neuron
+learns each rule. The discoveries occur at times
+$(T_j+o(1))t_0$ defined below. Outside intervals
+of length $O(t_0/(\log d)^2)$ about the individual
+discoveries, after $C_0\log d$ initial time for
+large enough $C_0$ and through time $d^{k-1}$,
+the prediction is
+\[
+               F=\Pi f+\sum_{j\in A}P g_j+o(1)
+\]
+in test root mean square. Here $A$ contains the
+completed rules. Each learned neuron's parameters
+agree to $o(1)$ with $(c_j,\beta_j e_j)$ up to
+simultaneous sign change. In particular the final
+prediction recovers $f$ to vanishing mean squared
+error. After each completed stage, a constant gain
+by continued training and a constant gain by moving
+each current hidden row at most $m^{-1/(2k)}$
+and choosing readouts freely are both possible
+exactly when a rule remains.
+\end{theorem}
+
+The threshold on $\delta$ is independent of the
+number of rules and the ratios of their strengths.
+The rates in $d$ are for fixed instances and may
+depend on all their details. The last assertion
+concerns test mean squared error and the training
+horizon above, at the completed fits in the sense of
+\cite{degrees}.
+
+For $p$ equal weight magnitudes $\delta=p^{-1/2}$.
+For example, take $k=5$. Any two rules may share one
+input with no further condition. With two shared
+inputs, $(1-\zeta)p^{3/2}$ uses per bit suffice,
+with four positions per rule exempt from counting.
+Section~\ref{sec:sharp} shows that both the constant
+and the number of exemptions are sharp, by examples
+in which training makes a mixed discovery first.
+With three shared inputs our bound on uses has the
+same power, with a smaller constant and without
+exemptions. Case 3 allows, for example, any number
+of rules all reading the same three bits together
+with otherwise private inputs.
+
+\paragraph{Discovery times.}
+Time is the number of updates times $\eta$,
+and we use $v=t/t_0$ as a normalized time.
+For $G$ standard normal set
+\[
+ \gamma_k=|\E\phi^{(k)}(G)|,\quad
+ \sigma^2=\min_{\deg p<k}\E(\phi(G)-p(G))^2,
+\]
+\[
+ L=\log m,\quad R_0=\sqrt{2L},\quad h=2(k-1),\qquad
+    t_0=\frac{\sigma^2(d/R_0^2)^{k-1}}{kh \gamma_k^2}.
+\]
+Both constants $\gamma_k,\sigma$ are positive
+\cite{diffuse}. Use $\chi_S=\prod_{i\in S} X_i$ and
+\[
+ Q_j(y)=(-1)^\ell\sum_{|S|=k}\E[g_j\chi_S]\prod_{i\in S}y_i,
+      \qquad \lambda_j=\max_{|y|=1}Q_j(y),
+                            \qquad T_j=\lambda_j^{-2}.
+\]
+The maximizing direction $\theta_j$ will be unique
+and $\lambda_j>0$. Let $I=\bigcup I_j$.
+A discovery records the first crossing of
+$\sqrt d\, |(w_i)_I|=(\log d)^{A_0}$ among unrecorded
+rows, with sufficiently large fixed $A_0$ as in
+\cite{degrees}. Use linear interpolation. The
+direction there tends to $\pm\theta_j$ on $I$.
+
+\paragraph{The order law.}
+Work in $\R^I$. On the tangent space of the unit
+sphere at $\theta_j$ form
+\begin{align}
+ Q(v,\cdot)&=\sum_{i:v<T_i}Q_i,\qquad
+  H_j(b)=-\nabla_{\sphere}^2\log|Q(T_j(1-e^{-hb}),\cdot)|(\theta_j),
+                                                   \notag\\
+ \Phi_j'&=-H_j\Phi_j/k,\quad\Phi_j(0)=\Id,\qquad
+ M_j=\int_0^\infty h e^{-hb}\Phi_j^\top H_j\Phi_j\,\dd b.
+                                                       \label{eq:M}
+\end{align}
+The switch schedule is a calculation for the
+limiting law. Training never removes any terms.
+
+\begin{theorem}[Timing and order]\label{th:law}
+Under Theorem~\ref{th:main}, all $M_j$ are positive
+definite. Let $V_j$ be the normalized discovery
+time of rule $j$, with arbitrary values on failure.
+The variables
+\begin{equation}\label{eq:order}
+  \frac{1}{\sqrt{\pi L}}
+      \exp\left(\frac{L}{k-1}(V_j/T_j-1)\right)
+\end{equation}
+converge jointly to independent exponentials
+of rates $\omega_j=\det(M_j/(k-1))^{-1/2}$.
+Among rules with equal $T_j$ this means sampling
+without replacement, each next probability
+proportional to $\omega_j$ among the remaining
+rules of that group.
+\end{theorem}
+
+For $s\le k-3$, other rules do not contribute
+to $H_j$. Off $I_j$ its value is $k\Id$, giving
+$M_j=(k-1)\Id$ there. Thus the weights are those
+of independent, isolated competitions. At $s=k-2$
+one can obtain arbitrary preferences by changing
+earlier rules while keeping the remaining function
+fixed, as we show in Section~\ref{sec:history}.
+
+\paragraph{Guide to the proof.}
+We use the empirical recursion theorem of \cite{degrees}.
+Our work is to verify its tests. We first check the
+fit of a neuron and the stability of the earlier
+fits. The central task is then to control all
+possible initial directions over the succession of
+rules. We extend the quartic energy of \cite{shared}
+to degree $2k-2$. A counting argument excludes
+large projections in too many directions even at
+the upper end of \eqref{eq:rate}. Lastly we compute
+the timing law and verify the approximation at
+the changing residuals. For fixed rule count with
+a threshold depending on that count, \cite{diffuse}
+gives a shorter argument up to $k-3$ shared inputs.

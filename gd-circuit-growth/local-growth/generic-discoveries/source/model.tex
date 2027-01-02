@@ -1,0 +1,85 @@
+
+\subsection{What is generic?}
+
+Use $p$ independent uniform signs $X$. Write
+$\chi_T=\prod_{i\in T}X_i$, and let
+\[
+ \cV=\mathrm{span}\{\chi_T: |T|\ge3\text{ odd}\},\qquad
+ \cV_3=\mathrm{span}\{\chi_T: |T|=3\},\qquad
+                    \cV_{>3}=\cV\ominus\cV_3.
+\]
+All spaces have the uniform second norm. Let $\Pi$
+be projection onto the span of the coordinates and
+$P=1-\Pi$. We say \emph{almost every label} to mean
+Lebesgue almost every $F\in\cV$. For example if the
+conditional means on all $2^p$ inputs have a joint
+density, their projection $F$ to $\cV$ has this
+property. No smoothness of the density or independence
+between coordinates is needed. The conclusion is
+for a label fixed before taking width large. It makes
+no assertion of probability one for random Boolean
+truth tables or for labels lying in a lower-dimensional
+teacher family.
+
+Consider $s$ fitted neurons with readouts and weights
+$\omega=((a_i,w_i))_{1\le i\le s}$, $w_i\in\R^p$.
+Write
+\[
+    \Psi(\omega)=\sum_{i=1}^s a_i\phi(w_i^\top X),
+    \qquad \phi=\tanh,\qquad
+    G(\omega)=P\Psi(\omega),\qquad
+    J_F(\omega)=\tfrac12\|F-G(\omega)\|_2^2 .
+\]
+A \emph{stable fit} is a stationary point with positive
+definite Hessian in these parameters. The genericity
+results will hold at every such fit, even ones
+training would never encounter. For applying the
+training theorem we also test the Hessian in one
+extra input at zero extra weights, as specified below.
+
+Write $\cC(H)$ for the multilinear cubic with
+coefficient $-\langle H,\chi_T\rangle$ on each
+triple $T$. Thus
+\[
+ Q=\cC(F),\qquad D_\omega=\cC(F-G(\omega)).
+\]
+These cubics are deterministic and typically dependent.
+For a cubic $D$ use the flow and time to infinity
+\[
+        \dot y=A_D(y)=\tfrac1{12}D(y)\nabla D(y),
+              \qquad \cF_D^t(y),\qquad B_D(y).
+\]
+Here $y$ is the initial point in the last two expressions.
+Write $b_D(y)$ for the limiting direction at a finite
+explosion. When $D(y)=0$ put $B_D(y)=\infty$.
+Otherwise $B_D$ is finite since, for radius $r$
+and direction $\theta$,
+\[
+       \dot r=r^5D(\theta)^2/4,\qquad
+       \frac{\dif\theta}{\dif\log r}=\ang\log|D|/3
+\]
+and $|D(\theta)|$ is nondecreasing. The analytic
+gradient inequality gives convergence of the direction,
+as in \cite{memory}. A positive peak in what follows
+is a local maximum of a cubic on the unit sphere at
+positive value. For an arrival at a negative minimum
+one reverses the direction.
+
+\paragraph{Two regularity tests.}
+Let $e$ be the direction of the positive global maximum
+of $Q$, when unique. Take any ordered list of later
+cubics $D_1,\ldots,D_j$ from stable fits. For
+$z>0$ and positive durations $t=(t_1,\ldots,t_{j-1})$
+put
+\begin{equation}\label{eq:point}
+  x=\cF_{D_{j-1}}^{t_{j-1}}\circ\cdots\circ
+                                  \cF_{D_1}^{t_1}(z e).
+\end{equation}
+Use $x=z e$ if $j=1$. Whenever the prior trajectory
+stays finite, the next arrival would occur after
+$B_{D_j}(x)$ if this candidate is left to run.
+For the distribution of winners one needs to know
+that candidates can reach infinity in a favorable
+direction and that this time varies with their
+initial amplitude. In particular, the derivatives
+in this test are at \emph{fixed earlier durations}.

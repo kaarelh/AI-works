@@ -1,0 +1,239 @@
+\section{Simultaneous growth and the test loss}
+\label{sec:gain}
+
+Choose $L$ first from all initial shell rows and
+then, in separate comparisons, append any one
+initial interior row to the span. Use the
+orthogonal parametrization of Lemma~\ref{lem:sub}.
+On each fresh row let $u_i,v_i$ now denote the
+\emph{physical} signal and Gaussian weights.
+On the old list subtract the fitted translation
+$V/b$ of Section~\ref{sec:early} and split the
+increment from $\Omega_*$ in the same way.
+Use the substituted objective
+\[
+ \mathcal J=\tfrac12\left\| f_0-P\Psi(\Omega)
+       -\sum_{i\in\Es}a_i P\phi(u_i^\top X+v_i^\top G)
+                         \right\|_2^2.
+\]
+The old signal weights are their original values
+plus increments in $\ker L^\top$. We apply
+the simultaneous growth lemma of
+\cite[growth with competing arrivals]{succ}
+to this objective. We give the adaptations
+and error check.
+
+\paragraph{Dimension and initial conditions.}
+Put $x_i=|u_i|$, $X_*=\max x_i$, $y_*=\sqrt d X_*$,
+$\omega_0=d^{-\rho/(4k)}$, $p_i=\max(x_i,\omega_0 X_*)$
+and $S_*=\sum p_i^{2k}$. At the hit,
+$X_*\sim K/\sqrt d$ by \eqref{eq:proj} and
+the Gaussian Gram is within $d^{-0.48}$ of
+identity entrywise by pair concentration and
+the input displacement bound. The fresh Gaussian
+weight matrix has Frobenius distance from matrices
+with rows in the initial shell span at most $d^{-0.48}$.
+Above the moving cutoff orient each row by
+the simultaneous sign change of readout and
+input (also reversing the initial reference), so
+\[
+  Q(\theta_i)\ge3a,\qquad
+   a_i/x_i^k=(c_k/\sigma^2)Q(\theta_i)+o(1),
+                    \qquad\theta_i=u_i/x_i .
+\]
+Below cutoff $|a_i|=O((\omega_0 X_*)^k)$.
+These follow from \eqref{eq:angle}--\eqref{eq:proj},
+\eqref{eq:read} and Taylor expansion about $g_i$,
+since lower terms are smaller by at least
+one power of $\sqrt d\,x_i$ up to logs above
+cutoff. The old translated displacement is
+$O(d^{-c}/b)$.
+
+The population pair estimates of \cite[projecting
+off several degrees]{succ} hold independently
+of the bit dimension: expand in the Gaussian
+covariance $h=v^\top v'$ through order $k-1$.
+The coefficient of $h^j/j!$ is the pairing
+after retaining bit degrees at least $k-j$
+of the two functions
+$\E_G\phi^{(j)}(u^\top X+|v|G_1)$ and its
+counterpart. Each retained factor has second
+norm $O(|u|^{k-j})$ by Taylor expansion and
+the moment bounds for a unit sign form,
+with one power lost per signal derivative.
+The remaining covariance derivatives are
+bounded by Gaussian differentiation. Thus
+for $|h|\le C p_i p_j$ a fresh pair costs
+$O(p_i^k p_j^k)$, with one power of both
+lost for a covariance derivative and no loss
+for a variance derivative. This includes a
+bounded old row with its corresponding scale
+set to one. The test against $A$ begins with
+$|\E\phi^{(k)}(|v|G_1)|Q(u)$ near unit variance,
+with error $O(|u|^{k+1})$ and the corresponding
+differentiated bounds, since $A$ has bounded
+second norm. Orthogonal projection of the
+signal equations preserves Euler's identity,
+the angular lower bound at $2a$ and all norm
+bounds. The lemma's barrier proof uses only
+this lower bound at the barrier. The old
+Gaussian block is uniformly positive at the
+center by Lemma~\ref{lem:sub}. These are
+all places in the population growth lemma
+where the signal space enters.
+
+In particular, for sufficiently small fixed
+$s>0$ the lemma gives until $S_*=s^2$
+\begin{align}
+ \dot X_*&\asymp X_*^{2k-1},\qquad
+       |a_i|\lesssim p_i^k,\qquad
+       |w_i-w_i^0|\lesssim X_*,\notag\\
+  \|\Omega-\Omega_*\|&\lesssim
+         S_*+\left(\sum p_i^{4k-2}\right)^{1/2}
+                     +d^{-0.46}X_*^k+d^{-c}/b,      \label{eq:grow}
+\end{align}
+and $2\mathcal J\le\|A\|_2^2-c' s^2$ there.
+The time required is $O((K/\sqrt d)^{2-2k})$.
+The total distance of the Gaussian weights of
+old and fresh rows from the initial shell span
+is $o(d^{-0.44})$ in Frobenius norm. In this
+application the allowed physical errors are
+\begin{align}
+ |e_i^a|&\le o(1)p_i^k,\quad
+ |e_i^w|\le p_i^{2k-1}E(X_*),\quad
+ |e_o|\le d^{-0.46}X_*^k+d^{-c}/b,\notag\\
+  E(X_*)&=d^{\rho/2}(d^{-0.46}+N^{C_k}/y_*).
+                                                     \label{eq:err}
+\end{align}
+This small change to the error function is
+permitted because it is uniformly $o(1)$
+and its integral in $X_*$ is $O(d^{-0.458})$;
+these are the two estimates used in the proof.
+One can run the lemma up to any earlier stop.
+When comparing several choices of $L$, use
+$s$ in the original shell span comparison and
+$2s$ in the others. In the enlarged comparisons
+the signal norms can only decrease, hence the
+latter stops are no earlier.
+
+\paragraph{Verifying the errors.}
+Impose provisionally the incoherence inequalities
+$|w^\top w_j^0|\le d^{-0.44}$ for all old and
+fresh inputs against all interior initial rows.
+Also impose the growth and load bounds with
+slack as in \cite[applying the growth estimate]{succ}.
+In particular the load $J_e$ and scaled old
+error and its time derivative cost at most
+$C d^{2\chi} y_*^k$, using \eqref{eq:grow}
+and the corresponding velocity bound there.
+The speeds give the indicated small extra time
+in $v$, so the independent interior stays
+bounded. The same convolution estimates as in
+Section~\ref{sec:early}, using the nondecreasing
+load, give
+\begin{align*}
+ |E_b|+|E_p|&\lesssim d^{-c}+d^{-0.36+2\chi}y_*^k,\\
+ |E_b|_\infty&\lesssim d^{-c}+d^{-0.83+2\chi}y_*^k .
+\end{align*}
+The excess scaled interior movement beyond
+inverse powers costs up to logs
+\[
+ C\int_{K/2}^{\sqrt d}
+       (d^{-0.36+2\chi}y^k+
+                  d^{-1.19+4\chi}y^{2k})y^{1-2k}\,\dif y ,
+\]
+which is inverse polynomial. The reduced
+comparison therefore persists. In testing old
+and fresh velocities the displayed fast errors
+cost at most $C d^{-0.36}(|E_b|+|E_p|)/b$
+in physical coefficients before multiplication
+by the fresh readout for input velocity.
+
+The remaining test at a fresh row against the
+interior fit and the translated center agrees
+with the physical population test against $A$
+to accuracy
+\[
+ C X_*^{k-j}\left(d^{-0.47}+N^{C_k}/y_*\right)
+                      \qquad(j=0,1).
+\]
+Indeed use the Taylor estimate of \cite[testing
+the fresh rows]{succ} with the full-dimensional
+shift of \cite{first}. The high test against
+the omitted-list fit including the old translation
+has scaled coefficients
+through $k-1$ of size $\pl\sqrt m/b$ and the
+same order for the directional remainder
+coefficient. The shifted low terms have
+inverse-power coefficients through $k-2$
+and order-$(k-1)$ coefficient $\pl d^{-1/2}$.
+The retained polynomial correction costs at
+most $\pl y_*^{k-2-j}$ in scaled units by
+\eqref{eq:low}. The centered sample-label
+discrepancy uses the full-dimensional estimate
+of \cite{first}. This calculation only uses
+$|w_i-w_i^0|\lesssim X_*$. Add \eqref{eq:smalllift}
+for the substitution of the resulting test.
+
+For old velocities subtract the empirical
+stationarity equation at the translated center.
+The fitted high prediction tested on the
+derivative increment costs
+$\pl(\sqrt m/b)\|\Omega-\Omega_*\|$
+in physical units by the bounded second
+derivative, already sufficient here.
+The velocity of the translation costs
+$O(d^{-0.14}/b)$. For the remaining fresh
+pairings, old increments and old Hessian against
+the label, sample to population and the Gaussian
+substitution cost
+\[
+ C d^{-0.48}
+    \left(\sum_{i\in\Es}|a_i|+\|\Omega-\Omega_*\|\right)
+\]
+in each test by the empirical comparison of
+\cite{succ} and Lemma~\ref{lem:sub}, integrated
+on the old segment. Removing the translation on
+such increments costs $O(d^{-0.96})$ times the
+same parenthesis by smoothness. These comparisons
+apply in full Euclidean norm by testing any
+unit direction. Together the bounds give
+\eqref{eq:err}, using $p_i\ge d^{-\rho/(4k)}X_*$
+and $\chi\ll\rho$. The interpolation step errors
+are negligible as in \cite{succ}. Thus the
+growth conclusions hold up to the provisional
+stops with slack in the load and movement
+bounds.
+
+\paragraph{Closing incoherence.}
+Fix an arbitrary interior index $j$ and use
+the enlarged comparison containing $w_j^0$.
+Its projection on the initial shell span has
+norm at most $d^{-0.48}$ by pair concentration.
+All Gaussian components remain bounded and
+their parts perpendicular to that span are
+$o(d^{-0.44})$ by the growth lemma. The
+signal increments are exactly perpendicular
+to $w_j^0$. The original old center and its
+removed translation have projections
+$O(d^{-0.48})$ on that vector. Thus the required
+incoherence inequalities improve strictly for
+every $j$. At entry they hold with slack by
+the hit displacement and the center estimate.
+This closes the comparison through $S_*=s^2$
+without a discretization of possible learned
+directions.
+
+Finally the interior high prediction has
+vanishing second norm by the fast bounds and
+the high frame. The low prediction agrees
+with $\Pi f$ up to $o(1)$ by the multiplier
+identity and the low coefficient comparisons
+of \cite{succ}. For the other terms the
+substitution changes the projected square by
+$o(1)$ by Lemma~\ref{lem:sub}, even after
+summing over the shell. Hence the change in
+test mean squared error from $F_*$ is
+$2\mathcal J-\|A\|_2^2+o(1)\le-c's^2+o(1)$.
+Rounding to an update costs $o(1)$.
+This finishes the proof.\hfill$\square$

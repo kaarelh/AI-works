@@ -1,0 +1,151 @@
+\subsection{A test on the population problem}
+
+A state is a finite list of tanh neurons on
+$B$, with sum $\Psi(\Omega)$ and parameters
+at a center $\Omega_*$. Start at the empty
+list. Require stationarity with positive
+definite Hessian of
+\[
+       \tfrac12\|P(h-\Psi(\Omega))\|_2^2
+\]
+at the center, including the possibility of
+using an extra independent Gaussian input at
+initial weight zero. Use the same projection
+convention in this enlarged space. The predictor,
+residual and homogeneous polynomial of the state are
+\begin{align}
+  F_*&=\Pi f+P[\Psi(\Omega_*)(B_d)],\qquad
+       A=P(h-\Psi(\Omega_*)),\notag\\
+  Q(y)&=\frac{(-1)^{(k-1)/2}}{k!}
+                         \E A(B)(y^\top B)^k .      \label{eq:poly}
+\end{align}
+In the predictor, $P$ acts on the actual bit
+function. The residual and polynomial use the
+limiting law.
+
+For a nonzero polynomial use the following
+two tests on directions.
+\begin{enumerate}
+\item At every spherical critical point of
+nonzero value the spherical Hessian is invertible.
+\item If $Q(\theta)=0$ and $\nabla Q(\theta)=0$
+on the unit sphere, then every \emph{earlier}
+polynomial on the same branch also vanishes at
+$\theta$.
+\end{enumerate}
+Call these the angular tests. The second one
+allows singular zeros: for example all the
+multilinear cubics on signs vanish on the
+coordinate axes. We explain below a precise
+generic sense in which the tests are mild.
+
+For each positive spherical local maximum $e$
+of $Q$, perform the following capture test.
+In one extra independent Gaussian coordinate
+$G$ use the negative gradient flow of
+\begin{equation}
+      \tfrac12\|P(h-\Psi(\Omega)
+                         -a\phi(u^\top B+rG))\|_2^2,
+                                                      \label{eq:fit}
+\end{equation}
+training the old neurons also in the extra
+coordinate. Start at $\Omega_*, u=x_0 e,r=1$,
+$a=x_0^k c_k Q(e)/\sigma^2$. Use the limit
+as $x_0\downarrow0$ at $|u|=s$ for sufficiently
+small fixed $s>0$. This entrance is well
+defined by \cite{success,agg}. Require the
+subsequent flow to converge to a center of
+the indicated kind, with no weight on $G$.
+Equivalently it must enter a sufficiently small
+strongly convex ball around such a center.
+This center is the next state on that branch.
+
+These tests define a finite tree up to any
+fixed requested number of stages: stop at the
+requested depth or at $Q=0$. The nonzero
+critical points are finite since isolated
+points of a semialgebraic set are finite.
+Negative arriving directions are oriented
+by reversing the signs of a neuron and its
+readout together. There is no test on how the
+directions of different fields are connected
+by their flows.
+
+\begin{theorem}[Recursion and local optimization]\label{th:main}
+Assume the angular and capture tests at the
+nonterminal states through any fixed number of
+stages. For sufficiently large fixed $A_0$,
+record the first remaining neuron reaching
+\[
+             |V^\top w_i|=R N^{A_0}/\sqrt d
+\]
+in each stage, omitting recorded neurons from
+subsequent counts only. Interpolate across
+steps. With probability tending to one the
+following statements hold through these stages.
+Items 1--3 concern each nonterminal state and its
+following fit, with persistence also at zero
+leaves. Item 4 includes the empty fit and all
+completed fits, assuming the angular tests also
+at a nonzero leaf.
+\begin{enumerate}
+\item Each nonzero state polynomial produces
+a record within a bounded additional time
+in $v$. Each oriented record direction is
+within $o(1)$ of a positive local maximum of
+that polynomial. The records are separated
+by at least $N^{-P_0}$ in $v$ for a fixed
+$P_0$ independent of $A_0$.
+\item After a record the corresponding new
+fit is completed within $O(N^{-\nu A_0})$
+in $v$. Between completions and the next
+record the old parameters are within $o(1)$
+of the indicated embedded center and the
+test prediction is $F_*+o(1)$ in second norm.
+Start at the empty fit after $C\log d$ physical
+time. At a state with $Q=0$ the same prediction
+persists on every fixed further $v$ horizon.
+\item The population competition of
+Section~\ref{sec:equation}, using only the
+projected starts and the target model,
+predicts the record indices and selected
+maxima exactly, and times up to $o(N^{-P_0})$.
+\item At each completed fit these are
+equivalent:
+\begin{enumerate}
+\item $Q\ne0$;
+\item the best possible drop in test mean
+squared error by moving each current hidden
+row by at most $m^{-1/(2k)}$ and refitting
+all readouts freely is bounded below by a
+positive constant;
+\item continued gradient descent obtains
+a constant drop in bounded additional $v$ time.
+\end{enumerate}
+\end{enumerate}
+For the last assertion at a leaf with nonzero
+$Q$, the angular tests there suffice; capture
+of its next winner is unnecessary.
+\end{theorem}
+
+Constants can depend on the fixed tree. No
+conditional probability on a rare branch is
+intended. We compare the existence of an
+improvement; its amount and its direction may
+differ for training and the local optimizer.
+For states with a zero field the conclusion
+concerns the specified observation time scale.
+The theorem does not preclude learning at
+longer times.
+
+The main step is to prove the requisite
+probability statements for the successive
+competitions themselves. In particular the
+second or a later discovery may have a waiting
+time of constant order in $v$, during which
+some earlier near misses must be controlled
+for much longer than their initial growth
+times. We prove that this problem reduces to
+volume estimates on a part of the initial
+sample with expected count at most a power
+of $N$.

@@ -1,0 +1,152 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A wide tanh network can return to a lower degree after learning a feature},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{A wide tanh network can return to a lower degree after learning a feature}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\newcommand{\sph}{\mathbb S}
+\newcommand{\old}{\Omega_*}
+\newcommand{\vvv}{\mathsf v}
+\begin{abstract}
+At what degree does a trained network next find
+a useful feature? The answer can go down as
+well as up. For every pair of fixed odd degrees
+$3\le k<l$ we give a deterministic Boolean
+target on finitely many bits for which a wide
+tanh network makes successive constant gains
+at degrees $k,l,k$. A neuron fitted to the
+higher-degree signal introduces a lower-degree
+component absent from that part of the target.
+A neuron that narrowly missed the higher-degree
+discovery then learns to correct the error.
+We compute the resulting waiting time and the
+corresponding three radii for local optimization.
+We also give a recursion for any fixed number
+of changes of degree under conditions on the
+successive projected residuals and population
+fitting flows. Training uses ordinary full-batch
+gradient descent with one Gaussian initialization,
+one training set and a single step size.
+The result uses more examples than parameters.
+\end{abstract}
+
+\section{Which degree comes next?}
+
+Learning the lower components of a function can
+make its higher components visible. It might
+seem natural to think of training as progressing
+through the degrees in order. There is a basic
+difficulty with this intuition. A feature that
+improves the fit to one component generally has
+components at other degrees as well. These can
+create new errors and hence new opportunities
+for improvement.
+
+For example, we construct a problem with the
+following behavior. First a network learns a
+tanh rule in time of order $(d/\log d)^2$ in
+dimension $d$. It then waits for time of order
+$(d/\log d)^4$ and fits a rule on different bits
+with a signal beginning at degree five. This
+neuron introduces a cubic error. The next gain
+takes time of order $(d/\log d)^2/\sqrt{\log d}$
+with a random leading factor. A local optimizer
+at the three successive starting points also
+sees three different problems. The critical
+radius per hidden neuron is successively
+$m^{-1/6},m^{-1/10},m^{-1/6}$ at width $m$.
+
+The theorem below specifies these comparisons
+for all $k,l$. We next give the more general
+recursion and its proof. The final sections
+construct the target and verify all the required
+training and fitting conditions directly.
+
+\input{model}
+\input{return}
+\input{tree}
+\input{proof}
+\input{entrance}
+\input{gaussian}
+\input{bits}
+\input{construction}
+\input{race}
+\input{refs}
+\end{document}

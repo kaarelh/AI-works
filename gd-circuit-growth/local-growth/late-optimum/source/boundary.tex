@@ -1,0 +1,230 @@
+\section{At the transition width}
+\label{sec:edge}
+
+We now treat the excluded equalities. Let
+$\beta(1-1/l)=k-1$ for odd $3\le k<l$.
+Throughout this section $k$ denotes the
+critical \emph{noise} level. Then
+$k-1<\beta<k$ and
+$r\sqrt{m/d^{k-1}}\to u$. There is enough
+freedom to reduce the level-$k$ cost, but
+doing so uses part of the shift radius that
+could instead be spent on signal.
+
+\begin{theorem}\label{th:edge}
+Theorems~\ref{th:value} and \ref{th:sample}
+hold also at these widths with the following
+modified formula. Use positive measures
+$\mu$ on the same ball, put $t=\mu(\bbB)$
+where $\bbB$ denotes the ball, and
+$s(v)=\sqrt{1-|v|^2}$. Keep the moment
+constraints and signal term unchanged.
+Replace $\sigma_a^2\|\mu\|_{\TV}^2$ by
+\begin{equation}
+ \sigma_{k+2}^2 t^2+
+       c_k^2\left(\frac{t}{\sqrt{k!}}
+          -u\sqrt k\int s(v)\,\dif\mu(v)\right)_+^2 .
+                                                      \label{eq:edge}
+\end{equation}
+Here $x_+=\max(x,0)$.
+\end{theorem}
+
+The positive measure records absolute readout
+mass. Negative signs are incorporated by
+reflecting the corresponding shifts, since
+all moments used are odd. Keep even the mass
+at $v=0$, which allows the full radius for
+noise cancellation. There is still a minimizer
+with finite support by adjoining $s$ to the
+finite list of tests. It suffices to prove
+the population formula. The coercivity,
+high tail and empirical arguments above
+then apply verbatim, using the construction
+below as the sample-independent comparison.
+
+\subsection{The derivative on the critical level}
+
+Identify level $k$ with the Euclidean space
+indexed by $k$-sets. Write $A_i=p_k(w_i^0)$,
+$J_i=Dp_k(w_i^0)$ and concatenate these
+matrices horizontally into $A,J$. Let
+$\mathcal P$ project parameter vectors onto
+the coordinates in $I$. With high probability
+in operator norm,
+\begin{equation}
+    A^\top A=(1/k!)I_m+o(1),\qquad
+    \frac{d^{k-1}}m JJ^\top=k\,\id+o(1).
+                                                     \label{eq:gram}
+\end{equation}
+The first assertion follows from the earlier
+Gaussian matrix approximation and the Gram
+bound at $k$. For the second, each $J_i$
+has bounded operator norm on the row norm
+event by polarization of $p_k$. The expectation
+of $J_iJ_i^\top$ is $k d^{1-k}\id$ by direct
+calculation. Truncation at row norm two has
+exponentially small cost, so matrix Chernoff
+applies since $m/d^{k-1}$ grows polynomially.
+The same estimates hold on any fixed number
+of predetermined blocks of positive limiting
+proportions, with their sizes replacing $m$.
+
+The stack of derivatives of $\Pi_k Z(w)$ at
+the initial rows differs from $c_k J$ by
+$o(1/r)$ in operator norm. Indeed its entry
+on set $S$ and parameter $j$ is the Fourier
+coefficient of $\phi'(w^\top X)$ on
+$S\triangle\{j\}$. For $j\in S$ it equals
+$(c_k+O(\log d/\sqrt d))\prod_{i\in S\setminus
+\{j\}}w_i$ by the same finite differences
+on the row event as before. For $j\notin S$
+it is bounded by $C|w_j|\prod_{i\in S}|w_i|$.
+Thus the error per neuron has squared Frobenius
+norm $O(\log^2 d)$. Its expected product
+with its transpose after truncation is scalar
+by the sign and permutation symmetries, of
+norm $O(d^{-k}\log^2 d)$. Matrix Chernoff gives
+a polylogarithmic bound on the stack norm,
+which suffices.
+
+\begin{lemma}[Lengths of the directional tests]
+\label{lem:law}
+Uniformly over $|b'|\le C$,
+$|b'|_\infty\le C d^\zeta/\sqrt m$ with
+sufficiently small fixed $\zeta>0$, put
+$T=A b'$. Then with high probability
+\begin{align}
+ \frac1m\sum_i\left(d^{(k-1)/2}|J_i^\top T|
+                          -\sqrt k\|T\|_2\right)^2&=o(1),\notag\\
+       \frac{d^{k-1}}m\sum_i
+              |\mathcal P J_i^\top T|^2&=o(1).
+                                                      \label{eq:test}
+\end{align}
+\end{lemma}
+\begin{proof}
+Write $T$ as a symmetric array on distinct
+ordered indices, with a fixed normalization
+depending only on $k$, and zero on repeats.
+For each split of its indices into $j,k-j$
+with both positive, its matrix operator norm
+is bounded up to a constant by
+\[
+ \frac{d^\zeta\log d}{\sqrt m}
+       \sqrt{(1+m/d^j)(1+m/d^{k-j})}=O(d^{-c})
+\]
+for fixed $c>0$. To enforce distinctness,
+first retain entries with all colors different
+in a $k$-coloring and split by assignments of
+colors to slots. Each matrix is a restricted
+degree-$j$ column matrix times the diagonal
+of $b'$ times a transposed restricted degree-$(k-j)$
+matrix. Apply the simultaneous operator bounds
+of \eqref{eq:block} at those degrees and
+average colorings. The saving follows from
+$k-1<\beta<k$.
+
+For independent $w\sim N(0,I_d/d)$ and any
+fixed bounded tensor $T$ with these operator
+bounds, $d^{k-1}|Dp_k(w)^\top T|^2$ has
+mean $k\|T\|_2^2$ and variance $O(d^{-c})$
+after decreasing $c$ if necessary.
+To see the second assertion, expand four copies
+of the tensor by Gaussian pairings. There
+is one derivative index already joined in
+copies 1 and 2, and likewise in 3 and 4.
+No pair can be internal to a single copy
+because entries on repeats vanish.
+Pairings with no edges between the two pairs
+give the square of the mean. In each other
+pairing copies 1 and 2 contract along a
+positive proper subset of slots, as do 3
+and 4. Each resulting partial contraction
+has Frobenius norm bounded by a matrix
+operator norm times a bounded Frobenius
+norm. Apply Cauchy--Schwarz after permuting
+the remaining slots. The expectation for
+the squared length restricted by $\mathcal P$
+is $O(d^{-c})$ by the one-slot matrix bound
+and the fixed size of $I$.
+
+To handle adaptive $b'$, divide the rows into
+$B$ fixed nearly equal groups. On group $D$
+first replace $T$ by $T_{-D}$ computed off
+that group. For fixed coefficients condition
+on the other rows satisfying the operator
+bounds there. By the preceding estimates
+each individual scaled length differs from
+$\sqrt k\|T_{-D}\|_2$ by more than any fixed
+$\epsilon>0$ with probability $O_\epsilon(d^{-c})$,
+and the restricted length likewise from zero.
+Independence in the group gives a bound
+$\exp(-c_{\epsilon,B} m\log d)$ for more
+than an $\epsilon$ fraction of failures.
+Take a net of fixed sufficiently fine mesh
+of log size $O_{\epsilon,B}(m)$ inside the
+coefficient set. As before, union bound only
+on the corresponding outside events and then
+use the simultaneous operator bounds.
+The map from coefficients to scaled lengths
+is Lipschitz into empirical second norm by
+\eqref{eq:gram} on the group and boundedness
+of $A$. This gives uniform convergence in
+empirical probability by refining the net.
+For total lengths their empirical second
+moments equal $k\|T_{-D}\|_2^2+o(1)$ uniformly
+by \eqref{eq:gram}. Convergence of the first
+moments follows by Cauchy--Schwarz on the
+exceptional fraction. Hence there is convergence
+in empirical second norm to the stated bounded
+constants. Restricted lengths are bounded by
+the total lengths, so converge in empirical
+second norm to zero as well. Finally undo
+the group deletion. Its cost in full empirical
+mean square is $O(1/B)+o(1)$ by the group
+bounds and $\sum_D\|T-T_{-D}\|_2^2=O(1)$.
+Send $B$ to infinity after dimension.
+\end{proof}
+
+\subsection{Lower bound}
+
+Apply the previous proof at all levels
+except $k$, reflecting the projected shifts
+of the diffuse part by the signs of the
+readouts to obtain positive $\mu_d$ of
+mass $t_d\le |b_D|$. At $k$ the linear
+term is bounded in norm by \eqref{eq:gram}
+and the derivative approximation. The
+remaining nonlinear change is therefore
+bounded in norm. Its atoms after subtraction
+of the linear term have norm $O(r^2)$ by
+bounded second derivatives and sign fourth
+moments. After rescaling they still have
+polynomial Lipschitz bound. The proof of
+\eqref{eq:noise} now uses log covering size
+$O(d m r^4\epsilon^{-2}\log d)$, polynomially
+smaller than $d^k$ for small enough net
+exponent. This change has negligible
+pairing with $T=A b_D$.
+
+Test the remaining error against $T/\|T\|_2$,
+restricting first to subsequences where the
+denominator is bounded away from zero.
+The initial term gives $c_k\|T\|_2+o(1)$
+by \eqref{eq:gram} and the fixed tests.
+The linear term has absolute contribution
+at most
+\[
+        |c_k|u\sqrt k\int s(v)\,\dif\mu_d(v)+o(1).
+\]
+Indeed the shift component in $I$ costs
+$o(1)$ by \eqref{eq:test} and Cauchy--Schwarz.
+The remaining component has allowed length
+$R s(\mathcal P y_i)$ with the enlarged
+radius $R=(1+o(1))r$. Use the first line
+of \eqref{eq:test} on the sum of absolute
+values weighted by $|b_i|$; the sparse part
+has vanishing normalized absolute mass.
+Since $\|T\|_2=|b_D|/\sqrt{k!}+o(1)$,
+this proves the lower penalty in
+\eqref{eq:edge}. If $\|T\|_2\to0$ then
+$t_d\to0$ and no further term is required.

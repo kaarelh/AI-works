@@ -1,0 +1,128 @@
+\subsection{Conditions at the first fit}
+
+Write $Q=Q_k(Pf;\cdot)$. On the unit sphere
+on $I$, assume that $Q$ has a unique positive
+global maximum at $e$ with negative definite
+spherical Hessian. Put $\lambda=Q(e)>0$.
+Use the first capture test of \cite{success}
+at this direction. More explicitly, consider
+the gradient flow of
+\[
+     \tfrac12\|Pf-aP\phi(u^\top X_I+rG)\|_2^2
+\]
+from $u=x_0 e$, $r=1$, $a=c_k\lambda x_0^k/\sigma^2$
+in the limit $x_0\downarrow0$ observed at small
+fixed positive signal radius. Require this flow
+to enter the basin of a finite stationary point
+$\old$ with $r=0$ and positive definite Hessian
+including the extra input. Write $\Psi(\old)$
+for the neuron there. The remaining conditions
+are on the target at that fit:
+\begin{equation}
+ A=P(f-\Psi(\old)),\qquad Q_j(A;\cdot)=0
+         \quad (k\le j<l,\ j\text{ odd}),            \label{eq:gap}
+\end{equation}
+and
+\begin{equation}
+ \lo(f-\Psi(\old))\text{ has no component on degree }i
+              \text{ if }i+l>2k-2.                 \label{eq:low}
+\end{equation}
+The definition of $Q_j$ extends to intermediate
+odd degrees. Condition \eqref{eq:low} allows
+a low part depending on any bits. A simple
+sufficient case is that the teacher itself
+accounts exactly for the low part.
+
+Put $B=Q_l(A;\cdot)$, $\Lambda=\max_{|y|=1}|B(y)|$.
+If $B\ne0$, assume one of the following:
+\begin{enumerate}
+\item \emph{Fresh coordinates.} There are disjoint
+subsets of $I$ supporting $Q$ and $B$ respectively.
+All positive global maxima of $B$ have negative
+definite spherical Hessian.
+\item \emph{Reuse.} $B(e)\ne0$. In the homogeneous
+equation
+\begin{equation}
+       y'=\frac{B(y)\nabla B(y)}{l\nu_l},
+                      \qquad y(0)=e,               \label{eq:late}
+\end{equation}
+the direction tends, up to sign, to a positive
+local maximum $e'$ of $B$ with negative definite
+spherical Hessian. Write $U$ for the explosion
+time. In particular if $e$ maximizes $|B|$,
+with nondegenerate Hessian, $U=\Lambda^{-2}$.
+\end{enumerate}
+
+\begin{theorem}[Two successive discoveries]\label{th:two}
+Under these hypotheses the following hold.
+\begin{enumerate}
+\item In time $(\lambda^{-2}+o_{\Pp}(1))t_k$
+the first neuron is learned and the test
+prediction approaches $F_*=\lo f+P\Psi(\old)$
+in second norm. Write $t_*$ for the completion
+time specified below.
+\item From this fit a constant gain is possible
+with probability tending to one by moving each
+hidden row at most $m^{-1/(2l)}$ and each readout
+at most the same amount if and only if $B\ne0$.
+At any $o(m^{-1/(2l)})$ radius this gain is $o_{\Pp}(1)$.
+One can also use arbitrary readouts in these
+claims if the old feature has nonzero projection
+on the odd levels at least $l$.
+\item If $B=0$, prediction stays within
+$o_{\Pp}(1)$ of $F_*$ throughout any further
+fixed multiple of $t_l$. If $B\ne0$, for every
+sufficiently small fixed $s>0$ another neuron
+reaches signal radius $s$ with a constant
+test gain over $F_*$. Let $T_s$ be the time
+from $t_*$ to this event, taking the first
+remaining neuron reaching $|(w_i)_I|=s$.
+Then in the fresh case
+\[
+                T_s/t_l\ \longrightarrow\ \Lambda^{-2}
+                            \quad\text{in probability}.
+\]
+In the reuse case, with $\beta=(l-1)/(k-1)$
+and $E$ a mean-one exponential,
+\[
+        L^\beta T_s/t_l
+                 \ \Longrightarrow\ U((k-1)E)^\beta .
+                                                        \label{eq:law}
+\]
+The second winner in this case is the runner-up
+of the first competition with probability
+tending to one. In both cases prediction remains
+$F_*+o_{\Pp}(1)$ through every fixed fraction
+less than one of $T_s$.
+\end{enumerate}
+The gain at $T_s$ has leading term
+$\kappa_l B(e')^2s^{2l}$ with error
+$O(s^{2l+1})+o_{\Pp}(1)$, using a maximizing
+direction for $e'$ in the fresh case.
+\end{theorem}
+
+We interpolate across steps. For the first
+competition use the first crossing of
+$\sqrt d\,|(w_i)_I|=N^a$ for sufficiently
+large fixed $a$. The runner-up is defined by
+continuing the initial comparison without
+removing that winner's field. Use $t_*$ after
+the first neuron has reached a small fixed
+radius, entered the convex neighborhood of
+the first center and relaxed for a sufficiently
+large $C\log d$ further time, as in
+\cite{success}. The precise choice within the
+final relaxation has no effect here. One may
+include an additional logarithmic interval
+to refit at the new precision. These times
+are for analysis. The algorithm makes no
+change at $t_*$.
+
+The result is for the first additional constant
+improvement. We do not assume a second stable
+fit. The absence of low coefficients in
+\eqref{eq:low} is used to keep the small costs
+of fitting low levels from competing with
+the new, much smaller high-order correlations.
+The theorem leaves open the behavior when
+those costs dominate.

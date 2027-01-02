@@ -1,0 +1,156 @@
+\section{A more general criterion}\label{sec:criterion}
+
+Here are conditions on finitely many gates implying all
+the conclusions above. They separate three questions.
+Does an isolated neuron find its own rule? Does an
+existing fit remain stable when another one is introduced?
+Can a neuron that mixes several rules arrive too early?
+Theorem~\ref{th:diffuse} follows by answering these
+questions under \eqref{eq:spread}. The criterion can
+also be used when weights are concentrated on a few bits,
+as in \cite{history}.
+
+Call $A$ a prefix if $j\in A$ implies $i\in A$ whenever
+$T_i<T_j$. Include the empty and full sets. Use
+$Q_A=\sum_{i\notin A}Q_i$ for the \emph{remaining}
+cubic, with the subscript $A$ a set. For the purpose
+of the following tests work with the fixed limiting
+coefficients, so take $\xi_j=0$.
+
+\paragraph{Condition 1. A single rule.}
+Every $Q_j$ has a unique maximizing direction $\theta_j$
+on its support with strictly negative spherical Hessian
+and $\lambda_j>0$. Use zero padding on other positions.
+Extend $\Pi$ to include an independent standard normal
+$G$ when present. Require the isolated loss
+\begin{equation}\label{eq:J}
+     J_j(a,p)=\tfrac12\|P(g_j-a\phi(p^\top(X_{I_j},G)))\|_2^2
+\end{equation}
+to have a positive definite Hessian at
+$(c_j,(\beta_j e_j,0))$ in these coordinates.
+Run Euclidean gradient flow on \eqref{eq:J} from
+\[
+    p=e_G+r(\theta_j,0),\qquad a=c_3\lambda_j r^3/\sigma^2
+\]
+where $e_G$ is the unit vector for $G$. For all sufficiently
+small fixed $\rho>0$, as $r\downarrow0$, the first
+crossing of $|p-e_G|=\rho$ must occur and the flow
+must enter any prescribed neighborhood of the stated
+parameters within bounded additional time. This bound
+may depend on $\rho$ and the neighborhood.
+
+\paragraph{Condition 2. Local stability.}
+Write $\Psi_A(\Omega)=\sum_{j\in A}a_j\phi(u_j^\top X)$
+with parameters in all input coordinates. For every
+nonempty prefix $A$ require the Hessian of
+\begin{equation}\label{eq:fit}
+       \tfrac12\|P(f-\Psi_A(\Omega))\|_2^2
+\end{equation}
+at the teacher parameters to be positive definite with
+a fixed lower bound independent of $d$. It suffices to check finitely many inputs. Each new
+input outside all the supports and the
+remainder adds the same block. These fits are stationary.
+Indeed, internal first derivatives after projection use
+at least three bits of their own support, and an external
+derivative for gate $j$ in input $Z$ is
+\[
+   c_j Z(\phi'(\beta_j e_j^\top X)-\E\phi'(\beta_j e_j^\top X)).
+\]
+It uses at least two such bits. Neither derivative can
+meet another gate or a term of $R$ in the character
+basis. Similarly all second derivatives are orthogonal
+to $R$.
+
+\paragraph{Condition 3. Cubic geometry.}
+For any proper prefix $A$ require
+\begin{equation}\label{eq:max}
+       \max_{|z|=1}|Q_A(z)|=\max_{j\notin A}\lambda_j .
+\end{equation}
+For each strongest remaining $j$ (one attaining the
+right side), decompose the coordinates into those in
+$I_j$ and all other relevant coordinates $z$. Require
+\begin{equation}\label{eq:external}
+ \|\nabla_z^2 (Q_A-Q_j)(\theta_j)\|_{\op}
+                                      <0.505\cdot3\lambda_j.
+\end{equation}
+The numerical slack here permits direct use of the
+estimates in \cite{overlap}. Every monomial of $Q_A-Q_j$
+has at least two external coordinates. In particular
+the pure direction of $j$ is a stationary point on
+the sphere even while stronger rules are present.
+For $j$ strongest, \eqref{eq:external} gives strict
+negative spherical curvature there in external directions.
+
+\paragraph{Condition 4. A comparison of initial directions.}
+Let $I$ be the union of all relevant supports, including
+those used by $R$. On $\R^I$ consider
+\begin{equation}\label{eq:flow}
+  \frac{\dd y}{\dd v}=\frac1{12}Q(v,y)\nabla Q(v,y),
+         \qquad Q(v,\cdot)=\sum_{i:v<T_i} Q_i .
+\end{equation}
+This is a comparison equation. The algorithm never
+drops any terms by hand. A start at $\pm\theta_j$ stays
+along its ray and the radius is $(1-v/T_j)^{-1/4}$
+until time $T_j$. Require that every initial point
+in the closed unit ball other than these signed directions
+give a bounded solution through the last removal.
+
+To state a final local test and the order probabilities,
+follow the pure ray $j$ in logarithmic radius $s$ from
+zero to infinity. Its time is $v_j(s)=T_j(1-e^{-4s})$.
+On the tangent space of the unit sphere at $\theta_j$
+form the symmetric matrices and the linear evolution
+\begin{align}
+ H_j(s)&=-\nabla_{\sphere}^2\log|Q(v_j(s),\cdot)|(\theta_j),
+       & \Phi_j'&=-H_j(s)\Phi_j/3,\qquad\Phi_j(0)=\Id,\notag\\
+ M_j&=\int_0^\infty 4e^{-4s}\Phi_j(s)^\top H_j(s)
+                                    \Phi_j(s)\,\dd s .
+ \label{eq:M}
+\end{align}
+After the last earlier switch $H_j$ is constant positive
+definite by Condition 3. The integral therefore exists.
+Require $M_j$ positive definite. In particular this holds
+if the external bound \eqref{eq:external} is valid also
+while earlier rules are present. The integral can handle
+some temporary instabilities.
+
+\begin{theorem}[Joint timing and order]\label{th:general}
+Under Conditions 1--4, the conclusions of
+Theorem~\ref{th:diffuse} hold. More precisely, let $t_j$
+be any time in the discovery interval for $j$. With
+arbitrary values on failure, the variables
+\begin{equation}\label{eq:law}
+       \frac{1}{\sqrt{\pi L}}\exp\left[
+            \frac L2\left(\frac{t_j}{T_j t_0}-1\right)
+                           \right],\quad 1\le j\le q
+\end{equation}
+converge jointly in law to independent exponentials
+of rates
+\[
+                     \omega_j=\frac{e^{\xi_j}}
+                                        {\sqrt{\det(M_j/2)}} .
+\]
+Consequently the order converges in total variation
+to the following law. Take the groups of equal $T_j$
+in increasing order of $T_j$. Independently in each
+group take one remaining index at a time, choosing $j$
+with probability $\omega_j/\sum_{i\ {\rm remaining}}\omega_i$.
+\end{theorem}
+
+The factor involving $M_j$ reflects curvature accumulated
+along the entire growing ray. In particular its definition
+includes terms from rules already learned at the stage
+in question. The time in \eqref{eq:law} is measured from
+initialization, even at later stages.
+
+\paragraph{Guide to the proof.}
+Section~\ref{sec:local} derives the local comparison
+from the dynamical conclusions. Sections~\ref{sec:clock}
+and~\ref{sec:cross} treat the competition among initial
+rows, including the effect of earlier switches.
+Section~\ref{sec:transfer} transfers it to gradient
+descent using the estimates for overlapping rules in
+\cite{overlap}. These sections prove
+Theorem~\ref{th:general}. Sections~\ref{sec:gauss}
+through~\ref{sec:frame} verify the conditions for
+Theorem~\ref{th:diffuse}.

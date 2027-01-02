@@ -1,0 +1,409 @@
+\section{Applications after successive discoveries}
+\label{sec:examples}
+
+Here we center the local optimization at actual iterates
+of ordinary gradient descent. The trajectory results used
+in this section are from the cited papers. We check the
+additional conditions needed to read off the local gains.
+No independence between a stage and the data or the bank
+is required.
+
+In all examples $k=3$. The input law and hidden
+initialization are as in Section~\ref{sec:model}.
+Independently initialize the readout from
+$N(0,I_m/m)$. Update every weight at one rate by
+full-batch gradient descent on half the mean squared
+loss on a fixed training set. Use fixed
+$0<\alpha\le1/100,\epsilon>0$ and
+\[
+       m=\lceil d^{2+\alpha}\rceil,\qquad
+       n\ge d^{3+\epsilon},\qquad
+       0<\eta\le d^{-600},\qquad n,\eta^{-1}=d^{O(1)} .
+\]
+Here $\eta$ is the step size. Measure elapsed time
+in updates times $\eta$. Put
+\[
+        \kappa=c_3^2/\sigma^2,\qquad
+        t_0=\frac{d^2}{12\kappa(2\log m)^2}.
+\]
+The trajectory results specify disjoint intervals in
+which one new neuron at a time grows and is fitted.
+We call the intervening periods \emph{stages}, including
+the time before the first and after the last interval
+within the proved time range, excluding the initial
+$C\log d$ transient. Gains below refer to differences
+in squared error at stages, without the factor one half.
+
+\subsection{The next rule in a finite sum}
+
+For a concrete example use a fixed number $J$ of
+groups $I_j$, each of five signed input bits, and take
+\[
+     f=\sum_{j=1}^J g_j,\qquad
+     g_j=b_j\phi\left((\log 2)\sum_{i\in I_j}s_{ji}X_i\right),
+                   \qquad b_j>0,\quad \sum b_j\le1 .
+\]
+The signs $s_{ji}$ and positions may be unknown to
+the learner. Take $Y=f(X)$ or random signs with mean
+$f(X)$ given $X$. With disjoint groups these rules
+are covered by \cite{successive,five}. We can also
+give every rule an input shared with all the others
+and four private bits, or use any incidence forest,
+when the coefficients are sufficiently close to a
+common positive value \cite{overlap}. All coefficients
+here are fixed with $d$.
+
+Those results give, on every stage through time $d^2$,
+the following conclusions with probability tending to one.
+If $S$ is the set of completed rules, the old rows and
+readouts are within inverse powers of their teacher
+parameters up to simultaneous negation. The predictor
+in test second norm is within an inverse power of
+\[
+          \low f+\sum_{j\in S}\high g_j .
+\]
+The remaining rows have moved by at most
+$d^{-1/2}(\log d)^C$, as established in the final
+assembly of \cite{successive} and the relaxation argument
+of \cite{overlap}. The discovery times from the start
+of training are asymptotic to $t_0/\lambda(\high g_j)^2$.
+The high parts of the neurons are mutually orthogonal
+because no two groups share more than one bit.
+Their norms are fixed and positive. Thus these are valid
+templates and \eqref{eq:baseline} gives
+$A=\sum_{j\notin S}\high g_j$.
+
+For disjoint groups
+\begin{equation}\label{eq:maximum}
+                 \lambda(A)=\max_{j\notin S}\lambda(\high g_j),
+\end{equation}
+with empty maximum zero. Indeed the sum of the cubed
+lengths of the restrictions of a unit vector to disjoint
+groups is at most one. The same formula holds for the
+five-bit incidence forests. The forest inequality of
+\cite[section on order and spacing]{overlap} states
+that the sum of the third elementary symmetric polynomials
+in the absolute entries over all groups on a unit vector
+is at most $2/\sqrt5$, the one-group maximum. Apply
+this to the remaining forest, inserting the largest
+absolute triple coefficient as a multiplier. Equality
+is attained on that group alone, since the other groups
+meet it in at most one coordinate.
+
+Consequently, at \emph{each} stage there is a constant
+local gain at radius $r_*$ exactly while another
+discovery will occur. When a rule remains, the next
+discovery time measured from initialization is
+asymptotic to $t_0/\lambda(A)^2$. This uses the
+current residual but predicts the absolute time, not
+the waiting time counted anew. The local gain is
+within constant factors of the squared error drop at
+that discovery. In fact \eqref{eq:sandwich} bounds it
+above and below by multiples of the largest remaining
+$b_j^2$, and the next learned term contributes exactly
+that squared coefficient times a common positive
+constant, up to a vanishing error.
+The empirical conclusions follow on the same data by
+Theorem~\ref{th:sample}. For this statement the
+current iterate is itself an admissible predictor with
+free readouts. With old readouts fixed use their actual
+values, which differ from their templates by inverse
+powers.
+
+\subsection{A growing number of discoveries and a Boolean label}
+
+Now let $q\to\infty$, $q\le(\log d)^{1/100}$,
+with disjoint groups $I_j$ of five bits. Use
+\[
+    V_j(s)=\phi\Big(s\sum_{i\in I_j}X_i\Big),\quad
+    g_j(s)=\frac{\high V_j(s)}{\|\high V_j(s)\|_2},\qquad
+    Z_q=q^{-1/2}\sum_j g_j(\log 2).
+\]
+Fixed unknown changes of input signs are allowed.
+Use either $Y=Z_q$ or $Y=\operatorname{sign}(Z_q)$
+with either fixed choice on ties. Write $\beta=1$
+in the first case and $\beta=\sqrt{2/\pi}$ in the
+second. Put
+\[
+    \omega=\|\Pi_3 g_j(\log 2)\|_2^2
+                  =\frac{10\cdot289^2}{10\cdot289^2+531^2},
+ \qquad
+    \lambda_*^2=\lambda(g_j(\log 2))^2=\frac{2\omega}{25}.
+\]
+Indeed one block has coefficients proportional to
+$-289$ at each triple and $531$ at the five-way
+product, by evaluating the tanh on the possible
+bit sums. The maximal triple sum has magnitude
+$2/\sqrt5$ on the unit sphere.
+
+\begin{corollary}[Gain relative to the next discovery]
+\label{cor:growing}
+In the training periods of \cite{growing,clean},
+with probability tending to one the following
+hold simultaneously on the stages. When $R\ge1$
+groups remain to be learned, the next discovery
+improves squared error by
+$\Delta=(1+o(1))\beta^2/q$.
+At radius $r_*$ the best local gain is of order
+$1/q$ throughout these stages. When also $R\to\infty$,
+the ratio of the best local gain to $\Delta$ is
+\begin{equation}\label{eq:ratio}
+                    \kappa\lambda_*^2+o(1).
+\end{equation}
+This factor is about $0.2884$.
+More generally at $r=u r_*$ with $1\le u^6\le C R$
+for fixed $C$ and $R\to\infty$, the best local gain is
+\begin{equation}\label{eq:multiscale}
+ (1+o(1))\,\frac{\beta^2}{q}
+        \frac{u^6\kappa\lambda_*^2}
+             {1+u^6\kappa\lambda_*^2/(R\omega)} .
+\end{equation}
+After the final discovery the local gain at $r_*$
+is $o(1/q)$. The statements hold both for test error
+and for the empirical squared error, with old
+readouts either free or held at their current values.
+\end{corollary}
+
+\begin{proof}
+We detail the inputs from the training proofs because
+an $o(1)$ prediction estimate would not by itself
+distinguish single gains of order $1/q$.
+Write $S$ for the completed groups. For the regression
+label, the conclusion of \cite{growing} gives,
+to inverse-power accuracy, the original teacher
+parameters on completed groups with readout
+$1/(\sqrt q\|\high V_j(\log 2)\|_2)$.
+The predictor is the sum of their projected terms,
+and the residual is the corresponding sum over
+remaining groups. The bulk rows move through
+$d^{-1/2}(\log d)^C$ at most by the cutoff and
+tracking estimates there.
+
+For the Boolean label use the joint-fit and final
+assembly estimates of \cite{clean}. Here are the
+relevant statements in our notation. On each stage
+the old parameters lie within an inverse power of
+a deterministic stationary fit indexed by $S$.
+Bulk displacements have the same bound as above.
+The prediction is within an inverse power of its
+baseline \eqref{eq:baseline}. In particular, to form
+the templates one takes the fitted positions,
+not the original isolated gates.
+There is a number $s=\log 2+O(q^{-1})$ and a common
+readout $\gamma>0$ such that, for
+$t=\gamma\|\high V_j(s)\|_2=(1+O(q^{-1}))\beta/\sqrt q$,
+\begin{enumerate}
+\item $\high Y$ projected on each individual block
+equals $t g_j(s)$.
+\item The high prediction of the stationary fit
+differs from $t\sum_{j\in S}g_j(s)$ by $O(t/q)$
+in second norm. Indeed in readouts normalized by
+$\gamma$ the parameter change from the list
+$(1,s\mathbf1_{I_j})_{j\in S}$ has total length
+$O(q^{-1})$, and the derivative of that normalized
+sum is bounded there. The old column map differs
+from the map of the corresponding isolated
+$\high V_j(s)$ by $O(q^{-1})$ in operator norm
+by Lipschitz continuity and the same length bound.
+\item The triple coefficients satisfy
+\[
+ \bigg\|\Pi_3 A-t\sum_{j\notin S}\Pi_3 g_j(s)\bigg\|_2
+                                      \le C t/q .
+\]
+This uses the residual cubic estimate in the
+section on joint fits in \cite{clean}. In particular
+the mixed triple coefficients before fitting,
+in units of $\gamma$, are $O(q^{-2})$ when two
+blocks are used and $O(q^{-4})$ when three are used.
+Their Euclidean norm is $O(q^{-1})$.
+\end{enumerate}
+Stationarity in the readouts and the column bound give
+the baseline formula because the isolated columns are
+orthogonal of norm bounded below. There are at most
+$2^q$ lists, and the required conditions hold uniformly.
+The same three properties hold without errors for the
+regression label with $s=\log 2$ and $t=1/\sqrt q$.
+From the first two properties the loss at stage $S$
+is the loss of the lower projection minus $|S|t^2$
+up to $O(t/q)+O(d^{-c})=o(1/q)$, using bounded
+target and prediction norms. This proves the assertion
+on $\Delta$. The third property, \eqref{eq:maximum}
+for disjoint blocks, and \eqref{eq:sandwich}
+give the stated bounds at $r_*$, including the
+case $R=0$.
+
+For the sharper formulas write
+$\omega_s=\|\Pi_3 g_j(s)\|_2^2$,
+$\lambda_s=\lambda(g_j(s))$, which converge to
+$\omega,\lambda_*$, respectively. Put
+$T=\sum_{j\notin S}\Pi_3g_j(s)$.
+For now use the isolated old columns, writing
+$\remov_0$ for the associated projection, and use
+$tT$ for the residual's cubic part. The gain may
+be written by optimizing the scalar on each feasible
+measure as
+\begin{equation}\label{eq:dir}
+   \sup_{\|\nu\|_{\TV}=1,\ M_1\nu=0}
+       \frac{L^2 |\ip{A}{M_3\nu}|^2}
+                  {\sigma^2+L^2\|\remov M_3\nu\|_2^2}.
+\end{equation}
+For these replacements we have
+$|\ip{T}{M_3\nu}|\le\lambda_s$ and
+$\|\remov_0 M_3\nu\|_2\ge
+|\ip{T}{M_3\nu}|/\sqrt{R\omega_s}$ by orthogonality.
+This gives upper bound
+\[
+                 \frac{L^2 t^2\lambda_s^2}
+                      {\sigma^2+L^2\lambda_s^2/(R\omega_s)}.
+\]
+For the reverse bound average the unit maximizing
+vectors of the remaining blocks as a probability
+measure, one point per block oriented to give positive
+correlation. Its third moment is
+$\lambda_s T/(R\omega_s)$ by equal triple coefficients.
+Its first moment has length $1/\sqrt R$ by disjointness.
+Remove this first moment while leaving the third
+unchanged at total variation cost $O(1/\sqrt R)$ by
+the interpolation in Section~\ref{sec:moments}.
+Thus in the upper bound it suffices to multiply
+$\sigma^2$ by $1+O(R^{-1/2})$ to obtain a lower bound.
+
+Finally, $\|\remov-\remov_0\|_{\op}=O(1/q)$ by the
+column error and bounded inverse Gram matrices, or
+exactly zero in the fixed convention.
+In \eqref{eq:dir} the absolute numerator pairing changes
+by $O(t/q)$ before squaring, and the square root of the
+denominator changes by $O(|L|/q)=o(1)$. The upper bound
+continues to hold to relative $o(1)$ since its denominator
+is bounded above for $u^6\le C R$ and $\sigma^2>0$.
+For the lower bound the constructed pairing is of
+order $t$. Substitution yields \eqref{eq:multiscale}
+and \eqref{eq:ratio}. The discretely many values of
+$R$ permit a union bound over the required choices
+of $u$ depending on $R$, or one can interpolate in
+$u$ by monotonicity using a polynomially fine mesh.
+All the preceding probability estimates hold on that
+mesh since the random operator bounds are common and
+the deterministic test lists allow this enlargement.
+The empirical assertion follows from
+Theorem~\ref{th:sample}, applied also to the current
+iterate, completing the proof.
+\end{proof}
+
+\subsection{A limit on predicting the next gate}
+
+The following example shows the difference between
+the local optimization and the evolution of a trained
+state. Use fixed disjoint groups of five bits,
+$S_j=\sum_{i\in I_j}X_i$, $h=\log 2$, and set
+\[
+  f_\xi=\frac12\phi\left(h S_1+
+                    \xi\sum_{j=2}^J b_j S_j\right)
+                      +\sum_{j=2}^J e_j\phi(h S_j)
+\]
+with a small coupling $\xi$ determined by $d$.
+Choose $0<e_j<1/2$ with sum
+at most $1/2$, and $b_j>0$ with all $e_j b_j$ distinct.
+Use the exact mean as label or signs with this mean.
+Suppose $\xi\to0$ and $\xi^4\log m\to\infty$.
+By \cite{cascade} the first learned rule is the one
+with coefficient $1/2$. The others come in decreasing
+order of $e_j b_j$. Immediately after fitting the first
+one, the old parameters are within an inverse power of
+a stationary fit, itself within $O(\xi)$ of the
+isolated first gate. The projection of the remaining
+error onto the odd levels from three up is therefore
+within $O(\xi)$ in second norm of
+\[
+                    A_0=\sum_{j>1}e_j\high Z(h\mathbf1_{I_j}).
+\]
+The proof of \cite[section on transfer to the network]{cascade}
+also gives bulk displacements at most
+$d^{-1/2}(\log d)^C$ outside the intervals.
+
+The same limiting $A_0$ and old columns occur for
+every such choice of the $b_j$ and also at $\xi=0$.
+The optimization values therefore have the same limit,
+uniformly over $u$ in any fixed compact subinterval
+of $(0,\infty)$. Indeed the projections $\remov$
+converge in operator norm by the column and singular
+value bounds. In \eqref{eq:gain} one only needs measures
+of bounded total variation as the minimizing error
+in \eqref{eq:value} is bounded. Each term is continuous
+under these changes uniformly on that ball.
+The limiting values with isolated gates are independent
+of padding by unused coordinates, since projecting
+all atoms onto the involved inputs preserves constraints
+and removes only orthogonal error. Uniformity in $u$
+again follows by a mesh and monotonicity.
+Yet any prescribed next gate can be arranged by choosing
+the $b_j$. For example the next drop in error may be
+a small fixed fraction of the available local gain,
+by taking one $e_j$ very small while keeping another
+fixed and then choosing $b_j$ large enough.
+
+There is also randomness at leading order even on
+a fixed sequence of tasks. With $J=2$, $b_2=1$,
+$e_2=1/4$ and $\xi^4\log m\to b\in(0,\infty)$,
+the stationary state between discoveries again has
+the same limit for every local gain in \eqref{eq:gain},
+by the training comparison in \cite{relay}.
+In units of $t_0$ the second discovery time has limit
+\[
+                \min\{4T,T+2J_0 E/b\}
+\]
+for $E$ a rate-one exponential variable, $T$ the
+limiting first time in those units, and $J_0>0$ as
+in \cite{relay}. Thus the leading local values do
+not specify even the leading waiting time in general.
+Near misses among the initial competitors can affect
+the subsequent order without affecting those values.
+
+\section{Why the state and the metric matter}
+
+\paragraph{An extra direction at a singular fit.}
+Linear independence in the free case prevents two old
+neurons from implementing a derivative at negligible
+cost in hidden movement. Consider $k=3$ with
+$Y=X_1 X_2 X_3 X_4 X_5$ and two old rows equal to
+$v=t\sum_{j=1}^4 e_j$ for sufficiently small fixed
+$t>0$. Take all current readouts zero and the other
+hidden rows at initialization. The old pair with
+zero readouts is stationary in the model of old
+neurons and linear functions, and the residual
+has zero cubic. Move these old rows to $v\pm r e_5$
+and give them readouts $\pm1/(2r)$. Their sum tends
+in second norm to
+\[
+                     X_5\phi'(v^\top X).
+\]
+This has nonzero pairing with $Y$ because the fourth-order
+coefficient of $\operatorname{sech}^2(t\sum_{j=1}^4 X_j)$
+on the four signs is $16t^4+O(t^6)$ by Taylor expansion.
+Scaling the pair gives a constant gain at arbitrarily
+small positive radii. This is an example about possible
+states, without any assertion that training from a
+Gaussian bank reaches this one.
+
+\paragraph{Average squared movement.}
+The bound on each row cannot be replaced by the same
+bound on root mean square displacement across rows.
+For instance, keep the five-bit parity target and $k=3$
+but use no old rows. At radius $r_*$ there is no constant
+gain in Theorem~\ref{th:main}. An average squared movement
+budget $r_*^2$ permits changing a single row by a fixed
+distance since $m r_*^2\to\infty$. Set it to
+$t\sum_{j=1}^5 e_j$ and use only this readout.
+Its fifth-order coefficient is $16t^5+O(t^7)$,
+giving a constant gain at a small fixed $t$.
+Conversely imposing total squared movement $o(1)$
+on the readouts as well, starting with vanishing
+bulk readout norm, would remove constant gains in
+the regular states considered above. This follows
+from \eqref{eq:dec} and the high-degree frame bound.
+
+The successive examples establish a comparison at
+the trained states of particular families of targets.
+A general rule deciding when gradient descent can
+realize the opportunities measured by \eqref{eq:gain}
+through arbitrary sequences of discoveries remains open.

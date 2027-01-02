@@ -1,0 +1,336 @@
+
+\section{Regularity with dependent residuals}\label{sec:generic}
+
+On $p$ uniform signs use $\chi_T=\prod_{i\in T}X_i$.
+Let $\Pi$ project on odd Walsh levels strictly below
+$k$, put $P=1-\Pi$, and let $\cV$ be the span of
+all odd Walsh levels at least $k$. Let $F\in\cV$.
+Write $\cC(F)$ for the homogeneous polynomial with
+coefficient $(-1)^{(k-1)/2}\langle F,\chi_T\rangle$
+on each $k$-set $T$. For a list of tanh neurons with
+parameters $\omega=((a_j,w_j))_{j=1}^s$, $w_j\in\R^p$,
+write
+\[
+       G(\omega)=P\sum_j a_j\phi(w_j^\top X),\qquad
+              \phi=\tanh,\qquad
+       J_F(\omega)=\tfrac12\|F-G(\omega)\|_2^2 .
+\]
+A stable fit is a stationary point with positive
+definite Hessian in these parameters.
+
+\begin{theorem}\label{th:generic}
+Let $p\ge(k+4)q$. For Lebesgue-almost every $F\in\cV$
+take $Q=\cC(F)$ and the later fields from stable
+fits of at most $q$ neurons, each with $\dif G$ of
+full column rank. The fields use the polynomials
+$\cC(F-G(\omega))$. Then all the following hold.
+\begin{enumerate}
+\item The initial maximizer $e$ is unique with
+negative definite spherical Hessian. Every later
+field is nonzero at $e$.
+\item The later motion test of Theorem~\ref{th:law}
+holds over all finite lists of these fields. The
+limiting directions at finite arrivals are strict
+maxima of the absolute polynomial with negative
+definite spherical Hessian, almost surely.
+\end{enumerate}
+When in addition
+\begin{equation}\label{eq:many}
+         p>q\big((k-1)3^q-1\big),
+\end{equation}
+the full-rank condition can be replaced by the
+following one-neuron test at each fit. For every
+fitted row $w$, at least one Walsh coefficient of
+$\phi'(w^\top X)$ of order at least $k-1$ is nonzero.
+This test is automatic for $k=3,5$, and for all
+$k$ when each row has at least $3k-7$ nonzero weights.
+\end{theorem}
+
+The derivative requirement in the last statement
+checks that adding a new independent input direction
+to a fitted neuron can change its projected feature
+to first order. It is tested at the fitted parameters.
+Section~\ref{sec:automatic} proves the automatic cases.
+The possibility of exceptions for sparse rows at
+$k\ge7$ is left open.
+
+\subsection{Proof with the full-rank condition}
+
+We give the changes to \cite{generic}. A stable fit
+has a local analytic branch $\omega(F)$ and, with
+$H$ the fit Hessian and $J=\dif G$,
+\[
+      \dif\omega=H^{-1}J^\top,\qquad
+          \im(\dif\omega)+\ker J=\R^{s(p+1)} .
+\]
+Here and below $\im$ denotes image. Each list length
+has only finitely many stable fits at any $F$ by
+semialgebraicity of the stationary equations in
+variables $\exp(2w_{ji})$ and the readouts. Indeed
+the low degree projection uses fixed linear combinations
+of function values on a finite cube. Stable fits
+are isolated. One can use countably many charts on
+the analytic stationary branches. Full column rank
+of $J$ implies that $\omega$ is locally a submersion
+as a function of $F$.
+
+The derivative of the model projected further
+onto levels strictly above $k$ has full column rank
+at almost every parameter list. A witness uses
+one disjoint group of $k+4$ bits for each gate,
+readout one and common small nonzero weight $t$
+on its own group. On that group the coefficients
+of orders $k+2$ and $k+4$ are
+$\phi^{(j)}(0)t^j+O(t^{j+2})$, $j=k+2,k+4$.
+The leading constants are nonzero. For example,
+the recurrence from $\phi'=1-\phi^2$ gives alternating
+strictly nonzero coefficients for all odd powers.
+Differentiation in $t$ now distinguishes common
+input weight and readout. An internal difference
+$(X_1-X_2)\phi'(t\sum X_i)$ has nonzero leading
+coefficient of order $t^{k+1}$ on any $(k+2)$-set
+containing $1$ and excluding $2$. This gives
+independence on the difference space by permutation
+symmetry. Each external input derivative has an
+analogous nonzero coefficient on that bit and
+$k+1$ internal ones. The tests are orthogonal
+between groups since every column keeps at least
+$k+1$ of its own bits and at most one outside.
+The witness and real analyticity prove the assertion.
+By the submersion property it holds also on all the
+indicated branches at almost every label.
+
+Consequently $(\omega,Q)$ varies submersively,
+since levels above $k$ alone can vary $\omega$ freely
+to first order. This holds also for $(\omega,D)$,
+where $D=Q-\cC(G(\omega))$. For almost every
+multilinear degree-$k$ polynomial the nonzero
+spherical critical values have only nondegenerate
+critical points and the global maximizer is unique.
+Indeed a nonzero critical direction needs support
+of size at least $k$. With exactly $k$ supported
+positions it must have equal absolute entries there
+and must satisfy a further nontrivial linear equation
+in coefficients from an outside position. These
+possibilities form a null set. With at least $k+1$
+nonzero positions, the derivative $A(e)$ of the
+vector of all $k$-fold square-free monomials at
+the direction has column rank $p$ by the spanning
+property of the incidence vectors, including one
+outside position at a time. This gives the spherical
+gradient submersion and Sard argument of \cite{generic}.
+Distinct such directions have distinct monomial
+vectors by comparing coordinate ratios and using
+oddness. Hence ties of critical values occur only
+on a null set by differentiating the values in
+the coefficients.
+
+As in \cite{generic}, at each such first maximizer
+$e$ one can vary $\nabla\cC(G(\omega))(e)$ in all
+directions for almost every $\omega$. Indeed one
+readout equal to one at weight $t e$ gives derivative
+in that weight equal to
+\[
+           |\phi^{(k)}(0)|\,t^{k-1}A(e)^\top A(e)+O(t^{k+1}),
+\]
+an invertible matrix for small $t>0$. Use Fubini
+in the submersive coordinates $(\omega,Q)$. Varying
+$\omega$ at fixed $D$ then changes the gradient of
+$Q$ at $e$ arbitrarily, so $(D,e)$ is a submersion
+in the label by the nonsingular spherical Hessian.
+In particular $D(e)\ne0$ almost everywhere.
+
+For clarity we specify the application of the analytic
+lemma in \cite[section on earlier motions]{generic}
+to a list of residuals. The map $Y=(D_j,x)$ is
+analytic in $(F,a,t)$ along the branches where the
+previous paths stay finite. At $t=0$ it has onto
+derivative in $(F,a)$ by the last submersion. Negative
+durations are allowed for this analytic argument, and
+the domain over a connected branch chart is connected
+by shrinking the durations to zero starting with the
+last. Thus $Y$ has full rank almost everywhere.
+For almost every pair $(D,x)$, the value $D(x)$ is
+nonzero and the angular limit is a strictly attracting
+peak of $|D|$. This uses the preceding nondegeneracy
+and the nullity of stable sets at critical points with
+an expanding direction, as in \cite{memory}. The speed
+factor $1/k$ does not affect that argument. The
+integral for $B_D$ near such a trajectory can be
+differentiated by angular contraction, and
+$\dif B_D(x)[x]=-\nu B_D(x)\ne0$.
+
+The analytic lemma applies with $Z=a\partial_a x$
+and the endpoint-dependent functional $\dif B_D(x)$.
+It uses only the analytic maps $Y,Z$, full rank at
+zero durations and the equality $Z=x$ at those
+durations. Thus it gives $\dif B_D(x)[Z]\ne0$
+almost everywhere. This is the needed derivative
+at fixed durations, after dividing by $a$. The
+argument never requires an independent density
+for all the residuals together. Fubini in $F$ and
+a countable cover over the branch lists complete
+the proof under the full-rank condition.
+
+\subsection{From the one-neuron test to full rank}
+
+We extend the denominator argument in
+\cite[section on regular stable fits]{generic}.
+Put $d_0=k-2$. A kernel vector of $J$ would give
+the identity on the cube
+\[
+       \sum_{j=1}^s
+          \left(b_j\phi(w_j^\top X)+
+                 a_j(U_j^\top X)\phi'(w_j^\top X)\right)
+                                               =V(X),
+\]
+with $V$ a multilinear polynomial of degree at most
+$d_0$. Multiply by $\prod_j(1+\cosh(2w_j^\top X))$.
+For $\alpha\in\{-1,0,1\}^s$ the resulting exponential
+$\exp(2\sum_j\alpha_j w_j^\top X)$ has coefficient
+\[
+  2^{-|\mathrm{supp}\,\alpha|}
+    \left(\alpha^\top b+2\sum_{j:\alpha_j=0}a_j U_j^\top X
+                                                       -V(X)\right).
+\]
+As in \cite{generic}, move coordinates from the
+remaining index set $T$ to a core until distinct
+restrictions of the exponents to $T$ differ in at
+least
+\[
+                  M=(d_0+1)(3^s-1)+d_0
+\]
+coordinates. Each time two restrictions differ
+on fewer but a positive number, move all their
+differing positions at once. The rank of the
+restricted weight matrix strictly drops at each
+such move, so \eqref{eq:many} ensures $T\ne\varnothing$.
+
+At fixed core signs group equal exponents on $T$.
+The multilinear polynomial coefficients of the
+distinct remaining exponentials must vanish separately.
+Indeed to isolate any coefficient on at most $d_0$
+positions, reserve those positions and for each
+competitor select $d_0+1$ other differing coordinates
+disjointly, possible by the bound $M$. On each selected
+bit apply a linear functional on functions of that
+bit killing the competitor's exponential factor and
+preserving the desired one. Each competing monomial
+leaves at least one killing functional acting on a
+plain exponential. Extract the desired coefficient
+after dividing by the remaining exponential
+factors, first for the top degree and then downward
+to eliminate contamination from larger monomials
+on the selected bits. This proves the assertion.
+
+For $i\in T$ extract the linear coefficient in $X_i$
+in each group and restore the exponential at arbitrary
+real coordinates on $T$. On dividing back by the
+positive product, we obtain
+\[
+        \sum_j a_j U_{ji}\phi'(w_j^\top X)=V_i(X_{T^c})
+       \qquad(X_T\in\R^T,\ X_{T^c}\text{ signs}),
+\]
+where $V_i$ is the coefficient of $X_i$ alone
+in the expansion in $X_T$. It has degree at most
+$k-3$ in the remaining signs. The identical pole
+argument of \cite{generic} on a generic line in
+the real variables implies that in each nonzero
+class of equal tail weights up to sign, coefficients
+$a_j U_{ji}$ sum to zero separately for each
+common oriented shift from the core, for every
+pattern of core signs. The zero-tail rows alone
+therefore give a polynomial of degree at most $k-3$.
+
+At generic labels any exact zero or signed equality of
+weight entries on an analytic branch persists locally,
+since accidental zeros of analytic functions are null.
+This argument takes place in the label coordinates and
+does not use full rank. Thus weight variations from
+$\im(\dif\omega)$ in column $i$ vanish on zero-tail
+rows and are equal up to the corresponding signs within
+each nonzero class. Since these variations plus the
+kernel variations span all columns, the zero-tail
+rows would allow arbitrary $U_{ji}$ there. This is
+impossible by the one-neuron test and $a_j\ne0$.
+In a nonzero class the kernel must span at least the
+class size minus one dimensions on those coordinates.
+The preceding sums force all its shifts to coincide
+for all core patterns, and hence the full rows coincide
+up to sign. Stable fits exclude this by the readout
+Hessian. So all classes are singletons and every
+$U_{ji}=0$ on $T$.
+
+Now the fitted column varies submersively for any
+$i\in T$. Excluding accidental linear equalities
+with coefficients in $\{-2,-1,0,1,2\}$ on the
+analytic branches as in \cite{generic}, all the
+exponents are distinct on $T$. Their separate
+coefficient equations with all $\alpha_j\ne0$ give
+$b=0$ and $V=0$. With one $\alpha_j=0$ they give
+$U_j=0$ for every $j$. This proves full rank. For
+$k=3$ failure of the one-neuron test would mean
+$\phi'(w^\top X)$ constant, hence $(w^\top X)^2$
+constant and $w$ supported on at most one coordinate.
+Its gate would project to zero, contradicting the
+readout Hessian. This completes Theorem~\ref{th:generic}.
+\hfill$\square$
+
+\subsection{When is the one-neuron test automatic?}
+\label{sec:automatic}
+
+Write $n$ for the number of nonzero weights of an
+individual fitted neuron. At a stable fit $n\ge k+1$.
+Indeed support below $k$ gives a zero projected gate,
+and at $n=k$ varying the nonzero input weights and
+rescaling the readout locally can leave the projected
+gate unchanged. There is only one retained character
+on those bits and its coefficient must be nonzero.
+
+For every degree, support $n\ge3k-7$ implies the
+test. If $H(X)=\sech^2(w^\top X)$ had degree at most
+$r=k-3$, the identity
+\[
+             H(X)\big(1+\cosh(2w^\top X)\big)=2
+\]
+would give a dependence among three exponentials
+with coefficient polynomials of degree at most $r$,
+including exponent zero. Their pairwise distances on
+the support are $n\ge 2(r+1)+r$. The independence
+argument in the preceding subsection would give
+$H=0$, a contradiction.
+
+In fact the test is automatic at $k=5$ regardless
+of support. We have $n\ge6$. Suppose $H$ has degree
+at most two. Choose two supported weights $b,c>0$
+after orienting the signs, and set $s$ equal to
+the remaining weighted sum. The mixed difference in
+those two bits must be constant in the remaining
+signs. With $h(t)=\sech^2 t$, put
+$A=\cosh(2(b+c))$, $B=\cosh(2(b-c))$ and
+$u=\cosh(2s)$. Here $A>B>0$ and the mixed difference is
+\[
+\begin{aligned}
+ &h(s+b+c)+h(s-b-c)-h(s+b-c)-h(s-b+c)\\
+ &\quad=4\left(\frac{1+Au}{(u+A)^2}
+                        -\frac{1+Bu}{(u+B)^2}\right)
+   =4(A-B)\frac{u^3-(AB+2)u-(A+B)}
+                              {(u+A)^2(u+B)^2}.
+\end{aligned}
+\]
+Each level of this rational function has at most
+two positive preimages. Indeed the equation reduces
+to a polynomial with descending coefficients those of
+\[
+       u^3-(AB+2)u-(A+B)-\lambda(u+A)^2(u+B)^2.
+\]
+For $\lambda>0$ the leading and last three coefficients
+are negative. For $\lambda<0$ the first three are
+positive. Thus there are at most two sign changes in
+either case, and just one for $\lambda=0$, so the
+claim follows by Descartes' rule. Yet with at least
+four remaining weights, changing each bit once in
+the increasing direction yields at least five
+distinct sums $s$, hence at least three distinct
+values of $u$. This contradiction proves the
+one-neuron test for degree five.

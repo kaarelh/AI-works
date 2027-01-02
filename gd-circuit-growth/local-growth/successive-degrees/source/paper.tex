@@ -1,0 +1,266 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Successive discoveries at every odd degree in a wide tanh network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Emp}{\mathbb E_n}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Fr}{\mathrm{F}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ph}{\phi}
+\newcommand{\oo}{o(1)}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wb}{\overline}
+\newcommand{\D}{\mathrm d}
+\newcommand{\wh}{\widehat}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\eps}{\epsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\base}{\theta^0}
+\newcommand{\sh}{\widehat\theta}
+\newcommand{\lin}{\mathrm{lin}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diagM}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\Ao}{A_{\rm op}}
+\newcommand{\ipx}[2]{\langle #1,#2\rangle_X}
+\newcommand{\bfp}{\mathbf p}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\eone}{e_1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\poly}{(\log d)^{O(1)}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\g}{\nabla}
+\newcommand{\xx}{\times}
+\newcommand{\ttt}{\mathsf t}
+\newcommand{\dif}{\mathrm d}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\gtr}{\gtrsim}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\Dbar}{\bar D}
+\newcommand{\ju}{\mathcal J}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\ideal}{\mathrm{ref}}
+\newcommand{\logp}{\log\log d}
+\newcommand{\til}{\widetilde}
+\newcommand{\ee}{\varepsilon}
+
+\newcommand{\act}{\mathcal A}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\bb}{\mathfrak b}
+\newcommand{\Cq}{\mathcal C}
+\newcommand{\ps}{\mathsf p}
+\title{Successive discoveries at every odd degree in a wide tanh network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\newcommand{\sph}{\mathbb S}
+\newcommand{\Gm}{\mathsf G}
+\newcommand{\Velo}{\mathcal V}
+\newcommand{\Ex}{\mathcal E}
+\newcommand{\Low}{\mathcal I}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\Oldfit}{\Omega_*}
+\newcommand{\CalJ}{\mathcal J}
+\newcommand{\ek}{2k(k-1)}
+\newcommand{\ka}{2k-2}
+
+\begin{abstract}
+We study successive improvements of a fully trained
+one-hidden-layer tanh network. Fix an odd $k\ge3$
+and take the width slightly above $d^{k-1}$ for $d$
+input bits. After earlier neurons have settled to
+regular fits, a further constant reduction of test
+mean squared error on the degree-$k$ time scale is
+possible by gradient descent if and only if a local
+optimizer with the entire truth table can achieve
+one at hidden-row radius $m^{-1/(2k)}$, where $m$
+is width. The criterion is a nonzero degree-$k$
+correlation after the earlier neurons and all lower
+odd degrees have been fitted. We allow arbitrary
+competition for the next improvement. Under further
+conditions on the arriving directions and on a
+finite-dimensional population gradient flow, we
+give a recursive description of the predictions
+and of the learned parameters. We use Gaussian
+fan-in initialization and a single training set of
+at least $d^{k+\epsilon}$ examples. The nonlinear
+part of the target above the lower degrees is
+supported on a fixed number of unknown bits.
+\end{abstract}
+
+\section{Setting and results}
+
+For a first discovery, a polynomial formed from
+label correlations can describe whether and when
+a wide network improves over its low-degree fit
+\cite{first,wider}. With several discoveries one
+must decide how to account for the neurons that
+have already grown, and how to handle partial
+progress by the rest. The cubic case is treated
+in \cite{next,regular}. We give the corresponding
+results for arbitrary fixed odd degree. In particular
+at width just above $d^4$, a degree-five test on the
+remaining error works after several discoveries,
+even though fitting the linear and cubic parts
+of the target involves quite different time scales.
+
+The degree is chosen \emph{once} by the regime of
+width and observation time. Our recursion has
+successive residuals at the same degree. We make
+no claim that a single width traverses every
+odd degree in order. The treatment here uses the
+empirical frame and path bounds from the first
+discovery analysis, and gives the extensions of
+the stable-fit and simultaneous-growth arguments.
+We include details for the main issues specific
+to high degrees: the several fast linear systems,
+the effect of the lower odd polynomial on large
+candidate rows, and projecting out all low degrees
+when replacing outside bits by Gaussians.
+
+\subsection{Learning setup}
+
+Let $k\ge3$ be fixed and odd. Write $X$ for $d$
+independent uniform signs, $\chi_S=\prod_{j\in S} X_j$
+and $\Pi$ for population projection on characters
+of odd degree less than $k$. Set $P=1-\Pi$.
+The response $Y$ is uniformly bounded,
+$f=\E[Y\mid X]$, and $f_0=(Pf)_{\rm odd}$ is
+a fixed function on a fixed number $p$ of signs $I$.
+Positions can vary. There is no support restriction
+on $\Pi f$ or the even part.
+
+Train
+\[
+ F(X)=\sum_{i=1}^m a_i\phi(w_i^\top X),\qquad
+ \phi=\tanh,\qquad
+ a_i^0\sim N(0,1/m),\qquad w_i^0\sim N(0,I_d/d)
+\]
+from independent entries. At every step take the
+gradient of half the average squared error on the
+same independent sample of $n$ iid labeled examples.
+Update all entries simultaneously with step size
+$\eta$. We use
+\[
+    m=\lceil d^{k-1+\alpha}\rceil,\quad
+    0<\alpha\le 1/100,\quad
+    n\ge d^{k+\epsilon},\quad \epsilon>0,\quad
+    0<\eta\le d^{-200k},\qquad n,\eta^{-1}\le d^{O(1)}
+\]
+with fixed exponents. These bounds include networks
+having polynomially more parameters than examples.
+Time $t$ is the number of updates times $\eta$.
+The step size bound is conservative.
+Put
+\[
+ b=d^{k/2},\quad D=d^{k-1},\quad N=\log d,\quad
+ R=\sqrt{2\log m},
+\]\[ \tau=t/D,\qquad
+ v=t/t_0,\quad t_0=\frac{D}{\ek\kappa R^{2k-2}} .
+\]
+Here $c_k=|\E\phi^{(k)}(G)|>0$,
+$\sigma^2>0$ is the squared error of projecting
+$\phi(G)$ on all polynomials of degree less than $k$,
+$\kappa=c_k^2/\sigma^2$ and $G$ is standard normal.
+The nonzero derivative and its sign
+$(-1)^{(k-1)/2}$ follow from the strictly positive
+Fourier transform of $\phi'$ \cite{first}.
+Use test root mean square for function norms
+and Euclidean norms on parameters.
+
+\paragraph{Current center.}
+Let $\Psi(\Omega)$ denote the output of a fixed
+finite list of learned neurons. We consider
+centers $\Oldfit$ supported on $I$, stationary
+for
+\[
+     J(\Omega)=\tfrac12\|f_0-P\Psi(\Omega)\|_2^2
+\]
+with positive definite Hessian in all parameters,
+including the outside coordinates. As in the
+cubic case the extra coordinates split into
+copies of a single fixed block, by independence.
+Set
+\begin{align}
+  F_*&=\Pi f+P\Psi(\Oldfit),\qquad
+               A=f_0-P\Psi(\Oldfit),\notag\\
+  Q(z)&=(-1)^{(k-1)/2}\sum_{S\subset I,\,|S|=k}
+              \E[A\chi_S]\prod_{j\in S}z_j .
+                                                    \label{eq:degree}
+\end{align}
+The notation $S\subset I$ includes $S=I$.
+We allow a fixed finite family of centers,
+including the empty one.
+
+\begin{theorem}[The next gain]\label{th:equiv}
+Observe the trajectory after a regular history
+specified below, at time at most $T t_0$ for fixed
+$T$. With probability tending to one, simultaneously
+for all such observations, the test prediction
+agrees with the indicated $F_*$ up to $o(1)$.
+The following criteria for another constant gain
+in test squared error are equivalent.
+\begin{enumerate}
+\item $Q$ is nonzero.
+\item There is a choice of new network parameters
+improving on the current predictor by a constant,
+moving each input row by at most $m^{-1/(2k)}$
+and allowing arbitrary readouts.
+\item Continued training improves on the current
+predictor by a constant within a further $C t_0$
+time.
+\end{enumerate}
+The constants can be chosen uniformly for the fixed
+problem and history bounds. If $Q=0$ the local gain
+is $o(1)$, and the prediction stays within $o(1)$
+of $F_*$ through time $D$. If $Q\ne0$ the old
+readouts in criterion 2 can even be held fixed.
+\end{theorem}
+
+The equivalence is on a high probability event.
+It is not a probability statement conditional
+on a rare history. A gain in part 3 need not
+equal the best gain in part 2. Only the occurrence
+of the next improvement is asserted. No separation
+or future convergence is required.
+
+\input{history}
+\input{profile}
+\input{bounds}
+\input{small}
+\input{launch}
+\input{project}
+\input{joint}
+\input{transfer}
+\input{recursion}
+\input{refs}
+\end{document}

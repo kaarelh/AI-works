@@ -1,0 +1,170 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.94in,bottom=.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When do earlier discoveries change the time of the next one?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\eps}{\epsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\sphere}{\mathrm{sph}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Id}{\operatorname{Id}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\act}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\flow}{\mathcal V}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\oc}{o_{\Pp}}
+\newcommand{\pl}{\lesssim_{\log}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\dif}{\mathrm d}
+\newcommand{\teacher}{\mathcal T}
+\newcommand{\A}{\mathcal A}
+\newcommand{\I}{\mathcal I}
+\newcommand{\M}{\mathcal M}
+\newcommand{\N}{\mathcal N}
+\newcommand{\wh}{\widehat}
+\newcommand{\sph}{\mathbb S}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\sig}{\sigma}
+\newcommand{\D}{\mathsf D}
+\newcommand{\ttc}{\mathsf t}
+\newcommand{\F}{\mathcal F}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\W}{\mathcal W}
+
+\newcommand{\vv}{\mathsf v}
+\newcommand{\scal}{A_d}
+\newcommand{\Pset}{\mathcal P}
+\newcommand{\Qb}{Q_{\I}}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\phase}{\xi}
+
+\newcommand{\sg}{\epsilon}
+\newcommand{\old}{\mathcal I}
+\newcommand{\capset}{\mathcal U}
+\newcommand{\vct}{\boldsymbol}
+\newcommand{\hm}{\mathfrak h}
+\newcommand{\C}{\mathcal C}
+\newcommand{\He}{\mathrm{He}}
+\newcommand{\BL}{B^{\rm hom}}
+\title{When do earlier discoveries change the time of the next one?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We locate the transition between independent discovery times and a sequence of discoveries triggered by the first one. A wide tanh network learns a sum of hidden tanh rules by ordinary gradient descent. The width is slightly above $d^{k-1}$ for fixed odd $k\ge3$. At correlations of order $(\log d)^{-1/(2k-2)}$, a rule can be learned either at its independent time or earlier by a neuron that nearly won a previous competition. We give the joint limiting law of the times and order for any fixed number of rules with distinct strengths and separated comparison scores. The result allows zero and negative overlaps, with a genericity qualification for mixed signs. For three rules the probability of an order change can vary continuously from zero to one across this scale. The proof follows each competition through the earlier changes to the fitted model. It accounts for how those changes bias which of the initialized neurons become close competitors.
+\end{abstract}
+
+\section{An intermediate regime of feature learning}
+
+Suppose a network learns three rules, the first being the strongest and the third the weakest. A neuron that nearly learned the first rule can already be well placed to learn the third if the two use similar inputs. Can it do so before another neuron learns the second rule?
+
+There are two different sources of progress. Even if the teacher directions are orthogonal, a few neurons at initialization have unusually large projections onto each one. For nearly orthogonal rules these can still grow almost independently. But once a rule is learned, its surviving close competitors can be so large that even a small overlap with another rule becomes important. We find a scale where the two effects determine the order together. With three rules, the answer to the opening question can have limiting probability
+\[
+                  1-\exp(-C a^{2k-2}),
+\]
+where $a$ measures the correlations in units of the transition scale and $C>0$ is an explicit constant.
+
+\paragraph{Teacher and training.}
+Let $X$ be uniform on $\{\pm1\}^d$. Take a uniformly bounded response $Y$ with
+\[
+     f(X)=\E[Y\mid X]=\sum_{j=1}^q c_j\phi(\beta_j u_j^\top X),
+         \qquad \phi=\tanh .
+\]
+Here $q\ge2$ and the positive $c_j,\beta_j$ are fixed. The unit vectors $u_j$ satisfy $\|u_j\|_\infty\le d^{-\gamma}$ for fixed $\gamma>0$. For a fixed real symmetric array $H$ assume
+\begin{equation}
+                  u_i^\top u_j=\rho H_{ij}\quad(i\ne j),
+                           \qquad \rho=\rho_d\ge0 .
+                                                       \label{eq:gram}
+\end{equation}
+Choose independent Gaussian initialization
+\[
+ F(X)=\sum_{h=1}^m a_h\phi(w_h^\top X),\qquad
+            a_h^0\sim N(0,1/m),\quad w_h^0\sim N(0,I_d/d).
+\]
+Train all parameters simultaneously by gradient descent on half the sample mean squared error. Take a single independent sample of $n$ iid pairs and reuse it at every step. Fix one step size $\eta$ for all the updates. For fixed odd $k\ge3$ use
+\[
+      m=\lceil d^{k-1+\alpha}\rceil,\quad 0<\alpha\le 1/100,
+      \qquad n\ge d^{k+\epsilon},\quad\epsilon>0,
+      \qquad 0<\eta\le d^{-200k},\quad n,\eta^{-1}\le d^{O(1)}
+\]
+with fixed exponents. Put
+\[
+      p=k-1,\qquad \nu=2p,\qquad L=\log m,\qquad R=\sqrt{2L},
+                         \qquad N=\log d .
+\]
+The regime studied here is
+\begin{equation}
+              \rho L^{1/\nu}\longrightarrow a\in[0,\infty).
+                                                       \label{eq:a}
+\end{equation}
+For standard normal $G$ use
+\[
+ \lambda_j=\frac{c_j\beta_j^k}{k!}|\E\phi^{(k)}(\beta_j G)|,\qquad
+      T_j=\lambda_j^{-2},\qquad \sig_j=\lambda_j^{1/(p-1)} .
+\]
+All strengths are positive \cite{dense}. Assume $\lambda_1>\cdots>\lambda_q$ and put
+\begin{equation}
+                    S_{ij}=\sig_j H_{ij}\qquad (j>i).
+                                                       \label{eq:score}
+\end{equation}
+For $a>0$ we give the law in two cases.
+\begin{enumerate}
+\item \textbf{One sign per row.} For each $i$ all $H_{ij}$ with $j>i$ are nonnegative, or all are nonpositive. The choice can vary with $i$. Within that row the nonzero scores \eqref{eq:score} are distinct. Here all strengths satisfying the indicated strict comparisons are allowed.
+\item \textbf{Arbitrary signs.} Fix $H$ and the lengths $\beta_j$. We give the result for Lebesgue almost every choice of the positive coefficients $c_j$ satisfying the strength ordering. This includes the first case for generic strengths.
+\end{enumerate}
+Zeros are allowed throughout, so the graph of shared directions can be sparse. Any such fixed array in \eqref{eq:gram} can be realized in a diffuse frame for large $d$ by the positive square root of the Gram matrix. At $a=0$ no comparisons beyond the strength ordering are needed.
+
+\paragraph{What is observed.}
+Use time
+\[
+    v=k\nu\kappa(R^2/d)^{k-1}\eta\,(\text{step number}),\qquad
+            \kappa=\frac{(\E\phi^{(k)}(G))^2}
+              {\min_{\deg P<k}\E(\phi(G)-P(G))^2}.
+\]
+A record is the first crossing by a neuron of
+\[
+         \sqrt d\,|\proj_{\mathrm{span}(u_1,\ldots,u_q)}w_h|=N^{A_0}
+\]
+from below, for sufficiently large fixed $A_0$. Use linear interpolation and count each neuron once. The rule of that record is determined by the nearest teacher axis up to sign.
+
+\begin{theorem}[Joint law at the transition]\label{th:main}
+In \eqref{eq:a} with the preceding assumptions, with probability tending to one the first $q$ records recover the $q$ different rules. The joint law of the rule indices and record times converges to the experiment of Section~\ref{sec:law}. Each rule $j$ arrives at or before $T_j$ in that experiment. At $a=0$ all times equal $T_j$ for the corresponding rules.
+
+Between the records, after each fit, let $\I$ be the set of rules learned. Let $\Pi$ denote projection on odd Walsh degrees below $k$ and $P$ the projection on the remaining odd degrees. The test prediction is
+\[
+             F=\Pi f+P\sum_{j\in\I}c_j\phi(\beta_j u_j^\top X)
+                                         +o_{\Pp}(1)
+\]
+in second norm, and fitted parameters agree with the corresponding teacher parameters up to $o_{\Pp}(1)$ in Euclidean norm and simultaneous sign changes on input and readout. These conclusions apply after initial relaxation, excluding $O(N^{-2})$ intervals in $v$ about records, and through any fixed further $v$ horizon. The final mean squared error against $f$ vanishes in probability. At each completed fit a constant gain by moving each hidden row through distance at most $m^{-1/(2k)}$ and freely choosing readouts is possible exactly when further training can make a constant gain, namely while any rule remains.
+\end{theorem}
+
+The deadlines $T_j$ are the discovery times for orthogonal directions \cite{agg}. When $\rho\to0$ but $\rho L^{1/\nu}\to\infty$, \cite{signed} gives a different law for generic signed overlaps with the first teacher. With nonzero first-row scores of a common sign, the remaining rules are then learned in decreasing order of their absolute scores, all near $T_1$. Here the limiting times need not coincide. Several earlier rules can have surviving competitors, and a later rule can still arrive by the same mechanism that operates in the orthogonal case.
+
+\input{law}
+\input{ties}
+\input{field}
+\input{fresh}
+\input{ranks}
+\input{switch}
+\input{refs}
+\end{document}

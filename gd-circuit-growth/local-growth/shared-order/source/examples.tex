@@ -1,0 +1,80 @@
+\section{A deterministic Boolean example}\label{sec:examples}
+
+The label in Section 1 can be a single random bit.
+Here is a version with no label randomness at all.
+It also distinguishes the prediction obtained by
+training from what a linear model on the initial
+features and all their derivatives can achieve.
+
+Take an arbitrary fixed simple $p$-regular graph
+for sufficiently large \emph{odd} $p$, and put one
+independent sign on each edge. Use a gate per vertex,
+with any signs on the incidences. Set
+\[
+ h=\tfrac12\log(1+1/\lceil\sqrt p\rceil),\qquad
+ g(X)=\sum_{j=1}^q c_j
+      \phi\left(h\sum_{i\in I_j}s_{ji} X_i\right).
+\]
+Then $1/6\le\sqrt p\,h\le1/2$ and
+$\|e_j\|_\infty=p^{-1/2}$. Choose $1/(2q)<c_j<1/q$
+so that all values of $g$ are dyadic rationals and
+none are zero. Indeed each unscaled gate value is
+rational by the choice of $h$. With $D$ a common
+denominator, take $c_j$ in the dense set of multiples
+of $D$ by dyadic rationals. For each possible input
+the equality $g(X)=0$ excludes one proper hyperplane
+since $p$ is odd. There are only finitely many to
+avoid. Choose $l$ so that $2^l g$ is integer valued.
+
+Use $l+1$ fresh, disjoint groups of five signs each.
+The product in each group encodes one bit of a
+uniform integer $Z$ from $0$ to $2^{l+1}-1$.
+Define the deterministic label
+\[
+            Y=2\one_{\{Z<2^l(1+g(X))\}}-1 .
+\]
+Reversing all the bits negates the label.
+Given the graph bits only, its conditional mean is
+exactly $g$. In the full problem $f=Y$, and every
+character of $R=Y-g$ contains a whole group of
+five fresh bits, since the dependence on a group
+uses only its product. Thus \eqref{eq:R} holds.
+
+Theorem~\ref{th:diffuse} gives vanishing test
+distance to $g$ after the graph gates have all
+been learned. It does not give exact recovery of
+$Y$. The limiting squared error is
+$\|R\|_2^2=1-\|g\|_2^2$. Since $g$ has a fixed
+positive absolute margin, classification by the sign
+of the trained network has limiting accuracy
+$(1+\E|g|)/2$. The graph may have any pattern of
+cycles and no gate uses a private input.
+
+For comparison let $\Pi_{\ge5}$ project onto all
+degrees at least five. We have
+\[
+         \|\Pi_{\ge5}Y\|_2^2
+             =\|R\|_2^2+\|\Pi_{\ge5}g\|_2^2
+             >\|R\|_2^2 .
+\]
+Indeed the level-five coefficients of each gate
+on its support are nonzero for sufficiently large
+$p$, by the same sign-difference calculation as
+\eqref{eq:triple} using
+$\E\phi^{(5)}(\beta G)>0$. They cannot cancel
+across gates. Project the initial neurons and
+all their parameter derivatives onto these high
+degrees and consider the orthogonal projector onto
+their span. Its expectation is diagonal in the
+character basis by sign symmetry and constant
+within each degree by permutation symmetry.
+Its trace is at most $m(d+1)$. Each fixed degree
+$k\ge5$ therefore has diagonal entry at most
+$m(d+1)/\binom dk=o(1)$. The target has only
+finitely many such degrees, so by Markov's inequality
+every linear combination of these initial functions
+has squared error at least
+$\|\Pi_{\ge5}Y\|_2^2-o(1)$ with high probability.
+This proves a strict test-error advantage in an
+example in which every signal bit is shared between
+two learned rules.
