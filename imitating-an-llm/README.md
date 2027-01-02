@@ -22,8 +22,13 @@ A protocol for copying a large language model so that the copy is right on **eve
 * The whole protocol found a planted trigger by itself, because the kept settings disagree there.
 * If the arithmetic is repeated exactly, a malign copy of GPT-2 small, built on purpose, changes 96% of the 32-bit numbers at an ordinary token, and about 10 of 50,257 even when they are rounded to one decimal. In sampled text, where its detector is silent, one token shows only 1e-11 nats.
 * In small nets with 16 neurons per dimension of the state (LLMs have about 4) there are idle neurons, and a malign copy using one shows only 2e-11 on the questions asked.
+* **Scaling test**, 15 nets from 2,000 to 20,000 weights with 4 neurons per dimension (`scaling/RESULTS.md`). How fast the best-hidden malign copy gets harder to see is not settled. The best estimate is that its price falls like (size)^−0.66, against (size)^−0.5 for no change, but anything from (size)^−0.2 to (size)^−1.1 fits. No neuron was ever exactly idle.
 
-**Odds** [judged]. If the LLM's arithmetic can be repeated exactly: 85% that the copy is good on new kinds of long runs, 50% that the check also passes for every single input. Today's public services as they are: 15%, and only for scaffolds that forgive. Weakest point: nobody has searched for well-hidden malign copies in big nets.
+**Odds** [judged]. If the LLM's arithmetic can be repeated exactly: 75% that the copy is good on new kinds of long runs, 50% that the check also passes for every single input. Today's public services as they are: 15%, and only for scaffolds that forgive.
+
+The first number was 85%. The scaling test lowered it by a rule fixed in advance: extended eight decades, the pessimistic end of its slope leaves too few changed answers. The rule labels that "undetermined". A review then found the test fits all three branches, and I keep the rule's 75%.
+
+Weakest point: the search for well-hidden malign copies covers one decade of size, far below an LLM.
 
 ## Files
 
@@ -38,6 +43,8 @@ A protocol for copying a large language model so that the copy is right on **eve
 | `verification/reviewers/` | the reviewers' scripts and logs |
 | `verification/claim-draft1.md`, `claim-draft2.md` | earlier drafts, superseded; the first one's main claim was wrong |
 | `code/`, `results/` | my experiments and their outputs |
+| [`scaling/`](scaling/) | the scaling test: [`PLAN.md`](scaling/PLAN.md) (plan, predictions, decision rule, fixed in advance), [`RESULTS.md`](scaling/RESULTS.md), code and `results/` |
+| `verification/plan_critique.md` | two critics on version 1 of the scaling plan |
 
 All paths can go to `main`. Nothing here is meant to stay on the working branch (`claude/cool-noether-iobv0q`).
 

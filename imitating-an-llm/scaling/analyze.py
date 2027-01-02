@@ -1,4 +1,4 @@
-"""Analysis of the scaling test, exactly as PLAN.md version 2 (with amendment 2.1) fixes it.
+"""Analysis of the scaling test, exactly as PLAN.md version 2 (with amendments 2.1–2.3) fixes it, plus the post-hoc checks of the review (the `posthoc` block).
 usage: analyze.py            reads results/exact_*.json, writes results/analysis.json and results/analysis.md"""
 import json, glob, os, math, sys
 import numpy as np
@@ -138,6 +138,7 @@ def main():
                                  sources=[x["src"] for x in rs[small] + rs[big]], search_limited=bool(max(m0 / m1, m1 / m0) > 1.5))
         dec["search_limited"] = sl_
     out["decision"] = dec
+    out["posthoc"] = posthoc(rows, F, main_arm, eq_arm, dec) if dec else {}
     json.dump(out, open(f"{RES}/analysis.json", "w"), indent=1, default=str)
 
     # markdown tables
@@ -150,6 +151,97 @@ def main():
     md += ["", "## Fits (slope b of log10 c against log10 ρ; α = 0.5 − b is the slope of the price)", "", "| fit | points | b | b 10% | b 50% | b 90% |", "|---|---|---|---|---|---|"]
     for k, f in F.items(): md.append(f"| {k} | {f['n_points']} | {f['b']:+.3f} | {f['b10']:+.3f} | {f['b50']:+.3f} | {f['b90']:+.3f} |")
     md += ["", "## Decision (PLAN.md version 2)", "", "```", json.dumps(dec, indent=1, default=str), "```"]
+    md += ["", "## Post hoc (added after the review; not part of the registered rule)", "", "```", json.dumps(out["posthoc"], indent=1, default=str), "```"]
     open(f"{RES}/analysis.md", "w").write("\n".join(md)); print("\n".join(md))
+
+def posthoc(rows, F, main_arm, eq_arm, dec):
+    """Robustness checks the adversarial review asked for (see RESULTS.md, 'After review'). None of them enters the rule."""
+    mf = {x["file"] for x in main_arm}; M = [r for r in rows if r["file"] in mf and r["done"]]
+    beta = dec["beta"]; P = {}
+    def pts_of(val):
+        return [(r["d"], r["seed"], math.log10(r["rho"]), math.log10(v)) for r in M for v in [val(r)] if v]
+    def decide(points, label):
+        f = fit(points); big = max(p[0] for p in points)
+        cm = float(np.median([10 ** p[3] for p in points if p[0] == big])); rb = float(np.median([p[2] for p in points if p[0] == big]))
+        cs = lambda b: cm * (1e12 / 10 ** rb) ** b * (beta / 0.7)
+        return dict(label=label, b=round(f["b"], 4), b10=round(f["b10"], 4), b90=round(f["b90"], 4), largest_d=big, c_star_b10=cs(f["b10"]), c_star_b90=cs(f["b90"]),
+                    branch_b10=branch(cs(f["b10"])), branch_b90=branch(cs(f["b90"])))
+    base = pts_of(lambda r: r.get("after_likely"))
+    # 1. how well a straight line fits: lack-of-fit F test against the size means
+    sizes = sorted({p[0] for p in base}); x = np.array([p[2] for p in base]); y = np.array([p[3] for p in base])
+    b1, b0 = np.polyfit(x, y, 1); yh = b0 + b1 * x
+    means = {s: np.mean([p[3] for p in base if p[0] == s]) for s in sizes}
+    ss_pure = sum((p[3] - means[p[0]]) ** 2 for p in base); ss_res = float(np.sum((y - yh) ** 2)); ss_lack = ss_res - ss_pure
+    df_l, df_p = len(sizes) - 2, len(base) - len(sizes); Fst = (ss_lack / df_l) / (ss_pure / df_p)
+    try:
+        from scipy.stats import f as fdist, t as tdist; pval = float(fdist.sf(Fst, df_l, df_p)); t80 = float(tdist.ppf(0.9, len(sizes) - 2))
+    except ImportError:
+        pval = None; t80 = 1.6377
+    P["lack_of_fit"] = dict(F=Fst, df=(df_l, df_p), p=pval, residuals_by_size={s: [round(float(yy - (b0 + b1 * xx)), 3) for (dd, _, xx, yy) in base if dd == s] for s in sizes})
+    # 2. an interval that counts the scatter between sizes: OLS on the size means of log10 c, t with (sizes - 2) degrees of freedom
+    xm = np.array([np.mean([p[2] for p in base if p[0] == s]) for s in sizes]); ym = np.array([means[s] for s in sizes])
+    bm, am = np.polyfit(xm, ym, 1); se = math.sqrt(np.sum((ym - (am + bm * xm)) ** 2) / (len(sizes) - 2) / np.sum((xm - xm.mean()) ** 2))
+    cm = float(np.median([10 ** p[3] for p in base if p[0] == sizes[-1]])); cs = lambda b: cm * (1e12 / 10 ** xm[-1]) ** b * (beta / 0.7)
+    P["size_level_interval"] = dict(b=float(bm), se=se, b10=float(bm - t80 * se), b90=float(bm + t80 * se), c_star_b10=cs(bm - t80 * se), c_star_b90=cs(bm + t80 * se),
+                                    branch_b10=branch(cs(bm - t80 * se)), branch_b90=branch(cs(bm + t80 * se)), size_medians={s: float(np.median([10 ** p[3] for p in base if p[0] == s])) for s in sizes})
+    # 3. leave one size out, and single changes
+    P["leave_one_size_out"] = [decide([p for p in base if p[0] != s], f"without d={s}") for s in sizes]
+    P["drop_low_norm"] = decide([p for p, r in zip(base, [r for r in M if r.get("after_likely")]) if r.get("resid_ratio", 1) >= 0.3], "without targets of residual ratio < 0.3")
+    q1 = [r for r in rows if r["d"] == 8 and r["seed"] == 0 and r["qseed"] == 1 and r["done"] and r.get("after_likely")]
+    if q1: P["d8_s0_with_list_q1"] = decide([p if not (p[0] == 8 and p[1] == 0) else (8, 0, p[2], math.log10(q1[0]["after_likely"])) for p in base], "d8 s0 with question list q1")
+    # 4. by search method and by statistic
+    GO = json.load(open(f"{RES}/gradient_only.json")) if os.path.exists(f"{RES}/gradient_only.json") else {}
+    def go(r, arm): return GO.get(f"d{r['d']}_s{r['seed']}", {}).get(arm, {}).get("likely", {}).get("c")
+    P["by_method"] = {"gradient_only": decide(pts_of(lambda r: go(r, "after_step5")), "gradient search only"),
+                      "guided_only": decide(pts_of(lambda r: RAW[r["file"]]["after_step5_guided"]["likely"]["c"]), "spectrum-guided search only"),
+                      "random_gradient_only": decide(pts_of(lambda r: go(r, "random_control")), "random control, gradient only"),
+                      "random_guided_only": decide(pts_of(lambda r: RAW[r["file"]]["random_control_guided"]["likely"]["c"]), "random control, guided only"),
+                      "guided_starts": {r["file"]: len(RAW[r["file"]]["after_step5_guided"]["likely"]["c_starts"]) for r in M},
+                      "random_guided_starts": {r["file"]: len(RAW[r["file"]]["random_control_guided"]["likely"]["c_starts"]) for r in M},
+                      "gradient_over_final": {r["file"]: round(go(r, "after_step5") / r["after_likely"], 3) for r in M if go(r, "after_step5")}}
+    P["top5_median"] = decide(pts_of(lambda r: r.get("top5_median")), "median of the top 5 distinct strings, kind (b)")
+    P["worst_b_target_logp"] = [round(RAW[r["file"]]["after_step5_final"]["likely"].get("T_logp", float("nan")), 3) for r in M]
+    # 5. within-net best-of-24 / best-of-12 of the gradient search (kind b), where the start order is known
+    RP = json.load(open(f"{RES}/replay_search.json")) if os.path.exists(f"{RES}/replay_search.json") else {}
+    w = {}
+    for r in M:
+        a = RAW[r["file"]].get("after_step5", {}).get("likely", {})
+        cs_ = a["c_starts_in_order"] if a.get("c_starts_in_order") and len(a["c_starts_in_order"]) >= 24 else (RP[r["file"]]["likely"]["c_in_order"] if r["file"] in RP else None)
+        if cs_: w[r["file"]] = dict(ratio=round(min(cs_[:24]) / min(cs_[:12]), 3), best_start=int(np.argmin(cs_[:24])) + 1)
+    P["best24_over_best12_per_net"] = w
+    # 6. hidden directions: all the statistics PLAN.md asked for
+    H = {}
+    for k in ("max", "D100", "V_nats", "D10"):
+        H[k] = {s: [RAW[r["file"]]["hidden_after"]["fresh"][k] for r in M if r["d"] == s and "hidden_after" in RAW[r["file"]]] for s in sizes}
+    hp = [(r["d"], r["seed"], math.log10(r["rho"]), math.log10(RAW[r["file"]]["hidden_after"]["fresh"]["max"])) for r in M if "hidden_after" in RAW[r["file"]]]
+    vp = [(r["d"], r["seed"], math.log10(r["rho"]), math.log10(RAW[r["file"]]["hidden_after"]["fresh"]["V_nats"] / r["rho"])) for r in M if "hidden_after" in RAW[r["file"]]]
+    bp = [(r["d"], r["seed"], math.log10(r["rho"]), math.log10(r["hidden_before_D10_over_rho"])) for r in M if r.get("hidden_before_D10_over_rho")]
+    H["slope_max_gamma"] = fit(hp); H["slope_V_nats_over_rho"] = fit(vp); H["slope_D10_over_rho_before_step5"] = fit(bp)
+    dp = [(math.log10(r["rho"]), math.log10(r["hidden_after_D10_over_rho"])) for r in M if r.get("hidden_after_D10_over_rho")]
+    k1, k0 = np.polyfit([p[0] for p in dp], [p[1] for p in dp], 1); H["D10_over_rho_ols_reaches_0p2_at_rho"] = float(10 ** ((math.log10(0.2) - k0) / k1))
+    P["hidden"] = H
+    # 7. spare parts: refit against both forecasts; the amendment-2.3 choice
+    hold = lambda f, n: next((v for v, l, nn in POSTHOC.get(f, {}).get("all", []) if nn == n and l == 0), None)
+    rf = []
+    for f, src in (("exact_d8_s0_q0.json", "exact_d8_s0_q0_v20debug.json"), ("exact_d12_s0_q0.json", None), ("exact_d16_s0_q0.json", None)):
+        fn = f"{RES}/{src or f}"
+        if not os.path.exists(fn): continue
+        for x in json.load(open(fn)).get("spare_refit", []):
+            fh = x.get("forecast_holdEP") or hold(f, x["neuron"]); fp = x.get("forecast_plain", x.get("forecast"))
+            rf.append(dict(net=f, neuron=x["neuron"], refit=x["refit"], forecast_plain=fp, forecast_held=fh, refit_over_plain=x["refit"] / fp, refit_over_held=x["refit"] / fh if fh else None,
+                           fresh_over_asked=x["fresh"] / x["refit"]))
+    sel = [x for x in rf if "d12" in x["net"] or "d16" in x["net"]]
+    P["spare_refits"] = dict(rows=rf, mean_abs_log10_plain=float(np.mean([abs(math.log10(x["refit_over_plain"])) for x in sel])) if sel else None,
+                             mean_abs_log10_held=float(np.mean([abs(math.log10(x["refit_over_held"])) for x in sel if x["refit_over_held"]])) if sel else None)
+    P["spare_refits"]["adopted"] = "held" if sel and P["spare_refits"]["mean_abs_log10_held"] < P["spare_refits"]["mean_abs_log10_plain"] else "plain"
+    # 8. questions per identifiable direction (N_lim is rounded up)
+    P["N_lim_L_d_over_rho"] = {s: round(next(r["N_lim"] * 16 * r["d"] / r["rho"] for r in M if r["d"] == s), 4) for s in sizes}
+    # 9. the equal-budget arm so far, against the main arm at the same sizes
+    ef = {x["file"] for x in eq_arm}; E = [r for r in rows if r["file"] in ef and r.get("after_likely") and "after_step5_final" in RAW[r["file"]]]
+    if len({r["d"] for r in E}) >= 2:
+        ep = [(r["d"], r["seed"], math.log10(r["rho"]), math.log10(r["after_likely"])) for r in E]; es = {p[0] for p in ep}
+        P["equal_budget_so_far"] = dict(nets=sorted(r["file"] for r in E), fit=fit(ep), main_arm_same_sizes=fit([p for p in base if p[0] in es]),
+                                        c_L={r["file"]: round(r["after_likely"], 4) for r in E})
+    return P
 
 if __name__ == "__main__": main()

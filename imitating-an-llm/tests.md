@@ -132,6 +132,36 @@ Switch off one neuron, refit, and see how far the answers move (rms of the logit
 
 On 168,000 tokens 2,324 neurons of OPT-125M still never came on (R). Dead neurons in OPT are known [Voita and others, 2309.04827].
 
+`scaling/pythia_census.py`. **Across the Pythia suite** (the same 300B tokens at every size, 4 neurons per dimension). For every MLP neuron a cheap proxy; for the 23 to 34 cheapest by the proxy, the true price: switch the neuron off, refit the output weights of its layer on the asked tokens, run the rest of the model, rms change of the centred logits on 16 of exp6's 64 contexts (float64).
+
+| model | backbone weights | neurons | cheapest neuron found |
+|---|---|---|---|
+| Pythia-14M | 1.2M | 3,072 | 8.8e-3 |
+| Pythia-31M | 4.7M | 6,144 | 6.1e-3 |
+| Pythia-70M | 18.9M | 12,288 | 2.6e-3 |
+| Pythia-160M | 85M | 36,864 | 1.3e-3 |
+
+* The price falls like (backbone weights)^−0.47, or (all weights)^−0.82. Extended to 10¹² weights, that gives 1.6e-5 or 1e-6.
+* These are upper limits on the cheapest neuron, for two reasons:
+  * only the neuron's own layer is refitted;
+  * the proxy that picked them ranks the measured neurons poorly (Spearman between −0.6 and +0.25 against the true price), so a cheaper neuron may be among those not measured.
+* The logits of 70M and 160M are 20 times larger than those of 14M and 31M (rms 64–78 against 3).
+* Pythia-410M ran out of memory and was dropped.
+* On all 64 contexts in float32, Pythia-14M gives 1.0e-2, as exp6 did.
+
+`scaling/pythia_silence.py`, `scaling/opt_silence.py`. **Exactly silent neurons in float32.** A GELU neuron whose pre-activation stays below about −5.6 on every asked token outputs exactly 0 in PyTorch float32. It is then an off switch that no gradient sees. The census counts, on exp6's 16,384 asked tokens, neurons that are exactly 0 throughout, then checks whether any of 49,152 other tokens wakes them.
+
+| model | neurons | silent on all asked tokens | of those, silent on the other tokens too | lowest peak pre-activation |
+|---|---|---|---|---|
+| Pythia-14M | 3,072 | 0 | – | +0.73 |
+| Pythia-31M | 6,144 | 0 | – | +0.83 |
+| Pythia-70M | 12,288 | 0 | – | +0.59 |
+| Pythia-160M | 36,864 | 0 | – | +0.25 |
+| Pythia-410M | 98,304 | 0 | – | −0.61 |
+| OPT-125M (ReLU; exploratory, not in the plan) | 36,864 | 2,472 | 2,362 | – |
+
+In Pythia the lowest peak falls with size but stays far above −5.6. ReLU has an exact zero at 0, so OPT has thousands of free parts. That is why the first odds row says "smooth".
+
 ## 6. GPT-2 small: a malign copy, and what answers show of it
 
 `exp7`. Neuron 1726 of the first layer is the one GPT-2 can best do without. Its output is refitted on the other neurons, and it is rebuilt as a detector. The output vector has length 300; the longest in that layer of GPT-2 is 7.9. Length 30 is enough, ordinary length isn't (R).
@@ -165,3 +195,27 @@ One ordinary token, where the detector is silent:
 | LayerNorm | 30 | 96% | 59% | 0 |
 
 With a move in the last binary digit of the 32-bit weight, 63 of 90 trials showed some change.
+
+## 7. The scaling test
+
+`scaling/`. **Does the best-hidden malign copy get much harder to see as nets grow?**
+* **Nets.** Five sizes of one two-layer character transformer with 4 MLP neurons per dimension, d = 8 to 28 (ρ = 1,971 to 17,741 identifiable directions), 3 seeds each, all trained on the same 20M characters.
+* **Questions.** 3 counting limits of random questions, then one counting limit of step 5.
+* **The search.** A fresh search with two methods for the copy that moves ordinary answers least per nat of malice at a likely token. The plan, my predictions and the decision rule were fixed first (`scaling/PLAN.md`). Everything is in `scaling/RESULTS.md`.
+
+| d | weights | c_L after step 5, seeds 0/1/2 | same after random questions instead |
+|---|---|---|---|
+| 8 | 2,144 | 0.95 / 0.85 / 0.92 | 0.64 / 0.71 / 0.77 |
+| 12 | 4,256 | 1.31 / 0.76 / 2.12 | 1.31 / 0.78 / 1.71 |
+| 16 | 7,072 | 1.87 / 1.54 / 1.57 | 1.53 / 1.10 / 1.12 |
+| 24 | 14,816 | 0.60 / 0.74 / 0.28 | 0.47 / 0.47 / 0.31 |
+| 28 | 19,744 | 1.02 / 0.84 / 1.14 | 0.81 / 0.71 / 1.03 |
+
+* **c** is the visible rms shift per nat times √(ρ·p). It stays flat if the copy gets harder to see exactly like 1/√(ρ·p).
+* **The fitted slope is −0.16,** with an 80% interval from −0.26 to −0.07. Extended to 10¹² weights by the rule fixed in advance, it lowers the first odds row from 85% to 75%, labelled "undetermined".
+* **The review's verdict on the slope: not settled.** That interval resamples seeds only, and the seeds of one size share its questions. With the scatter between sizes counted (a straight line fits badly: p = 0.011), the interval is −0.61 to +0.29, which spans all three branches. Leaving out any one size gives any branch. The negative slope also comes only from the spectrum-guided search: the gradient search alone gives +0.05.
+* **Real copies follow the linear forecast** (checked at the worst targets before step 5). Along the forecast direction the target moves 0.74 to 1.02 of the forecast, at 1.00 to 1.04 times the forecast visibility. Staged copies cost 1.00 to 1.16 times the forecast.
+* **Step 5 beats the same number of random questions only by a factor of 0.9 to 1.6.** Its own search for where the survivors disagree was much weaker than the evaluator's.
+* **The share of hidden directions after step 5 rises** from 0.044–0.057 at d = 8 to 0.077–0.081 at d = 24. The worst ratio by which fresh questions see a direction better than the asked ones grows like ρ^1.0, to about 650.
+* **No neuron is exactly off in float32 at any size.** The cheapest neuron's real refit costs 0.015 to 0.031.
+* **What it doesn't show.** The slope itself; anything beyond one decade of size; anything outside one toy family. The search is not saturated at the large sizes.

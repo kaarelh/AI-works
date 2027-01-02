@@ -57,3 +57,22 @@ The core proofs held. What changed:
 | Theorem 4 needed a sharper a(w'); Theorem 6 whole numbers of questions; Proposition 7 large weights | Added |
 | Digits with chosen dice: 3.3·(2d + log₁₀(1/p)), not 3.3·(d + log₁₀(1/p)) | Corrected, and the proof of K + 2m added |
 | Several numbers in the summary tables didn't match `tests.md` or had no log | Corrected or marked |
+
+## Round 4, on the scaling test (four reviewers: numbers, decision rule, code, interpretation; each checked by a verifier)
+
+The reviewers read `scaling/RESULTS.md`, `PLAN.md`, the code and the JSON, and recomputed from them. Of 44 findings, 30 were confirmed, 13 partly confirmed and 1 refuted. The checks that changed conclusions are now computed in `scaling/analyze.py` (its `posthoc` block). What changed:
+
+| finding | what happened to it |
+|---|---|
+| The registered interval resamples seeds within sizes, but the seeds of one size share its questions. A straight line fits badly (p = 0.011); counting the scatter between sizes, the interval is −0.61 to +0.29 and spans all three branches. Leaving out one size gives any branch. | `RESULTS.md`, "After review" 1–2. The rule's 75% is kept, marked "undetermined", with the test called close to uninformative about the slope; note section 8 says so |
+| The negative slope comes only from the spectrum-guided search (gradient alone +0.05) and only from the single worst kind-(b) target (top-5 median +0.01) | "After review" 3 |
+| The gradient search is not saturated within nets at d ≥ 16 (best-of-24 ÷ best-of-12 down to 0.44); the guided search had 40 starts at d ≤ 12 and 20 above; the one-sidedness check flags kind (a), which was not reported | "After review" 4, verdict table, Limits |
+| The other hidden-direction statistics the plan asked for rise much faster than D(10)/ρ (max γ like ρ^1.0) | "After review" 5, note section 8 |
+| The equal-budget arm so far has slope +0.21, outside the main arm's interval; the plan then calls the trend a budget effect | "After review" 6; pending the d = 24 nets |
+| Line checks, staged copies and strong malice were run at the targets before step 5, not at the c_L targets | Said |
+| The "step 5 ≈ random" comparison used a step-5 search much weaker than the evaluator, and unequal guided starts at d ≤ 12 | Said, and the claim narrowed to this implementation |
+| The second question list also reseeds every search stream; with it, d8 s0 alone moves the verdict to 85% | Said |
+| The overwrite bug hit the random-control records too (9 of 15 nets); the gradient-only values lived only in scratch logs | Logs copied to `scaling/results/logs/`, values in `gradient_only.json` |
+| Predictions 1, 2 and 5 were scored too kindly; nine table cells were rounded twice; the held forecast is within 1.5–20% of the refits, not 1–15%; the Pythia slope is −0.47 against backbone weights and −0.82 against all | Corrected |
+| p = L·V is fixed at 512 and d/(V−1) rises to 0.9, so two parts of the extrapolation are untested; N_lim rounding favours small sizes by 3% | Limits |
+| "note.md still says 85%" | Refuted: it had been updated in the working tree |
