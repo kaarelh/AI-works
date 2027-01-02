@@ -48,6 +48,21 @@ For [arbitrary bounded labels](unrestricted-directions/), the equivalence still 
 
 The distinction matters for targets that change with dimension. In a [Boolean example](weak-trigger/) on $O(\log\log m)$ bits, take a residual cubic of strength $(\log m)^{-1/4}$ after the first fit. At radius $m^{-1/6}$ the best possible local improvement in test mean squared error is $\Theta(1/\sqrt{\log m})$. Yet gradient descent gets a constant improvement in a vanishing fraction of the time it took to learn the first feature. The runner-up has already moved far enough for this weak cubic to carry it to a strong degree-five signal.
 
+## Can the number of discoveries grow?
+
+Yes, for a [Boolean vote](clean-vote/) built from $q$ unknown disjoint groups of five bits, with $q\to\infty$ and $q\le(\log d)^{1/100}$. Each group contributes a fixed score. The only label is the sign of their sum. Ordinary training learns one group at a time. Here each gain vanishes, so a test for constant improvement would miss the individual discoveries.
+
+At each stage with at least one group left, the next discovery decreases test mean squared error by about $2/(\pi q)$. The [local optimization calculation](stage-optimum/source/examples.tex) gives a gain of order $1/q$ at radius $m^{-1/6}$ throughout those stages, falling to $o(1/q)$ after the last one. While the number of remaining groups tends to infinity, the comparison becomes precise. For a fixed $u\ge 1$ the ratio
+
+$$
+\frac{\text{best gain with per-row radius }u m^{-1/6}}
+     {\text{gain from the next completed discovery}}
+\ \longrightarrow\ c u^6,
+\qquad c\approx 0.288409.
+$$
+
+Thus a radius of about $1.23\,m^{-1/6}$, using $u=c^{-1/6}$, matches the next gain to leading order. This compares values. Training can move one row much farther, and the optimizer can spread its changes across many groups. The numerical factor is specific to this vote.
+
 ## Why the residual does not determine the next winner
 
 Before the first neuron grows large, other neurons move too. Some narrowly lose the race. Their input weights still point partly toward the first feature even when the corresponding label correlations have disappeared. One must keep these starting positions for the next competition.
