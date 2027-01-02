@@ -5,11 +5,12 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); RES = os.path.join(HERE, "results")
 POSTHOC = json.load(open(f"{RES}/spare_holdEP_posthoc.json")) if os.path.exists(f"{RES}/spare_holdEP_posthoc.json") else {}
 
+RAW = {}
 def load_all():
     runs = []
     for f in sorted(glob.glob(f"{RES}/exact_d*_q*.json")):
         if "debug" in f: continue
-        r = json.load(open(f)); r["file"] = os.path.basename(f); runs.append(r)
+        r = json.load(open(f)); r["file"] = os.path.basename(f); runs.append(r); RAW[r["file"]] = r
     return runs
 
 def endpoint(r, key="likely"):
@@ -118,8 +119,24 @@ def main():
                 dec["spare_fit" + nm] = fs; dec["spare_extrapolated_2p6e7_b10" + nm] = float(np.median(mins) * (2.6e7 / np.median(nn)) ** fs["b10"])
         sil = [(r["file"], r.get("census_after_silent", 0), r.get("census_after_woken", 0)) for r in rows if r.get("census_after_silent")]
         dec["silent_after_step5"] = sil
-        sr = [r.get("best_of_24") / r.get("best_of_12") for r in rows if r.get("best_of_24") and r.get("best_of_12")]
-        dec["search_limited_note"] = "compare best_of_24/best_of_12 between the smallest and largest sizes in the table"
+        # one-sidedness: best-of-24 / best-of-12 of the gradient search after step 5 (kind b), in start order: from the run's own record
+        # (runs started after the start-order fix) or from replay_search.py (earlier runs; exact.py had stored the starts sorted)
+        RP = json.load(open(f"{RES}/replay_search.json")) if os.path.exists(f"{RES}/replay_search.json") else {}
+        def ratio(r, kind="likely"):
+            raw = RAW.get(r["file"], {}); a = raw.get("after_step5", {}).get(kind, {})
+            if a.get("c_starts_in_order") and len(a["c_starts_in_order"]) >= 24: cs = a["c_starts_in_order"]; src = "run"
+            elif r["file"] in RP: cs = RP[r["file"]][kind]["c_in_order"]; src = "replay"
+            else: return None
+            return dict(ratio=min(cs[:24]) / min(cs[:12]), src=src)
+        small = min(r["d"] for r in rows if r["file"] in mfiles)
+        sl_ = {}
+        for kind in ("likely", "any"):
+            rs = {dd: [x for x in (ratio(r, kind) for r in rows if r["d"] == dd and r["file"] in mfiles and r["done"]) if x] for dd in (small, big)}
+            if rs[small] and rs[big]:
+                m0 = float(np.median([x["ratio"] for x in rs[small]])); m1 = float(np.median([x["ratio"] for x in rs[big]]))
+                sl_[kind] = dict(d_small=small, d_big=big, median_ratio_small=m0, median_ratio_big=m1, n_small=len(rs[small]), n_big=len(rs[big]),
+                                 sources=[x["src"] for x in rs[small] + rs[big]], search_limited=bool(max(m0 / m1, m1 / m0) > 1.5))
+        dec["search_limited"] = sl_
     out["decision"] = dec
     json.dump(out, open(f"{RES}/analysis.json", "w"), indent=1, default=str)
 
