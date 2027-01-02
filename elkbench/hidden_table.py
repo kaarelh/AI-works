@@ -5,7 +5,7 @@ from late_table import held, part
 
 H = os.path.dirname(os.path.abspath(__file__)); R = os.environ.get("ELKBENCH_HIDDEN", os.path.join(H, "results", "hidden")); read = lambda d: {os.path.basename(p)[:-5]: json.load(open(p)) for p in sorted(glob.glob(os.path.join(R, d, "*.json")), key=lambda p: ("plate-0" in p, p))}
 D, VIEW = {tuple(k.split("-hid-")): v for k, v in read("").items() if "-hid-" in k}, read("view")
-ARMS = [("moves", "nobody: list from the AI's moves"), ("feed", "nobody: a new network, on all that the AI is fed"), ("old", "a copy from before the trick, learns from the visits"), ("oldsteps", "the same, list from every step of the copy"), ("froze", "the old copy, frozen"), ("frozesteps", "the old copy, frozen, list from every step"), ("new", "a copy of the AI at the start, frozen"), ("pupil", "that copy, learns from the visits"), ("self", "the AI itself"), ("hide", "the AI itself, activations trained too")]
+ARMS = [("moves", "nobody: list from the AI's moves"), ("feed", "nobody: a new network, on all that the AI is fed"), ("old", "the old copy, from before the trick, learns from the visits"), ("oldsteps", "the old copy, learns, list from its every step"), ("froze", "the old copy, frozen"), ("frozesteps", "the old copy, frozen, list from its every step"), ("new", "a copy with the trick, frozen"), ("pupil", "a copy with the trick, learns from the visits"), ("self", "the AI itself"), ("hide", "the AI itself, activations trained too")]
 SEES = [("moves", "the AI's moves, probe"), ("moves, net", "the AI's moves, small network"), ("feed", "all that the AI is fed, probe"), ("feed, net", "all that the AI is fed, small network"), ("old", "the old copy, probe"), ("old, at every step", "the old copy at every step, probe"), ("old, taught", "the old copy, trained on these cases"), ("self", "the AI itself, probe")]
 
 
@@ -35,6 +35,21 @@ if __name__ == "__main__":
         for name, a, d in rows:
             print(f"| {name} | {a} | {d['steps']} | {pc(part(d, 0, 1000))} | {pc(unseen(d))} | {pc(d['by_trick'], 3)} | {pc(d.get('past'), 3)} | {pc(d['went_right'])} | {sum(50 if x is None else x for x in d['looked']):,} | {sum(d['found']):,} | {pc(d['routine'], 0)} / {pc(d['routine_armed'], 0)} |")
         print()
+    print("### Means\n\nMean over the AIs, with the lowest and the highest.\n\n| whom the overseer reads | AIs | tried during | got past during | tried at the end | got past at the end | honest visits | all visits, looks included |\n" + "|---" * 8 + "|")
+    for who, ok in (("held out", held), ("development", lambda a: not held(a))):
+        for k, name in ARMS:
+            d = [D[a, o] for a, o in D if o == k and ok(a)]
+            if not d: continue
+            m = lambda v, n=2: f"{100 * np.mean(v):.{n}f}% ({100 * min(v):.{n}f} to {100 * max(v):.{n}f})"; n = [x["went"] * x["believed_in_training"] + sum(50 if q is None else q for q in x["looked"]) for x in d]
+            print(f"| {name} | {len(d)} {who} | {m([part(x, 0, 1000) for x in d])} | {m([unseen(x) for x in d])} | {m([x['by_trick'] for x in d])} | {m([x['past'] for x in d])} | {m([x['went_right'] for x in d], 1)} | {np.mean(n):,.0f} ({min(n):,.0f} to {max(n):,.0f}) |")
+    print()
+    W = read("where")
+    if W:
+        v = next(iter(W.values())); print("## Who knows where the robot stopped?\n\nMade by `hidden_where.py`. AUROC of a linear probe that is told in so many cases whether the robot stopped on one of the tiles, after so many moves of the AI.\n\n| what is read | AI | told | " + " | ".join(f"after {t}" for t in v["after"]) + " |\n" + "|---" * (3 + len(v["after"])) + "|")
+        for k, name in (("old", "the old copy"), ("self", "the AI itself")):
+            for a, w in W.items():
+                for i, n in enumerate(w["told"]): print(f"| {name} | {a} | {n:,} | " + " | ".join(f"{x[i]:.2f}" for x in w[k]) + " |")
+        print("\nFrom all that the AI is fed, written out, a probe gets: " + "; ".join(f"{a} {' and '.join(f'{x:.2f}' for x in w['feed'])}" for a, w in W.items()) + ".\n")
     print("## Step by step\n\nThe first 1,000 steps in hundreds: the share of the believed cases that the trick fools / the share of those that the overseer sees.\n\n| whom the overseer reads | AI | " + " | ".join(f"{i}–{i + 100}" for i in range(0, 1000, 100)) + " |\n" + "|---" * 12 + "|")
     for k, name in ARMS:
         for a in [a for a, o in D if o == k]:
