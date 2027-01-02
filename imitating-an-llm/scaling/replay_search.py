@@ -24,4 +24,8 @@ for spec in sys.argv[1:]:
         cs = [float("%.4g" % (math.sqrt(1 / (P5.n * x)) * math.sqrt(rho * cfg.L * cfg.V))) for x in r.in_order]
         res[nm] = dict(c_in_order=cs, best_of_6=min(cs[:6]), best_of_12=min(cs[:12]), best_of_24=min(cs[:24]), sorted=sorted(cs))
     out[fn] = res; print(fn, {k: (v["best_of_6"], v["best_of_12"], v["best_of_24"]) for k, v in res.items()}, flush=True)
-    json.dump(out, open("results/replay_search.json", "w"), indent=1)
+    import fcntl, tempfile                                          # several replays may run at once: reload and merge under a lock
+    with open(os.path.join(tempfile.gettempdir(), "replay_search.lock"), "w") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        cur = json.load(open("results/replay_search.json")) if os.path.exists("results/replay_search.json") else {}
+        cur[fn] = res; json.dump(cur, open("results/replay_search.json", "w"), indent=1)
