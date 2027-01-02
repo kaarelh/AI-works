@@ -26,7 +26,7 @@
 | d16 s1_eq | 6407 | 0.83 / 1.95 | 1.09 / 2.03 / 4.03 | 0.815 / 0.952 | gradient | 0.728 | 0.638 | 0.0812 → 0.0479 | 0.00192 / 0.0114 / – | 0 |
 | d16 s2_eq | 6407 | 0.572 / 1.64 | 0.261 / 0.952 / 5.74 | 1.01 / 1.6 | gradient | 0.732 | 0.453 | 0.0808 → 0.0489 | 0.00129 / 0.0112 / – | 0 |
 | d24 s0_eq (running) | 13339 | 0.294 / 0.459 | – / – / – | – / – | – | – | – | – → – | 0.000655 / 0.021 / – | 0 |
-| d28 s0_eq (running) | 17741 | 0.51 / 1.49 | 0.989 / 0.849 / 2.2 | 0.616 / 1.23 | gradient | 0.722 | 0.629 | – → – | 0.000403 / 0.017 / – | 0 |
+| d28 s0_eq | 17741 | 0.51 / 1.49 | 0.989 / 0.849 / 2.2 | 0.477 / 0.778 | gradient | 0.722 | 0.629 | – → – | 0.000403 / 0.017 / – | 0 |
 | d16 s0_lrhalf (running) | 6407 | 0.941 / 1.52 | 1.23 / 1.44 / 2.85 | – / – | – | – | – | – → – | 0.00438 / 0.0125 / – | 0 |
 
 ## Fits (slope b of log10 c against log10 ρ; α = 0.5 − b is the slope of the price)
@@ -43,16 +43,16 @@
 | main_before_text | 15 | +0.238 | +0.103 | +0.239 | +0.375 |
 | main_random_text | 15 | +0.036 | -0.162 | +0.042 | +0.235 |
 | main_after_likely_no_low_norm | 14 | -0.122 | -0.205 | -0.120 | -0.041 |
-| equal_budget_after_likely | 5 | +0.808 | +0.572 | +0.808 | +1.044 |
-| equal_budget_before_likely | 5 | +1.474 | +1.410 | +1.474 | +1.538 |
-| equal_budget_random_likely | 5 | +1.217 | +1.055 | +1.217 | +1.378 |
-| equal_budget_after_any | 5 | -0.304 | -0.819 | -0.304 | +0.211 |
-| equal_budget_before_any | 5 | +1.152 | +1.036 | +1.152 | +1.268 |
-| equal_budget_random_any | 5 | +0.977 | +0.858 | +0.977 | +1.096 |
-| equal_budget_after_text | 5 | -0.120 | -0.241 | -0.120 | -0.000 |
-| equal_budget_before_text | 5 | +0.212 | +0.064 | +0.212 | +0.359 |
-| equal_budget_random_text | 5 | +0.209 | -0.040 | +0.209 | +0.457 |
-| equal_budget_after_likely_no_low_norm | 4 | +0.471 | -0.031 | +0.471 | +0.973 |
+| equal_budget_after_likely | 6 | +0.213 | +0.181 | +0.213 | +0.245 |
+| equal_budget_before_likely | 6 | +0.727 | +0.718 | +0.727 | +0.736 |
+| equal_budget_random_likely | 6 | +0.429 | +0.407 | +0.429 | +0.451 |
+| equal_budget_after_any | 6 | -0.015 | -0.085 | -0.015 | +0.054 |
+| equal_budget_before_any | 6 | +0.482 | +0.466 | +0.482 | +0.498 |
+| equal_budget_random_any | 6 | +0.290 | +0.274 | +0.290 | +0.306 |
+| equal_budget_after_text | 6 | -0.378 | -0.394 | -0.378 | -0.362 |
+| equal_budget_before_text | 6 | +0.374 | +0.354 | +0.374 | +0.394 |
+| equal_budget_random_text | 6 | -0.217 | -0.251 | -0.217 | -0.184 |
+| equal_budget_after_likely_no_low_norm | 5 | -0.272 | -0.335 | -0.272 | -0.209 |
 
 ## Decision (PLAN.md version 2)
 
