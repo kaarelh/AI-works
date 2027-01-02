@@ -8,7 +8,7 @@ usage: exact.py <d> <seed> [options]
   --refit       staged real refit of the two cheapest neurons
   --spec        hidden-direction spectrum (d <= 24)
 writes results/exact_d{d}_s{seed}{tag}_q{qseed}.json"""
-import json, math, tempfile, argparse
+import json, math, tempfile, argparse, copy
 from lib_exact import *
 
 ap = argparse.ArgumentParser(); ap.add_argument("d", type=int); ap.add_argument("seed", type=int); ap.add_argument("--tag", default="")
@@ -20,7 +20,7 @@ Q = asked(cfg, N, seed=a_.qseed); P = Prob(cfg, wT, Q); held = split_text()[1]; 
 OUTD = os.path.join(HERE, "results"); os.makedirs(OUTD, exist_ok=True); tag = f"d{d}_s{seed}{TAG}_q{a_.qseed}"
 rec = dict(d=d, seed=seed, tag=TAG, qseed=a_.qseed, R=cfg.R, rho_formula=rho_f, N_lim=Nl, mult=a_.mult, N=N, n=P.n, m=cfg.m, version=2)
 def say(k, v=None):
-    if v is not None: rec[k] = v
+    if v is not None: rec[k] = copy.deepcopy(v)                       # a copy: later in-place changes (guided search) must not rewrite it
     print(f"[{tag} {time.time() - t0:.0f}s] {k}: {v if v is not None else ''}", flush=True)
     json.dump(rec, open(f"{OUTD}/exact_{tag}.json", "w"), indent=0, default=str)
 cval = lambda P_: P_ * math.sqrt(rho * cfg.L * cfg.V)          # c = P sqrt(rho L V)
@@ -61,14 +61,15 @@ def search(fac, P_, starts, kinds=("any", "likely", "text"), rng_=None, X0=None,
     for nm in kinds:
         if nm == "text": r = ascend(P_, fac, 0.1, rng_, starts=starts, X0=ordinary(cfg, 2000, seed=11), mut=False)
         else: r = ascend(P_, fac, KIND[nm], rng_, starts=starts, X0=X0, S0=S0.get(nm) if S0 else None)
-        r = [z for z in r if z[1] is not None]; levs = [z[0] for z in r]; n_ = P_.n
+        order = getattr(r, "in_order", None); r = [z for z in r if z[1] is not None]; levs = [z[0] for z in r]; n_ = P_.n
         lev, s, p, a = r[0]; lc = line_check(P_, fac, s, p, a, 1.0)
         cs = [cval(price(x, n_)) for x in levs]; seen = []; top5 = []
         for z in r:
             if tuple(z[1]) not in seen: seen.append(tuple(z[1])); top5.append(cval(price(z[0], n_)))
-        sub = lambda k: min(cs[:k]) if len(cs) >= k else None
+        cso = [cval(price(x, n_)) for x in order] if order is not None else None      # start order (c_starts is sorted)
+        sub = lambda k: min(cso[:k]) if cso is not None and len(cso) >= k else None
         out[nm] = dict(c=cval(lc["P_check"]), c_chol=cs[0], check_over_chol=lc["P_check"] / lc["P_chol"], price=lc["P_check"],
-                       c_starts=[float("%.3g" % x) for x in cs], best_of_6=sub(6), best_of_12=sub(12), best_of_24=sub(24),
+                       c_starts=[float("%.3g" % x) for x in cs], c_starts_in_order=[float("%.3g" % x) for x in cso] if cso else None, best_of_6=sub(6), best_of_12=sub(12), best_of_24=sub(24),
                        success_share=float(np.mean([x <= 2 * cs[0] for x in cs])), top5_median=float(np.median(top5[:5])),
                        string=AL_(s), place=int(p), token=AL[a], T_logp=float(P_.one(P_.wT, s)[p, a]))
         best[nm] = r[0]

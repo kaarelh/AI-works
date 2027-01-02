@@ -86,7 +86,7 @@ def mutate(S, V, rng, n):
 
 def ascend(P, fac, pmin, rng, rounds=12, pool=2000, starts=12, X0=None, mut=True, tx=None, S0=None):
     """largest leverage g^T H^-1 g over strings / places / tokens with T-chance >= pmin (red team's search).
-    Returns every start's best as (lev, string, place, token), sorted."""
+    Returns every start's best as (lev, string, place, token), sorted; .in_order keeps the start order."""
     cfg = P.cfg; tx = split_text()[1] if tx is None else tx
     X0 = pool_strings(cfg, rng, pool, tx) if X0 is None else X0; T0 = P.F(P.wT, X0); out = []; lo = np.log(max(pmin, 1e-300))
     for st in range(starts if S0 is None else len(S0)):
@@ -102,7 +102,10 @@ def ascend(P, fac, pmin, rng, rounds=12, pool=2000, starts=12, X0=None, mut=True
             D = P.jvp(P.wT, vv, X); D = np.where(TX >= lo, np.abs(D), 0)
             i, p, a = np.unravel_index(D.argmax(), D.shape); s = X[i]
         out.append(best)
-    return sorted(out, key=lambda z: -z[0])
+    res = _Starts(sorted(out, key=lambda z: -z[0])); res.in_order = [z[0] for z in out if z[1] is not None]; return res
+
+class _Starts(list):
+    """ascend's sorted result, with .in_order: every start's leverage in the order the starts ran (for best-of-k)"""
 
 def lev_string(P, fac, s, w=None):
     """exact leverage of every (place, token) of one string: (L, V)"""
