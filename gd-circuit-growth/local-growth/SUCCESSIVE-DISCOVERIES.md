@@ -14,7 +14,7 @@ $$
 
 with no biases. The initial entries are independent Gaussians with variance $1/d$ in the hidden layer and $1/m$ at the readout. We train every parameter simultaneously by full-batch gradient descent on half the mean squared error. Each update uses the same set of $n$ independent labeled examples.
 
-Fix an odd $k\ge3$. The main regime has $m=\lceil d^{k-1+\alpha}\rceil$ for $0<\alpha\le0.01$, $n\ge d^{k+\epsilon}$ for fixed $\epsilon>0$, and a very small shared inverse-polynomial step size. In particular one may have more parameters than examples. The assumptions on training are asymptotic and the exponents are impractical. All elapsed times below count updates times step size.
+Fix an odd $k\ge3$. The main regime has $m=\lceil d^{k-1+\alpha}\rceil$ for $0<\alpha\le0.01$, $n\ge d^{k+\epsilon}$ for fixed $\epsilon>0$, and one shared step size $0<\eta\le d^{-200k}$. The sample size and reciprocal step size must be polynomially bounded. Taking $\epsilon<\alpha$ and $n$ near its lower bound gives more parameters than examples. The exponents are impractical. All elapsed times below count updates times step size.
 
 After the fast initial fit the ordinary neurons collectively account for the odd Fourier levels below $k$. Later a few neurons move much farther and specialize. When these neurons have settled, write $\Psi$ for their joint prediction and $f$ for the conditional mean label. The other neurons fit the lower levels of $f-\Psi$. Let $A$ be the remaining odd residual, including all levels from $k$ up. Form the polynomial
 
@@ -25,7 +25,7 @@ $$
 
 Its coefficients on products of $k$ distinct inputs are exactly the residual Walsh coefficients. The overall sign used to orient a neuron can vary between papers and is immaterial for this test.
 
-Under the [general recursion theorem](general-discoveries/) these three statements are equivalent after **each** of any fixed number of completed fits.
+Under the [general recursion theorem](general-discoveries/), with probability tending to one as $d$ grows, these three statements are equivalent after **each** of any fixed number of completed fits.
 
 1. The limiting residual polynomial is nonzero.
 2. An optimizer with access to the distribution can lower test mean squared error by a constant by moving every hidden row at most $m^{-1/(2k)}$ from its **current** position and adjusting readouts freely.
@@ -33,13 +33,26 @@ Under the [general recursion theorem](general-discoveries/) these three statemen
 
 Here a constant can depend on the fixed task. The local optimizer and gradient descent use different resources. The optimizer can coordinate all the neurons using full information. Training sees examples and can move one neuron much farther. The radius comes from the size of the first useful Taylor term. If shifts of size $r$ produce correlations of order $r^k$ per neuron, their combined effect at bounded readout norm can be of order $\sqrt m\,r^k$.
 
-The theorem allows a fixed number of distinguished input bits and dense weighted sums of the remaining bits. It requires checks on the critical directions of the residual polynomial and on where the old and new neurons settle when fitted jointly. It proves separation of the arrivals under these tests. For [arbitrary bounded targets](unrestricted-directions/), there is a separate next-improvement result with quantitative conditions on the preceding training history. These conditions matter. With [a weakening signal](weak-trigger/), a neuron already partway through growth can learn a feature even when the local optimizer's gain tends to zero.
+### What needs to be checked to repeat the test?
+
+The theorem allows a fixed number of distinguished bits and dense weighted sums of the remaining bits. To use it one checks two properties of a population problem whose dimension stays fixed as the network grows.
+
+1. **Directions.** At each critical point of $Q$ on the unit sphere where its value is nonzero, the spherical Hessian must be invertible. If both $Q$ and its gradient vanish in a direction, all the earlier polynomials on that branch must vanish there too. There are separate proofs for some exceptions, including [orthogonal tanh rules](aggregate-directions/).
+2. **Joint fitting.** For each candidate direction, let the new neuron and all previous ones adjust together by gradient flow, after projecting out the lower degrees. An extra independent Gaussian coordinate represents the new neuron's initial weights outside the signal variables. The flow must converge to a stationary point with a positive definite Hessian. At this stable fit all weights on the extra coordinate must vanish. To predict just the next gain one can omit this check for the arriving neuron. To iterate the test one needs the new fit.
+
+The theorem derives the order and a lower bound on the time between successive discoveries from the target and the initial weights.
+
+### Can the local test miss a real opportunity?
+
+For [arbitrary bounded labels](unrestricted-directions/), the equivalence still holds at a regular observation if every remaining hidden row has moved by at most a constant times $\sqrt{\log m/d}$ from initialization. A neuron that almost won an earlier competition can exceed this scale. The fixed signal model above allows such movements.
+
+The distinction matters for targets that change with dimension. In a [Boolean example](weak-trigger/) on $O(\log\log m)$ bits, take a residual cubic of strength $(\log m)^{-1/4}$ after the first fit. At radius $m^{-1/6}$ the best possible local improvement in test mean squared error is $\Theta(1/\sqrt{\log m})$. Yet gradient descent gets a constant improvement in a vanishing fraction of the time it took to learn the first feature. The runner-up has already moved far enough for this weak cubic to carry it to a strong degree-five signal.
 
 ## Why the residual does not determine the next winner
 
 Before the first neuron grows large, other neurons move too. Some narrowly lose the race. Their input weights still point partly toward the first feature even when the corresponding label correlations have disappeared. One must keep these starting positions for the next competition.
 
-For example, there are learning problems with [the same remaining target and the same optimal local gain](ordered-discoveries/) in which one can prescribe **any order** of the remaining rules by choosing which feature is learned first. Even the probabilities can be controlled. [Changing only signs in earlier rules](history-bias/) can make either of two remaining features win with probability above 99%.
+For example, there are real-valued learning problems with [the same limiting residual and the same optimal local gain](ordered-discoveries/) in which one can prescribe **any order** of the remaining rules by choosing which feature is learned first. For Boolean labels the construction matches any fixed number of low Fourier levels. Even the probabilities can be controlled. [Changing only signs in earlier rules](history-bias/) can make either of two remaining features win with probability above 99%.
 
 The population calculation has two steps. Between fits, to leading order, a small candidate at scaled position $y$ follows a velocity proportional to $Q(y)\nabla Q(y)$. A correction accounts for the lower degrees the network is continually fitting. Once one row has moved far enough, a joint gradient flow for that neuron and the earlier ones describes the fit. The older neurons are free to change. Recompute $Q$ and continue with the surviving positions. The [main theorem](general-discoveries/source/main.tex) specifies when this procedure follows training. The [competition equation](general-discoveries/source/equation.tex) gives the corrections, which can affect the winner.
 
