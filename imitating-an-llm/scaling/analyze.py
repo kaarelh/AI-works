@@ -187,8 +187,14 @@ def posthoc(rows, F, main_arm, eq_arm, dec):
     # 3. leave one size out, and single changes
     P["leave_one_size_out"] = [decide([p for p in base if p[0] != s], f"without d={s}") for s in sizes]
     P["drop_low_norm"] = decide([p for p, r in zip(base, [r for r in M if r.get("after_likely")]) if r.get("resid_ratio", 1) >= 0.3], "without targets of residual ratio < 0.3")
-    q1 = [r for r in rows if r["d"] == 8 and r["seed"] == 0 and r["qseed"] == 1 and r["done"] and r.get("after_likely")]
-    if q1: P["d8_s0_with_list_q1"] = decide([p if not (p[0] == 8 and p[1] == 0) else (8, 0, p[2], math.log10(q1[0]["after_likely"])) for p in base], "d8 s0 with question list q1")
+    swaps = {}
+    for dq in (8, 24):
+        q1 = [r for r in rows if r["d"] == dq and r["seed"] == 0 and r["qseed"] == 1 and r["done"] and r.get("after_likely")]
+        if q1:
+            swaps[dq] = math.log10(q1[0]["after_likely"])
+            P[f"d{dq}_s0_with_list_q1"] = decide([p if not (p[0] == dq and p[1] == 0) else (dq, 0, p[2], swaps[dq]) for p in base], f"d{dq} s0 with question list q1")
+    if len(swaps) == 2:
+        P["d8_and_d24_s0_with_list_q1"] = decide([p if not (p[0] in swaps and p[1] == 0) else (p[0], 0, p[2], swaps[p[0]]) for p in base], "d8 s0 and d24 s0 with question list q1")
     # 4. by search method and by statistic
     GO = json.load(open(f"{RES}/gradient_only.json")) if os.path.exists(f"{RES}/gradient_only.json") else {}
     def go(r, arm): return GO.get(f"d{r['d']}_s{r['seed']}", {}).get(arm, {}).get("likely", {}).get("c")

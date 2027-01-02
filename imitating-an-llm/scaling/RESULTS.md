@@ -58,6 +58,7 @@ Every check below is computed in `analyze.py` (the `posthoc` block of `results/a
 **2. Single nets move the verdict.**
 * **Without d12 s2,** the only target below the registered residual-ratio cut of 0.3 (PLAN.md's second fit): b = −0.12 (−0.20 to −0.04), 85% at both ends.
 * **With d8 s0's second question list in place of its first:** b = −0.01 (−0.18 to +0.18), 85% at both ends.
+* **With d24 s0's second question list in place of its first:** b = −0.17 (−0.26 to −0.08), 75% / 85%, so still 75%. With both swapped: b = −0.02 (−0.19 to +0.17), 85% at both ends. The d = 8 swap is the one that matters (see Limits).
 
 **3. The negative slope comes from one search method and one statistic.**
 
@@ -74,7 +75,7 @@ Every check below is computed in `analyze.py` (the `posthoc` block of `results/a
 
 **4. The search is not shown adequate.**
 * **The registered one-sidedness check passes for kind (b) only in the medians.** It compares best-of-24 with best-of-12 in the gradient search.
-* **Within nets, the gradient search is still improving, at small and large sizes alike.** Its best-of-24 ÷ best-of-12 is 0.69 and 0.62 at d12 s0 and s1, 0.50 and 0.76 at d16 s0 and s1, 0.67 at d24 s1 and 0.44 at d28 s1. The medians by size (1.00, 0.69, 0.76, 0.98 at d = 8, 12, 16, 28) show no trend. At d28 s1 the best start, which sets that net's c_L, was start 22 of 24.
+* **Within nets, the gradient search is still improving, at small and large sizes alike.** Its best-of-24 ÷ best-of-12 is 0.69 and 0.62 at d12 s0 and s1, 0.50 and 0.76 at d16 s0 and s1, 0.97 and 0.67 at d24 s0 and s1, and 0.44 at d28 s1. The medians by size (1.00, 0.69, 0.76, 0.97, 0.98 at d = 8, 12, 16, 24, 28) show no trend. At d28 s1 the best start, which sets that net's c_L, was start 22 of 24.
 * **Guided effort is smaller at the large sizes.** It used 40 starts at d ≤ 12 and 20 at d ≥ 16, while the number of hidden directions grows about tenfold.
 * **Direction of the bias.** A weaker search raises c. The guided search's growing margin suggests the gradient search falls further short at large sizes. The gradient search's own saturation shows no such trend. So the true slope may be more negative than measured, but this is not shown.
 
@@ -223,7 +224,7 @@ All of it is in PLAN.md's amendments or in the commit history.
 * **The registered neuron forecast is degenerate at d ≥ 16.** A second forecast was added before any d ≥ 24 result after step 5 existed, together with a rule for choosing between the two from the real refits (amendment 2.3). `analyze.py` now computes that choice.
 * **The search records stored every start's c sorted, so "best of 6 / 12 / 24 starts" always equalled the best.** The one-sidedness check then meant nothing.
   * Fixed in the code (commit 4ca9ba96) for runs started afterwards.
-  * For earlier runs, `replay_search.py` replays the evaluation search with the same asked set, random stream and pool. It reproduces the original best c to 3 digits at d = 8 and d = 28, and gives the start order.
+  * For earlier runs, `replay_search.py` replays the evaluation search with the same asked set, random stream and pool. It reproduces the original best c to 3 digits at d = 8, 12, 24 and 28, and gives the start order.
 * **When the guided search won, the gradient-only record was overwritten by the final value.** This happened in 9 of the 15 nets, in the records "after_step5" (d8 s2, d12 s2, d24 s0, d24 s2, d28 s0) and "random_control" (d8 s1, d12 s0, d12 s2, d24 s0, d28 s0).
   * The final value is the one the rule uses, so nothing in the decision changed.
   * The gradient-only values are printed in the run logs. `gradient_only.py` reads them from the copies in `results/logs/` into `results/gradient_only.json`. They match the replays to 4 digits where both exist.
@@ -240,15 +241,14 @@ All of it is in PLAN.md's amendments or in the commit history.
   * So d8 s0's move from c_L = 0.95 to 0.28 mixes list and search variance.
   * The 0.28 comes from a single guided start (the next best is 1.15), at a target with residual ratio 0.305, just above the cut.
   * Before step 5 the two lists agree (0.665 and 0.666).
+  * At d = 24 the two lists agree after step 5: c_L 0.60 and 0.55, inside the seed spread there (0.28–0.74). The gradient search set the second list's value (best-of-24 ÷ best-of-12 = 0.93; the guided search gave 0.56). The lists differ more before step 5 (0.76 and 0.43), in the random control (0.47 and 0.29) and for kind (a) after step 5 (0.25 and 0.48). The hidden-direction statistics barely move (D(10) 1,035 and 1,091; max γ 891 and 914).
+  * So the question draw adds about as much scatter as a seed at d = 24, and much more at d8 s0. Two pairs cannot say which is typical.
 * **One toy family.**
   * Character-level, V = 32, L = 16, two layers, all trained on the same text.
   * p = L·V = 512 in every net, so the √p part of the yardstick is assumed, not tested. An LLM's p is 8 decades larger.
   * d/(V−1) rises from 0.26 to 0.90 across the family. Size is therefore confounded with nearing d ≈ V, which LLMs never do.
 * **N_lim is rounded up.** That gives 3.9–4.0% more questions per identifiable direction at d ≤ 16 than the 0.8–1.0% at d ≥ 24. The effect on b is small (about −0.01, modelled, not measured).
 * **One decade of ρ, extended over eight.**
-* **Still running when this was written.** They do not enter the rule; I will add them to this file when they finish.
-  * the second question list at d = 24;
-  * the replays of d = 24 seeds 0 and 2.
 
 ## The review
 
@@ -267,7 +267,8 @@ python train.py <d> <seed>                              # d in 8 12 16 24 28, se
 python exact.py <d> <seed> --spec                       # d <= 24; add --dense --refit at d = 8, 12, 16 seed 0
 python exact.py 28 <seed>
 python spare_posthoc.py 8:0 8:1 8:2 12:0               # held forecast for runs older than amendment 2.3
-python replay_search.py 8:0 8:1 8:2 28:0 28:1          # start order for runs older than the fix
+python exact.py <d> 0 --qseed 1 --spec                 # second question list, d = 8 and 24
+python replay_search.py 8:0 8:1 8:2 12:0 12:1 12:2 24:0 24:2 28:0 28:1   # start order for runs older than the fix
 python gradient_only.py                                 # gradient-only values from results/logs/
 python analyze.py                                       # results/analysis.json and analysis.md
 ```
