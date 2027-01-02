@@ -15,7 +15,7 @@ Written by Claude, 2 January 2027, after the main arm finished. Revised the same
 
 ## The outcome
 
-**By the pre-registered rule, the 85% row drops to 75%, labelled "undetermined".** The rule's spare-part clauses leave the row that asks the check to pass for every string at 50%. That row, and the one for the check up to spare parts, also require the first row to hold, so the note lowers them in proportion, by judgement (note.md, section 8).
+**By the pre-registered rule, the 85% row drops to 75%, labelled "undetermined".** The rule's spare-part clauses leave the row that asks the check to pass for every string at 50%. That row, and the one for the check up to spare parts, also require the first row to hold. The rule does not say how they follow it, so the note lowers them in proportion, by judgement, to 45% and 55% (note.md, section 8).
 
 **After the review, I think the test did not measure the slope.** The rule's interval is too narrow, for a reason I should have seen when I wrote the plan. With that corrected, the data fit all three branches. I keep the rule's 75% (see "What I conclude").
 
@@ -68,10 +68,10 @@ Every check below is computed in `analyze.py` (the `posthoc` block of `results/a
 | spectrum-guided search only | −0.21 | −0.29 to −0.14 |
 | random control, gradient only | +0.02 | −0.14 to +0.18 |
 | random control, guided only | −0.20 | −0.29 to −0.11 |
-| median of the top 5 distinct strings, kind (b), pooled over both searches (bounds) | +0.07 to +0.09 | +0.00 to +0.17 |
+| median of the top 5 distinct strings, kind (b), pooled over both searches (range allowed by the per-net bounds) | +0.05 to +0.11 | −0.02 to +0.19 (the two extreme series) |
 | the same, from the search that found the worst target only | +0.01 | −0.09 to +0.12 |
 
-* **The top-5 statistic.** PLAN.md asks for the median of the five best distinct strings, from both searches together. The runs kept the strings only for the search that found the worst target, so the pooled value is bounded: from above by the smaller of the two searches' own top-5 medians, from below by the third-best start of either search. Both bounds give a positive slope.
+* **The top-5 statistic.** It is the median of the five best distinct strings. PLAN.md's evaluation covers both searches, so I pool them. No search stored its per-start strings, only its own top-5 median and the c of each start. So the pooled value of each net is bounded: from above by the smaller of the two searches' own top-5 medians, from below by the third-best start over both searches together. Every choice within those bounds gives a slope between +0.05 and +0.11.
 * **The guided search's margin peaks at d = 24.** Gradient c ÷ guided c is 1.46, 2.06 and 4.03 at the three d = 24 nets, but 2.27, 0.95 and 1.00 at d = 28. Size medians: 0.98, 0.94, 1.42, 2.06, 1.00. The seed bootstrap gives a rising trend, +0.27 (0.14 to 0.41). Counting the scatter between sizes, it is +0.27 ± 0.19, with an 80% interval of −0.04 to +0.58 that includes no trend. The d = 28 guided directions come from a different solver (Limits).
 * **One worst target per net.** In all 15 nets the worst kind-(b) target sits on the definition's edge: chance 0.100 to 0.110.
 
@@ -87,27 +87,31 @@ Every check below is computed in `analyze.py` (the `posthoc` block of `results/a
 * **Σ ln(γ/10)₊:** 46–65 at d = 8, 804–962 at d = 24. Divided by ρ, its slope is +0.44 (0.38 to 0.51).
 * **D(10)/ρ alone:** if the straight-line fit held, it would reach the plan's 0.2 at ρ ≈ 6·10⁵, 1.7 decades above d = 24.
 
-**6. The equal-budget arm settles nothing.** The arm and its comparison with the main arm are registered; the other checks in this point are post hoc.
+**6. The equal-budget arm settles nothing.** The arm, its comparison with the main arm and its low-norm refit (PLAN.md's second fit) are registered; the other checks in this point are post hoc.
 * **The arm.** Every size gets about 790 training characters per weight, where the main arm gives all sizes 20M characters. So the main arm's small nets are trained 9 times more per weight than its largest.
 * **Nine nets:** seed 0 at every size, seeds 1 and 2 also at d = 16 and 24. c_L after step 5, median by size: 0.53, 1.13, 1.53 (0.95 to 2.03), 0.68 (0.59 to 1.17), 0.85.
 * **Slope +0.00** (80% interval −0.09 to +0.11, the registered seed bootstrap). Counting the scatter between sizes, +0.10 ± 0.23 (80% interval −0.28 to +0.49).
 * **The registered clause.** PLAN.md calls the main trend a budget effect if the two arms' intervals do not overlap. They overlap, narrowly: −0.09 to +0.11 against −0.26 to −0.07. So the trend is not called a budget effect. Prediction 6, that the equal-budget slope lies inside the main arm's interval, fails.
-* **The flat slope rests on one net below the registered cut.** The arm's only d = 8 net (1.7M characters instead of 20M; c_L 0.53, against 0.85–0.95 in the main arm) has its worst kind-(b) target at residual ratio 0.23. PLAN.md refits without targets below 0.3. Without it this arm gives −0.45 (−0.62 to −0.26), or −0.30 ± 0.19 (−0.66 to +0.05) counting the scatter between its four sizes. The main arm without d = 8 gives −0.46 (−0.67 to −0.25).
-* **The arms differ at more than one size.** Moving one size's nets from one arm into the other changes the slopes most at d = 24: the main arm with this arm's d = 24 nets gives −0.06, and this arm with the main arm's gives −0.18. At d = 8 the swap moves this arm to −0.06 and barely moves the main arm (−0.17).
-* **On the same nets.** Fitted on this arm's nine (d, seed) pairs only, the main arm gives −0.38 (−0.52 to −0.24), which does not overlap this arm's interval. On this arm's side, that comparison rests on the same low-norm d = 8 net.
+* **Its slope depends on which nets are in it.**
+  * **The low-norm refit.** The arm's only d = 8 net (1.7M characters instead of 20M; c_L 0.53, against 0.85–0.95 in the main arm) has its worst kind-(b) target at residual ratio 0.23, below PLAN.md's 0.3. Without it this arm gives −0.45 (−0.62 to −0.26), or −0.30 ± 0.19 (−0.66 to +0.05) counting the scatter between its four sizes. The main arm's refit gives −0.12 (−0.20 to −0.04). These intervals do not overlap, and this arm is the steeper one.
+  * **But that is d = 8's leverage, not its low norm.** Without d = 8 the main arm gives −0.46 (−0.67 to −0.25), as steep as this arm without it. With the main arm's three d = 8 nets, none of them low-norm, in place of its own, this arm gives −0.06.
+  * **Other sizes matter as much.** Moving one size's nets from one arm into the other changes the slopes most at d = 24: the main arm with this arm's d = 24 nets gives −0.06, and this arm with the main arm's gives −0.18.
+  * **On the same nets.** Fitted on this arm's nine (d, seed) pairs only, the main arm gives −0.38 (−0.52 to −0.24), which does not overlap this arm's interval.
 * **The dip at d = 24 appears in both arms,** so it is not about the training budget. But the arms share each net's question list, fresh sets, search seeds and initialisation, so their agreement cannot separate size from those shared draws. The second question list at d24 s0 (c_L 0.55 against 0.60) suggests the dip is not an artefact of that list.
-* **Kinds (a) and (c) fall in this arm:** −0.28 (−0.52 to −0.04) and −0.53 (−0.62 to −0.43), where in the main arm they rise (+0.10 and +0.18). So their flatness in the main arm may come partly from the budget, which trains the small nets more per weight.
-* **So the arm does not show whether the budget matters.** Its registered slope is flat, its refit without the low-norm net falls about as fast as the main arm without d = 8, and on the same nets the two arms differ.
+* **Kinds (a) and (c) fall in this arm:** −0.28 (−0.52 to −0.04) and −0.53 (−0.62 to −0.43), where in the main arm they rise (+0.10 and +0.18).
+  * For kind (a) that need not be the budget. The main arm's rise comes only from low-norm targets: its four kind-(a) targets below 0.3 are all three at d = 8 and d12 s2. Without them kind (a) falls, −0.22 (−0.37 to −0.04), as it does without d = 8 (−0.23). This arm's d = 8 kind-(a) target is not low-norm (0.47).
+  * For kind (c), which has no residual ratio recorded, the budget may be part of it.
+* **So the arm does not show whether the budget matters.** Each way of slicing the two arms gives a different answer: no difference, this arm steeper, or this arm flatter.
 
 ## What I conclude
 
 [judged]
 
 * **The test is close to uninformative about the slope.** The best estimate is b = −0.16: the price falls like ρ^−0.66, a little faster than the ρ^−0.5 of no change. But with the scatter between sizes counted, anything from ρ^−0.2 to ρ^−1.1 fits. Over eight more decades, that covers every branch.
-* **I keep 75%, the rule's number.** The rule was fixed before the data, and its output should not be changed after the fact for looking too good or too bad. My own reading gives the same number, for these reasons:
+* **I keep 75%, the rule's number.** The rule was fixed before the data, and its output should not be changed after the fact for looking too good or too bad. (The note does move the two check rows, but only to follow this row: the rule fixed their spare-part clauses, not how they follow the first row.) My own reading gives the same number, for these reasons:
   * **Lower:** the search is not saturated at any size, and the guided search had half the starts at d ≥ 16 (a size trend in the search's shortfall is not shown). Every hidden-direction statistic rises with size.
-  * **Higher:** the gradient search alone (+0.05), the top-5 median pooled over both searches (+0.07 to +0.09) and kinds (a) and (c) (+0.10 and +0.18) show no fall. But the gradient search is the weaker of the two, and kinds (a) and (c) fall in the equal-budget arm.
-  * **Neither:** the equal-budget arm, whose flat slope rests on one low-norm net (point 6).
+  * **Higher:** the gradient search alone (+0.05), the top-5 median pooled over both searches (+0.05 to +0.11), kind (c) (+0.18) and the plan's own low-norm refit (−0.12, 85% at both ends) show less or no fall. But the gradient search is the weaker of the two, and kind (c) falls in the equal-budget arm.
+  * **Neither:** kind (a), which rises (+0.10) only through its low-norm targets and falls without them (−0.22); and the equal-budget arm, whose slope changes sign with the slicing (point 6).
   * **The weighing.** Take a spread of 0.3 on b. Centred at −0.16, as measured, it puts 59% on the 85% branch, 21% on the 75% branch and 20% on the 50% branch: 76% averaged. Moving the centre down by 0.1, an unquantified allowance for search bias (the computed search variants give −0.21 and −0.22), gives 72%. Moving it up by 0.1, crediting the statistics that show no fall, gives 79%. So about 72–79%.
 * **No claim beyond that.** "Nothing falls much faster than 1/√(R·p)" is not something this test can say. Nor can "the price falls a little faster": both are inside the noise.
 * **Step 5, as implemented here, buys little over random questions.**
@@ -269,6 +273,7 @@ Four reviewers each read one part: the numbers, the decision rule, the code, and
 A second review, of the finished write-up, used the same four parts and verifiers: 35 findings, 28 confirmed, 7 partly confirmed, none refuted (many found by more than one reviewer).
 * **The one that changed a conclusion:** the equal-budget arm's flat slope rests on a net below the registered residual-ratio cut, so the arm no longer counts as pointing up (point 6).
 * **Others:** the guided search's margin does not clearly grow with size; the top-5 median must pool both searches; the weighing's inputs are now stated; the note's spare-parts and every-string rows now move with the first row; and several numbers and wordings. All are corrected above and recorded in `verification/reviews.md`, round 5.
+* **A check of those fixes** (two more agents) found that my first account of the equal-budget arm blamed its low-norm net, where the arm's own swap shows d = 8's leverage; that the top-5 slope range was too narrow; that kind (a)'s rise also rests on low-norm targets; and that the check rows' arithmetic was unstated. Fixed as above.
 
 ## To rerun
 

@@ -233,10 +233,22 @@ def posthoc(rows, F, main_arm, eq_arm, dec):
         g = GO.get(f"d{r['d']}_s{r['seed']}", {}).get("after_step5", {}).get("likely", {}); G = RAW[r["file"]]["after_step5_guided"]["likely"]
         if not g.get("top5_median"): return None
         return (sorted(list(g["c_starts"]) + list(G["c_starts"]))[2], min(g["top5_median"], G["top5_median"]))
-    TB = {r["file"]: top5_bounds(r) for r in M}
-    P["top5_median_pooled"] = dict(lower=decide(pts_of(lambda r: TB[r["file"]] and TB[r["file"]][0]), "top-5 median pooled over both searches, lower bound"),
-                                   upper=decide(pts_of(lambda r: TB[r["file"]] and TB[r["file"]][1]), "top-5 median pooled over both searches, upper bound"),
+    TB = {f: (min(v), max(v)) if v else None for f, v in ((r["file"], top5_bounds(r)) for r in M)}      # c_starts are rounded to 3 digits, so the two bounds can cross by 0.1%
+    # an OLS slope is a sum with weights of both signs, so per-net bounds bound it only by the two extreme series:
+    # lower values where log ρ is above its mean and upper values below it give the smallest slope, and the reverse the largest
+    xbar = float(np.mean([math.log10(r["rho"]) for r in M if TB[r["file"]]]))
+    ext = lambda hi_above: (lambda r: TB[r["file"]] and TB[r["file"]][int((math.log10(r["rho"]) > xbar) == hi_above)])
+    P["top5_median_pooled"] = dict(smallest_slope=decide(pts_of(ext(False)), "top-5 median pooled over both searches: series giving the smallest slope"),
+                                   largest_slope=decide(pts_of(ext(True)), "top-5 median pooled over both searches: series giving the largest slope"),
+                                   all_lower=decide(pts_of(lambda r: TB[r["file"]] and TB[r["file"]][0]), "all nets at the lower bound"),
+                                   all_upper=decide(pts_of(lambda r: TB[r["file"]] and TB[r["file"]][1]), "all nets at the upper bound"),
                                    per_net={f: [round(x, 3) for x in v] for f, v in TB.items() if v})
+    # kind (a) with PLAN.md's low-norm cut applied to its own targets (the cut is registered for kind b; here post hoc)
+    ra = {r["file"]: RAW[r["file"]].get("after_shape", {}).get("any", {}).get("resid_ratio") for r in M}
+    P["kind_a"] = dict(resid_ratio={f: round(v, 3) for f, v in ra.items() if v is not None},
+                       all=fit(pts_of(lambda r: r.get("after_any"))),
+                       without_low_norm=fit(pts_of(lambda r: r.get("after_any") if (ra[r["file"]] or 1) >= 0.3 else None)),
+                       without_d8=fit([p for p in pts_of(lambda r: r.get("after_any")) if p[0] != 8]))
     P["worst_b_target_logp"] = [round(RAW[r["file"]]["after_step5_final"]["likely"].get("T_logp", float("nan")), 3) for r in M]
     # 5. within-net best-of-24 / best-of-12 of the gradient search (kind b), where the start order is known
     RP = json.load(open(f"{RES}/replay_search.json")) if os.path.exists(f"{RES}/replay_search.json") else {}
